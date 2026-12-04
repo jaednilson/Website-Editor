@@ -133,4 +133,58 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       <?php endif; ?>
     </div>
   </section>
+
+  <?php
+  // Bloco 4 — projetos (portfólio)
+  $p = $data['projects'];
+  $pClasses = 'home-block home-projects home-projects--head-' . $p['headAlign'] . (color_is_dark($p['background']) ? ' home-projects--dark' : '');
+  $pStyle = "--projects-bg:{$p['background']};--projects-cols:{$p['columns']};--projects-title:{$p['titleSize']}px;--projects-radius:{$p['radius']}px";
+  // largura real de cada foto conforme as colunas: o navegador baixa só o tamanho necessário
+  $pSizes = '(min-width: 960px) ' . (int) ceil(1200 / $p['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
+  ?>
+  <section class="<?= e($pClasses) ?>" style="<?= e($pStyle) ?>" aria-labelledby="projects-title"<?= $ed(['type' => 'projects', 'label' => 'Projetos (bloco 4)']) ?>>
+    <style><?= HomeSchema::projectsCss($p) ?></style>
+    <div class="container home-projects__inner">
+      <div class="home-projects__head">
+        <h2 class="home-projects__title" id="projects-title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) ?>><?= e($p['title']) ?></h2>
+        <?php if ($p['subtitleVisible']): ?>
+          <p class="home-projects__subtitle"<?= $ed(['type' => 'projects-subtitle', 'label' => 'Subtítulo', 'text' => 'projects.subtitle']) ?>><?= e($p['subtitle']) ?></p>
+        <?php endif; ?>
+      </div>
+      <ul class="home-projects__grid" role="list"<?= $ed(['type' => 'projects-items', 'label' => 'Projetos']) ?>>
+        <?php foreach ($p['items'] as $i => $item): ?>
+          <li class="home-projects__item">
+            <?php $tag = $item['href'] !== '' ? 'a' : 'div'; ?>
+            <<?= $tag ?> class="home-projects__card"<?= $tag === 'a' ? ' href="' . e($item['href']) . '"' : '' ?>>
+              <span class="home-projects__media">
+                <?php if ($item['image']): ?>
+                  <?= Img::tag($item['image'], [
+                      'alt' => $item['alt'], 'class' => 'home-projects__img', 'sizes' => $pSizes,
+                      'width' => $item['image']['width'], 'height' => $item['image']['height'],
+                  ]) ?>
+                <?php else: ?>
+                  <span class="home-projects__placeholder" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS['building']) ?>"/></svg>
+                  </span>
+                <?php endif; ?>
+              </span>
+              <span class="home-projects__info">
+                <span class="home-projects__name"<?= $ed(['text' => "projects.items.{$i}.title"]) ?>><?= e($item['title']) ?></span>
+                <?php if ($item['caption'] !== '' || $editable): ?>
+                  <span class="home-projects__caption"<?= $ed(['text' => "projects.items.{$i}.caption"]) ?>><?= e($item['caption']) ?></span>
+                <?php endif; ?>
+              </span>
+            </<?= $tag ?>>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <?php if ($p['button']['visible']): ?>
+        <div class="home-projects__actions">
+          <a class="btn btn--accent home-projects__btn" href="<?= e($p['button']['href']) ?>"<?= $ed(['type' => 'projects-button', 'label' => 'Botão']) ?>>
+            <span<?= $ed(['text' => 'projects.button.label']) ?>><?= e($p['button']['label']) ?></span>
+          </a>
+        </div>
+      <?php endif; ?>
+    </div>
+  </section>
 </div>

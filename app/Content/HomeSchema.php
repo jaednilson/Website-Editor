@@ -51,6 +51,19 @@ final class HomeSchema
         'statLabelMax'       => 40,
         'imageAltMax'        => 160,
         'imageRadiusMax'     => 40,
+        // bloco 4 — projetos
+        'projectsMax'        => 9,
+        'projectTitleMax'    => 60,
+        'projectCaptionMax'  => 60,
+    ];
+
+    /** CSS personalizado do bloco de projetos. */
+    public const PROJECTS_SCOPES = [
+        'projects' => '.home-projects',
+        'title'    => '.home-projects .home-projects__title',
+        'subtitle' => '.home-projects .home-projects__subtitle',
+        'item'     => '.home-projects .home-projects__item',
+        'button'   => '.home-projects .home-projects__btn',
     ];
 
     /** CSS personalizado do bloco "Sobre". */
@@ -174,6 +187,24 @@ final class HomeSchema
                 'imageRadius'  => 16,
                 'css'          => array_fill_keys(array_keys(self::ABOUT_SCOPES), ''),
             ],
+            'projects' => [
+                'background'      => '#f3f5f8',
+                'title'           => 'Recent Projects',
+                'subtitle'        => 'A selection of homes and commercial spaces we have built and renovated.',
+                'subtitleVisible' => true,
+                'titleSize'       => 40,
+                'headAlign'       => 'center',
+                'columns'         => 3,
+                'items'           => [
+                    ['image' => null, 'alt' => '', 'title' => 'Modern Family Home', 'caption' => 'Residential · Houston, TX', 'href' => ''],
+                    ['image' => null, 'alt' => '', 'title' => 'Downtown Office Fit-out', 'caption' => 'Commercial · Austin, TX', 'href' => ''],
+                    ['image' => null, 'alt' => '', 'title' => 'Kitchen Remodel', 'caption' => 'Renovation · Dallas, TX', 'href' => ''],
+                ],
+                'radius'          => 12,
+                'button'          => ['visible' => true, 'label' => 'View all projects', 'href' => '/projects'],
+                'buttonStyle'     => ButtonStyle::defaults(8),
+                'css'             => array_fill_keys(array_keys(self::PROJECTS_SCOPES), ''),
+            ],
         ];
     }
 
@@ -256,11 +287,120 @@ final class HomeSchema
 
         [$services, $servicesErrors] = $this->normalizeServices($in['services'] ?? null);
         [$about, $aboutErrors] = $this->normalizeAbout($in['about'] ?? null);
+        [$projects, $projectsErrors] = $this->normalizeProjects($in['projects'] ?? null);
 
         return [
-            ['banner' => $out, 'services' => $services, 'about' => $about],
-            $errors + $cssErrors + $servicesErrors + $aboutErrors,
+            ['banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects],
+            $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors,
         ];
+    }
+
+    /** Bloco 4 — projetos (portfólio). Erros com chaves "projects.<campo>". */
+    private function normalizeProjects(mixed $in): array
+    {
+        $d = self::defaults()['projects'];
+        $L = self::LIMITS;
+        $p = is_array($in) ? $in : $d;
+        $errors = [];
+        $clamp = static fn ($v, int $min, int $max, int $def): int => max($min, min($max, is_numeric($v) ? (int) $v : $def));
+
+        $bg = hex_color($p['background'] ?? '');
+        if ($bg === null) {
+            $errors['projects.background'] = 'Cor inválida. Use o formato #RRGGBB.';
+        }
+        $out = [
+            'background'      => $bg ?? $d['background'],
+            'title'           => clean_text($p['title'] ?? $d['title'], $L['servicesTitleMax']),
+            'subtitle'        => clean_text($p['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
+            'subtitleVisible' => (bool) ($p['subtitleVisible'] ?? $d['subtitleVisible']),
+            'titleSize'       => $clamp($p['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
+            'headAlign'       => in_array($p['headAlign'] ?? '', self::ALIGN, true) ? $p['headAlign'] : $d['headAlign'],
+            'columns'         => in_array((int) ($p['columns'] ?? 0), self::COLUMNS, true) ? (int) $p['columns'] : $d['columns'],
+            'radius'          => $clamp($p['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
+            'items'           => [],
+        ];
+        if ($out['title'] === '') {
+            $errors['projects.title'] = 'O título da seção é obrigatório.';
+        }
+        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
+            $errors['projects.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
+        }
+
+        $items = is_array($p['items'] ?? null) ? array_values($p['items']) : $d['items'];
+        if (count($items) > $L['projectsMax']) {
+            $errors['projects.items'] = "Máximo de {$L['projectsMax']} projetos.";
+            $items = array_slice($items, 0, $L['projectsMax']);
+        }
+        foreach ($items as $i => $item) {
+            $item = is_array($item) ? $item : [];
+            $image = null;
+            if (!empty($item['image'])) {
+                $image = $this->media->find($item['image'], 'project-img');
+                if ($image === null) {
+                    $errors["projects.items.{$i}.image"] = 'Imagem inválida ou inexistente.';
+                }
+            }
+            $title = clean_text($item['title'] ?? '', $L['projectTitleMax']);
+            $alt = clean_text($item['alt'] ?? '', $L['imageAltMax']);
+            $rawHref = trim((string) ($item['href'] ?? ''));
+            $href = $rawHref === '' ? '' : safe_href($rawHref);
+            if ($title === '') {
+                $errors["projects.items.{$i}.title"] = 'Nome do projeto obrigatório.';
+            }
+            if ($image !== null && $alt === '') {
+                $errors["projects.items.{$i}.alt"] = 'Descreva a foto (acessibilidade e SEO).';
+            }
+            if ($href === null) {
+                $errors["projects.items.{$i}.href"] = 'Link inválido. Use /pagina, #secao ou https://... (ou deixe vazio).';
+            }
+            $out['items'][] = [
+                'image'   => $image,
+                'alt'     => $alt,
+                'title'   => $title,
+                'caption' => clean_text($item['caption'] ?? '', $L['projectCaptionMax']),
+                'href'    => $href ?? '',
+            ];
+        }
+
+        $btn = is_array($p['button'] ?? null) ? $p['button'] : $d['button'];
+        $bhref = safe_href($btn['href'] ?? '');
+        $out['button'] = [
+            'visible' => (bool) ($btn['visible'] ?? false),
+            'label'   => clean_text($btn['label'] ?? '', $L['labelMax']),
+            'href'    => $bhref ?? '#',
+        ];
+        if ($out['button']['visible']) {
+            if ($out['button']['label'] === '') {
+                $errors['projects.button.label'] = 'Texto obrigatório.';
+            }
+            if ($bhref === null) {
+                $errors['projects.button.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
+            }
+        }
+        $out['buttonStyle'] = ButtonStyle::normalize($p['buttonStyle'] ?? null, 'projects.buttonStyle', 8, $errors);
+
+        $out['css'] = [];
+        foreach (array_keys(self::PROJECTS_SCOPES) as $key) {
+            [$css, $error] = CssSanitizer::clean($p['css'][$key] ?? '');
+            if ($error !== null) {
+                $errors["projects.css.{$key}"] = $error;
+            }
+            $out['css'][$key] = $css;
+        }
+
+        return [$out, $errors];
+    }
+
+    /** CSS do bloco de projetos (botão + CSS personalizado), inline junto do bloco. */
+    public static function projectsCss(array $projects): string
+    {
+        $out = ButtonStyle::css('.home-projects .home-projects__btn', $projects['buttonStyle'], 'projects-button', 'btn-cmp');
+        foreach (self::PROJECTS_SCOPES as $key => $selector) {
+            if (($projects['css'][$key] ?? '') !== '') {
+                $out .= $selector . '{' . $projects['css'][$key] . '}';
+            }
+        }
+        return $out;
     }
 
     /** Bloco 3 — sobre a empresa. Erros com chaves "about.<campo>". */

@@ -62,6 +62,17 @@ final class ImagePresets
             'budget'    => 180_000,
             'recommend' => '1280 × 1280 px (quadrada) ou 1280 × 1600 px (vertical), JPG. Mínimo 800 px de largura.',
         ],
+        // Foto de projeto (portfólio): sempre recortada em 4:3 para a grade ficar alinhada.
+        'project-img' => [
+            'mode'      => 'cover',
+            'minAspect' => 4 / 3,
+            'maxAspect' => 4 / 3,
+            'widths'    => [400, 600, 800, 1200],
+            'minWidth'  => 800,
+            'quality'   => 74,
+            'budget'    => 160_000,
+            'recommend' => '1200 × 900 px (4:3), JPG. Mínimo 800 px de largura. Fotos em outro formato são recortadas no centro.',
+        ],
     ];
 
     public static function get(string $name): array

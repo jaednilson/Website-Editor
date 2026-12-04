@@ -45,6 +45,20 @@ const HOME_LABELS = [
   ['about.background', 'Fundo (Sobre)'],
   ['about.css', 'CSS personalizado (Sobre)'],
   ['about', 'Sobre'],
+  ['projects.items', 'Lista de projetos'],
+  ['projects.radius', 'Cantos dos projetos'],
+  ['projects.titleSize', 'Tamanho do título (Projetos)'],
+  ['projects.title', 'Título (Projetos)'],
+  ['projects.subtitleVisible', 'Subtítulo no bloco Projetos'],
+  ['projects.subtitle', 'Subtítulo (Projetos)'],
+  ['projects.buttonStyle', 'Estilo do botão (Projetos)'],
+  ['projects.button.visible', 'Botão no bloco Projetos'],
+  ['projects.button', 'Botão (Projetos)'],
+  ['projects.background', 'Fundo (Projetos)'],
+  ['projects.columns', 'Colunas (Projetos)'],
+  ['projects.headAlign', 'Alinhamento do título (Projetos)'],
+  ['projects.css', 'CSS personalizado (Projetos)'],
+  ['projects', 'Projetos'],
 ];
 
 const HEADER_LABELS = [

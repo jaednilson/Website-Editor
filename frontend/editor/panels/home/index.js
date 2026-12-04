@@ -4,7 +4,8 @@ import SizePanel from './SizePanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
 import BannerLayoutPanel from './BannerLayoutPanel.jsx';
-import { ServicesLayoutPanel } from './ServicesBlockPanels.jsx';
+import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
+import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
@@ -133,7 +134,7 @@ export const HOME_PANELS = {
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'services.background' }, errorPrefixes: ['services.background'] },
-      { id: 'layout', label: 'Layout', Component: ServicesLayoutPanel, errorPrefixes: ['services.columns', 'services.headAlign'] },
+      { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'services', itemsName: 'cards' }, errorPrefixes: ['services.columns', 'services.headAlign'] },
     ],
   }),
   'services-title': textWindow({
@@ -214,6 +215,51 @@ export const HOME_PANELS = {
       },
     ],
   },
+
+  // ---------- Bloco 4 — projetos (portfólio) ----------
+  projects: blockWindow({
+    title: 'Projetos (bloco 4)',
+    block: 'projects',
+    elements: [
+      { id: 'projects-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
+      { id: 'projects-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'projects.subtitleVisible', icon: I.subtitle },
+      { id: 'projects-items', name: 'Projetos', desc: (d) => `${d.projects.items.length} projeto(s) com foto, nome e legenda.`, fixed: true, icon: I.image },
+      { id: 'projects-button', name: 'Botão', desc: 'Botão para a página de projetos.', path: 'projects.button.visible', icon: I.button },
+    ],
+    blockChildren: [
+      { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'projects.background' }, errorPrefixes: ['projects.background'] },
+      { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'projects', itemsName: 'projetos' }, errorPrefixes: ['projects.columns', 'projects.headAlign'] },
+    ],
+  }),
+  'projects-title': textWindow({
+    title: 'Título', path: 'projects.title', maxKey: 'servicesTitleMax', rows: 2, block: 'projects', cssScope: 'title',
+    hint: 'Título da seção (h2).',
+    size: { path: 'projects.titleSize', minKey: 'servicesTitleSizeMin', maxKey: 'servicesTitleSizeMax' },
+  }),
+  'projects-subtitle': textWindow({
+    title: 'Subtítulo', path: 'projects.subtitle', maxKey: 'servicesSubtitleMax', rows: 3, block: 'projects', cssScope: 'subtitle',
+    hint: 'Frase de apoio abaixo do título da seção.',
+  }),
+  'projects-items': {
+    title: 'Projetos',
+    defaultTab: 'items',
+    tabs: [
+      {
+        id: 'items',
+        label: 'Projetos',
+        children: [{ id: 'list', label: 'Lista de projetos', Component: ProjectsItemsPanel, errorPrefixes: ['projects.items'] }],
+      },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'look', label: 'Aparência', Component: ProjectsStylePanel, errorPrefixes: ['projects.radius'] },
+          blockCss('projects', 'item', 'em cada projeto'),
+        ],
+      },
+    ],
+  },
+  'projects-button': buttonWindow({ title: 'Botão (Projetos)', block: 'projects', where: 'de projetos' }),
 };
 
 /** Em qual elemento da home um campo/erro pertence. */
@@ -241,6 +287,14 @@ export function homeRegionOf(key) {
     if (field === 'button' || field === 'buttonStyle') return 'about-button';
     if (field === 'image' || field === 'imageAlt' || field === 'imageRadius') return 'about-image';
     return 'about';
+  }
+  if (block === 'projects') {
+    if (field === 'css') return { title: 'projects-title', subtitle: 'projects-subtitle', item: 'projects-items', button: 'projects-button' }[sub] ?? 'projects';
+    if (field === 'title' || field === 'titleSize') return 'projects-title';
+    if (field === 'subtitle') return 'projects-subtitle';
+    if (field === 'items' || field === 'radius') return 'projects-items';
+    if (field === 'button' || field === 'buttonStyle') return 'projects-button';
+    return 'projects';
   }
   return null;
 }
