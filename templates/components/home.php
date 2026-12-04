@@ -187,4 +187,50 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       <?php endif; ?>
     </div>
   </section>
+
+  <?php
+  // Bloco 5 — depoimentos
+  $t = $data['testimonials'];
+  $tClasses = 'home-block home-testimonials home-testimonials--head-' . $t['headAlign'] . (color_is_dark($t['background']) ? ' home-testimonials--dark' : '');
+  $tStyle = "--testimonials-bg:{$t['background']};--testimonials-cols:{$t['columns']};--testimonials-title:{$t['titleSize']}px;--testimonials-radius:{$t['radius']}px";
+  $star = 'M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
+  ?>
+  <section class="<?= e($tClasses) ?>" style="<?= e($tStyle) ?>" aria-labelledby="testimonials-title"<?= $ed(['type' => 'testimonials', 'label' => 'Depoimentos (bloco 5)']) ?>>
+    <style><?= HomeSchema::testimonialsCss($t) ?></style>
+    <div class="container home-testimonials__inner">
+      <div class="home-testimonials__head">
+        <h2 class="home-testimonials__title" id="testimonials-title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) ?>><?= e($t['title']) ?></h2>
+        <?php if ($t['subtitleVisible']): ?>
+          <p class="home-testimonials__subtitle"<?= $ed(['type' => 'testimonials-subtitle', 'label' => 'Subtítulo', 'text' => 'testimonials.subtitle']) ?>><?= e($t['subtitle']) ?></p>
+        <?php endif; ?>
+      </div>
+      <ul class="home-testimonials__grid" role="list"<?= $ed(['type' => 'testimonials-items', 'label' => 'Depoimentos']) ?>>
+        <?php foreach ($t['items'] as $i => $item): ?>
+          <li>
+            <figure class="home-testimonials__card">
+              <?php if ($t['ratingsVisible']): ?>
+                <div class="home-testimonials__stars" role="img" aria-label="<?= (int) $item['rating'] ?> out of 5 stars">
+                  <?php for ($s5 = 1; $s5 <= 5; $s5++): ?>
+                    <svg class="home-testimonials__star<?= $s5 <= $item['rating'] ? ' is-on' : '' ?>" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="<?= $star ?>"/></svg>
+                  <?php endfor; ?>
+                </div>
+              <?php endif; ?>
+              <blockquote class="home-testimonials__quote">
+                <p<?= $ed(['text' => "testimonials.items.{$i}.quote"]) ?>><?= e($item['quote']) ?></p>
+              </blockquote>
+              <figcaption class="home-testimonials__person">
+                <span class="home-testimonials__avatar" aria-hidden="true"><?= e(HomeSchema::initials($item['name'])) ?></span>
+                <span class="home-testimonials__who">
+                  <strong class="home-testimonials__name"<?= $ed(['text' => "testimonials.items.{$i}.name"]) ?>><?= e($item['name']) ?></strong>
+                  <?php if ($item['role'] !== '' || $editable): ?>
+                    <span class="home-testimonials__role"<?= $ed(['text' => "testimonials.items.{$i}.role"]) ?>><?= e($item['role']) ?></span>
+                  <?php endif; ?>
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </section>
 </div>

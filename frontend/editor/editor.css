@@ -645,3 +645,23 @@
 .ed-card-item__thumb img { width: 100%; height: 100%; object-fit: cover; }
 .ed-project-preview { min-height: 120px; padding: 0; overflow: hidden; }
 .ed-project-preview img { width: 100%; height: 160px; max-height: none; object-fit: cover; }
+
+/* Depoimentos › Lista: avatar com inicial e seletor de nota */
+.ed-card-item__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #0f2a44;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+.ed-rating { display: flex; gap: 2px; }
+.ed-rating__star { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.ed-rating__star svg { fill: #d1d5db; }
+.ed-rating__star.is-on svg { fill: #d97706; }
+.ed-rating__star:hover { background: #f3f4f6; }
+.ed-rating__star:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 1px; }

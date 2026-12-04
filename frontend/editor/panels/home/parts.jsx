@@ -23,7 +23,7 @@ export function BlockElementsPanel({ draft, update, select, items }) {
           const on = el.fixed || Boolean(getIn(draft, el.path));
           const desc = typeof el.desc === 'function' ? el.desc(draft) : el.desc;
           return (
-            <li key={el.id} className={`ed-elements__item${on ? ' is-on' : ''}`}>
+            <li key={`${el.id}-${el.name}`} className={`ed-elements__item${on ? ' is-on' : ''}`}>
               <span className="ed-elements__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>
               </span>

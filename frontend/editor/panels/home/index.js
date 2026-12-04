@@ -6,6 +6,7 @@ import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
 import BannerLayoutPanel from './BannerLayoutPanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
 import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
+import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
@@ -19,6 +20,8 @@ const I = {
   cards: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
   stats: 'M5 20V10M12 20V4M19 20v-7',
   image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01',
+  quote: 'M7 17h3l2-4V7H6v6h3zM15 17h3l2-4V7h-6v6h3z',
+  star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
 };
 
 /** CSS personalizado de um escopo de um bloco (SCOPES do bloco em HomeSchema no PHP). */
@@ -260,6 +263,50 @@ export const HOME_PANELS = {
     ],
   },
   'projects-button': buttonWindow({ title: 'Botão (Projetos)', block: 'projects', where: 'de projetos' }),
+
+  // ---------- Bloco 5 — depoimentos ----------
+  testimonials: blockWindow({
+    title: 'Depoimentos (bloco 5)',
+    block: 'testimonials',
+    elements: [
+      { id: 'testimonials-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
+      { id: 'testimonials-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'testimonials.subtitleVisible', icon: I.subtitle },
+      { id: 'testimonials-items', name: 'Depoimentos', desc: (d) => `${d.testimonials.items.length} depoimento(s) de clientes.`, fixed: true, icon: I.quote },
+      { id: 'testimonials-items', name: 'Estrelas', desc: 'Nota de 1 a 5 em cada depoimento.', path: 'testimonials.ratingsVisible', icon: I.star },
+    ],
+    blockChildren: [
+      { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'testimonials.background' }, errorPrefixes: ['testimonials.background'] },
+      { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'testimonials', itemsName: 'depoimentos' }, errorPrefixes: ['testimonials.columns', 'testimonials.headAlign'] },
+    ],
+  }),
+  'testimonials-title': textWindow({
+    title: 'Título', path: 'testimonials.title', maxKey: 'servicesTitleMax', rows: 2, block: 'testimonials', cssScope: 'title',
+    hint: 'Título da seção (h2).',
+    size: { path: 'testimonials.titleSize', minKey: 'servicesTitleSizeMin', maxKey: 'servicesTitleSizeMax' },
+  }),
+  'testimonials-subtitle': textWindow({
+    title: 'Subtítulo', path: 'testimonials.subtitle', maxKey: 'servicesSubtitleMax', rows: 3, block: 'testimonials', cssScope: 'subtitle',
+    hint: 'Frase de apoio abaixo do título da seção.',
+  }),
+  'testimonials-items': {
+    title: 'Depoimentos',
+    defaultTab: 'items',
+    tabs: [
+      {
+        id: 'items',
+        label: 'Depoimentos',
+        children: [{ id: 'list', label: 'Lista de depoimentos', Component: TestimonialsItemsPanel, errorPrefixes: ['testimonials.items'] }],
+      },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'look', label: 'Aparência', Component: TestimonialsStylePanel, errorPrefixes: ['testimonials.radius'] },
+          blockCss('testimonials', 'item', 'em cada depoimento'),
+        ],
+      },
+    ],
+  },
 };
 
 /** Em qual elemento da home um campo/erro pertence. */
@@ -295,6 +342,13 @@ export function homeRegionOf(key) {
     if (field === 'items' || field === 'radius') return 'projects-items';
     if (field === 'button' || field === 'buttonStyle') return 'projects-button';
     return 'projects';
+  }
+  if (block === 'testimonials') {
+    if (field === 'css') return { title: 'testimonials-title', subtitle: 'testimonials-subtitle', item: 'testimonials-items' }[sub] ?? 'testimonials';
+    if (field === 'title' || field === 'titleSize') return 'testimonials-title';
+    if (field === 'subtitle') return 'testimonials-subtitle';
+    if (field === 'items' || field === 'radius') return 'testimonials-items';
+    return 'testimonials';
   }
   return null;
 }

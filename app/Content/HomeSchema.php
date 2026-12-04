@@ -55,6 +55,23 @@ final class HomeSchema
         'projectsMax'        => 9,
         'projectTitleMax'    => 60,
         'projectCaptionMax'  => 60,
+        // bloco 5 — depoimentos
+        'testimonialsMax'    => 6,
+        'quoteMax'           => 400,
+        'personMax'          => 60,
+        'personRoleMax'      => 60,
+        'testimonialPlaceholder' => self::TESTIMONIAL_PLACEHOLDER, // o editor avisa enquanto existir
+    ];
+
+    /** Texto inicial dos depoimentos de modelo (o editor avisa enquanto ele existir). */
+    public const TESTIMONIAL_PLACEHOLDER = 'Replace with a real client review';
+
+    /** CSS personalizado do bloco de depoimentos. */
+    public const TESTIMONIALS_SCOPES = [
+        'testimonials' => '.home-testimonials',
+        'title'        => '.home-testimonials .home-testimonials__title',
+        'subtitle'     => '.home-testimonials .home-testimonials__subtitle',
+        'item'         => '.home-testimonials .home-testimonials__card',
     ];
 
     /** CSS personalizado do bloco de projetos. */
@@ -205,6 +222,23 @@ final class HomeSchema
                 'buttonStyle'     => ButtonStyle::defaults(8),
                 'css'             => array_fill_keys(array_keys(self::PROJECTS_SCOPES), ''),
             ],
+            'testimonials' => [
+                'background'      => '#ffffff',
+                'title'           => 'What Our Clients Say',
+                'subtitle'        => 'Real feedback from homeowners and businesses we have worked with.',
+                'subtitleVisible' => true,
+                'titleSize'       => 40,
+                'headAlign'       => 'center',
+                'columns'         => 3,
+                'ratingsVisible'  => true,
+                'radius'          => 12,
+                'items'           => [
+                    ['quote' => self::TESTIMONIAL_PLACEHOLDER . ' (with the client\'s permission).', 'name' => 'Client name', 'role' => 'Homeowner · City, TX', 'rating' => 5],
+                    ['quote' => self::TESTIMONIAL_PLACEHOLDER . ' (with the client\'s permission).', 'name' => 'Client name', 'role' => 'Business owner · City, TX', 'rating' => 5],
+                    ['quote' => self::TESTIMONIAL_PLACEHOLDER . ' (with the client\'s permission).', 'name' => 'Client name', 'role' => 'Homeowner · City, TX', 'rating' => 5],
+                ],
+                'css'             => array_fill_keys(array_keys(self::TESTIMONIALS_SCOPES), ''),
+            ],
         ];
     }
 
@@ -288,11 +322,102 @@ final class HomeSchema
         [$services, $servicesErrors] = $this->normalizeServices($in['services'] ?? null);
         [$about, $aboutErrors] = $this->normalizeAbout($in['about'] ?? null);
         [$projects, $projectsErrors] = $this->normalizeProjects($in['projects'] ?? null);
+        [$testimonials, $testimonialsErrors] = $this->normalizeTestimonials($in['testimonials'] ?? null);
 
         return [
-            ['banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects],
-            $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors,
+            ['banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
+            $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors,
         ];
+    }
+
+    /** Bloco 5 — depoimentos. Erros com chaves "testimonials.<campo>". */
+    private function normalizeTestimonials(mixed $in): array
+    {
+        $d = self::defaults()['testimonials'];
+        $L = self::LIMITS;
+        $t = is_array($in) ? $in : $d;
+        $errors = [];
+        $clamp = static fn ($v, int $min, int $max, int $def): int => max($min, min($max, is_numeric($v) ? (int) $v : $def));
+
+        $bg = hex_color($t['background'] ?? '');
+        if ($bg === null) {
+            $errors['testimonials.background'] = 'Cor inválida. Use o formato #RRGGBB.';
+        }
+        $out = [
+            'background'      => $bg ?? $d['background'],
+            'title'           => clean_text($t['title'] ?? $d['title'], $L['servicesTitleMax']),
+            'subtitle'        => clean_text($t['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
+            'subtitleVisible' => (bool) ($t['subtitleVisible'] ?? $d['subtitleVisible']),
+            'titleSize'       => $clamp($t['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
+            'headAlign'       => in_array($t['headAlign'] ?? '', self::ALIGN, true) ? $t['headAlign'] : $d['headAlign'],
+            'columns'         => in_array((int) ($t['columns'] ?? 0), self::COLUMNS, true) ? (int) $t['columns'] : $d['columns'],
+            'ratingsVisible'  => (bool) ($t['ratingsVisible'] ?? $d['ratingsVisible']),
+            'radius'          => $clamp($t['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
+            'items'           => [],
+        ];
+        if ($out['title'] === '') {
+            $errors['testimonials.title'] = 'O título da seção é obrigatório.';
+        }
+        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
+            $errors['testimonials.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
+        }
+
+        $items = is_array($t['items'] ?? null) ? array_values($t['items']) : $d['items'];
+        if (count($items) > $L['testimonialsMax']) {
+            $errors['testimonials.items'] = "Máximo de {$L['testimonialsMax']} depoimentos.";
+            $items = array_slice($items, 0, $L['testimonialsMax']);
+        }
+        foreach ($items as $i => $item) {
+            $item = is_array($item) ? $item : [];
+            $quote = clean_text($item['quote'] ?? '', $L['quoteMax']);
+            $name = clean_text($item['name'] ?? '', $L['personMax']);
+            if ($quote === '') {
+                $errors["testimonials.items.{$i}.quote"] = 'Escreva o depoimento.';
+            }
+            if ($name === '') {
+                $errors["testimonials.items.{$i}.name"] = 'Nome do cliente obrigatório.';
+            }
+            $out['items'][] = [
+                'quote'  => $quote,
+                'name'   => $name,
+                'role'   => clean_text($item['role'] ?? '', $L['personRoleMax']),
+                'rating' => $clamp($item['rating'] ?? null, 1, 5, 5),
+            ];
+        }
+
+        $out['css'] = [];
+        foreach (array_keys(self::TESTIMONIALS_SCOPES) as $key) {
+            [$css, $error] = CssSanitizer::clean($t['css'][$key] ?? '');
+            if ($error !== null) {
+                $errors["testimonials.css.{$key}"] = $error;
+            }
+            $out['css'][$key] = $css;
+        }
+
+        return [$out, $errors];
+    }
+
+    /** CSS personalizado do bloco de depoimentos, inline junto do bloco. */
+    public static function testimonialsCss(array $t): string
+    {
+        $out = '';
+        foreach (self::TESTIMONIALS_SCOPES as $key => $selector) {
+            if (($t['css'][$key] ?? '') !== '') {
+                $out .= $selector . '{' . $t['css'][$key] . '}';
+            }
+        }
+        return $out;
+    }
+
+    /** Iniciais para o avatar (sem foto): primeiro e último nome — "Maria da Silva" => "MS". */
+    public static function initials(string $name): string
+    {
+        $words = array_values(array_filter(preg_split('/\s+/u', trim($name)) ?: []));
+        if (!$words) {
+            return '?';
+        }
+        $picked = count($words) > 1 ? [$words[0], $words[count($words) - 1]] : [$words[0]];
+        return implode('', array_map(static fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), $picked));
     }
 
     /** Bloco 4 — projetos (portfólio). Erros com chaves "projects.<campo>". */

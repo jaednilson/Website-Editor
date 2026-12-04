@@ -59,6 +59,18 @@ const HOME_LABELS = [
   ['projects.headAlign', 'Alinhamento do título (Projetos)'],
   ['projects.css', 'CSS personalizado (Projetos)'],
   ['projects', 'Projetos'],
+  ['testimonials.items', 'Lista de depoimentos'],
+  ['testimonials.ratingsVisible', 'Estrelas dos depoimentos'],
+  ['testimonials.radius', 'Cantos dos depoimentos'],
+  ['testimonials.titleSize', 'Tamanho do título (Depoimentos)'],
+  ['testimonials.title', 'Título (Depoimentos)'],
+  ['testimonials.subtitleVisible', 'Subtítulo no bloco Depoimentos'],
+  ['testimonials.subtitle', 'Subtítulo (Depoimentos)'],
+  ['testimonials.background', 'Fundo (Depoimentos)'],
+  ['testimonials.columns', 'Colunas (Depoimentos)'],
+  ['testimonials.headAlign', 'Alinhamento do título (Depoimentos)'],
+  ['testimonials.css', 'CSS personalizado (Depoimentos)'],
+  ['testimonials', 'Depoimentos'],
 ];
 
 const HEADER_LABELS = [
