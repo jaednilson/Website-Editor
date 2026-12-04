@@ -71,6 +71,19 @@ const HOME_LABELS = [
   ['testimonials.headAlign', 'Alinhamento do título (Depoimentos)'],
   ['testimonials.css', 'CSS personalizado (Depoimentos)'],
   ['testimonials', 'Depoimentos'],
+  ['contact.titleSize', 'Tamanho do título (Contato)'],
+  ['contact.title', 'Título (Contato)'],
+  ['contact.textVisible', 'Texto no bloco Contato'],
+  ['contact.text', 'Texto (Contato)'],
+  ['contact.buttonStyle', 'Estilo do botão (Contato)'],
+  ['contact.button.visible', 'Botão no bloco Contato'],
+  ['contact.button', 'Botão (Contato)'],
+  ['contact.infoVisible', 'Contatos no bloco Contato'],
+  ['contact.info', 'Lista de contatos'],
+  ['contact.background', 'Fundo (Contato)'],
+  ['contact.align', 'Alinhamento (Contato)'],
+  ['contact.css', 'CSS personalizado (Contato)'],
+  ['contact', 'Contato'],
 ];
 
 const HEADER_LABELS = [

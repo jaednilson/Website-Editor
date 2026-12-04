@@ -9,6 +9,7 @@ import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
+import { ContactInfoPanel, ContactLayoutPanel } from './ContactPanels.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 
 // Ícones da lista de Elementos
@@ -21,6 +22,7 @@ const I = {
   stats: 'M5 20V10M12 20V4M19 20v-7',
   image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01',
   quote: 'M7 17h3l2-4V7H6v6h3zM15 17h3l2-4V7h-6v6h3z',
+  contact: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
   star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
 };
 
@@ -307,6 +309,40 @@ export const HOME_PANELS = {
       },
     ],
   },
+
+  // ---------- Bloco 6 — chamada final + contato ----------
+  contact: blockWindow({
+    title: 'Contato (bloco 6)',
+    block: 'contact',
+    elements: [
+      { id: 'contact-title', name: 'Título', desc: 'Chamada final (h2).', fixed: true, icon: I.title },
+      { id: 'contact-text', name: 'Texto', desc: 'Frase curta abaixo do título.', path: 'contact.textVisible', icon: I.text },
+      { id: 'contact-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'contact.button.visible', icon: I.button },
+      { id: 'contact-info', name: 'Contatos', desc: (d) => `${d.contact.info.length} contato(s): telefone, e-mail, área, horário.`, path: 'contact.infoVisible', icon: I.contact },
+    ],
+    blockChildren: [
+      { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'contact.background' }, errorPrefixes: ['contact.background'] },
+      { id: 'layout', label: 'Layout', Component: ContactLayoutPanel, errorPrefixes: ['contact.align'] },
+    ],
+  }),
+  'contact-title': textWindow({
+    title: 'Título', path: 'contact.title', maxKey: 'contactTitleMax', rows: 2, block: 'contact', cssScope: 'title',
+    hint: 'Última chamada da página: convide o visitante a dar o próximo passo.',
+    size: { path: 'contact.titleSize', minKey: 'contactTitleSizeMin', maxKey: 'contactTitleSizeMax' },
+  }),
+  'contact-text': textWindow({
+    title: 'Texto', path: 'contact.text', maxKey: 'contactTextMax', rows: 3, block: 'contact', cssScope: 'text',
+    hint: 'Uma frase curta reforçando a vantagem (ex.: orçamento grátis, sem compromisso).',
+  }),
+  'contact-button': buttonWindow({ title: 'Botão (Contato)', block: 'contact', where: 'da chamada final' }),
+  'contact-info': {
+    title: 'Contatos',
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: 'Contatos', children: [{ id: 'list', label: 'Lista de contatos', Component: ContactInfoPanel, errorPrefixes: ['contact.info'] }] },
+      { id: 'style', label: 'Estilo', children: [blockCss('contact', 'info', 'na faixa de contatos')] },
+    ],
+  },
 };
 
 /** Em qual elemento da home um campo/erro pertence. */
@@ -349,6 +385,14 @@ export function homeRegionOf(key) {
     if (field === 'subtitle') return 'testimonials-subtitle';
     if (field === 'items' || field === 'radius') return 'testimonials-items';
     return 'testimonials';
+  }
+  if (block === 'contact') {
+    if (field === 'css') return { title: 'contact-title', text: 'contact-text', button: 'contact-button', info: 'contact-info' }[sub] ?? 'contact';
+    if (field === 'title' || field === 'titleSize') return 'contact-title';
+    if (field === 'text') return 'contact-text';
+    if (field === 'button' || field === 'buttonStyle') return 'contact-button';
+    if (field === 'info') return 'contact-info';
+    return 'contact';
   }
   return null;
 }
