@@ -9,6 +9,7 @@ use App\Media\MediaLibrary;
 /**
  * Conteúdo editável do site, organizado em componentes:
  *  - header: global (todas as páginas)
+ *  - footer: global (todas as páginas): chamada final + contatos
  *  - home:   página inicial (blocos de 100vh)
  *  - about:  página /about
  * Cada componente tem um schema (defaults / normalize / LIMITS) e um template.
@@ -22,15 +23,16 @@ final class ContentService
         private readonly HeaderSchema $header,
         private readonly HomeSchema $home,
         private readonly AboutPageSchema $about,
+        private readonly FooterSchema $footer,
         private readonly MediaLibrary $media,
         private readonly string $publicDir,
     ) {
     }
 
-    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema> */
+    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|FooterSchema> */
     private function schemas(): array
     {
-        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about];
+        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer];
     }
 
     public function has(string $name): bool
@@ -48,6 +50,9 @@ final class ContentService
     {
         $schema = $this->schemas()[$name];
         $stored = $this->store->read('content/' . $name);
+        if (!is_array($stored) && $name === 'footer') {
+            $stored = $this->migrateFooter();
+        }
         if (!is_array($stored)) {
             return $schema::defaults();
         }
@@ -110,6 +115,21 @@ final class ContentService
             $this->store->write('content/' . $name, $data);
         }
         return $valid;
+    }
+
+    /**
+     * O footer era o bloco 6 da home ("contact"): na primeira leitura, o conteúdo
+     * publicado lá vira o footer global (uma única vez). O resto da home não muda.
+     */
+    private function migrateFooter(): ?array
+    {
+        $home = $this->store->read('content/home');
+        if (!is_array($home['contact'] ?? null)) {
+            return null;
+        }
+        [$data] = $this->footer->normalize(['contact' => $home['contact']]);
+        $this->store->write('content/footer', $data);
+        return $data;
     }
 
     /**

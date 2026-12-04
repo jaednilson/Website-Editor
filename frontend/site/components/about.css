@@ -33,8 +33,7 @@
 .about-head--center { align-items: center; text-align: center; margin-inline: auto; }
 .about-head--right { align-items: flex-end; text-align: right; margin-left: auto; }
 .about-head__title,
-.about-story__title,
-.about-cta__title {
+.about-story__title {
   margin: 0;
   font-size: clamp(1.75rem, 1rem + 2.6vw, var(--block-title, 40px));
   font-weight: 800;
@@ -222,19 +221,6 @@
 }
 .about-team__role { margin: 0; color: var(--block-muted); font-size: var(--fs-sm); }
 
-/* Chamada final */
-.about-cta__inner {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-5);
-  padding-block: var(--space-8);
-  text-align: center;
-}
-.about-cta__title { max-width: 20ch; }
-.about-cta__text { margin: 0; max-width: 56ch; color: var(--block-muted); font-size: 1.1875rem; line-height: 1.55; }
 
 /* Celular: equipe em 2 colunas (fotos de 1 coluna ficariam enormes) */
 @media (max-width: 639.98px) {

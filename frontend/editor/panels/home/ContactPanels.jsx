@@ -1,4 +1,4 @@
-/** Painéis específicos do bloco 6 — Chamada final + contato. */
+/** Painéis do footer (global): chamada final + contatos, layout e modelos. */
 import { useState } from 'react';
 import { Button, Field, IconButton, Segmented, TextField } from '../../ui/index.js';
 
@@ -100,7 +100,7 @@ export function ContactInfoPanel({ draft, update, errors, limits }) {
   );
 }
 
-/* ---------- Modelos (mesmos valores de HomeSchema::CONTACT_MODELS no PHP) ---------- */
+/* ---------- Modelos (mesmos valores de FooterSchema::CONTACT_MODELS no PHP) ---------- */
 
 const ACCENT = '#c2410c';
 const isDarkHex = (hex) => {

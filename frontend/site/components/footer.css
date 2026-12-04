@@ -1,0 +1,159 @@
+/* Footer — global (todas as páginas): chamada final + contatos.
+   Mesmo tamanho dos blocos: ocupa a área visível abaixo do header (100vh).
+   Modelos (site-footer--m-*): classic (original), split, band, card, tiles, phone.
+   O modelo muda só o layout; título, texto, botão e contatos são os mesmos. */
+.site-footer {
+  min-height: calc(100vh - var(--site-header-h, 73px));
+  min-height: calc(100svh - var(--site-header-h, 73px));
+  --contact-text: var(--color-text);
+  --contact-muted: var(--color-muted);
+  --contact-line: color-mix(in srgb, currentColor 20%, transparent);
+  display: flex;
+  background: var(--contact-bg, var(--color-primary));
+  color: var(--contact-text);
+}
+.site-footer--dark { --contact-text: #ffffff; --contact-muted: rgba(255, 255, 255, 0.85); }
+
+.site-footer__inner { display: flex; flex: 1; flex-direction: column; justify-content: center; padding-block: var(--space-8); }
+.site-footer__box { display: flex; flex-direction: column; gap: var(--space-6); }
+.site-footer__main { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
+.site-footer__copy { display: flex; flex-direction: column; gap: var(--space-4); }
+.site-footer--center .site-footer__box { text-align: center; }
+.site-footer--center .site-footer__main { align-items: center; }
+.site-footer--center .site-footer__copy { align-items: center; }
+
+.site-footer__title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 1rem + 3vw, var(--contact-title, 44px));
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.site-footer__text { margin: 0; max-width: 56ch; color: var(--contact-muted); font-size: 1.1875rem; line-height: 1.55; text-wrap: pretty; }
+.site-footer__actions { margin-top: var(--space-1); }
+
+/* Lista de contatos (base = modelo clássico: faixa abaixo de uma linha) */
+.site-footer__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6); /* as linhas já têm 44px de área de toque */
+  margin: 0;
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid var(--contact-line);
+  list-style: none;
+}
+.site-footer--center .site-footer__info { justify-content: center; }
+.site-footer__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+}
+a.site-footer__item:hover .site-footer__label > span { text-decoration: underline; }
+.site-footer__icon { display: inline-flex; flex-shrink: 0; opacity: 0.9; }
+.site-footer__label { display: flex; flex-direction: column; }
+.site-footer__kind { display: none; color: var(--contact-muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Ícone em círculo (dividido, cartão, blocos, telefone) */
+.site-footer--m-split .site-footer__icon,
+.site-footer--m-card .site-footer__icon,
+.site-footer--m-tiles .site-footer__icon,
+.site-footer__call .site-footer__icon {
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+.site-footer--m-split .site-footer__kind,
+.site-footer--m-card .site-footer__kind,
+.site-footer--m-tiles .site-footer__kind { display: block; }
+
+/* 2 · Dividido: chamada à esquerda, contatos em lista à direita */
+.site-footer--m-split .site-footer__box { text-align: start; }
+.site-footer--m-split .site-footer__main,
+.site-footer--m-split .site-footer__copy { align-items: flex-start; }
+.site-footer--m-split .site-footer__info { flex-direction: column; gap: var(--space-3); }
+@media (min-width: 960px) {
+  .site-footer--m-split .site-footer__box { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: var(--space-8); }
+  .site-footer--m-split .site-footer__info { padding: 0 0 0 var(--space-8); border-top: 0; border-left: 1px solid var(--contact-line); }
+}
+
+/* 3 · Faixa: título e botão na mesma linha, contatos espalhados abaixo */
+.site-footer--m-band .site-footer__box { text-align: start; }
+.site-footer--m-band .site-footer__main,
+.site-footer--m-band .site-footer__copy { align-items: flex-start; }
+.site-footer--m-band .site-footer__title { max-width: 22ch; }
+@media (min-width: 960px) {
+  .site-footer--m-band .site-footer__main { flex-direction: row; justify-content: space-between; align-items: center; gap: var(--space-8); }
+  .site-footer--m-band .site-footer__actions { flex-shrink: 0; margin: 0; }
+  .site-footer--m-band .site-footer__info { justify-content: space-between; }
+}
+
+/* 4 · Cartão: conteúdo num cartão claro sobre a cor do bloco */
+.site-footer--m-card .site-footer__box {
+  --contact-text: var(--color-text);
+  --contact-muted: var(--color-muted);
+  --contact-line: var(--color-border);
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(var(--space-5), 5vw, var(--space-8));
+  border-radius: 16px;
+  background: var(--color-bg);
+  color: var(--contact-text);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.45);
+}
+.site-footer--m-card .site-footer__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3) var(--space-5); }
+.site-footer--m-card .site-footer__info > li { display: flex; }
+@media (min-width: 640px) { .site-footer--m-card .site-footer__info { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.site-footer--m-card .site-footer__icon { color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+
+/* 5 · Blocos: cada contato num quadro com ícone em destaque */
+.site-footer--m-tiles .site-footer__info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); padding: 0; border: 0; }
+.site-footer--m-tiles .site-footer__info > li { display: flex; }
+.site-footer--m-tiles .site-footer__item {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-5);
+  border: 1px solid var(--contact-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.site-footer--m-tiles.site-footer--center .site-footer__item { align-items: center; text-align: center; }
+.site-footer--m-tiles a.site-footer__item:hover { border-color: currentColor; }
+
+/* 6 · Destaque no telefone: o 1º telefone vira um número grande */
+.site-footer__call {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: inherit;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.site-footer__call:hover > span:last-child { text-decoration: underline; }
+.site-footer__call .site-footer__icon { width: 56px; height: 56px; background: var(--color-accent); color: var(--color-on-accent); }
+.site-footer--m-phone .site-footer__info { font-size: var(--fs-sm); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-footer__item, .site-footer__call { transition: border-color 0.15s var(--ease); }
+}
+
+/* Blocos no celular: linhas compactas com o ícone ao lado (evita 4 quadros altos) */
+@media (max-width: 639.98px) {
+  .site-footer--m-tiles .site-footer__info { gap: var(--space-3); }
+  .site-footer--m-tiles .site-footer__item,
+  .site-footer--m-tiles.site-footer--center .site-footer__item { flex-direction: row; align-items: center; padding: var(--space-3) var(--space-4); text-align: start; }
+}

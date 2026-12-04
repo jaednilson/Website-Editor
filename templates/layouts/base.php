@@ -5,6 +5,7 @@
  * @var array $meta  title, description
  * @var string $lang
  * @var string $header  HTML do componente header
+ * @var string $footer  HTML do componente footer (global, como o header)
  * @var string $content HTML da página
  * @var array|null $editor dados de boot do editor (somente usuário master)
  */
@@ -32,6 +33,7 @@ $assets = $app->assets();
 <main id="main" tabindex="-1">
 <?= $content ?>
 </main>
+<?= $footer ?>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".site-header__toggle");if(!b)return;var h=b.closest(".site-header"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",o);h.classList.toggle("is-open",o)})</script>
 <?php if ($editor): ?>
 <script id="ed-boot" type="application/json"><?= json_encode($editor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>

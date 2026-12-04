@@ -7,6 +7,7 @@ use App\Content\ContentService;
 use App\Content\HeaderSchema;
 use App\Content\HomeSchema;
 use App\Content\AboutPageSchema;
+use App\Content\FooterSchema;
 use App\Media\MediaLibrary;
 
 /** Container simples de serviços (instanciados sob demanda). */
@@ -73,6 +74,7 @@ final class App
             $this->headerSchema(),
             new HomeSchema($this->media()),
             new AboutPageSchema($this->media()),
+            new FooterSchema(),
             $this->media(),
             $this->path('public'),
         );

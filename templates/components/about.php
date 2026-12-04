@@ -172,22 +172,4 @@ $hb = $h['background'];
       </ul>
     </div>
   </section>
-
-  <?php $c = $data['cta']; // Chamada final ?>
-  <section class="about-block about-cta<?= $dark($c['background']) ?>"
-    style="<?= e("--block-bg:{$c['background']};--block-title:{$c['titleSize']}px") ?>"
-    aria-labelledby="cta-title"<?= $ed(['type' => 'cta', 'label' => 'Chamada final']) ?>>
-    <?= $style('cta', $c) ?>
-    <div class="container about-cta__inner">
-      <h2 class="about-cta__title" id="cta-title"<?= $ed(['type' => 'cta-title', 'label' => 'Título', 'text' => 'cta.title']) ?>><?= e($c['title']) ?></h2>
-      <?php if ($c['textVisible']): ?>
-        <p class="about-cta__text"<?= $ed(['type' => 'cta-text', 'label' => 'Texto', 'text' => 'cta.text']) ?>><?= e($c['text']) ?></p>
-      <?php endif; ?>
-      <?php if ($c['button']['visible']): ?>
-        <a class="btn btn--accent about-cta__btn" href="<?= e($c['button']['href']) ?>"<?= $ed(['type' => 'cta-button', 'label' => 'Botão']) ?>>
-          <span<?= $ed(['text' => 'cta.button.label']) ?>><?= e($c['button']['label']) ?></span>
-        </a>
-      <?php endif; ?>
-    </div>
-  </section>
 </div>

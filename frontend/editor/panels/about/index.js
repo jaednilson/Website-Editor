@@ -3,7 +3,7 @@ import TextPanel from '../home/TextPanel.jsx';
 import BannerBackgroundPanel from '../home/BannerBackgroundPanel.jsx';
 import { BlockColorPanel } from '../home/parts.jsx';
 import { ColumnsLayoutPanel } from '../home/LayoutPanels.jsx';
-import { I, blockCss, blockWindow, buttonWindow, textWindow } from '../home/index.js';
+import { I, blockCss, blockWindow, textWindow } from '../home/index.js';
 import {
   EyebrowPanel, HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, StoryImagePanel,
   StoryLayoutPanel, TeamMembersPanel, ValuesItemsPanel,
@@ -173,24 +173,6 @@ export const ABOUT_PANELS = {
     title: 'Pessoas', block: 'team', Component: TeamMembersPanel, errorPrefix: 'team.members', cssLabel: 'em cada pessoa',
     look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'team.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento das fotos' }, errorPrefixes: ['team.radius'] },
   }),
-
-  // ---------- Chamada final ----------
-  cta: blockWindow({
-    title: 'Chamada final',
-    block: 'cta',
-    elements: [
-      { id: 'cta-title', name: 'Título', desc: 'Convite final (h2).', fixed: true, icon: I.title },
-      { id: 'cta-text', name: 'Texto', desc: 'Frase curta abaixo do título.', path: 'cta.textVisible', icon: I.text },
-      { id: 'cta-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'cta.button.visible', icon: I.button },
-    ],
-    blockChildren: [colorChild('cta')],
-  }),
-  'cta-title': textWindow({
-    title: 'Título', path: 'cta.title', maxKey: 'titleMax', rows: 2, block: 'cta', cssScope: 'title',
-    hint: 'Convide o visitante a dar o próximo passo.', size: { path: 'cta.titleSize', minKey: 'titleSizeMin', maxKey: 'titleSizeMax' },
-  }),
-  'cta-text': textWindow({ title: 'Texto', path: 'cta.text', maxKey: 'subtitleMax', rows: 3, block: 'cta', cssScope: 'text', hint: 'Uma frase curta reforçando a vantagem.' }),
-  'cta-button': buttonWindow({ title: 'Botão (Chamada final)', block: 'cta', where: 'da chamada final' }),
 };
 
 /** Em qual elemento da página About um campo/erro pertence. */
@@ -199,14 +181,13 @@ export function aboutRegionOf(key) {
   if (block === 'seo') return 'hero';
   if (field === 'css') {
     if (sub === block) return block;
-    const map = { title: `${block}-title`, subtitle: `${block}-subtitle`, text: `${block}-text`, button: 'cta-button', stats: 'story-stats', image: 'story-image' };
+    const map = { title: `${block}-title`, subtitle: `${block}-subtitle`, text: `${block}-text`, stats: 'story-stats', image: 'story-image' };
     if (sub === 'item') return { values: 'values-items', process: 'process-steps', team: 'team-members' }[block];
     return map[sub] ?? block;
   }
   if (field === 'title' || field === 'titleSize' || (block === 'story' && field === 'eyebrow')) return `${block}-title`;
   if (field === 'subtitle') return `${block}-subtitle`;
   if (field === 'text') return `${block}-text`;
-  if (block === 'cta' && (field === 'button' || field === 'buttonStyle')) return 'cta-button';
   if (block === 'story' && field === 'stats') return 'story-stats';
   if (block === 'story' && ['image', 'imageAlt', 'imageRadius'].includes(field)) return 'story-image';
   if (block === 'values' && (field === 'items' || field === 'radius')) return 'values-items';

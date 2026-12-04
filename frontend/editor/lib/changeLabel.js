@@ -71,20 +71,6 @@ const HOME_LABELS = [
   ['testimonials.headAlign', 'Alinhamento do título (Depoimentos)'],
   ['testimonials.css', 'CSS personalizado (Depoimentos)'],
   ['testimonials', 'Depoimentos'],
-  ['contact.titleSize', 'Tamanho do título (Contato)'],
-  ['contact.title', 'Título (Contato)'],
-  ['contact.textVisible', 'Texto no bloco Contato'],
-  ['contact.text', 'Texto (Contato)'],
-  ['contact.buttonStyle', 'Estilo do botão (Contato)'],
-  ['contact.button.visible', 'Botão no bloco Contato'],
-  ['contact.button', 'Botão (Contato)'],
-  ['contact.infoVisible', 'Contatos no bloco Contato'],
-  ['contact.info', 'Lista de contatos'],
-  ['contact.background', 'Fundo (Contato)'],
-  ['contact.model', 'Modelo do bloco Contato'],
-  ['contact.align','Alinhamento (Contato)'],
-  ['contact.css', 'CSS personalizado (Contato)'],
-  ['contact', 'Contato'],
 ];
 
 const HEADER_LABELS = [
@@ -121,7 +107,7 @@ const HEADER_LABELS = [
 ];
 
 /** Página About: nome do bloco + campo. */
-const ABOUT_BLOCKS = { seo: 'SEO', hero: 'Topo', story: 'Nossa história', values: 'Valores', process: 'Como trabalhamos', team: 'Equipe', cta: 'Chamada final' };
+const ABOUT_BLOCKS = { seo: 'SEO', hero: 'Topo', story: 'Nossa história', values: 'Valores', process: 'Como trabalhamos', team: 'Equipe' };
 const ABOUT_FIELDS = [
   ['background.image', 'Imagem de fundo'], ['background.overlay', 'Película'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
@@ -136,7 +122,25 @@ const ABOUT_LABELS = Object.entries(ABOUT_BLOCKS).flatMap(([b, name]) => [
   [b, name],
 ]);
 
-const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS };
+/** Footer (global): chamada final + contatos. */
+const FOOTER_LABELS = [
+  ['contact.titleSize', 'Tamanho do título (Footer)'],
+  ['contact.title', 'Título (Footer)'],
+  ['contact.textVisible', 'Texto no footer'],
+  ['contact.text', 'Texto (Footer)'],
+  ['contact.buttonStyle', 'Estilo do botão (Footer)'],
+  ['contact.button.visible', 'Botão no footer'],
+  ['contact.button', 'Botão (Footer)'],
+  ['contact.infoVisible', 'Contatos no footer'],
+  ['contact.info', 'Lista de contatos'],
+  ['contact.background', 'Fundo (Footer)'],
+  ['contact.model', 'Modelo do footer'],
+  ['contact.align','Alinhamento (Footer)'],
+  ['contact.css', 'CSS personalizado (Footer)'],
+  ['contact', 'Contato'],
+];
+
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, footer: FOOTER_LABELS };
 
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];

@@ -40,7 +40,7 @@ final class PageController
     }
 
     /**
-     * @param string[] $components componentes da página, além do header (global)
+     * @param string[] $components componentes da página, além do header e do footer (globais)
      * @param array|callable(array): array $meta título e descrição (ou função dos dados da página)
      */
     private function page(string $path, string $template, array $components, array|callable $meta, int $status = 200): void
@@ -50,7 +50,7 @@ final class PageController
         $canEdit = $auth->canEdit();
         $content = $this->app->content();
 
-        $names = ['header', ...$components];
+        $names = ['header', ...$components, 'footer'];
         $data = [];
         $html = [];
         foreach ($names as $name) {
@@ -86,6 +86,7 @@ final class PageController
             'lang'    => $this->app->config['lang'],
             'preload' => $this->lcpPreload($data),
             'header'  => $html['header'],
+            'footer'  => $html['footer'],
             'content' => $this->app->view()->render($template, ['blocks' => $html]),
             'editor'  => $editor,
         ]);

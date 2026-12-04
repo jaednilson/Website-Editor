@@ -12,7 +12,7 @@ use App\Media\MediaLibrary;
  *  values   missão, visão e valores (cards com ícone)
  *  process  como trabalhamos (etapas numeradas)
  *  team     equipe (foto, nome, cargo)
- *  cta      chamada final (título, texto, botão)
+ * A chamada final + contatos é o footer global (FooterSchema), igual em todas as páginas.
  *  seo      título e descrição da página para o Google
  * Erros com chaves "<bloco>.<campo>".
  */
@@ -59,7 +59,6 @@ final class AboutPageSchema
         'values'  => ['values' => '.about-values', 'title' => '.about-values .about-head__title', 'subtitle' => '.about-values .about-head__subtitle', 'item' => '.about-values .about-values__card'],
         'process' => ['process' => '.about-process', 'title' => '.about-process .about-head__title', 'subtitle' => '.about-process .about-head__subtitle', 'item' => '.about-process .about-process__step'],
         'team'    => ['team' => '.about-team', 'title' => '.about-team .about-head__title', 'subtitle' => '.about-team .about-head__subtitle', 'item' => '.about-team .about-team__member'],
-        'cta'     => ['cta' => '.about-cta', 'title' => '.about-cta .about-cta__title', 'text' => '.about-cta .about-cta__text', 'button' => '.about-cta .about-cta__btn'],
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -146,16 +145,6 @@ final class AboutPageSchema
                 'radius'          => 12,
                 'members'         => [$member, $member, $member, $member],
                 'css'             => $css('team'),
-            ],
-            'cta' => [
-                'background'  => '#0f2a44',
-                'title'       => 'Let’s build something great together',
-                'text'        => 'Tell us about your project and get a free, no-obligation estimate.',
-                'textVisible' => true,
-                'titleSize'   => 44,
-                'button'      => ['visible' => true, 'label' => 'Get a Free Estimate', 'href' => '/contact'],
-                'buttonStyle' => ButtonStyle::defaults(8),
-                'css'         => $css('cta'),
             ],
         ];
     }
@@ -289,31 +278,13 @@ final class AboutPageSchema
         }
         $out['team']['css'] = $this->css($t, 'team', $errors);
 
-        // Chamada final
-        $c = $blk('cta');
-        $d = $D['cta'];
-        $out['cta'] = [
-            'background'  => $this->color($c['background'] ?? '', 'cta.background', $d['background'], $errors),
-            'title'       => $this->required($c, 'title', $L['titleMax'], 'cta.title', 'O título é obrigatório.', $errors),
-            'text'        => clean_text($c['text'] ?? '', $L['subtitleMax']),
-            'textVisible' => (bool) ($c['textVisible'] ?? $d['textVisible']),
-            'titleSize'   => $this->clamp($c['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']),
-            'button'      => $this->button($c['button'] ?? null, $d['button'], 'cta.button', $errors),
-            'buttonStyle' => ButtonStyle::normalize($c['buttonStyle'] ?? null, 'cta.buttonStyle', 8, $errors),
-        ];
-        $this->visibleText($out['cta'], 'text', 'textVisible', 'cta.text', $errors);
-        $out['cta']['css'] = $this->css($c, 'cta', $errors);
-
         return [$out, $errors];
     }
 
-    /** CSS de um bloco (estilo do botão + CSS personalizado), inline junto do bloco. */
+    /** CSS personalizado de um bloco, inline junto do bloco. */
     public static function blockCss(string $block, array $b): string
     {
         $out = '';
-        if ($block === 'cta') {
-            $out .= ButtonStyle::css('.about-cta .about-cta__btn', $b['buttonStyle'], 'cta-button', 'btn-cmp');
-        }
         foreach (self::SCOPES[$block] as $key => $selector) {
             if (($b['css'][$key] ?? '') !== '') {
                 $out .= $selector . '{' . $b['css'][$key] . '}';
