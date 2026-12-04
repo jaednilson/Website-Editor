@@ -1,0 +1,7 @@
+node_modules/
+public/build/
+public/uploads/*.tmp
+storage/users.json
+storage/ratelimit/
+storage/revisions/
+storage/sessions/

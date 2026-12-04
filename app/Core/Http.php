@@ -1,0 +1,86 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+/** Utilidades de requisição e resposta HTTP. */
+final class Http
+{
+    public static function method(): string
+    {
+        return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    }
+
+    public static function path(): string
+    {
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        return rtrim($path, '/') ?: '/';
+    }
+
+    public static function isHttps(): bool
+    {
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    }
+
+    public static function ip(): string
+    {
+        return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    }
+
+    public static function header(string $name): ?string
+    {
+        $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
+        return $_SERVER[$key] ?? null;
+    }
+
+    /** Corpo JSON da requisição (limitado a 256 KB). Null se ausente ou inválido. */
+    public static function json(): ?array
+    {
+        $raw = file_get_contents('php://input', false, null, 0, 256 * 1024) ?: '';
+        try {
+            $data = json_decode($raw, true, 32, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (\JsonException) {
+            return null;
+        }
+        return is_array($data) ? $data : null;
+    }
+
+    public static function sendJson(mixed $data, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * HTML com ETag: visitantes revalidam e recebem 304 quando nada mudou.
+     * Páginas de quem está logado nunca são cacheadas.
+     */
+    public static function sendHtml(string $html, bool $public, int $status = 200): void
+    {
+        header('Content-Type: text/html; charset=utf-8');
+        if (!$public) {
+            header('Cache-Control: private, no-store');
+            http_response_code($status);
+            echo $html;
+            return;
+        }
+        $etag = '"' . hash('xxh128', $html) . '"';
+        header('Cache-Control: public, max-age=0, must-revalidate');
+        header('ETag: ' . $etag);
+        if (trim($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+            http_response_code(304);
+            return;
+        }
+        http_response_code($status);
+        echo $html;
+    }
+
+    public static function redirect(string $to, int $status = 303): void
+    {
+        header('Location: ' . $to, true, $status);
+        header('Cache-Control: no-store');
+    }
+}

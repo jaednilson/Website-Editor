@@ -1,0 +1,24 @@
+{
+    "id": "logo-25a3640a1c5919da",
+    "preset": "logo",
+    "width": 339,
+    "height": 88,
+    "variants": [
+        {
+            "w": 185,
+            "h": 48,
+            "src": "/uploads/logo-25a3640a1c5919da-185.webp",
+            "bytes": 3948
+        },
+        {
+            "w": 339,
+            "h": 88,
+            "src": "/uploads/logo-25a3640a1c5919da-339.webp",
+            "bytes": 8530
+        }
+    ],
+    "palette": [
+        "#b6021e",
+        "#fefdfd"
+    ]
+}

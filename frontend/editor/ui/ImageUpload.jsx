@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { Button } from './Button.jsx';
+import { Icon } from './Icon.jsx';
+
+const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
+
+/**
+ * Upload padrão de imagem para qualquer área do site.
+ * O servidor aplica a política do preset (WebP, tamanhos, teto de KB) e recusa o que
+ * prejudicaria o PageSpeed; aqui mostramos a recomendação e o resultado final.
+ */
+export function ImageUpload({
+  api, preset, policy, value, onChange, extra, error,
+  previewClass = '', emptyPreview = null, removeLabel = 'Remover imagem',
+}) {
+  const [busy, setBusy] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+
+  async function onFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (policy?.maxBytes && file.size > policy.maxBytes) {
+      setUploadError(`Arquivo muito grande (máx. ${Math.round(policy.maxBytes / 1048576)} MB).`);
+      return;
+    }
+    setUploadError('');
+    setBusy(true);
+    try {
+      onChange(await api.upload(file, preset, extra));
+    } catch (err) {
+      setUploadError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const largest = value?.variants?.[value.variants.length - 1];
+  const smallest = value?.variants?.[0];
+  const shownError = uploadError || error;
+
+  return (
+    <div className="ed-upload">
+      <div className={`ed-logo-preview ${previewClass}`}>
+        {largest ? <img src={largest.src} alt="" /> : emptyPreview}
+      </div>
+
+      {largest && (
+        <p className="ed-meta">
+          Publicada em {value.variants.length} tamanhos (WebP): de {kb(smallest.bytes)} no celular a {kb(largest.bytes)} na tela grande.
+        </p>
+      )}
+
+      <div className="ed-row">
+        <label className={`ed-btn ed-btn--secondary ed-file${busy ? ' is-busy' : ''}`}>
+          <Icon name="upload" />
+          {busy ? 'Otimizando…' : value ? 'Trocar imagem' : 'Enviar imagem'}
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} disabled={busy} />
+        </label>
+        {value && <Button variant="ghost" onClick={() => onChange(null)}>{removeLabel}</Button>}
+      </div>
+
+      {shownError && <p className="ed-field__error" role="alert">{shownError}</p>}
+
+      {policy?.recommend && (
+        <p className="ed-recommend"><strong>Resolução ideal</strong>{policy.recommend}</p>
+      )}
+    </div>
+  );
+}

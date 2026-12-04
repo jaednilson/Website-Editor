@@ -1,0 +1,163 @@
+/* Componente Header — fixo no topo da tela. */
+.site-header {
+  --header-h: max(72px, calc(var(--logo-h, 44px) + 24px));
+  /* Tema claro (padrão). O PHP adiciona .site-header--dark quando o fundo é escuro. */
+  --hdr-text: var(--color-text);
+  --hdr-brand: var(--color-primary);
+  --hdr-hover-bg: var(--color-surface);
+  --hdr-border: var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--header-bg, var(--color-bg));
+  border-bottom: 1px solid var(--hdr-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.site-header--dark {
+  --hdr-text: #ffffff;
+  --hdr-brand: #ffffff;
+  --hdr-hover-bg: rgba(255, 255, 255, 0.14);
+  --hdr-border: rgba(255, 255, 255, 0.16);
+}
+
+/* Imagem de fundo: recortada pelo container, com película da cor escolhida por cima */
+.site-header__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.site-header__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.site-header__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--header-bg);
+  opacity: var(--header-overlay, 0.7);
+}
+
+.site-header__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--header-h);
+}
+
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--hdr-brand);
+  text-decoration: none;
+}
+
+.site-header__logo { height: var(--logo-h); width: auto; }
+
+.site-header__wordmark {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* Navegação */
+.site-nav {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: var(--space-5);
+}
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__link {
+  /* --nav-cmp-*: compensação gerada pelo servidor quando normal e hover têm bordas
+     diferentes; mantém o tamanho do botão constante. */
+  --nav-py: var(--space-3);
+  --nav-px: var(--space-3);
+  display: block;
+  padding:
+    calc(var(--nav-py) + var(--nav-cmp-top, 0px))
+    calc(var(--nav-px) + var(--nav-cmp-right, 0px))
+    calc(var(--nav-py) + var(--nav-cmp-bottom, 0px))
+    calc(var(--nav-px) + var(--nav-cmp-left, 0px));
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--hdr-text);
+  transition: color 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.site-nav__link:hover { color: var(--hdr-brand); background: var(--hdr-hover-bg); }
+.site-nav__link[aria-current="page"] { color: var(--hdr-brand); box-shadow: inset 0 -2px 0 var(--color-accent); }
+
+/* Ações (telefone + botão) */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.site-header__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--hdr-brand);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header__phone:hover { text-decoration: underline; }
+
+/* Botão do menu mobile */
+.site-header__toggle {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--hdr-brand);
+  cursor: pointer;
+}
+.site-header__toggle-bar,
+.site-header__toggle-bar::before,
+.site-header__toggle-bar::after {
+  position: absolute;
+  left: 11px;
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+.site-header__toggle-bar { top: 21px; }
+.site-header__toggle-bar::before, .site-header__toggle-bar::after { content: ""; left: 0; }
+.site-header__toggle-bar::before { top: -7px; }
+.site-header__toggle-bar::after { top: 7px; }
+.is-open .site-header__toggle-bar { background: transparent; }
+.is-open .site-header__toggle-bar::before { transform: translateY(7px) rotate(45deg); background: currentColor; }
+.is-open .site-header__toggle-bar::after { transform: translateY(-7px) rotate(-45deg); background: currentColor; }
+
+/* Espaçadores de posição livre: só existem no desktop. */
+.site-header__space { display: none; }
+
+/* Desktop (posição livre) e menu ☰: as regras que dependem do ponto de quebra são geradas
+   pelo servidor junto do header, porque o ponto de quebra depende do conteúdo.
+   Ver templates/components/header-responsive.css.php e app/Content/HeaderLayout.php. */

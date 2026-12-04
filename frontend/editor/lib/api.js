@@ -1,0 +1,42 @@
+/** Cliente da API PHP do editor. Todas as chamadas levam o token CSRF. */
+export function createApi({ csrf, endpoints }) {
+  async function post(url, { json, form, signal } = {}) {
+    const headers = { 'X-CSRF-Token': csrf, Accept: 'application/json' };
+    if (json) headers['Content-Type'] = 'application/json';
+
+    const res = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+      body: json ? JSON.stringify(json) : form,
+      signal,
+    });
+
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      /* resposta sem JSON */
+    }
+    if (!res.ok) {
+      const err = new Error(data?.message || `Erro ${res.status}`);
+      err.status = res.status;
+      err.errors = data?.errors || {};
+      throw err;
+    }
+    return data;
+  }
+
+  return {
+    previewHeader: (header, path, signal) => post(endpoints.preview, { json: { header, path }, signal }),
+    saveHeader: (header, path) => post(endpoints.save, { json: { header, path } }),
+    /** preset: política de imagem do servidor (logo, header-bg...). */
+    upload: (file, preset, extra = {}) => {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('preset', preset);
+      Object.entries(extra).forEach(([k, v]) => form.append(k, v));
+      return post(endpoints.upload, { form });
+    },
+  };
+}

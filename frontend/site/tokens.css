@@ -1,0 +1,34 @@
+/* Design tokens — toda cor, espaço e medida do site sai daqui. */
+:root {
+  --color-primary: #0f2a44;
+  --color-primary-hover: #163a5e;
+  --color-accent: #c2410c;        /* contraste AA com branco */
+  --color-accent-hover: #9a3412;
+  --color-text: #1b1f24;
+  --color-muted: #5b6672;
+  --color-bg: #ffffff;
+  --color-surface: #f3f5f8;
+  --color-border: #e3e7ec;
+  --color-focus: #2563eb;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.25rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --container: 1200px;
+  --gutter: var(--space-5);
+  --shadow-sm: 0 1px 2px rgba(15, 42, 68, 0.06);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --z-header: 50;
+}

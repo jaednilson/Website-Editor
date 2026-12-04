@@ -1,0 +1,5 @@
+/* Entrada do CSS público. Compilado e injetado inline pelo PHP. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./components/button.css";
+@import "./components/header.css";

@@ -1,0 +1,4 @@
+# Nada aqui pode ser executado como script.
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>

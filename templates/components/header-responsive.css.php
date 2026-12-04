@@ -1,0 +1,41 @@
+<?php
+/**
+ * Regras do header que dependem do ponto de quebra (desktop × menu ☰).
+ * Geradas pelo servidor porque o ponto de quebra depende do conteúdo (HeaderLayout).
+ * Ficam inline junto do header: chegam com o HTML, atualizam na prévia do editor
+ * e não custam nenhuma requisição extra.
+ * @var int $bp largura mínima (px) em que o header cabe em uma linha
+ */
+$mobile = $bp - 0.02;
+ob_start();
+?>
+@media (min-width: <?= $bp ?>px) {
+  .site-header__inner { gap: 0; }
+  .site-nav, .site-header__actions { display: contents; }
+  .site-header__item { order: var(--o, 0); }
+  .site-nav__list { margin: 0; }
+  .site-header__phone, .site-header__cta { flex-shrink: 0; }
+  .site-header__space { display: block; order: var(--o, 0); flex: var(--g, 0) 0 var(--space-5); }
+  .site-header__space--edge { flex-basis: 0; }
+}
+@media (max-width: <?= $mobile ?>px) {
+  .site-header { --header-h: 64px; }
+  .site-header__inner { gap: var(--space-4); justify-content: space-between; }
+  .site-header__logo { height: min(var(--logo-h), 40px); }
+  .site-header__toggle { display: inline-block; }
+  .site-nav {
+    position: fixed; inset: var(--header-h) 0 0; flex-direction: column; align-items: stretch;
+    gap: var(--space-5); padding: var(--space-5) var(--gutter); overflow-y: auto;
+    background: var(--header-bg, var(--color-bg)); border-top: 1px solid var(--hdr-border);
+    visibility: hidden; opacity: 0; transform: translateY(-8px);
+    transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s;
+  }
+  .site-header.is-open .site-nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .site-nav__list { flex-direction: column; align-items: stretch; margin: 0; }
+  .site-nav__link { --nav-py: var(--space-4); font-size: 1.0625rem; }
+  .site-header__actions { flex-direction: column; align-items: stretch; }
+  .site-header__phone { justify-content: center; }
+}
+<?php
+// Minificação simples: o bloco é pequeno e vai inline em toda página.
+echo trim(preg_replace(['/\s+/', '/\s*([{};:,>])\s*/', '/;}/'], [' ', '$1', '}'], (string) ob_get_clean()));

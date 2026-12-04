@@ -1,0 +1,62 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Media;
+
+/**
+ * Política de imagens do site inteiro. Toda área que aceita imagem usa um preset daqui.
+ * Nada é publicado fora destas regras, o que mantém o PageSpeed alto:
+ *  - sempre WebP re-codificado (formato moderno, sem metadados)
+ *  - várias larguras (srcset) para cada tela baixar só o necessário
+ *  - teto de bytes por imagem (payload pequeno)
+ *  - dimensões conhecidas (width/height no HTML => zero CLS)
+ *
+ * mode:
+ *  - height: redimensiona pela altura (logos)
+ *  - band:   recorta uma faixa com proporção fixa (fundos largos)
+ */
+final class ImagePresets
+{
+    public const MAX_INPUT_BYTES = 10 * 1024 * 1024;
+    public const MAX_INPUT_PIXELS = 40_000_000;
+    public const MIN_QUALITY = 50;
+
+    public const PRESETS = [
+        'logo' => [
+            'mode'      => 'height',
+            'heights'   => [48, 88, 144, 192],
+            'minHeight' => 88, // 2x a altura padrão de exibição (44 px)
+            'maxWidth'  => 1200,
+            'quality'   => 88,
+            'budget'    => 40_000,
+            'recommend' => 'PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px).',
+        ],
+        'header-bg' => [
+            'mode'      => 'band',
+            'aspect'    => 8,
+            'widths'    => [640, 1024, 1600, 1920, 2560],
+            'minWidth'  => 1280,
+            'quality'   => 78,
+            'budget'    => 180_000,
+            'recommend' => '2560 × 320 px (proporção 8:1), JPG ou PNG. Mínimo 1280 px de largura. Imagens maiores são recortadas na faixa escolhida.',
+        ],
+    ];
+
+    public static function get(string $name): array
+    {
+        if (!isset(self::PRESETS[$name])) {
+            throw new UploadException('Tipo de imagem inválido.');
+        }
+        return self::PRESETS[$name];
+    }
+
+    /** Dados que o editor precisa para orientar o usuário. */
+    public static function forEditor(): array
+    {
+        $out = [];
+        foreach (self::PRESETS as $name => $p) {
+            $out[$name] = ['recommend' => $p['recommend'], 'maxBytes' => self::MAX_INPUT_BYTES];
+        }
+        return $out;
+    }
+}

@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+/** Escapa texto para HTML (conteúdo e atributos). */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Atributos data-ed-* usados pelo editor para reconhecer áreas editáveis. */
+function ed_attrs(array $attrs): string
+{
+    $out = '';
+    foreach ($attrs as $name => $value) {
+        $out .= ' data-ed-' . $name . '="' . e($value) . '"';
+    }
+    return $out;
+}
+
+/** Texto puro de uma linha: remove controles/tags, colapsa espaços, limita tamanho. */
+function clean_text(mixed $value, int $max): string
+{
+    $s = is_scalar($value) ? (string) $value : '';
+    $s = strip_tags($s);
+    $s = preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', ' ', $s) ?? '';
+    $s = trim(preg_replace('/\s+/u', ' ', $s) ?? '');
+    return mb_substr($s, 0, $max);
+}
+
+/** Cor hexadecimal #rrggbb normalizada, ou null. */
+function hex_color(mixed $value): ?string
+{
+    $v = is_string($value) ? strtolower(trim($value)) : '';
+    if (preg_match('/^#([0-9a-f]{3})$/', $v, $m)) {
+        $v = '#' . $m[1][0] . $m[1][0] . $m[1][1] . $m[1][1] . $m[1][2] . $m[1][2];
+    }
+    return preg_match('/^#[0-9a-f]{6}$/', $v) ? $v : null;
+}
+
+/**
+ * true se texto branco tem mais contraste que texto escuro sobre a cor (WCAG).
+ * Usado para escolher automaticamente a cor do texto do header.
+ */
+function color_is_dark(string $hex): bool
+{
+    $lum = static function (string $hex): float {
+        $c = array_map(static fn ($h) => hexdec($h) / 255, str_split(ltrim($hex, '#'), 2));
+        $c = array_map(static fn ($x) => $x <= 0.04045 ? $x / 12.92 : (($x + 0.055) / 1.055) ** 2.4, $c);
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    $bg = $lum($hex);
+    $vsWhite = 1.05 / ($bg + 0.05);
+    $vsDark = ($bg + 0.05) / ($lum('#1b1f24') + 0.05);
+    return $vsWhite > $vsDark;
+}
+
+/**
+ * Aceita apenas links seguros: /caminho, #ancora, http(s)://, mailto:, tel:.
+ * Retorna null se o link for inválido (ex.: javascript:, //host).
+ */
+function safe_href(mixed $value): ?string
+{
+    $h = is_string($value) ? trim($value) : '';
+    if ($h === '' || strlen($h) > 300 || preg_match('/[\s\x00-\x1F\x7F<>"]/', $h)) {
+        return null;
+    }
+    if (preg_match('#^(/(?!/)|\#|/$)#', $h)) {
+        return $h;
+    }
+    if (preg_match('#^https?://#i', $h)) {
+        return filter_var($h, FILTER_VALIDATE_URL) ? $h : null;
+    }
+    if (preg_match('#^mailto:[^@\s]+@[^@\s]+$#i', $h) || preg_match('#^tel:\+?[0-9\-().]{5,25}$#i', $h)) {
+        return $h;
+    }
+    return null;
+}

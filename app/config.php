@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'env'       => getenv('APP_ENV') ?: 'development',
+    'site_name' => 'Advantage Construction Group',
+    'lang'      => 'en',
+
+    'paths' => [
+        'storage'   => BASE_PATH . '/storage',
+        'public'    => BASE_PATH . '/public',
+        'templates' => BASE_PATH . '/templates',
+        'uploads'   => BASE_PATH . '/public/uploads',
+    ],
+
+    'session' => [
+        'name'         => 'acg_sid',
+        'idle_timeout' => 8 * 3600,
+    ],
+
+    // Papel que libera o modo edição. O usuário master.caseart recebe este papel.
+    'editor_role' => 'master',
+
+    'login_rate_limit' => ['max' => 5, 'window' => 15 * 60],
+
+    // Regras de imagem: app/Media/ImagePresets.php
+];

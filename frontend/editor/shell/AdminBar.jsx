@@ -1,0 +1,16 @@
+import { Button } from '../ui/index.js';
+
+/** Barra flutuante do modo visualização (usuário logado, site pronto para uso). */
+export default function AdminBar({ user, csrf, logoutUrl, notice, onEdit }) {
+  return (
+    <div className="ed-bar ed-adminbar" role="region" aria-label="Editor do site">
+      {notice && <span className={`ed-notice ed-notice--${notice.type}`} role="status">{notice.text}</span>}
+      <span className="ed-adminbar__user"><span className="ed-dot" aria-hidden="true" />{user}</span>
+      <Button variant="primary" icon="edit" onClick={onEdit}>Editar site</Button>
+      <form method="post" action={logoutUrl}>
+        <input type="hidden" name="_csrf" value={csrf} />
+        <Button variant="ghost" icon="logout" type="submit">Sair</Button>
+      </form>
+    </div>
+  );
+}
