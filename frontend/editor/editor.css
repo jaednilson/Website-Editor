@@ -565,3 +565,25 @@
 .ed-phone-demo__text { display: grid; line-height: 1.15; }
 .ed-phone-demo__text small { font-size: 11px; font-weight: 500; color: #1b1f24; }
 .ed-phone-demo__text strong { font-size: 15px; font-weight: 800; }
+
+/* Banner › Fundo: grade de foco da imagem (3 × 3) */
+.ed-focus-grid { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; }
+.ed-focus-grid__cell {
+  width: 40px;
+  height: 32px;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ed-muted);
+  font: 700 14px/1 var(--ed-font);
+  cursor: pointer;
+}
+.ed-focus-grid__cell:hover { border-color: #cfcfcf; color: var(--ed-ink); }
+.ed-focus-grid__cell.is-active { border-color: var(--ed-blue); background: var(--ed-blue-soft); color: var(--ed-blue); }
+
+/* Elemento obrigatório na lista de Elementos (ex.: título h1) */
+.ed-elements__fixed { padding: 4px 8px; border-radius: 999px; background: #eeeeee; color: var(--ed-muted); font-size: 11px; font-weight: 700; }
+
+/* Miniatura da imagem do banner */
+.ed-banner-preview { min-height: 96px; padding: 0; overflow: hidden; }
+.ed-banner-preview img { width: 100%; height: 96px; max-height: none; object-fit: cover; }

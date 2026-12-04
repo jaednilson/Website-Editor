@@ -5,6 +5,7 @@ namespace App\Core;
 
 use App\Content\ContentService;
 use App\Content\HeaderSchema;
+use App\Content\HomeSchema;
 use App\Media\MediaLibrary;
 
 /** Container simples de serviços (instanciados sob demanda). */
@@ -66,7 +67,27 @@ final class App
 
     public function content(): ContentService
     {
-        return $this->services[__FUNCTION__] ??= new ContentService($this->store(), $this->headerSchema(), $this->media(), $this->path('public'));
+        return $this->services[__FUNCTION__] ??= new ContentService(
+            $this->store(),
+            $this->headerSchema(),
+            new HomeSchema($this->media()),
+            $this->media(),
+            $this->path('public'),
+        );
+    }
+
+    /**
+     * Renderiza um componente editável pelo seu template (templates/components/<nome>.php).
+     * Fonte única do markup: usado pelas páginas e pela prévia/salvamento do editor.
+     */
+    public function renderComponent(string $name, array $data, bool $editable, string $currentPath): string
+    {
+        return $this->view()->render('components/' . $name, [
+            'h'           => $data, // o template do header usa $h
+            'data'        => $data,
+            'editable'    => $editable,
+            'currentPath' => $currentPath,
+        ]);
     }
 
     public function media(): MediaLibrary

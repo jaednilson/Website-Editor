@@ -40,6 +40,17 @@ final class ImagePresets
             'budget'    => 180_000,
             'recommend' => '2560 × 320 px (proporção 8:1), JPG ou PNG. Mínimo 1280 px de largura. Imagens maiores são recortadas na faixa escolhida.',
         ],
+        // Fundo do banner da home: maior imagem da página (LCP).
+        'banner-bg' => [
+            'mode'      => 'cover',
+            'minAspect' => 4 / 3,
+            'maxAspect' => 2.4,
+            'widths'    => [640, 960, 1280, 1600, 1920, 2560],
+            'minWidth'  => 1600,
+            'quality'   => 72,
+            'budget'    => 280_000,
+            'recommend' => '2560 × 1440 px (16:9), JPG. Mínimo 1600 px de largura. Fotos com um ponto de interesse claro funcionam melhor; ajuste o foco depois de enviar.',
+        ],
     ];
 
     public static function get(string $name): array

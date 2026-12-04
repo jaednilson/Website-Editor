@@ -8,6 +8,11 @@ export function setIn(obj, path, value) {
   return copy;
 }
 
+/** Leitura por caminho: getIn(obj, 'banner.buttonStyle'). */
+export function getIn(obj, path) {
+  return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
 /** Remove erros do caminho alterado e de seus filhos. */
 export function dropErrors(errors, path) {
   const next = {};

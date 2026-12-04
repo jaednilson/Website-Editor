@@ -143,6 +143,36 @@ final class MediaLibrary
             return [[$x, $y, $cw, $ch], $targets];
         }
 
+        if ($p['mode'] === 'cover') {
+            // Mantém a proporção dentro de [minAspect, maxAspect], recortando só os extremos
+            // (foto muito alta ou muito panorâmica), para não gastar bytes com o que seria cortado.
+            [$x, $y, $cw, $ch] = [0, 0, $w, $h];
+            if ($w / $h < $p['minAspect']) {
+                $ch = (int) round($w / $p['minAspect']);
+                $y = match ($options['focus'] ?? 'center') {
+                    'top'    => 0,
+                    'bottom' => $h - $ch,
+                    default  => intdiv($h - $ch, 2),
+                };
+            } elseif ($w / $h > $p['maxAspect']) {
+                $cw = (int) round($h * $p['maxAspect']);
+                $x = intdiv($w - $cw, 2);
+            }
+            if ($cw < $p['minWidth']) {
+                throw new UploadException("Imagem pequena demais: {$cw} px de largura (mínimo {$p['minWidth']} px). Veja a resolução ideal abaixo.");
+            }
+            $targets = [];
+            foreach ($p['widths'] as $tw) {
+                if ($tw <= $cw) {
+                    $targets[] = [$tw, (int) round($tw * $ch / $cw)];
+                }
+            }
+            if (end($targets)[0] < $cw && $cw < end($p['widths'])) {
+                $targets[] = [$cw, $ch]; // inclui a largura original quando fica entre dois degraus
+            }
+            return [[$x, $y, $cw, $ch], $targets];
+        }
+
         // mode=height
         if ($h < $p['minHeight']) {
             throw new UploadException("Imagem pequena demais: {$h} px de altura. Mínimo {$p['minHeight']} px para ficar nítida em telas retina.");

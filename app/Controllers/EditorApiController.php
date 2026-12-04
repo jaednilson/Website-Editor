@@ -15,42 +15,50 @@ final class EditorApiController
     {
     }
 
-    /** Renderiza o header a partir do rascunho (prévia ao vivo, nada é salvo). */
-    public function previewHeader(): void
+    /** Renderiza um componente a partir do rascunho (prévia ao vivo, nada é salvo). */
+    public function preview(): void
     {
         if (!$this->guard()) {
             return;
         }
-        $body = $this->headerBody();
-        if ($body === null) {
+        $body = Http::json();
+        $name = (string) ($body['component'] ?? '');
+        // Corpo inválido nunca vira "conteúdo vazio": é rejeitado antes de tocar nos dados.
+        if (!$this->app->content()->has($name) || !is_array($body['data'] ?? null) || $body['data'] === []) {
+            Http::sendJson(['message' => 'Requisição inválida.'], 400);
             return;
         }
-        $result = $this->app->content()->previewHeader($body['header']);
+        $result = $this->app->content()->preview($name, $body['data']);
         Http::sendJson([
-            'html'   => $this->renderHeader($result['data'], (string) ($body['path'] ?? '/')),
+            'html'   => $this->render($name, $result['data'], (string) ($body['path'] ?? '/')),
             'errors' => $result['errors'],
         ]);
     }
 
-    public function saveHeader(): void
+    /** Publica os componentes alterados (tudo ou nada). */
+    public function save(): void
     {
         if (!$this->guard()) {
             return;
         }
-        $body = $this->headerBody();
-        if ($body === null) {
+        $body = Http::json();
+        $components = $body['components'] ?? null;
+        if (!is_array($components) || $components === []) {
+            Http::sendJson(['message' => 'Requisição inválida.'], 400);
             return;
         }
         try {
-            $data = $this->app->content()->saveHeader($body['header'], $this->app->auth()->user()['username']);
+            $saved = $this->app->content()->saveMany($components, $this->app->auth()->user()['username']);
         } catch (ValidationException $e) {
             Http::sendJson(['message' => $e->getMessage(), 'errors' => $e->errors], 422);
             return;
         }
-        Http::sendJson([
-            'header' => $data,
-            'html'   => $this->renderHeader($data, (string) ($body['path'] ?? '/')),
-        ]);
+        $path = (string) ($body['path'] ?? '/');
+        $out = [];
+        foreach ($saved as $name => $data) {
+            $out[$name] = ['data' => $data, 'html' => $this->render($name, $data, $path)];
+        }
+        Http::sendJson(['components' => $out]);
     }
 
     public function uploadMedia(): void
@@ -71,24 +79,9 @@ final class EditorApiController
         Http::sendJson($image, 201);
     }
 
-    private function renderHeader(array $data, string $path): string
+    private function render(string $name, array $data, string $path): string
     {
-        return $this->app->view()->render('components/header', [
-            'h'           => $data,
-            'editable'    => true,
-            'currentPath' => '/' . ltrim(parse_url($path, PHP_URL_PATH) ?: '/', '/'),
-        ]);
-    }
-
-    /** Corpo inválido nunca vira "conteúdo vazio": é rejeitado antes de tocar nos dados. */
-    private function headerBody(): ?array
-    {
-        $body = Http::json();
-        if (!is_array($body['header'] ?? null) || $body['header'] === []) {
-            Http::sendJson(['message' => 'Requisição inválida.'], 400);
-            return null;
-        }
-        return $body;
+        return $this->app->renderComponent($name, $data, true, '/' . ltrim(parse_url($path, PHP_URL_PATH) ?: '/', '/'));
     }
 
     private function guard(): bool

@@ -28,9 +28,11 @@ export function createApi({ csrf, endpoints }) {
   }
 
   return {
-    previewHeader: (header, path, signal) => post(endpoints.preview, { json: { header, path }, signal }),
-    saveHeader: (header, path) => post(endpoints.save, { json: { header, path } }),
-    /** preset: política de imagem do servidor (logo, header-bg...). */
+    /** Renderiza o rascunho de um componente (nada é salvo). */
+    preview: (component, data, path, signal) => post(endpoints.preview, { json: { component, data, path }, signal }),
+    /** Publica vários componentes de uma vez (tudo ou nada). */
+    save: (components, path) => post(endpoints.save, { json: { components, path } }),
+    /** preset: política de imagem do servidor (logo, header-bg, banner-bg...). */
     upload: (file, preset, extra = {}) => {
       const form = new FormData();
       form.append('file', file);

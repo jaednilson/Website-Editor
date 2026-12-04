@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { createApi } from './lib/api.js';
-import { initState, reducer } from './state.js';
-import { useHeaderEditing } from './useHeaderEditing.js';
+import { changedComponents, initState, reducer } from './state.js';
+import { useEditing } from './useEditing.js';
 import AdminBar from './shell/AdminBar.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import DragHandle from './shell/DragHandle.jsx';
 import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
+import { parseSel, selKey } from './lib/headerDom.js';
 
 export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
-  const { applyHtml, restoreSnapshot } = useHeaderEditing({ state, dispatch, api, path: boot.path });
+  const { applyHtml, restoreSnapshot } = useEditing({ state, dispatch, api, path: boot.path });
 
-  const update = useCallback((path, value) => dispatch({ type: 'update', path, value, at: Date.now() }), []);
+  const { component, type } = parseSel(state.selected);
+
+  // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
+  const updateIn = useCallback((comp) => (path, value) => dispatch({ type: 'update', component: comp, path, value, at: Date.now() }), []);
+  const update = useMemo(() => (component ? updateIn(component) : null), [component, updateIn]);
 
   // Mensagem de sucesso some sozinha.
   useEffect(() => {
@@ -30,11 +35,17 @@ export default function EditorApp({ boot }) {
   }
 
   async function save() {
+    const changed = changedComponents(state);
+    if (!changed.length) return;
     dispatch({ type: 'save:start' });
     try {
-      const res = await api.saveHeader(state.draft, boot.path);
-      applyHtml(res.html, false);
-      dispatch({ type: 'save:ok', header: res.header });
+      const res = await api.save(Object.fromEntries(changed.map((c) => [c, state.draft[c]])), boot.path);
+      const saved = {};
+      Object.entries(res.components).forEach(([name, { data, html }]) => {
+        applyHtml(name, html, false);
+        saved[name] = data;
+      });
+      dispatch({ type: 'save:ok', components: saved });
     } catch (err) {
       dispatch({ type: 'save:error', errors: err.errors, message: err.message });
     }
@@ -47,26 +58,31 @@ export default function EditorApp({ boot }) {
     );
   }
 
+  const lastUndo = state.undo[state.undo.length - 1];
+
   return (
     <>
       <PageGuides />
-      <DragHandle selected={state.selected} layout={state.draft.layout} onLayout={(layout) => update('layout', layout)} />
+      {/* Posição livre por arraste: elementos do header. */}
+      <DragHandle selected={component === 'header' ? type : null} layout={state.draft.header.layout}
+        onLayout={(layout) => updateIn('header')('layout', layout)} />
       <Inspector
         selected={state.selected}
         tab={state.tab}
         child={state.child}
-        undoLabel={state.undo.length ? changeLabel(state.undo[state.undo.length - 1].path) : null}
+        undoLabel={lastUndo ? changeLabel(lastUndo.component, lastUndo.path) : null}
         onUndo={() => dispatch({ type: 'undo' })}
         onTab={(tab, child) => dispatch({ type: 'tab', tab, child })}
         onChild={(child) => dispatch({ type: 'child', child })}
         onClose={() => dispatch({ type: 'select', selected: null })}
-        draft={state.draft}
+        draft={component ? state.draft[component] : null}
+        site={state.draft}
         update={update}
         api={api}
-        errors={state.errors}
-        limits={boot.limits}
+        errors={(component && state.errors[component]) || {}}
+        limits={component ? boot.limits[component] : {}}
         images={boot.images}
-        select={(type) => dispatch({ type: 'select', selected: type })}
+        select={(t) => dispatch({ type: 'select', selected: selKey(component, t) })}
       />
       <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save} />
     </>

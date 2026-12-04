@@ -1,10 +1,33 @@
 /**
- * Ponte entre o editor e o HTML gerado pelo PHP.
- * O editor não duplica o template: ele marca, edita e substitui o markup real.
+ * Ponte entre o editor e o HTML gerado pelo PHP, para todos os componentes da página.
+ * O editor não duplica templates: ele marca, edita e substitui o markup real.
+ *  - raiz do componente: [data-ed-component="<nome>"]  (header, home, ...)
+ *  - área editável:      [data-ed-type="<tipo>"]        (a própria raiz pode ser uma área)
+ *  - texto na página:    [data-ed-text="<caminho no conteúdo do componente>"]
  */
+export const ROOT_SELECTOR = '[data-ed-component]';
 export const HEADER_SELECTOR = '[data-ed-component="header"]';
 
-export const getHeader = () => document.querySelector(HEADER_SELECTOR);
+export const getRoot = (name) => document.querySelector(`[data-ed-component="${CSS.escape(name)}"]`);
+export const getHeader = () => getRoot('header');
+export const allRoots = () => [...document.querySelectorAll(ROOT_SELECTOR)];
+export const componentOf = (el) => el?.closest?.(ROOT_SELECTOR)?.dataset.edComponent ?? null;
+
+/** Seleção = "componente:tipo" (ex.: "header:logo", "home:banner-title"). */
+export const selKey = (component, type) => `${component}:${type}`;
+export function parseSel(key) {
+  if (!key) return { component: null, type: null };
+  const i = key.indexOf(':');
+  return { component: key.slice(0, i), type: key.slice(i + 1) };
+}
+
+/** Elemento de uma área editável dentro de um componente. */
+export function regionEl(component, type) {
+  const root = getRoot(component);
+  if (!root || !type) return null;
+  if (root.dataset.edType === type) return root;
+  return root.querySelector(`[data-ed-type="${CSS.escape(type)}"]`);
+}
 
 export function enableInline(root) {
   root?.querySelectorAll('[data-ed-text]').forEach((el) => {
@@ -21,17 +44,20 @@ export function disableInline(root) {
   root?.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
 }
 
-export function markSelected(root, type) {
-  root?.querySelectorAll('.ed-is-selected').forEach((el) => el.classList.remove('ed-is-selected'));
-  if (type) root?.querySelector(`[data-ed-type="${CSS.escape(type)}"]`)?.classList.add('ed-is-selected');
+/** Destaca a área selecionada (em qualquer componente) e limpa as demais. */
+export function markSelected(key) {
+  document.querySelectorAll('.ed-is-selected').forEach((el) => el.classList.remove('ed-is-selected'));
+  const { component, type } = parseSel(key);
+  regionEl(component, type)?.classList.add('ed-is-selected');
 }
 
-/** Troca o header atual por um novo HTML, preservando menu mobile aberto e foco. */
-export function replaceHeader(html) {
-  const current = getHeader();
+/** Troca o HTML de um componente, preservando menu mobile aberto e foco no texto. */
+export function replaceComponent(name, html) {
+  const current = getRoot(name);
   if (!current) return null;
 
-  const focusedPath = document.activeElement?.closest?.('[data-ed-text]')?.dataset.edText;
+  const active = document.activeElement?.closest?.('[data-ed-text]');
+  const focusedPath = active && componentOf(active) === name ? active.dataset.edText : null;
   const wasOpen = current.classList.contains('is-open');
 
   const tpl = document.createElement('template');
@@ -42,7 +68,6 @@ export function replaceHeader(html) {
     next.querySelector('.site-header__toggle')?.setAttribute('aria-expanded', 'true');
   }
   current.replaceWith(next);
-
   return { el: next, focusedPath };
 }
 

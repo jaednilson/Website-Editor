@@ -1,0 +1,73 @@
+/* Página Home — blocos de 100vh.
+   Cada bloco ocupa exatamente a área visível abaixo do header fixo
+   (--site-header-h vem do próprio header, calculado pelo servidor). */
+.home-block {
+  position: relative;
+  min-height: calc(100vh - var(--site-header-h, 73px));
+  min-height: calc(100svh - var(--site-header-h, 73px)); /* desconsidera barras do navegador no celular */
+}
+
+/* Bloco 1 — banner principal */
+.home-banner {
+  --banner-text: #ffffff;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  background: var(--banner-bg, var(--color-primary));
+  color: var(--banner-text);
+}
+.home-banner--light { --banner-text: var(--color-text); }
+
+/* Imagem de fundo + película da cor escolhida (garante leitura do texto) */
+.home-banner__bg { position: absolute; inset: 0; z-index: -1; }
+.home-banner__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--banner-focus, center);
+}
+.home-banner__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--banner-bg);
+  opacity: var(--banner-overlay, 0.55);
+}
+
+.home-banner__inner {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding-block: var(--space-8);
+}
+.home-banner--v-top .home-banner__inner { align-items: flex-start; }
+.home-banner--v-bottom .home-banner__inner { align-items: flex-end; }
+
+.home-banner__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--banner-w, 720px);
+  margin-right: auto;
+}
+.home-banner--center .home-banner__content { align-items: center; text-align: center; margin-inline: auto; }
+.home-banner--right .home-banner__content { align-items: flex-end; text-align: right; margin-left: auto; margin-right: 0; }
+
+.home-banner__title {
+  margin: 0;
+  font-size: clamp(1.875rem, 1rem + 4vw, var(--banner-title, 56px));
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.home-banner__subtitle {
+  margin: 0;
+  max-width: 65ch;
+  font-size: clamp(1rem, 0.9rem + 0.6vw, var(--banner-sub, 20px));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.home-banner__actions { margin-top: var(--space-2); }

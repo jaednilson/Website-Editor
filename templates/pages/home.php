@@ -1,4 +1,7 @@
-<?php /* Página inicial — as seções entram nos próximos passos. */ ?>
-<section class="container page-placeholder">
-  <p>Page sections will be added in the next steps.</p>
-</section>
+<?php
+/**
+ * Página inicial: blocos de 100vh (componente "home").
+ * @var array<string, string> $blocks HTML dos componentes da página
+ */
+?>
+<?= $blocks['home'] ?>

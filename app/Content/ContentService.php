@@ -6,27 +6,108 @@ namespace App\Content;
 use App\Core\JsonStore;
 use App\Media\MediaLibrary;
 
+/**
+ * Conteúdo editável do site, organizado em componentes:
+ *  - header: global (todas as páginas)
+ *  - home:   página inicial (blocos de 100vh)
+ * Cada componente tem um schema (defaults / normalize / LIMITS) e um template.
+ */
 final class ContentService
 {
     private const REVISIONS_KEEP = 30;
 
     public function __construct(
         private readonly JsonStore $store,
-        private readonly HeaderSchema $schema,
+        private readonly HeaderSchema $header,
+        private readonly HomeSchema $home,
         private readonly MediaLibrary $media,
         private readonly string $publicDir,
     ) {
     }
 
+    /** @return array<string, HeaderSchema|HomeSchema> */
+    private function schemas(): array
+    {
+        return ['header' => $this->header, 'home' => $this->home];
+    }
+
+    public function has(string $name): bool
+    {
+        return isset($this->schemas()[$name]);
+    }
+
+    public function limits(string $name): array
+    {
+        return $this->schemas()[$name]::LIMITS;
+    }
+
+    /** Conteúdo publicado de um componente (normalizado). */
+    public function get(string $name): array
+    {
+        $schema = $this->schemas()[$name];
+        $stored = $this->store->read('content/' . $name);
+        if (!is_array($stored)) {
+            return $schema::defaults();
+        }
+        if ($name === 'header') {
+            $stored = $this->migrateHeader($stored);
+        }
+        [$data] = $schema->normalize($stored);
+        return $data;
+    }
+
+    /** Atalho usado em vários lugares. */
     public function header(): array
     {
-        $stored = $this->store->read('content/header');
-        if (!is_array($stored)) {
-            return HeaderSchema::defaults();
+        return $this->get('header');
+    }
+
+    /** Normaliza sem bloquear (prévia ao vivo do editor). */
+    public function preview(string $name, array $input): array
+    {
+        [$data, $errors] = $this->schemas()[$name]->normalize($input);
+        return ['data' => $data, 'errors' => $errors];
+    }
+
+    /**
+     * Publica vários componentes de uma vez. Valida todos antes de gravar qualquer um:
+     * ou tudo é publicado, ou nada muda.
+     * @param array<string, array> $inputs
+     * @return array<string, array> dados normalizados por componente
+     * @throws ValidationException erros agrupados por componente
+     */
+    public function saveMany(array $inputs, string $username): array
+    {
+        $valid = [];
+        $errors = [];
+        foreach ($inputs as $name => $input) {
+            $name = (string) $name;
+            if (!$this->has($name) || !is_array($input) || $input === []) {
+                $errors[$name] = ['_' => 'Componente inválido.'];
+                continue;
+            }
+            [$data, $err] = $this->schemas()[$name]->normalize($input);
+            if ($err) {
+                $errors[$name] = $err;
+            }
+            $valid[$name] = $data;
         }
-        $stored = $this->migrateHeader($stored);
-        [$data] = $this->schema->normalize($stored);
-        return $data;
+        if ($errors) {
+            throw new ValidationException($errors);
+        }
+
+        foreach ($valid as $name => $data) {
+            $current = $this->store->read('content/' . $name);
+            if ($current !== null) {
+                $this->store->write("revisions/{$name}/" . date('Ymd-His') . '-' . bin2hex(random_bytes(3)), [
+                    'saved_by' => $username,
+                    'data'     => $current,
+                ]);
+                $this->pruneRevisions("revisions/{$name}");
+            }
+            $this->store->write('content/' . $name, $data);
+        }
+        return $valid;
     }
 
     /**
@@ -51,34 +132,6 @@ final class ContentService
         $stored['logo']['image'] = $image;
         $this->store->write('content/header', $stored);
         return $stored;
-    }
-
-    /** Normaliza sem bloquear (usado na prévia ao vivo do editor). */
-    public function previewHeader(array $input): array
-    {
-        [$data, $errors] = $this->schema->normalize($input);
-        return ['data' => $data, 'errors' => $errors];
-    }
-
-    /** @throws ValidationException */
-    public function saveHeader(array $input, string $username): array
-    {
-        [$data, $errors] = $this->schema->normalize($input);
-        if ($errors) {
-            throw new ValidationException($errors);
-        }
-
-        $current = $this->store->read('content/header');
-        if ($current !== null) {
-            $this->store->write('revisions/header/' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)), [
-                'saved_by' => $username,
-                'data'     => $current,
-            ]);
-            $this->pruneRevisions('revisions/header');
-        }
-
-        $this->store->write('content/header', $data);
-        return $data;
     }
 
     private function pruneRevisions(string $name): void

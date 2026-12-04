@@ -18,5 +18,5 @@ function ctaColors(draft) {
 
 /** Botão de ação › Estilo › Estilo do botão (mesmos parâmetros dos botões do menu). */
 export default function CtaStylePanel(props) {
-  return <ButtonStylePanel {...props} path="ctaStyle" previewKey="cta" colorsFor={ctaColors} noun="O botão de ação" />;
+  return <ButtonStylePanel {...props} path="ctaStyle" previewKey="cta" colorsFor={ctaColors} noun="O botão de ação" fitCheck />;
 }

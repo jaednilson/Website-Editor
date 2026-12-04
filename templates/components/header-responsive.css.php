@@ -4,12 +4,16 @@
  * Geradas pelo servidor porque o ponto de quebra depende do conteúdo (HeaderLayout).
  * Ficam inline junto do header: chegam com o HTML, atualizam na prévia do editor
  * e não custam nenhuma requisição extra.
- * @var int $bp largura mínima (px) em que o header cabe em uma linha
+ * @var int $bp    largura mínima (px) em que o header cabe em uma linha
+ * @var int $hDesk altura total do header no desktop (px, com a borda)
+ * @var int $hMob  altura total do header no celular / menu ☰ (px, com a borda)
+ * --site-header-h fica no :root para a página: cada bloco de 100vh desconta o header fixo.
  */
 $mobile = $bp - 0.02;
 ob_start();
 ?>
 @media (min-width: <?= $bp ?>px) {
+  :root { --site-header-h: <?= $hDesk ?>px; }
   .site-header__inner { gap: 0; }
   .site-nav, .site-header__actions { display: contents; }
   .site-header__item { order: var(--o, 0); }
@@ -19,6 +23,7 @@ ob_start();
   .site-header__space--edge { flex-basis: 0; }
 }
 @media (max-width: <?= $mobile ?>px) {
+  :root { --site-header-h: <?= $hMob ?>px; }
   .site-header { --header-h: max(64px, calc(var(--logo-h-m, 40px) + 16px)); }
   .site-header__inner { gap: var(--space-4); justify-content: space-between; }
   .site-header__logo { height: var(--logo-h-m, 40px); }

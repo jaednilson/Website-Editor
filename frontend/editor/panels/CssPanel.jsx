@@ -1,15 +1,19 @@
 import { CssField } from '../ui/index.js';
+import { getIn } from '../lib/path.js';
 
 /**
- * Painel genérico de CSS personalizado de um componente (scope = chave em HeaderStyles::SCOPES).
- * tip/placeholder: orientação específica do componente (ex.: como alcançar os botões do menu).
+ * Painel genérico de CSS personalizado de um escopo do componente.
+ *  scope    chave do escopo (HeaderStyles::SCOPES / HomeSchema::SCOPES no PHP)
+ *  cssPath  onde ficam os CSS no conteúdo do componente ('css' no header, 'banner.css' na home)
+ *  tip/placeholder: orientação específica (ex.: como alcançar os botões do menu)
  */
-export default function CssPanel({ draft, update, errors, scope, scopeLabel, tip, placeholder }) {
+export default function CssPanel({ draft, update, errors, scope, scopeLabel, cssPath = 'css', tip, placeholder }) {
+  const key = `${cssPath}.${scope}`;
   return (
     <>
       {tip && <p className="ed-recommend"><strong>Dica</strong>{tip}</p>}
-      <CssField selector={scopeLabel} value={draft.css[scope]} error={errors[`css.${scope}`]}
-        placeholder={placeholder} onChange={(v) => update(`css.${scope}`, v)} />
+      <CssField selector={scopeLabel} value={getIn(draft, key)} error={errors[key]}
+        placeholder={placeholder} onChange={(v) => update(key, v)} />
     </>
   );
 }

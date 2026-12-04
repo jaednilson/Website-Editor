@@ -1,0 +1,54 @@
+import { useMemo } from 'react';
+import { ColorField, Field, ImageUpload, RangeField } from '../../ui/index.js';
+import { colorGroups } from '../../lib/colorGroups.js';
+
+const FOCUS = [
+  ['left top', '↖'], ['center top', '↑'], ['right top', '↗'],
+  ['left center', '←'], ['center center', '•'], ['right center', '→'],
+  ['left bottom', '↙'], ['center bottom', '↓'], ['right bottom', '↘'],
+];
+
+/** Banner › Bloco › Fundo: cor, imagem (LCP otimizada), película e foco da imagem. */
+export default function BannerBackgroundPanel({ draft, site, update, api, errors, limits, images }) {
+  const bg = draft.banner.background;
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <>
+      <ColorField label="Cor de fundo" value={bg.color} groups={groups} error={errors['banner.background.color']}
+        hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
+        onChange={(v) => update('banner.background.color', v)} />
+
+      <h3 className="ed-subtitle">Imagem de fundo (opcional)</h3>
+      <ImageUpload
+        api={api}
+        preset="banner-bg"
+        policy={images['banner-bg']}
+        value={bg.image}
+        error={errors['banner.background.image']}
+        previewClass="ed-banner-preview"
+        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: somente cor</span>}
+        onChange={(media) => update('banner.background.image', media)}
+      />
+      {bg.image && (
+        <>
+          <p className="ed-ok">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
+          <RangeField label="Película de cor sobre a imagem" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+            value={bg.overlay} onChange={(v) => update('banner.background.overlay', v)} />
+          <Field label="Foco da imagem" hint="Qual parte da imagem fica sempre visível quando a tela corta as bordas (ex.: celular).">
+            {() => (
+              <div className="ed-focus-grid" role="radiogroup" aria-label="Foco da imagem">
+                {FOCUS.map(([value, symbol]) => (
+                  <button key={value} type="button" role="radio" aria-checked={bg.focus === value} title={value}
+                    className={`ed-focus-grid__cell${bg.focus === value ? ' is-active' : ''}`}
+                    onClick={() => update('banner.background.focus', value)}>{symbol}</button>
+                ))}
+              </div>
+            )}
+          </Field>
+        </>
+      )}
+    </>
+  );
+}

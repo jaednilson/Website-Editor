@@ -19,6 +19,7 @@ $assets = $app->assets();
 <meta name="description" content="<?= e($meta['description']) ?>">
 <meta name="theme-color" content="#0f2a44">
 <link rel="icon" href="data:,">
+<?= $preload ?? '' ?>
 <style><?= $assets->inlineCss('frontend/site/site.css') ?></style>
 <?php if ($editor): ?>
 <meta name="robots" content="noindex">

@@ -58,7 +58,12 @@ $hasPanel = $rendered['nav'] || $rendered['search'] || $rendered['phone'] || $re
 $bp = HeaderLayout::breakpoint($h, $rendered, $logoW);
 ?>
 <header class="<?= $classes ?>" style="<?= e($style) ?>"<?= $ed(['component' => 'header', 'type' => 'background', 'label' => 'Fundo do header', 'bp' => (string) $bp, 'fits' => HeaderLayout::fits($bp) ? '1' : '0']) ?>>
-  <style><?= $view->render('components/header-responsive.css', ['bp' => $bp]) ?><?= HeaderStyles::css($h, $bp) ?></style>
+  <style><?= $view->render('components/header-responsive.css', [
+      'bp'    => $bp,
+      // mesmas fórmulas do CSS (--header-h) + 1px da borda inferior
+      'hDesk' => max(72, $logoH + 24) + 1,
+      'hMob'  => max(64, $logoHM + 16) + 1,
+  ]) ?><?= HeaderStyles::css($h, $bp) ?></style>
   <?php if ($bg['image']): ?>
     <div class="site-header__bg" aria-hidden="true">
       <?= Img::tag($bg['image'], [

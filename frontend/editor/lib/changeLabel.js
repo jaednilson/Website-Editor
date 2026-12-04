@@ -1,5 +1,25 @@
-/** Nome amigável de uma alteração (caminho no rascunho), para o botão Desfazer. */
-const LABELS = [
+/** Nome amigável de uma alteração (componente + caminho no rascunho), para o botão Desfazer. */
+const HOME_LABELS = [
+  ['banner.background.image', 'Imagem do banner'],
+  ['banner.background.focus', 'Foco da imagem do banner'],
+  ['banner.background.overlay', 'Película do banner'],
+  ['banner.background', 'Fundo do banner'],
+  ['banner.titleSize', 'Tamanho do título'],
+  ['banner.title', 'Título do banner'],
+  ['banner.subtitleSize', 'Tamanho do subtítulo'],
+  ['banner.subtitleVisible', 'Subtítulo no banner'],
+  ['banner.subtitle', 'Subtítulo do banner'],
+  ['banner.buttonStyle', 'Estilo do botão do banner'],
+  ['banner.button.visible', 'Botão no banner'],
+  ['banner.button', 'Botão do banner'],
+  ['banner.align', 'Alinhamento do banner'],
+  ['banner.valign', 'Alinhamento do banner'],
+  ['banner.contentWidth', 'Largura do texto do banner'],
+  ['banner.css', 'CSS personalizado do banner'],
+  ['banner', 'Banner'],
+];
+
+const HEADER_LABELS = [
   ['logo.displayHeightMobile', 'Altura do logotipo (mobile)'],
   ['logo.displayHeight', 'Altura do logotipo (desktop)'],
   ['logo.imageMobile', 'Logotipo do celular'],
@@ -31,8 +51,11 @@ const LABELS = [
   ['css', 'CSS personalizado'],
 ];
 
-export function changeLabel(path) {
-  if (!path) return 'Última alteração';
-  const hit = LABELS.find(([prefix]) => path === prefix || path.startsWith(prefix + '.'));
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS };
+
+export function changeLabel(component, path) {
+  const labels = BY_COMPONENT[component];
+  if (!labels || !path) return 'Última alteração';
+  const hit = labels.find(([prefix]) => path === prefix || path.startsWith(prefix + '.'));
   return hit ? hit[1] : 'Última alteração';
 }

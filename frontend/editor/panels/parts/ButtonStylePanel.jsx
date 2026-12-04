@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ColorField, CssField, RangeField, Segmented, Toggle } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
-import { contrast, logoSuggestions } from '../../lib/color.js';
+import { contrast } from '../../lib/color.js';
+import { colorGroups } from '../../lib/colorGroups.js';
+import { getIn } from '../../lib/path.js';
 import { NOT_FITTING_TEXT, useHeaderFits } from '../../lib/useHeaderFits.js';
 
 const MIN_TEXT_CONTRAST = 4.5; // WCAG AA (Acessibilidade no PageSpeed)
@@ -24,10 +26,11 @@ const TRANSFORMS = [
  *  noun        como o botão é chamado nos textos ("os botões do menu", "o botão")
  *  css         { key, label } — CSS personalizado opcional dentro do painel
  *  extra       ({ groups }) => seções extras deste tipo de botão (opcional)
+ *  fitCheck    botão do header: avisa quando o header não cabe em uma linha
  */
-export default function ButtonStylePanel({ draft, update, errors, limits, path, previewKey, colorsFor, noun, css, extra }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false }) {
   const [state, setState] = useState('normal');
-  const style = draft[path];
+  const style = getIn(draft, path);
   const s = style[state];
   const statePath = `${path}.${state}`;
 
@@ -38,13 +41,9 @@ export default function ButtonStylePanel({ draft, update, errors, limits, path, 
     return () => document.documentElement.classList.remove(cls);
   }, [state, previewKey]);
 
-  const groups = useMemo(() => {
-    const logo = logoSuggestions(draft.logo.image?.palette);
-    const brand = [
-      { label: 'Cores da marca', items: ['#ffffff', '#f3f5f8', '#0f2a44', '#1b1f24', '#c2410c'].map((v) => ({ value: v, name: 'Cor da marca' })) },
-    ];
-    return logo ? [...logo, ...brand] : brand;
-  }, [draft.logo.image]);
+  // Cores do logotipo (do header) + cores da marca, em qualquer componente.
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const eff = colorsFor(draft)[state];
   const ratio = contrast(eff.bg, eff.color);
@@ -80,7 +79,7 @@ export default function ButtonStylePanel({ draft, update, errors, limits, path, 
       {/* Seções específicas de um tipo de botão (ex.: destaque da página atual no menu). */}
       {extra?.({ groups })}
 
-      {!fits && <p className="ed-warning" role="status">{NOT_FITTING_TEXT}</p>}
+      {fitCheck && !fits && <p className="ed-warning" role="status">{NOT_FITTING_TEXT}</p>}
 
       <h3 className="ed-subtitle">Texto</h3>
       <RangeField label="Tamanho da fonte" unit="px" min={limits.btnFontMin} max={limits.btnFontMax}

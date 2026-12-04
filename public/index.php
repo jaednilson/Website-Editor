@@ -28,8 +28,8 @@ $router->get('/', [$pages, 'home']);
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
 $router->post('/logout', [$auth, 'logout']);
-$router->post('/api/header/preview', [$editor, 'previewHeader']);
-$router->post('/api/header', [$editor, 'saveHeader']);
+$router->post('/api/content/preview', [$editor, 'preview']);
+$router->post('/api/content/save', [$editor, 'save']);
 $router->post('/api/media', [$editor, 'uploadMedia']);
 
 try {
