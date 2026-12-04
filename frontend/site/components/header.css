@@ -150,6 +150,28 @@
 }
 .site-header__phone--button:hover { background: var(--hdr-hover-bg); }
 
+/* Modelo "Pílula cheia": número numa pílula preenchida com a cor da marca */
+.site-header__phone--solid {
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--hdr-brand);
+  color: var(--header-bg, var(--color-bg));
+  transition: opacity 0.15s var(--ease);
+}
+.site-header__phone--solid:hover { opacity: 0.88; }
+
+/* Modelo "Só ícone": círculo com contorno; no desktop o número fica só para leitores de tela */
+.site-header__phone--icon .site-header__phone-icon {
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  transition: background-color 0.15s var(--ease);
+}
+.site-header__phone--icon:hover .site-header__phone-icon { background: var(--hdr-hover-bg); }
+
 /* Busca */
 .site-header__search {
   position: relative;

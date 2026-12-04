@@ -39,7 +39,7 @@ final class HeaderSchema
     public const ITEMS = ['logo', 'nav', 'search', 'phone', 'cta'];
 
     /** Modelos do elemento Telefone (aba "Modelos" do editor). */
-    public const PHONE_MODELS = ['simple', 'caption', 'button'];
+    public const PHONE_MODELS = ['simple', 'caption', 'button', 'solid', 'icon'];
 
     public function __construct(private readonly MediaLibrary $media)
     {

@@ -31,6 +31,18 @@ const MODELS = [
     desc: 'Número dentro de um botão com contorno. Parece clicável e combina com o botão de ação.',
     preview: (p) => <span className="ed-phone-demo ed-phone-demo--button"><Icon />{p.label}</span>,
   },
+  {
+    id: 'solid',
+    name: 'Pílula cheia',
+    desc: 'Número numa pílula preenchida com a cor da marca. Chama atenção sem competir com o botão de ação.',
+    preview: (p) => <span className="ed-phone-demo ed-phone-demo--solid"><Icon />{p.label}</span>,
+  },
+  {
+    id: 'icon',
+    name: 'Só ícone',
+    desc: 'Só um círculo com o telefone: ideal com o header cheio. O número aparece ao passar o mouse, no menu ☰ do celular e para leitores de tela.',
+    preview: () => <span className="ed-phone-demo ed-phone-demo--icon"><Icon /></span>,
+  },
 ];
 
 /** Telefone › Modelos › Escolher modelo. */

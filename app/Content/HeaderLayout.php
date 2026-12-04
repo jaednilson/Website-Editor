@@ -51,6 +51,8 @@ final class HeaderLayout
             // círculo de 40px + espaço + o maior entre chamada e número (número em 17px/800)
             'caption' => 52 + max($len($h['phone']['caption']) * self::CHAR_CAPTION, $phoneText * 1.15),
             'button'  => 26 + $phoneText + 2 * 16 + 4, // padding + contorno
+            'solid'   => 26 + $phoneText + 16 + 24,     // padding da pílula
+            'icon'    => 44,                           // só o círculo (número fica para leitores de tela)
             default   => 26 + $phoneText,
         };
         $cs = $h['ctaStyle'];

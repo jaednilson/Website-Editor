@@ -19,6 +19,7 @@ ob_start();
   .site-header__item { order: var(--o, 0); }
   .site-nav__list { margin: 0; }
   .site-header__phone, .site-header__cta { flex-shrink: 0; }
+  .site-header__phone--icon .site-header__phone-number { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .site-header__space { display: block; order: var(--o, 0); flex: var(--g, 0) 0 var(--space-5); }
   .site-header__space--edge { flex-basis: 0; }
 }
