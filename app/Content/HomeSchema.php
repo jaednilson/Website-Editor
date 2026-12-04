@@ -112,6 +112,9 @@ final class HomeSchema
 
     public const COLUMNS = [2, 3, 4];
 
+    /** Blocos da home, na ordem padrão (ordem e liga/desliga em PageBlocks). */
+    public const BLOCKS = ['banner', 'services', 'about', 'projects', 'testimonials'];
+
     /** CSS personalizado do bloco de serviços. */
     public const SERVICES_SCOPES = [
         'services' => '.home-services',
@@ -144,6 +147,7 @@ final class HomeSchema
     public static function defaults(): array
     {
         return [
+            'blocks' => PageBlocks::defaults(self::BLOCKS),
             'banner' => [
                 'background' => [
                     'color'   => '#0f2a44',
@@ -325,7 +329,7 @@ final class HomeSchema
         [$testimonials, $testimonialsErrors] = $this->normalizeTestimonials($in['testimonials'] ?? null);
 
         return [
-            ['banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
+            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS), 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
             $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors,
         ];
     }

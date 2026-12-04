@@ -6,8 +6,15 @@
  * @var bool  $editable  usuário master logado: adiciona marcações data-ed-*
  */
 use App\Content\FooterSchema;
+use App\Content\PageBlocks;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
+
+// Desativado nesta página: some para o visitante; no editor vira Faixa Fina.
+if (in_array($currentPath, $data['hiddenOn'], true)) {
+    echo $editable ? PageBlocks::faixaFina(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer'], 'Footer') : '';
+    return;
+}
 ?>
 <?php
 // Chamada final + contatos (o modelo muda só o layout; o conteúdo é o mesmo)

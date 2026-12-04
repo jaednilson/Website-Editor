@@ -45,6 +45,7 @@ final class FooterSchema
     public static function defaults(): array
     {
         return [
+            'hiddenOn' => [], // páginas (caminhos) onde o footer está desativado
             'contact' => [
                 'model'       => 'classic', // ver self::CONTACT_MODELS
                 'background'  => '#0f2a44',
@@ -71,7 +72,12 @@ final class FooterSchema
     public function normalize(array $in): array
     {
         [$contact, $errors] = $this->normalizeContact($in['contact'] ?? null);
-        return [['contact' => $contact], $errors];
+        // Desativado só nas páginas listadas (o conteúdo é o mesmo em todas).
+        $hiddenOn = array_values(array_unique(array_filter(
+            (array) ($in['hiddenOn'] ?? []),
+            static fn ($p) => is_string($p) && preg_match('~^/[a-z0-9\-/]{0,80}$~', $p) === 1,
+        )));
+        return [['hiddenOn' => array_slice($hiddenOn, 0, 50), 'contact' => $contact], $errors];
     }
 
     /** Bloco 6 — chamada final + contato. Erros com chaves "contact.<campo>". */

@@ -20,7 +20,7 @@ export const FOOTER_PANELS = {
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'contact.background' }, errorPrefixes: ['contact.background'] },
       { id: 'layout', label: 'Layout', Component: ContactLayoutPanel, errorPrefixes: ['contact.align'] },
     ],
-    models: { id: 'pick', label: 'Escolher modelo', Component: ContactModelsPanel, errorPrefixes: ['contact.model'] },
+    models: { id: 'pick', label: 'Escolher estilo', Component: ContactModelsPanel, errorPrefixes: ['contact.model'] },
   }),
   'contact-title': textWindow({
     title: 'Título', path: 'contact.title', maxKey: 'contactTitleMax', rows: 2, block: 'contact', cssScope: 'title',

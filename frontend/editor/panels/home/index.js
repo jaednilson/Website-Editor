@@ -1,4 +1,5 @@
 import CssPanel from '../CssPanel.jsx';
+import BlocksListPanel from '../BlocksListPanel.jsx';
 import TextPanel from './TextPanel.jsx';
 import SizePanel from './SizePanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
@@ -34,10 +35,15 @@ export const blockCss = (block, scope, scopeLabel) => ({
   errorPrefixes: [`${block}.css.${scope}`],
 });
 
-/** Janela "Elementos | Bloco | [Modelos] | Estilo" do fundo de um bloco (Estilo sempre por último). */
+/**
+ * Janela de um bloco: Elementos | Bloco (Modelos, Fundo, Layout) | [Estilos prontos] | Estilo (sempre por último).
+ * Bloco › Modelos lista todos os blocos da página, com chave liga/desliga e ordem.
+ * blockId: a janela tem o botão Ativo/Desativado ao lado de Desfazer.
+ */
 export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [] }) {
   return {
     title,
+    blockId: block,
     defaultTab: 'elements',
     tabs: [
       {
@@ -45,8 +51,15 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
         label: 'Elementos',
         children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements }, errorPrefixes: [] }],
       },
-      { id: 'block', label: 'Bloco', children: blockChildren },
-      ...(models ? [{ id: 'models', label: 'Modelos', children: [models] }] : []),
+      {
+        id: 'block',
+        label: 'Bloco',
+        children: [
+          { id: 'blocks', label: 'Modelos', Component: BlocksListPanel, errorPrefixes: [] },
+          ...blockChildren.map((c) => (c.id === 'layout' ? { ...c, label: 'Layout' } : c)),
+        ],
+      },
+      ...(models ? [{ id: 'models', label: 'Estilos prontos', children: [models] }] : []),
       ...extraTabs,
       { id: 'style', label: 'Estilo', children: [blockCss(block, block, 'no bloco inteiro')] },
     ],
@@ -105,7 +118,7 @@ export function buttonWindow({ title, block, where }) {
 export const HOME_PANELS = {
   // ---------- Bloco 1 — banner principal ----------
   banner: blockWindow({
-    title: 'Banner (bloco 1)',
+    title: 'Banner',
     block: 'banner',
     elements: [
       { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
@@ -131,7 +144,7 @@ export const HOME_PANELS = {
 
   // ---------- Bloco 2 — serviços ----------
   services: blockWindow({
-    title: 'Serviços (bloco 2)',
+    title: 'Serviços',
     block: 'services',
     elements: [
       { id: 'services-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
@@ -174,7 +187,7 @@ export const HOME_PANELS = {
 
   // ---------- Bloco 3 — sobre a empresa ----------
   about: blockWindow({
-    title: 'Sobre (bloco 3)',
+    title: 'Sobre',
     block: 'about',
     elements: [
       { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
@@ -224,7 +237,7 @@ export const HOME_PANELS = {
 
   // ---------- Bloco 4 — projetos (portfólio) ----------
   projects: blockWindow({
-    title: 'Projetos (bloco 4)',
+    title: 'Projetos',
     block: 'projects',
     elements: [
       { id: 'projects-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
@@ -269,7 +282,7 @@ export const HOME_PANELS = {
 
   // ---------- Bloco 5 — depoimentos ----------
   testimonials: blockWindow({
-    title: 'Depoimentos (bloco 5)',
+    title: 'Depoimentos',
     block: 'testimonials',
     elements: [
       { id: 'testimonials-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },

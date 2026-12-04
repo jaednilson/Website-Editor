@@ -10,8 +10,9 @@ import { Icon } from './Icon.jsx';
  *  corpo          conteúdo da aba filha ativa
  *
  * tabs: [{ id, label, hasError?, children: [{ id, label, hasError? }] }]
+ * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Desfazer.
  */
-export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, undoLabel, onUndo, onClose, children }) {
+export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, undoLabel, onUndo, onClose, blockActive = null, onToggleBlock = null, children }) {
   const id = useId();
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
@@ -28,6 +29,14 @@ export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, undoLa
             <Icon name="undo" size={16} />
             <span>Desfazer</span>
           </button>
+          {onToggleBlock && (
+            <button type="button" className={`window_edit__btn window_edit__btn--active${blockActive ? ' is-on' : ' is-off'}`}
+              onClick={onToggleBlock} aria-pressed={blockActive}
+              title={blockActive ? 'Ativo: o bloco aparece no site. Clique para desativar.' : 'Desativado: o bloco não aparece no site (Faixa Fina). Clique para ativar.'}
+              aria-label={blockActive ? `${title}: ativo (clique para desativar)` : `${title}: desativado (clique para ativar)`}>
+              <Icon name={blockActive ? 'eye' : 'eyeOff'} size={16} />
+            </button>
+          )}
           <button type="button" className="window_edit__btn window_edit__btn--close" onClick={onClose}
             title="Fechar janela (Esc)" aria-label="Fechar janela">
             <Icon name="close" size={16} />

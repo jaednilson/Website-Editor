@@ -7,6 +7,7 @@
  */
 use App\Content\AboutPageSchema;
 use App\Content\HomeSchema;
+use App\Content\PageBlocks;
 use App\Media\Img;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
@@ -28,6 +29,8 @@ $h = $data['hero'];
 $hb = $h['background'];
 ?>
 <div class="about-page"<?= $ed(['component' => 'about']) ?>>
+  <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
+  <?php $html = []; ob_start(); ?>
   <?php // Topo da página: h1, subtítulo e trilha (imagem opcional = LCP, pré-carregada no <head>) ?>
   <section class="about-hero about-hero--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
     style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
@@ -56,6 +59,7 @@ $hb = $h['background'];
       <?php endif; ?>
     </div>
   </section>
+  <?php $html['hero'] = ob_get_clean(); ob_start(); ?>
 
   <?php
   // Nossa história: parágrafos + números, foto ao lado
@@ -99,6 +103,7 @@ $hb = $h['background'];
       <?php endif; ?>
     </div>
   </section>
+  <?php $html['story'] = ob_get_clean(); ob_start(); ?>
 
   <?php $v = $data['values']; // Missão, visão e valores ?>
   <section class="about-block about-values<?= $dark($v['background']) ?>"
@@ -120,6 +125,7 @@ $hb = $h['background'];
       </ul>
     </div>
   </section>
+  <?php $html['values'] = ob_get_clean(); ob_start(); ?>
 
   <?php $p = $data['process']; // Como trabalhamos ?>
   <section class="about-block about-process<?= $dark($p['background']) ?>"
@@ -141,6 +147,7 @@ $hb = $h['background'];
       </ol>
     </div>
   </section>
+  <?php $html['process'] = ob_get_clean(); ob_start(); ?>
 
   <?php $t = $data['team']; // Equipe ?>
   <section class="about-block about-team<?= $dark($t['background']) ?>"
@@ -172,4 +179,6 @@ $hb = $h['background'];
       </ul>
     </div>
   </section>
+  <?php $html['team'] = ob_get_clean(); ?>
+  <?= PageBlocks::render($data['blocks'], $html, ['hero' => 'Topo da página', 'story' => 'Nossa história', 'values' => 'Missão, visão e valores', 'process' => 'Como trabalhamos', 'team' => 'Equipe'], $editable) ?>
 </div>

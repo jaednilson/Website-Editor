@@ -1,0 +1,178 @@
+{
+    "blocks": {
+        "order": [
+            "hero",
+            "story",
+            "values",
+            "process",
+            "team"
+        ],
+        "hidden": [
+            "team"
+        ]
+    },
+    "seo": {
+        "title": "About Us — Advantage Construction Group",
+        "description": "Meet Advantage Construction Group: our story, values and the team that delivers quality residential and commercial construction on time and on budget."
+    },
+    "hero": {
+        "background": {
+            "color": "#0f2a44",
+            "image": null,
+            "overlay": 60,
+            "focus": "center center"
+        },
+        "title": "About Advantage Construction Group",
+        "subtitle": "A construction partner built on quality workmanship, honest communication and projects delivered on time.",
+        "subtitleVisible": true,
+        "breadcrumbVisible": true,
+        "titleSize": 52,
+        "align": "left",
+        "css": {
+            "hero": "",
+            "title": "",
+            "subtitle": ""
+        }
+    },
+    "story": {
+        "background": "#ffffff",
+        "eyebrow": "Our story",
+        "title": "Built on trust, one project at a time",
+        "text": "Advantage Construction Group was founded with a simple idea: construction should be done right, on schedule and with clear communication from start to finish.\n\nToday we deliver residential and commercial projects across the region, from new homes and additions to office fit-outs and full renovations. Every project is led by one dedicated team that plans, builds and stands behind the work.",
+        "titleSize": 40,
+        "statsVisible": true,
+        "stats": [
+            {
+                "value": "15+",
+                "label": "Years of experience"
+            },
+            {
+                "value": "300+",
+                "label": "Projects delivered"
+            },
+            {
+                "value": "100%",
+                "label": "Licensed & insured"
+            }
+        ],
+        "image": null,
+        "imageVisible": true,
+        "imageAlt": "",
+        "imageSide": "right",
+        "imageRadius": 16,
+        "css": {
+            "story": "",
+            "title": "",
+            "text": "",
+            "stats": "",
+            "image": ""
+        }
+    },
+    "values": {
+        "background": "#f3f5f8",
+        "title": "What drives us",
+        "subtitle": "The principles behind every estimate, every schedule and every finished space.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "columns": 3,
+        "radius": 12,
+        "items": [
+            {
+                "icon": "ruler",
+                "title": "Our Mission",
+                "text": "Deliver well-built spaces with honest pricing, clear timelines and a team that communicates every step of the way."
+            },
+            {
+                "icon": "building",
+                "title": "Our Vision",
+                "text": "Be the most trusted construction partner in our community, known for quality that lasts for generations."
+            },
+            {
+                "icon": "shield",
+                "title": "Our Values",
+                "text": "Safety first, integrity in every decision, respect for your home and budget, and pride in our craft."
+            }
+        ],
+        "css": {
+            "values": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    },
+    "process": {
+        "background": "#ffffff",
+        "title": "How we work",
+        "subtitle": "A clear process from the first conversation to the final walkthrough.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "steps": [
+            {
+                "title": "Consultation",
+                "text": "We visit the site, listen to your goals and answer your questions."
+            },
+            {
+                "title": "Planning & estimate",
+                "text": "You receive a detailed scope, timeline and transparent estimate."
+            },
+            {
+                "title": "Construction",
+                "text": "Our crew builds with quality materials and keeps you updated weekly."
+            },
+            {
+                "title": "Final walkthrough",
+                "text": "We review every detail together and stand behind our work."
+            }
+        ],
+        "css": {
+            "process": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    },
+    "team": {
+        "background": "#f3f5f8",
+        "title": "Meet the team",
+        "subtitle": "Experienced people who take care of your project as if it were their own.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "columns": 4,
+        "radius": 12,
+        "members": [
+            {
+                "photo": null,
+                "alt": "",
+                "name": "Team member",
+                "role": "Role · Replace with a real person"
+            },
+            {
+                "photo": null,
+                "alt": "",
+                "name": "Team member",
+                "role": "Role · Replace with a real person"
+            },
+            {
+                "photo": null,
+                "alt": "",
+                "name": "Team member",
+                "role": "Role · Replace with a real person"
+            },
+            {
+                "photo": null,
+                "alt": "",
+                "name": "Team member",
+                "role": "Role · Replace with a real person"
+            }
+        ],
+        "css": {
+            "team": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    }
+}

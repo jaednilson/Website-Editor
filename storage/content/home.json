@@ -1,4 +1,14 @@
 {
+    "blocks": {
+        "order": [
+            "banner",
+            "about",
+            "services",
+            "projects",
+            "testimonials"
+        ],
+        "hidden": []
+    },
     "banner": {
         "background": {
             "color": "#0f2a44",
@@ -360,108 +370,6 @@
             "title": "",
             "subtitle": "",
             "item": ""
-        }
-    },
-    "contact": {
-        "background": "#0f2a44",
-        "title": "Ready to start your project?",
-        "text": "Tell us about your project and get a free, no-obligation estimate.",
-        "textVisible": true,
-        "titleSize": 44,
-        "align": "center",
-        "model": "phone",
-        "button": {
-            "visible": true,
-            "label": "Get a Free Estimate",
-            "href": "/contact"
-        },
-        "buttonStyle": {
-            "radius": 8,
-            "fontSize": 16,
-            "width": 0,
-            "transform": "none",
-            "normal": {
-                "bg": "",
-                "color": "",
-                "border": {
-                    "top": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    },
-                    "right": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    },
-                    "bottom": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    },
-                    "left": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    }
-                }
-            },
-            "hover": {
-                "bg": "",
-                "color": "",
-                "border": {
-                    "top": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    },
-                    "right": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    },
-                    "bottom": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    },
-                    "left": {
-                        "width": 0,
-                        "style": "solid",
-                        "color": ""
-                    }
-                }
-            }
-        },
-        "infoVisible": true,
-        "info": [
-            {
-                "type": "phone",
-                "label": "(000) 000-0000",
-                "value": "+10000000000"
-            },
-            {
-                "type": "email",
-                "label": "info@example.com",
-                "value": "info@example.com"
-            },
-            {
-                "type": "area",
-                "label": "Serving Greater Houston, TX",
-                "value": ""
-            },
-            {
-                "type": "hours",
-                "label": "Mon–Fri · 8am–6pm",
-                "value": ""
-            }
-        ],
-        "css": {
-            "contact": "",
-            "title": "",
-            "text": "",
-            "button": "",
-            "info": ""
         }
     }
 }

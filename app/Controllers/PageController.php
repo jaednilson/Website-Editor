@@ -100,7 +100,10 @@ final class PageController
      */
     private function lcpPreload(array $data): string
     {
-        $image = $data['home']['banner']['background']['image'] ?? $data['about']['hero']['background']['image'] ?? null;
+        // Só se o bloco do topo estiver ativo (desativado não existe no HTML).
+        $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);
+        $image = ($on('home', 'banner') ? $data['home']['banner']['background']['image'] : null)
+            ?? ($on('about', 'hero') ? $data['about']['hero']['background']['image'] : null);
         if (!$image) {
             return '';
         }

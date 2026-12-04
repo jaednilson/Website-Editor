@@ -49,6 +49,9 @@ final class AboutPageSchema
         'memberPlaceholder' => self::MEMBER_PLACEHOLDER,
     ];
 
+    /** Blocos da página, na ordem padrão (ordem e liga/desliga em PageBlocks). */
+    public const BLOCKS = ['hero', 'story', 'values', 'process', 'team'];
+
     /** Nome dos membros de exemplo (o editor avisa enquanto existir). */
     public const MEMBER_PLACEHOLDER = 'Team member';
 
@@ -70,6 +73,7 @@ final class AboutPageSchema
         $css = static fn (string $block): array => array_fill_keys(array_keys(self::SCOPES[$block]), '');
         $member = ['photo' => null, 'alt' => '', 'name' => self::MEMBER_PLACEHOLDER, 'role' => 'Role · Replace with a real person'];
         return [
+            'blocks' => PageBlocks::defaults(self::BLOCKS),
             'seo' => [
                 'title'       => 'About Us — Advantage Construction Group',
                 'description' => 'Meet Advantage Construction Group: our story, values and the team that delivers quality residential and commercial construction on time and on budget.',
@@ -155,7 +159,7 @@ final class AboutPageSchema
         $D = self::defaults();
         $L = self::LIMITS;
         $errors = [];
-        $out = [];
+        $out = ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS)];
         $blk = static fn (string $k): array => is_array($in[$k] ?? null) ? $in[$k] : $D[$k];
 
         // SEO

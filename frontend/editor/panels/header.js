@@ -37,9 +37,9 @@ export const HEADER_PANELS = {
       },
       {
         id: 'models',
-        label: 'Modelos',
+        label: 'Estilos prontos',
         children: [
-          { id: 'pick', label: 'Escolher modelo', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
+          { id: 'pick', label: 'Escolher estilo', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
         ],
       },
       {

@@ -16,6 +16,8 @@ const HOME_LABELS = [
   ['banner.valign', 'Alinhamento do banner'],
   ['banner.contentWidth', 'Largura do texto do banner'],
   ['banner.css', 'CSS personalizado do banner'],
+  ['blocks.hidden', 'Blocos ativos/desativados'],
+  ['blocks.order', 'Ordem dos blocos'],
   ['banner', 'Banner'],
   ['services.items', 'Cards de serviço'],
   ['services.card', 'Aparência dos cards'],
@@ -117,13 +119,14 @@ const ABOUT_FIELDS = [
   ['radius', 'Cantos'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
 ];
-const ABOUT_LABELS = Object.entries(ABOUT_BLOCKS).flatMap(([b, name]) => [
+const ABOUT_LABELS = [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos']].concat(Object.entries(ABOUT_BLOCKS).flatMap(([b, name]) => [
   ...ABOUT_FIELDS.map(([f, label]) => [`${b}.${f}`, `${label} (${name})`]),
   [b, name],
-]);
+]));
 
 /** Footer (global): chamada final + contatos. */
 const FOOTER_LABELS = [
+  ['hiddenOn', 'Footer nesta página (ativo/desativado)'],
   ['contact.titleSize', 'Tamanho do título (Footer)'],
   ['contact.title', 'Título (Footer)'],
   ['contact.textVisible', 'Texto no footer'],

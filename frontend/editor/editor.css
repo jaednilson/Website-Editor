@@ -680,3 +680,38 @@
 .ed-serp__title { color: #1a0dab; font-size: 18px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-serp__desc { color: #4d5156; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ed-team-preview img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; }
+
+/* Faixa Fina: lugar de um bloco desativado (só existe no editor; o visitante não vê nada) */
+.ed-faixa-fina {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 44px;
+  margin: 6px 0;
+  padding: 8px 16px;
+  border: 2px dashed #fd6600;
+  border-radius: 8px;
+  background: repeating-linear-gradient(135deg, #fff7f1 0 10px, #ffffff 10px 20px);
+  color: #313131;
+  font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.ed-faixa-fina__tag { padding: 2px 8px; border-radius: 999px; background: #fd6600; color: #fff; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.ed-faixa-fina span:last-child { color: #6b7280; font-weight: 500; }
+
+/* .window_edit: botão Ativo/Desativado do bloco (ao lado de Desfazer) */
+.window_edit__btn--active { width: 34px; padding: 0; }
+.window_edit__btn--active.is-on { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+.window_edit__btn--active.is-off { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
+.window_edit__btn--active:hover { filter: brightness(0.96); }
+
+/* Bloco › Modelos: lista de blocos da página */
+.ed-blocks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ed-blocks__item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e2e2e2; border-radius: 10px; background: #fff; }
+.ed-blocks__item.is-off { border-style: dashed; border-color: var(--cs-orange); background: #fffaf6; }
+.ed-blocks__num { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #f1f1f1; font-size: 12px; font-weight: 700; }
+.ed-blocks__text { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.ed-blocks__text strong { font-size: 13px; }
+.ed-blocks__text span { color: var(--ed-muted); font-size: 11px; }

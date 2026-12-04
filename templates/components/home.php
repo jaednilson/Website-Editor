@@ -6,6 +6,7 @@
  * @var bool  $editable  usuário master logado: adiciona marcações data-ed-*
  */
 use App\Content\HomeSchema;
+use App\Content\PageBlocks;
 use App\Media\Img;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
@@ -17,8 +18,10 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px";
 ?>
 <div class="home"<?= $ed(['component' => 'home']) ?>>
+  <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
+  <?php $html = []; ob_start(); ?>
   <?php // Bloco 1 — banner principal ?>
-  <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner (bloco 1)']) ?>>
+  <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner']) ?>>
     <style><?= HomeSchema::css($b) ?></style>
     <?php if ($bg['image']): ?>
       <div class="home-banner__bg" aria-hidden="true">
@@ -44,6 +47,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       </div>
     </div>
   </section>
+  <?php $html['banner'] = ob_get_clean(); ob_start(); ?>
 
   <?php
   // Bloco 2 — serviços
@@ -59,7 +63,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   $sStyle = "--services-bg:{$s['background']};--services-cols:{$s['columns']};--services-title:{$s['titleSize']}px;--card-radius:{$card['radius']}px"
       . ($cardBg !== '' ? ";--card-bg:{$cardBg}" : '');
   ?>
-  <section class="<?= e($sClasses) ?>" style="<?= e($sStyle) ?>" aria-labelledby="services-title"<?= $ed(['type' => 'services', 'label' => 'Serviços (bloco 2)']) ?>>
+  <section class="<?= e($sClasses) ?>" style="<?= e($sStyle) ?>" aria-labelledby="services-title"<?= $ed(['type' => 'services', 'label' => 'Serviços']) ?>>
     <style><?= HomeSchema::servicesCss($s) ?></style>
     <div class="container home-services__inner">
       <div class="home-services__head">
@@ -87,6 +91,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       </ul>
     </div>
   </section>
+  <?php $html['services'] = ob_get_clean(); ob_start(); ?>
 
   <?php
   // Bloco 3 — sobre a empresa (texto + números + botão, imagem ao lado)
@@ -97,7 +102,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       . (color_is_dark($a['background']) ? ' home-about--dark' : '');
   $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px";
   ?>
-  <section class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre (bloco 3)']) ?>>
+  <section class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre']) ?>>
     <style><?= HomeSchema::aboutCss($a) ?></style>
     <div class="container home-about__inner">
       <div class="home-about__content">
@@ -133,6 +138,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       <?php endif; ?>
     </div>
   </section>
+  <?php $html['about'] = ob_get_clean(); ob_start(); ?>
 
   <?php
   // Bloco 4 — projetos (portfólio)
@@ -142,7 +148,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   // largura real de cada foto conforme as colunas: o navegador baixa só o tamanho necessário
   $pSizes = '(min-width: 960px) ' . (int) ceil(1200 / $p['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
   ?>
-  <section class="<?= e($pClasses) ?>" style="<?= e($pStyle) ?>" aria-labelledby="projects-title"<?= $ed(['type' => 'projects', 'label' => 'Projetos (bloco 4)']) ?>>
+  <section class="<?= e($pClasses) ?>" style="<?= e($pStyle) ?>" aria-labelledby="projects-title"<?= $ed(['type' => 'projects', 'label' => 'Projetos']) ?>>
     <style><?= HomeSchema::projectsCss($p) ?></style>
     <div class="container home-projects__inner">
       <div class="home-projects__head">
@@ -187,6 +193,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       <?php endif; ?>
     </div>
   </section>
+  <?php $html['projects'] = ob_get_clean(); ob_start(); ?>
 
   <?php
   // Bloco 5 — depoimentos
@@ -195,7 +202,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   $tStyle = "--testimonials-bg:{$t['background']};--testimonials-cols:{$t['columns']};--testimonials-title:{$t['titleSize']}px;--testimonials-radius:{$t['radius']}px";
   $star = 'M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
   ?>
-  <section class="<?= e($tClasses) ?>" style="<?= e($tStyle) ?>" aria-labelledby="testimonials-title"<?= $ed(['type' => 'testimonials', 'label' => 'Depoimentos (bloco 5)']) ?>>
+  <section class="<?= e($tClasses) ?>" style="<?= e($tStyle) ?>" aria-labelledby="testimonials-title"<?= $ed(['type' => 'testimonials', 'label' => 'Depoimentos']) ?>>
     <style><?= HomeSchema::testimonialsCss($t) ?></style>
     <div class="container home-testimonials__inner">
       <div class="home-testimonials__head">
@@ -233,4 +240,6 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       </ul>
     </div>
   </section>
+  <?php $html['testimonials'] = ob_get_clean(); ?>
+  <?= PageBlocks::render($data['blocks'], $html, ['banner' => 'Banner', 'services' => 'Serviços', 'about' => 'Sobre', 'projects' => 'Projetos', 'testimonials' => 'Depoimentos'], $editable) ?>
 </div>
