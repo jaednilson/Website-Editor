@@ -3,6 +3,7 @@ import { ColorField, CssField, RangeField, Segmented, Toggle } from '../../ui/in
 import { BorderEditor } from './BorderEditor.jsx';
 import { contrast } from '../../lib/color.js';
 import { colorGroups } from '../../lib/colorGroups.js';
+import { autoName, siteBrand } from '../../lib/brandColors.js';
 import { getIn } from '../../lib/path.js';
 import { NOT_FITTING_TEXT, useHeaderFits } from '../../lib/useHeaderFits.js';
 
@@ -47,7 +48,9 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   const eff = colorsFor(draft)[state];
   const ratio = contrast(eff.bg, eff.color);
-  const auto = state === 'hover' ? 'Padrão' : 'Automático';
+  const brand = siteBrand(site);
+  const auto = autoName(brand, state === 'hover');
+  const usesAuto = s.bg === '' || s.color === '';
   const fixedWidth = style.width > 0;
   const fits = useHeaderFits();
 
@@ -66,6 +69,13 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
       <ColorField label="Cor da fonte" value={s.color} groups={groups} error={errors[`${statePath}.color`]}
         specials={[{ value: '', name: auto }]}
         onChange={(v) => update(`${statePath}.color`, v)} />
+
+      {brand.fromLogo && usesAuto && (
+        <p className="ed-field__hint ed-brand-hint">
+          <span className="ed-brand-hint__dot" style={{ background: brand.main }} aria-hidden="true" />
+          “{auto}” segue as cores do logotipo ({brand.main}). Trocou a logo? Este botão acompanha sozinho.
+        </p>
+      )}
 
       <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
         Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}

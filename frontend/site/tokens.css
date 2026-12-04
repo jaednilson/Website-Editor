@@ -4,6 +4,7 @@
   --color-primary-hover: #163a5e;
   --color-accent: #c2410c;        /* contraste AA com branco */
   --color-accent-hover: #9a3412;
+  --color-on-accent: #ffffff;     /* texto sobre a cor de destaque (BrandColors troca junto com o logo) */
   --color-text: #1b1f24;
   --color-muted: #5b6672;
   --color-bg: #ffffff;

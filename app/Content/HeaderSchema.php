@@ -68,6 +68,7 @@ final class HeaderSchema
                 'cta'    => true,
             ],
             'model' => 'classic', // ver self::MODELS
+            'brandColors' => true, // botões "Automático" seguem as cores do logo (BrandColors)
             'layout' => [
                 'order' => self::ITEMS,
                 // Espaço livre antes, entre e depois dos itens, em % (soma 100).
@@ -313,6 +314,15 @@ final class HeaderSchema
                 $errors['cta.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
             }
         }
+
+        // Conteúdo salvo antes do sistema de cores da marca: cores de botão iguais às do
+        // logo viram "Automático" (mesmo visual; daqui em diante acompanham o logo).
+        if (!isset($in['brandColors'])) {
+            $palette = $out['logo']['image']['palette'] ?? null;
+            $out['navStyle'] = BrandColors::adoptStyle($out['navStyle'], $palette);
+            $out['ctaStyle'] = BrandColors::adoptStyle($out['ctaStyle'], $palette);
+        }
+        $out['brandColors'] = true;
 
         return [$out, $errors];
     }

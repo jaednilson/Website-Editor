@@ -1,14 +1,18 @@
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
 import { ColorField, RangeField, Toggle } from '../ui/index.js';
 import { contrast, mix } from '../lib/color.js';
+import { brandFromPalette } from '../lib/brandColors.js';
 
 /** Cores reais dos botões do menu (considerando "automático" e o tema do header). */
 function navColors(draft) {
   const headerBg = draft.background.color;
   const dark = contrast(headerBg, '#ffffff') > contrast(headerBg, '#1b1f24');
+  // Cor do logo no texto do menu quando tem contraste com o fundo (mesma regra de BrandColors::css).
+  const logo = brandFromPalette(draft.logo.image?.palette);
+  const navBrand = logo.fromLogo && contrast(logo.main, headerBg) >= 4.5 ? logo.main : null;
   const theme = {
-    text: dark ? '#ffffff' : '#1b1f24',
-    brand: dark ? '#ffffff' : '#0f2a44',
+    text: navBrand ?? (dark ? '#ffffff' : '#1b1f24'),
+    brand: navBrand ?? (dark ? '#ffffff' : '#0f2a44'),
     hoverBg: dark ? mix(headerBg, '#ffffff', 0.14) : '#f3f5f8',
   };
   const solid = (c, fallback) => (c === '' ? fallback : c === 'transparent' ? headerBg : c);
@@ -40,7 +44,7 @@ function CurrentPage({ draft, update, errors, limits, groups }) {
           <RangeField label="Espessura do sublinhado" unit="px" min={1} max={limits.currentMax}
             value={cur.width} onChange={(v) => update('navCurrent.width', v)} />
           <ColorField label="Cor do sublinhado" value={cur.color} groups={groups} error={errors['navCurrent.color']}
-            specials={[{ value: '', name: 'Automático (laranja da marca)' }]}
+            specials={[{ value: '', name: 'Automático (cor da logo)' }]}
             onChange={(v) => update('navCurrent.color', v)} />
         </>
       ) : (

@@ -26,5 +26,5 @@
 .btn--primary { background: var(--color-primary); color: #fff; }
 .btn--primary:hover { background: var(--color-primary-hover); }
 
-.btn--accent { background: var(--color-accent); color: #fff; }
+.btn--accent { background: var(--color-accent); color: var(--color-on-accent); }
 .btn--accent:hover { background: var(--color-accent-hover); }

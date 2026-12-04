@@ -1,17 +1,19 @@
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
+import { brandFromPalette } from '../lib/brandColors.js';
 
-/** Cores reais do botão de ação (automático = laranja da marca com texto branco). */
+/** Cores reais do botão de ação (automático = cor do logo, com texto de maior contraste). */
 function ctaColors(draft) {
+  const brand = brandFromPalette(draft.logo.image?.palette);
   const headerBg = draft.background.color;
   const solid = (c, fallback) => (c === '' ? fallback : c === 'transparent' ? headerBg : c);
   const n = draft.ctaStyle.normal;
   const h = draft.ctaStyle.hover;
-  const normalBg = solid(n.bg, '#c2410c');
+  const normalBg = solid(n.bg, brand.main);
   return {
-    normal: { bg: normalBg, color: n.color || '#ffffff' },
+    normal: { bg: normalBg, color: n.color || brand.on },
     hover: {
-      bg: solid(h.bg, n.bg !== '' ? normalBg : '#9a3412'),
-      color: h.color || n.color || '#ffffff',
+      bg: solid(h.bg, n.bg !== '' ? normalBg : brand.hover),
+      color: h.color || n.color || brand.on,
     },
   };
 }

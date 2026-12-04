@@ -137,7 +137,7 @@
   height: 52px;
   border-radius: 14px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 .home-services__card-title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
 .home-services__card-text { margin: 0; color: var(--card-muted); line-height: 1.55; }
@@ -494,7 +494,7 @@ a.home-contact__item:hover .home-contact__label > span { text-decoration: underl
   text-decoration: none;
 }
 .home-contact__call:hover > span:last-child { text-decoration: underline; }
-.home-contact__call .home-contact__icon { width: 56px; height: 56px; background: var(--color-accent); color: #ffffff; }
+.home-contact__call .home-contact__icon { width: 56px; height: 56px; background: var(--color-accent); color: var(--color-on-accent); }
 .home-contact--m-phone .home-contact__info { font-size: var(--fs-sm); }
 
 @media (prefers-reduced-motion: no-preference) {

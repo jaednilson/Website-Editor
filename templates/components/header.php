@@ -5,6 +5,7 @@
  * @var bool   $editable     usuário master logado: adiciona marcações data-ed-*
  * @var string $currentPath  caminho da página atual (aria-current)
  */
+use App\Content\BrandColors;
 use App\Content\HeaderLayout;
 use App\Content\HeaderSchema;
 use App\Content\HeaderStyles;
@@ -68,7 +69,7 @@ $heights = HeaderLayout::heights($model, $logoH, $logoHM); // mesmas fórmulas d
       'bp'    => $bp,
       'hDesk' => $heights[0],
       'hMob'  => $heights[1],
-  ]) ?><?= HeaderStyles::css($h, $bp) ?></style>
+  ]) ?><?= BrandColors::css(BrandColors::fromPalette($logoImg['palette'] ?? null), $bg['color']) ?><?= HeaderStyles::css($h, $bp) ?></style>
   <?php if ($bg['image']): ?>
     <div class="site-header__bg" aria-hidden="true">
       <?= Img::tag($bg['image'], [

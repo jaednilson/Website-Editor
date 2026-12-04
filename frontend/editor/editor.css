@@ -669,3 +669,7 @@
 .ed-rating__star:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 1px; }
 .ed-model__preview--wire { padding: 0; overflow: hidden; }
 .ed-wire { display: block; width: 100%; height: auto; }
+
+/* Estilo do botão: "Automático" = cores do logotipo */
+.ed-brand-hint { display: flex; align-items: center; gap: 8px; }
+.ed-brand-hint__dot { flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }

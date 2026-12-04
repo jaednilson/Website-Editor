@@ -6,6 +6,7 @@ import { ColorField, TextField, Toggle } from '../../ui/index.js';
 import ButtonStylePanel from '../parts/ButtonStylePanel.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
 import { getIn } from '../../lib/path.js';
+import { siteBrand } from '../../lib/brandColors.js';
 
 /**
  * Elementos › Adicionar ou remover: lista dos elementos de um bloco.
@@ -74,16 +75,17 @@ export function BlockButtonPanel({ draft, update, errors, limits, path, where })
  * path = caminho do estilo (ex.: 'about.buttonStyle'); bgPath = cor de fundo do bloco.
  */
 export function BlockButtonStylePanel({ path, bgPath, previewKey, noun, ...props }) {
+  const brand = siteBrand(props.site); // automático = cor do logo
   const colorsFor = (draft) => {
     const blockBg = getIn(draft, bgPath);
     const style = getIn(draft, path);
     const solid = (c, fallback) => (c === '' ? fallback : c === 'transparent' ? blockBg : c);
-    const normalBg = solid(style.normal.bg, '#c2410c');
+    const normalBg = solid(style.normal.bg, brand.main);
     return {
-      normal: { bg: normalBg, color: style.normal.color || '#ffffff' },
+      normal: { bg: normalBg, color: style.normal.color || brand.on },
       hover: {
-        bg: solid(style.hover.bg, style.normal.bg !== '' ? normalBg : '#9a3412'),
-        color: style.hover.color || style.normal.color || '#ffffff',
+        bg: solid(style.hover.bg, style.normal.bg !== '' ? normalBg : brand.hover),
+        color: style.hover.color || style.normal.color || brand.on,
       },
     };
   };
