@@ -13,7 +13,7 @@ import { ContactInfoPanel, ContactLayoutPanel, ContactModelsPanel } from './Cont
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 
 // Ícones da lista de Elementos
-const I = {
+export const I = {
   title: 'M5 6h14M12 6v13',
   subtitle: 'M5 9h14M5 14h10',
   text: 'M4 6h16M4 10h16M4 14h16M4 18h10',
@@ -27,7 +27,7 @@ const I = {
 };
 
 /** CSS personalizado de um escopo de um bloco (SCOPES do bloco em HomeSchema no PHP). */
-const blockCss = (block, scope, scopeLabel) => ({
+export const blockCss = (block, scope, scopeLabel) => ({
   id: 'css',
   label: 'CSS personalizado',
   Component: CssPanel,
@@ -36,7 +36,7 @@ const blockCss = (block, scope, scopeLabel) => ({
 });
 
 /** Janela "Elementos | Bloco | [Modelos] | Estilo" do fundo de um bloco (Estilo sempre por último). */
-function blockWindow({ title, block, elements, blockChildren, models }) {
+export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [] }) {
   return {
     title,
     defaultTab: 'elements',
@@ -48,13 +48,14 @@ function blockWindow({ title, block, elements, blockChildren, models }) {
       },
       { id: 'block', label: 'Bloco', children: blockChildren },
       ...(models ? [{ id: 'models', label: 'Modelos', children: [models] }] : []),
+      ...extraTabs,
       { id: 'style', label: 'Estilo', children: [blockCss(block, block, 'no bloco inteiro')] },
     ],
   };
 }
 
 /** Janela de um texto de bloco (título, subtítulo, parágrafo): conteúdo | Estilo (tamanho opcional + CSS). */
-function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope }) {
+export function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope, paragraphs = false }) {
   const styleChildren = [];
   if (size) {
     styleChildren.push({ id: 'size', label: 'Tamanho', Component: SizePanel, props: { path: size.path, minKey: size.minKey, maxKey: size.maxKey }, errorPrefixes: [size.path] });
@@ -67,7 +68,7 @@ function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope }) 
       {
         id: 'content',
         label: title,
-        children: [{ id: 'text', label: 'Texto', Component: TextPanel, props: { path, maxKey, label: title, hint, rows }, errorPrefixes: [path] }],
+        children: [{ id: 'text', label: 'Texto', Component: TextPanel, props: { path, maxKey, label: title, hint, rows, paragraphs }, errorPrefixes: [path] }],
       },
       { id: 'style', label: 'Estilo', children: styleChildren },
     ],
@@ -75,7 +76,7 @@ function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope }) 
 }
 
 /** Janela de um botão de bloco: Botão | Estilo (mesmo estilo de botão do header + CSS). */
-function buttonWindow({ title, block, where }) {
+export function buttonWindow({ title, block, where }) {
   return {
     title,
     defaultTab: 'content',

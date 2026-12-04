@@ -10,6 +10,7 @@ use App\Media\MediaLibrary;
  * Conteúdo editável do site, organizado em componentes:
  *  - header: global (todas as páginas)
  *  - home:   página inicial (blocos de 100vh)
+ *  - about:  página /about
  * Cada componente tem um schema (defaults / normalize / LIMITS) e um template.
  */
 final class ContentService
@@ -20,15 +21,16 @@ final class ContentService
         private readonly JsonStore $store,
         private readonly HeaderSchema $header,
         private readonly HomeSchema $home,
+        private readonly AboutPageSchema $about,
         private readonly MediaLibrary $media,
         private readonly string $publicDir,
     ) {
     }
 
-    /** @return array<string, HeaderSchema|HomeSchema> */
+    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema> */
     private function schemas(): array
     {
-        return ['header' => $this->header, 'home' => $this->home];
+        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about];
     }
 
     public function has(string $name): bool

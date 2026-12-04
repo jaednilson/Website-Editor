@@ -120,7 +120,23 @@ const HEADER_LABELS = [
   ['css', 'CSS personalizado'],
 ];
 
-const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS };
+/** Página About: nome do bloco + campo. */
+const ABOUT_BLOCKS = { seo: 'SEO', hero: 'Topo', story: 'Nossa história', values: 'Valores', process: 'Como trabalhamos', team: 'Equipe', cta: 'Chamada final' };
+const ABOUT_FIELDS = [
+  ['background.image', 'Imagem de fundo'], ['background.overlay', 'Película'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
+  ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
+  ['description', 'Descrição'], ['breadcrumbVisible', 'Trilha'], ['eyebrow', 'Chamada'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
+  ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
+  ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items', 'Cards'], ['steps', 'Etapas'], ['members', 'Pessoas'],
+  ['radius', 'Cantos'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
+  ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
+];
+const ABOUT_LABELS = Object.entries(ABOUT_BLOCKS).flatMap(([b, name]) => [
+  ...ABOUT_FIELDS.map(([f, label]) => [`${b}.${f}`, `${label} (${name})`]),
+  [b, name],
+]);
+
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS };
 
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];

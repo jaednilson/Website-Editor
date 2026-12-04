@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Button, Field, IconButton, TextField } from '../../ui/index.js';
 
-const ICON_NAMES = {
+export const ICON_NAMES = {
   home: 'Casa', building: 'Prédio', tools: 'Ferramentas', roof: 'Telhado', paint: 'Pintura',
   hammer: 'Martelo', ruler: 'Régua', shield: 'Garantia', truck: 'Entrega', leaf: 'Sustentável',
 };
 
-function ServiceIcon({ path, size = 20 }) {
+export function ServiceIcon({ path, size = 20 }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor"
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>

@@ -73,6 +73,17 @@ final class ImagePresets
             'budget'    => 160_000,
             'recommend' => '1200 × 900 px (4:3), JPG. Mínimo 800 px de largura. Fotos em outro formato são recortadas no centro.',
         ],
+        // Foto da equipe (página About): quadrada, pequena, sempre lazy.
+        'team-img' => [
+            'mode'      => 'cover',
+            'minAspect' => 1,
+            'maxAspect' => 1,
+            'widths'    => [240, 360, 480, 720],
+            'minWidth'  => 400,
+            'quality'   => 76,
+            'budget'    => 90_000,
+            'recommend' => '800 × 800 px (quadrada), JPG. Mínimo 400 px. Rosto centralizado; fotos em outro formato são recortadas no centro.',
+        ],
     ];
 
     public static function get(string $name): array

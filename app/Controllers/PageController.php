@@ -22,6 +22,15 @@ final class PageController
         ]);
     }
 
+    public function about(): void
+    {
+        // Título e descrição vêm do próprio conteúdo (aba SEO do topo da página).
+        $this->page('/about', 'pages/about', ['about'], static fn (array $data): array => [
+            'title'       => $data['about']['seo']['title'],
+            'description' => $data['about']['seo']['description'],
+        ]);
+    }
+
     public function notFound(): void
     {
         $this->page(Http::path(), 'pages/not-found', [], [
@@ -30,8 +39,11 @@ final class PageController
         ], 404);
     }
 
-    /** @param string[] $components componentes da página, além do header (global) */
-    private function page(string $path, string $template, array $components, array $meta, int $status = 200): void
+    /**
+     * @param string[] $components componentes da página, além do header (global)
+     * @param array|callable(array): array $meta título e descrição (ou função dos dados da página)
+     */
+    private function page(string $path, string $template, array $components, array|callable $meta, int $status = 200): void
     {
         $this->app->session()->resume();
         $auth = $this->app->auth();
@@ -44,6 +56,10 @@ final class PageController
         foreach ($names as $name) {
             $data[$name] = $content->get($name);
             $html[$name] = $this->app->renderComponent($name, $data[$name], $canEdit, $path);
+        }
+
+        if (is_callable($meta)) {
+            $meta = $meta($data);
         }
 
         $editor = null;
@@ -78,12 +94,12 @@ final class PageController
     }
 
     /**
-     * Pré-carrega a imagem do banner no <head>: é o maior elemento da primeira tela (LCP),
+     * Pré-carrega a imagem do banner (home) ou do topo (about) no <head>: é o maior elemento da primeira tela (LCP),
      * então o navegador começa a baixá-la antes mesmo de ler o HTML do bloco.
      */
     private function lcpPreload(array $data): string
     {
-        $image = $data['home']['banner']['background']['image'] ?? null;
+        $image = $data['home']['banner']['background']['image'] ?? $data['about']['hero']['background']['image'] ?? null;
         if (!$image) {
             return '';
         }

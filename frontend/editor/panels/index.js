@@ -1,5 +1,6 @@
 import { HEADER_PANELS, headerRegionOf } from './header.js';
 import { HOME_PANELS, homeRegionOf } from './home/index.js';
+import { ABOUT_PANELS, aboutRegionOf } from './about/index.js';
 import { parseSel } from '../lib/headerDom.js';
 
 /**
@@ -18,11 +19,13 @@ import { parseSel } from '../lib/headerDom.js';
 export const PANELS = {
   header: HEADER_PANELS,
   home: HOME_PANELS,
+  about: ABOUT_PANELS,
 };
 
 const REGION_OF = {
   header: headerRegionOf,
   home: homeRegionOf,
+  about: aboutRegionOf,
 };
 
 export const hasErrorIn = (errors, prefixes = []) =>

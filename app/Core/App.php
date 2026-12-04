@@ -6,6 +6,7 @@ namespace App\Core;
 use App\Content\ContentService;
 use App\Content\HeaderSchema;
 use App\Content\HomeSchema;
+use App\Content\AboutPageSchema;
 use App\Media\MediaLibrary;
 
 /** Container simples de serviços (instanciados sob demanda). */
@@ -71,6 +72,7 @@ final class App
             $this->store(),
             $this->headerSchema(),
             new HomeSchema($this->media()),
+            new AboutPageSchema($this->media()),
             $this->media(),
             $this->path('public'),
         );
