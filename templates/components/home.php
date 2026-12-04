@@ -87,4 +87,50 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       </ul>
     </div>
   </section>
+
+  <?php
+  // Bloco 3 — sobre a empresa (texto + números + botão, imagem ao lado)
+  $a = $data['about'];
+  $aImg = $a['imageVisible'] ? $a['image'] : null;
+  $aClasses = 'home-block home-about home-about--image-' . $a['imageSide']
+      . ($aImg ? ' home-about--has-image' : '')
+      . (color_is_dark($a['background']) ? ' home-about--dark' : '');
+  $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px";
+  ?>
+  <section class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre (bloco 3)']) ?>>
+    <style><?= HomeSchema::aboutCss($a) ?></style>
+    <div class="container home-about__inner">
+      <div class="home-about__content">
+        <h2 class="home-about__title" id="about-title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) ?>><?= e($a['title']) ?></h2>
+        <p class="home-about__text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) ?>><?= e($a['text']) ?></p>
+        <?php if ($a['statsVisible'] && $a['stats']): ?>
+          <ul class="home-about__stats" role="list"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
+            <?php foreach ($a['stats'] as $i => $st): ?>
+              <li class="home-about__stat">
+                <strong class="home-about__stat-value"<?= $ed(['text' => "about.stats.{$i}.value"]) ?>><?= e($st['value']) ?></strong>
+                <span class="home-about__stat-label"<?= $ed(['text' => "about.stats.{$i}.label"]) ?>><?= e($st['label']) ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <?php if ($a['button']['visible']): ?>
+          <div class="home-about__actions">
+            <a class="btn btn--accent home-about__btn" href="<?= e($a['button']['href']) ?>"<?= $ed(['type' => 'about-button', 'label' => 'Botão']) ?>>
+              <span<?= $ed(['text' => 'about.button.label']) ?>><?= e($a['button']['label']) ?></span>
+            </a>
+          </div>
+        <?php endif; ?>
+      </div>
+      <?php if ($aImg): ?>
+        <div class="home-about__media"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
+          <?php // abaixo da primeira tela: carregamento sob demanda (lazy), meia largura da página ?>
+          <?= Img::tag($aImg, [
+              'alt' => $a['imageAlt'], 'class' => 'home-about__img',
+              'sizes' => '(min-width: 960px) min(600px, 50vw), 100vw',
+              'width' => $aImg['width'], 'height' => $aImg['height'],
+          ]) ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </section>
 </div>

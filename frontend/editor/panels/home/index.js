@@ -1,17 +1,26 @@
 import CssPanel from '../CssPanel.jsx';
 import TextPanel from './TextPanel.jsx';
 import SizePanel from './SizePanel.jsx';
-import BannerElementsPanel from './BannerElementsPanel.jsx';
+import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
 import BannerLayoutPanel from './BannerLayoutPanel.jsx';
-import BannerButtonPanel from './BannerButtonPanel.jsx';
-import BannerButtonStylePanel from './BannerButtonStylePanel.jsx';
-import ServicesElementsPanel from './ServicesElementsPanel.jsx';
-import { ServicesBackgroundPanel, ServicesLayoutPanel } from './ServicesBlockPanels.jsx';
+import { ServicesLayoutPanel } from './ServicesBlockPanels.jsx';
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
+import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 
-/** CSS personalizado de um escopo de um bloco (HomeSchema::SCOPES / SERVICES_SCOPES no PHP). */
+// Ícones da lista de Elementos
+const I = {
+  title: 'M5 6h14M12 6v13',
+  subtitle: 'M5 9h14M5 14h10',
+  text: 'M4 6h16M4 10h16M4 14h16M4 18h10',
+  button: 'M4 8h16v8H4zM8 12h8',
+  cards: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z',
+  stats: 'M5 20V10M12 20V4M19 20v-7',
+  image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01',
+};
+
+/** CSS personalizado de um escopo de um bloco (SCOPES do bloco em HomeSchema no PHP). */
 const blockCss = (block, scope, scopeLabel) => ({
   id: 'css',
   label: 'CSS personalizado',
@@ -20,7 +29,24 @@ const blockCss = (block, scope, scopeLabel) => ({
   errorPrefixes: [`${block}.css.${scope}`],
 });
 
-/** Janela de um texto de bloco (título, subtítulo): conteúdo | Estilo (tamanho opcional + CSS). */
+/** Janela "Elementos | Bloco | Estilo" do fundo de um bloco. */
+function blockWindow({ title, block, elements, blockChildren }) {
+  return {
+    title,
+    defaultTab: 'elements',
+    tabs: [
+      {
+        id: 'elements',
+        label: 'Elementos',
+        children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements }, errorPrefixes: [] }],
+      },
+      { id: 'block', label: 'Bloco', children: blockChildren },
+      { id: 'style', label: 'Estilo', children: [blockCss(block, block, 'no bloco inteiro')] },
+    ],
+  };
+}
+
+/** Janela de um texto de bloco (título, subtítulo, parágrafo): conteúdo | Estilo (tamanho opcional + CSS). */
 function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope }) {
   const styleChildren = [];
   if (size) {
@@ -41,29 +67,49 @@ function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope }) 
   };
 }
 
+/** Janela de um botão de bloco: Botão | Estilo (mesmo estilo de botão do header + CSS). */
+function buttonWindow({ title, block, where }) {
+  return {
+    title,
+    defaultTab: 'content',
+    tabs: [
+      {
+        id: 'content',
+        label: 'Botão',
+        children: [{ id: 'link', label: 'Texto e link', Component: BlockButtonPanel, props: { path: `${block}.button`, where }, errorPrefixes: [`${block}.button`] }],
+      },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          {
+            id: 'button', label: 'Estilo do botão', Component: BlockButtonStylePanel,
+            props: { path: `${block}.buttonStyle`, bgPath: block === 'banner' ? 'banner.background.color' : `${block}.background`, previewKey: `${block}-button`, noun: `O botão ${where}` },
+            errorPrefixes: [`${block}.buttonStyle`],
+          },
+          blockCss(block, 'button', `no botão ${where}`),
+        ],
+      },
+    ],
+  };
+}
+
 /** Janelas de edição do componente "home" (padrão descrito em panels/index.js). */
 export const HOME_PANELS = {
   // ---------- Bloco 1 — banner principal ----------
-  banner: {
+  banner: blockWindow({
     title: 'Banner (bloco 1)',
-    defaultTab: 'elements',
-    tabs: [
-      {
-        id: 'elements',
-        label: 'Elementos',
-        children: [{ id: 'list', label: 'Adicionar ou remover', Component: BannerElementsPanel, errorPrefixes: ['banner.subtitleVisible'] }],
-      },
-      {
-        id: 'block',
-        label: 'Bloco',
-        children: [
-          { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, errorPrefixes: ['banner.background'] },
-          { id: 'layout', label: 'Alinhamento', Component: BannerLayoutPanel, errorPrefixes: ['banner.align', 'banner.valign', 'banner.contentWidth'] },
-        ],
-      },
-      { id: 'style', label: 'Estilo', children: [blockCss('banner', 'banner', 'no bloco inteiro')] },
+    block: 'banner',
+    elements: [
+      { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
+      { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
+      { id: 'banner-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
     ],
-  },
+    blockChildren: [
+      { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, errorPrefixes: ['banner.background'] },
+      { id: 'layout', label: 'Alinhamento', Component: BannerLayoutPanel, errorPrefixes: ['banner.align', 'banner.valign', 'banner.contentWidth'] },
+    ],
+  }),
   'banner-title': textWindow({
     title: 'Título', path: 'banner.title', maxKey: 'titleMax', rows: 2, block: 'banner', cssScope: 'title',
     hint: 'É o título principal da página (h1): o Google usa para entender do que o site trata.',
@@ -74,48 +120,22 @@ export const HOME_PANELS = {
     hint: 'Frase de apoio abaixo do título.',
     size: { path: 'banner.subtitleSize', minKey: 'subtitleSizeMin', maxKey: 'subtitleSizeMax' },
   }),
-  'banner-button': {
-    title: 'Botão do banner',
-    defaultTab: 'content',
-    tabs: [
-      {
-        id: 'content',
-        label: 'Botão',
-        children: [{ id: 'link', label: 'Texto e link', Component: BannerButtonPanel, errorPrefixes: ['banner.button'] }],
-      },
-      {
-        id: 'style',
-        label: 'Estilo',
-        // Mesmo componente de estilo dos botões do header.
-        children: [
-          { id: 'button', label: 'Estilo do botão', Component: BannerButtonStylePanel, errorPrefixes: ['banner.buttonStyle'] },
-          blockCss('banner', 'button', 'no botão do banner'),
-        ],
-      },
-    ],
-  },
+  'banner-button': buttonWindow({ title: 'Botão do banner', block: 'banner', where: 'do banner' }),
 
   // ---------- Bloco 2 — serviços ----------
-  services: {
+  services: blockWindow({
     title: 'Serviços (bloco 2)',
-    defaultTab: 'elements',
-    tabs: [
-      {
-        id: 'elements',
-        label: 'Elementos',
-        children: [{ id: 'list', label: 'Adicionar ou remover', Component: ServicesElementsPanel, errorPrefixes: ['services.subtitleVisible'] }],
-      },
-      {
-        id: 'block',
-        label: 'Bloco',
-        children: [
-          { id: 'background', label: 'Fundo', Component: ServicesBackgroundPanel, errorPrefixes: ['services.background'] },
-          { id: 'layout', label: 'Layout', Component: ServicesLayoutPanel, errorPrefixes: ['services.columns', 'services.headAlign'] },
-        ],
-      },
-      { id: 'style', label: 'Estilo', children: [blockCss('services', 'services', 'no bloco inteiro')] },
+    block: 'services',
+    elements: [
+      { id: 'services-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
+      { id: 'services-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'services.subtitleVisible', icon: I.subtitle },
+      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, fixed: true, icon: I.cards },
     ],
-  },
+    blockChildren: [
+      { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'services.background' }, errorPrefixes: ['services.background'] },
+      { id: 'layout', label: 'Layout', Component: ServicesLayoutPanel, errorPrefixes: ['services.columns', 'services.headAlign'] },
+    ],
+  }),
   'services-title': textWindow({
     title: 'Título', path: 'services.title', maxKey: 'servicesTitleMax', rows: 2, block: 'services', cssScope: 'title',
     hint: 'Título da seção (h2).',
@@ -144,6 +164,56 @@ export const HOME_PANELS = {
       },
     ],
   },
+
+  // ---------- Bloco 3 — sobre a empresa ----------
+  about: blockWindow({
+    title: 'Sobre (bloco 3)',
+    block: 'about',
+    elements: [
+      { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
+      { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', fixed: true, icon: I.text },
+      { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
+      { id: 'about-button', name: 'Botão', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
+      { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Foto ao lado do texto.' : 'Nenhuma imagem enviada ainda.'), path: 'about.imageVisible', icon: I.image },
+    ],
+    blockChildren: [
+      { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'about.background' }, errorPrefixes: ['about.background'] },
+      { id: 'layout', label: 'Layout', Component: AboutLayoutPanel, errorPrefixes: ['about.imageSide'] },
+    ],
+  }),
+  'about-title': textWindow({
+    title: 'Título', path: 'about.title', maxKey: 'aboutTitleMax', rows: 2, block: 'about', cssScope: 'title',
+    hint: 'Título da seção (h2).',
+    size: { path: 'about.titleSize', minKey: 'aboutTitleSizeMin', maxKey: 'aboutTitleSizeMax' },
+  }),
+  'about-text': textWindow({
+    title: 'Texto', path: 'about.text', maxKey: 'aboutTextMax', rows: 7, block: 'about', cssScope: 'text',
+    hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
+  }),
+  'about-stats': {
+    title: 'Números',
+    defaultTab: 'content',
+    tabs: [
+      { id: 'content', label: 'Números', children: [{ id: 'list', label: 'Lista', Component: AboutStatsPanel, errorPrefixes: ['about.stats'] }] },
+      { id: 'style', label: 'Estilo', children: [blockCss('about', 'stats', 'nos números')] },
+    ],
+  },
+  'about-button': buttonWindow({ title: 'Botão (Sobre)', block: 'about', where: 'do bloco Sobre' }),
+  'about-image': {
+    title: 'Imagem (Sobre)',
+    defaultTab: 'content',
+    tabs: [
+      { id: 'content', label: 'Imagem', children: [{ id: 'upload', label: 'Enviar e descrever', Component: AboutImagePanel, errorPrefixes: ['about.image', 'about.imageAlt'] }] },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'look', label: 'Aparência', Component: AboutImageStylePanel, errorPrefixes: ['about.imageRadius'] },
+          blockCss('about', 'image', 'na imagem'),
+        ],
+      },
+    ],
+  },
 };
 
 /** Em qual elemento da home um campo/erro pertence. */
@@ -162,6 +232,15 @@ export function homeRegionOf(key) {
     if (field === 'subtitle') return 'services-subtitle';
     if (field === 'items' || field === 'card' || field === 'linkLabel') return 'services-cards';
     return 'services';
+  }
+  if (block === 'about') {
+    if (field === 'css') return { title: 'about-title', text: 'about-text', stats: 'about-stats', button: 'about-button', image: 'about-image' }[sub] ?? 'about';
+    if (field === 'title' || field === 'titleSize') return 'about-title';
+    if (field === 'text') return 'about-text';
+    if (field === 'stats') return 'about-stats';
+    if (field === 'button' || field === 'buttonStyle') return 'about-button';
+    if (field === 'image' || field === 'imageAlt' || field === 'imageRadius') return 'about-image';
+    return 'about';
   }
   return null;
 }

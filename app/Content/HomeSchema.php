@@ -41,6 +41,26 @@ final class HomeSchema
         'cardRadiusMax'   => 32,
         'icons'           => self::ICONS,   // seletor de ícones do editor
         'columns'         => self::COLUMNS,
+        // bloco 3 — sobre a empresa
+        'aboutTitleMax'      => 100,
+        'aboutTextMax'       => 700,
+        'aboutTitleSizeMin'  => 24,
+        'aboutTitleSizeMax'  => 64,
+        'statsMax'           => 4,
+        'statValueMax'       => 10,
+        'statLabelMax'       => 40,
+        'imageAltMax'        => 160,
+        'imageRadiusMax'     => 40,
+    ];
+
+    /** CSS personalizado do bloco "Sobre". */
+    public const ABOUT_SCOPES = [
+        'about'  => '.home-about',
+        'title'  => '.home-about .home-about__title',
+        'text'   => '.home-about .home-about__text',
+        'stats'  => '.home-about .home-about__stats',
+        'button' => '.home-about .home-about__btn',
+        'image'  => '.home-about .home-about__media',
     ];
 
     /**
@@ -134,6 +154,26 @@ final class HomeSchema
                 ],
                 'css' => array_fill_keys(array_keys(self::SERVICES_SCOPES), ''),
             ],
+            'about' => [
+                'background'   => '#ffffff',
+                'title'        => 'About Advantage Construction Group',
+                'text'         => 'We are a full-service construction company focused on quality workmanship, clear communication and finishing every project on time. From the first estimate to the final walkthrough, one dedicated team takes care of your project.',
+                'titleSize'    => 40,
+                'statsVisible' => true,
+                'stats'        => [
+                    ['value' => '15+', 'label' => 'Years of experience'],
+                    ['value' => '300+', 'label' => 'Projects delivered'],
+                    ['value' => '100%', 'label' => 'Licensed & insured'],
+                ],
+                'button'       => ['visible' => true, 'label' => 'About us', 'href' => '/about'],
+                'buttonStyle'  => ButtonStyle::defaults(8),
+                'image'        => null,
+                'imageVisible' => true,
+                'imageAlt'     => '',
+                'imageSide'    => 'right',
+                'imageRadius'  => 16,
+                'css'          => array_fill_keys(array_keys(self::ABOUT_SCOPES), ''),
+            ],
         ];
     }
 
@@ -215,8 +255,112 @@ final class HomeSchema
         }
 
         [$services, $servicesErrors] = $this->normalizeServices($in['services'] ?? null);
+        [$about, $aboutErrors] = $this->normalizeAbout($in['about'] ?? null);
 
-        return [['banner' => $out, 'services' => $services], $errors + $cssErrors + $servicesErrors];
+        return [
+            ['banner' => $out, 'services' => $services, 'about' => $about],
+            $errors + $cssErrors + $servicesErrors + $aboutErrors,
+        ];
+    }
+
+    /** Bloco 3 — sobre a empresa. Erros com chaves "about.<campo>". */
+    private function normalizeAbout(mixed $in): array
+    {
+        $d = self::defaults()['about'];
+        $L = self::LIMITS;
+        $a = is_array($in) ? $in : $d;
+        $errors = [];
+        $clamp = static fn ($v, int $min, int $max, int $def): int => max($min, min($max, is_numeric($v) ? (int) $v : $def));
+
+        $bg = hex_color($a['background'] ?? '');
+        if ($bg === null) {
+            $errors['about.background'] = 'Cor inválida. Use o formato #RRGGBB.';
+        }
+        $out = [
+            'background'   => $bg ?? $d['background'],
+            'title'        => clean_text($a['title'] ?? $d['title'], $L['aboutTitleMax']),
+            'text'         => clean_text($a['text'] ?? $d['text'], $L['aboutTextMax']),
+            'titleSize'    => $clamp($a['titleSize'] ?? null, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'], $d['titleSize']),
+            'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
+            'stats'        => [],
+        ];
+        if ($out['title'] === '') {
+            $errors['about.title'] = 'O título é obrigatório.';
+        }
+        if ($out['text'] === '') {
+            $errors['about.text'] = 'Escreva o texto sobre a empresa.';
+        }
+
+        $stats = is_array($a['stats'] ?? null) ? array_values($a['stats']) : $d['stats'];
+        if (count($stats) > $L['statsMax']) {
+            $errors['about.stats'] = "Máximo de {$L['statsMax']} números.";
+            $stats = array_slice($stats, 0, $L['statsMax']);
+        }
+        foreach ($stats as $i => $st) {
+            $st = is_array($st) ? $st : [];
+            $value = clean_text($st['value'] ?? '', $L['statValueMax']);
+            $label = clean_text($st['label'] ?? '', $L['statLabelMax']);
+            if ($out['statsVisible'] && ($value === '' || $label === '')) {
+                $errors["about.stats.{$i}"] = 'Preencha o número e a descrição.';
+            }
+            $out['stats'][] = ['value' => $value, 'label' => $label];
+        }
+
+        $btn = is_array($a['button'] ?? null) ? $a['button'] : $d['button'];
+        $href = safe_href($btn['href'] ?? '');
+        $out['button'] = [
+            'visible' => (bool) ($btn['visible'] ?? false),
+            'label'   => clean_text($btn['label'] ?? '', $L['labelMax']),
+            'href'    => $href ?? '#',
+        ];
+        if ($out['button']['visible']) {
+            if ($out['button']['label'] === '') {
+                $errors['about.button.label'] = 'Texto obrigatório.';
+            }
+            if ($href === null) {
+                $errors['about.button.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
+            }
+        }
+        $out['buttonStyle'] = ButtonStyle::normalize($a['buttonStyle'] ?? null, 'about.buttonStyle', 8, $errors);
+
+        // Imagem
+        $out['image'] = null;
+        if (!empty($a['image'])) {
+            $out['image'] = $this->media->find($a['image'], 'about-img');
+            if ($out['image'] === null) {
+                $errors['about.image'] = 'Imagem inválida ou inexistente.';
+            }
+        }
+        $out['imageVisible'] = (bool) ($a['imageVisible'] ?? $d['imageVisible']);
+        $out['imageAlt'] = clean_text($a['imageAlt'] ?? '', $L['imageAltMax']);
+        if ($out['image'] !== null && $out['imageVisible'] && $out['imageAlt'] === '') {
+            $errors['about.imageAlt'] = 'Descreva a imagem (acessibilidade e SEO).';
+        }
+        $out['imageSide'] = in_array($a['imageSide'] ?? '', ['left', 'right'], true) ? $a['imageSide'] : $d['imageSide'];
+        $out['imageRadius'] = $clamp($a['imageRadius'] ?? null, 0, $L['imageRadiusMax'], $d['imageRadius']);
+
+        $out['css'] = [];
+        foreach (array_keys(self::ABOUT_SCOPES) as $key) {
+            [$css, $error] = CssSanitizer::clean($a['css'][$key] ?? '');
+            if ($error !== null) {
+                $errors["about.css.{$key}"] = $error;
+            }
+            $out['css'][$key] = $css;
+        }
+
+        return [$out, $errors];
+    }
+
+    /** CSS do bloco "Sobre" (botão + CSS personalizado), inline junto do bloco. */
+    public static function aboutCss(array $about): string
+    {
+        $out = ButtonStyle::css('.home-about .home-about__btn', $about['buttonStyle'], 'about-button', 'btn-cmp');
+        foreach (self::ABOUT_SCOPES as $key => $selector) {
+            if (($about['css'][$key] ?? '') !== '') {
+                $out .= $selector . '{' . $about['css'][$key] . '}';
+            }
+        }
+        return $out;
     }
 
     /** Bloco 2 — serviços. Erros com chaves "services.<campo>". */

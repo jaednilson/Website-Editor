@@ -149,3 +149,57 @@
   text-decoration: none;
 }
 .home-services__link:hover { text-decoration: underline; }
+
+/* Bloco 3 — sobre a empresa (texto + números + botão, imagem ao lado) */
+.home-about {
+  --about-text: var(--color-text);
+  --about-muted: var(--color-muted);
+  display: flex;
+  background: var(--about-bg, var(--color-bg));
+  color: var(--about-text);
+}
+.home-about--dark { --about-text: #ffffff; --about-muted: rgba(255, 255, 255, 0.82); }
+
+.home-about__inner {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  align-items: center;
+  gap: var(--space-8);
+  padding-block: var(--space-8);
+}
+@media (min-width: 960px) {
+  .home-about--has-image .home-about__inner { grid-template-columns: 1fr 1fr; }
+  .home-about--image-left .home-about__media { order: -1; }
+}
+.home-about:not(.home-about--has-image) .home-about__content { max-width: 820px; }
+
+.home-about__content { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.home-about__title {
+  margin: 0;
+  font-size: clamp(1.625rem, 1rem + 2.4vw, var(--about-title, 40px));
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.home-about__text { margin: 0; color: var(--about-muted); font-size: 1.0625rem; line-height: 1.65; text-wrap: pretty; }
+
+.home-about__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-5);
+  width: 100%;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  list-style: none;
+}
+.home-about__stat { display: grid; gap: var(--space-1); }
+.home-about__stat-value { color: var(--color-accent); font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); font-weight: 800; line-height: 1; }
+.home-about--dark .home-about__stat-value { color: #ffffff; }
+.home-about__stat-label { color: var(--about-muted); font-size: var(--fs-sm); font-weight: 600; }
+.home-about__actions { margin-top: var(--space-2); }
+
+.home-about__media { overflow: hidden; border-radius: var(--about-radius, 16px); }
+.home-about__img { width: 100%; height: auto; }

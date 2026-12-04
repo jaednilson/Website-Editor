@@ -1,18 +1,4 @@
-import { useMemo } from 'react';
-import { ColorField, Field, Segmented } from '../../ui/index.js';
-import { colorGroups } from '../../lib/colorGroups.js';
-
-/** Serviços › Bloco › Fundo. */
-export function ServicesBackgroundPanel({ draft, site, update, errors }) {
-  const logoImage = site?.header?.logo?.image;
-  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <ColorField label="Cor de fundo do bloco" value={draft.services.background} groups={groups}
-      error={errors['services.background']}
-      hint="A cor dos textos (clara ou escura) se ajusta sozinha para manter a leitura."
-      onChange={(v) => update('services.background', v)} />
-  );
-}
+import { Field, Segmented } from '../../ui/index.js';
 
 /** Serviços › Bloco › Layout: colunas dos cards e alinhamento do título. */
 export function ServicesLayoutPanel({ draft, update, limits }) {

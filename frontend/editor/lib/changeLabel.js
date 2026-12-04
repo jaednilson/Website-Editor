@@ -29,6 +29,22 @@ const HOME_LABELS = [
   ['services.headAlign', 'Alinhamento do título de serviços'],
   ['services.css', 'CSS personalizado de serviços'],
   ['services', 'Serviços'],
+  ['about.titleSize', 'Tamanho do título (Sobre)'],
+  ['about.title', 'Título (Sobre)'],
+  ['about.text', 'Texto (Sobre)'],
+  ['about.statsVisible', 'Números no bloco Sobre'],
+  ['about.stats', 'Números (Sobre)'],
+  ['about.buttonStyle', 'Estilo do botão (Sobre)'],
+  ['about.button.visible', 'Botão no bloco Sobre'],
+  ['about.button', 'Botão (Sobre)'],
+  ['about.imageVisible', 'Imagem no bloco Sobre'],
+  ['about.imageAlt', 'Texto alternativo da imagem (Sobre)'],
+  ['about.imageRadius', 'Cantos da imagem (Sobre)'],
+  ['about.imageSide', 'Lado da imagem (Sobre)'],
+  ['about.image', 'Imagem (Sobre)'],
+  ['about.background', 'Fundo (Sobre)'],
+  ['about.css', 'CSS personalizado (Sobre)'],
+  ['about', 'Sobre'],
 ];
 
 const HEADER_LABELS = [

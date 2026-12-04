@@ -51,6 +51,17 @@ final class ImagePresets
             'budget'    => 280_000,
             'recommend' => '2560 × 1440 px (16:9), JPG. Mínimo 1600 px de largura. Fotos com um ponto de interesse claro funcionam melhor; ajuste o foco depois de enviar.',
         ],
+        // Imagem do bloco "Sobre": meia largura da página, abaixo da primeira tela (lazy).
+        'about-img' => [
+            'mode'      => 'cover',
+            'minAspect' => 3 / 4,
+            'maxAspect' => 3 / 2,
+            'widths'    => [480, 720, 960, 1280],
+            'minWidth'  => 800,
+            'quality'   => 74,
+            'budget'    => 180_000,
+            'recommend' => '1280 × 1280 px (quadrada) ou 1280 × 1600 px (vertical), JPG. Mínimo 800 px de largura.',
+        ],
     ];
 
     public static function get(string $name): array
