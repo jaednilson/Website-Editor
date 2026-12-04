@@ -1,0 +1,467 @@
+{
+    "banner": {
+        "background": {
+            "color": "#0f2a44",
+            "image": null,
+            "overlay": 55,
+            "focus": "center center"
+        },
+        "title": "Building with quality, safety and trust",
+        "subtitle": "Residential and commercial construction delivered on time and on budget.",
+        "subtitleVisible": true,
+        "button": {
+            "visible": true,
+            "label": "Get a Free Estimate",
+            "href": "/contact"
+        },
+        "buttonStyle": {
+            "radius": 8,
+            "fontSize": 16,
+            "width": 0,
+            "transform": "none",
+            "normal": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            },
+            "hover": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            }
+        },
+        "titleSize": 56,
+        "subtitleSize": 20,
+        "align": "left",
+        "valign": "center",
+        "contentWidth": 720,
+        "css": {
+            "banner": "",
+            "title": "",
+            "subtitle": "",
+            "button": ""
+        }
+    },
+    "services": {
+        "background": "#f3f5f8",
+        "title": "Our Services",
+        "subtitle": "From new construction to remodeling, one team from planning to delivery.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "columns": 3,
+        "linkLabel": "Learn more",
+        "items": [
+            {
+                "icon": "home",
+                "title": "Residential Construction",
+                "text": "Custom homes and additions built with quality materials and clear timelines.",
+                "href": "/services"
+            },
+            {
+                "icon": "building",
+                "title": "Commercial Construction",
+                "text": "Offices, retail and light industrial projects delivered on schedule.",
+                "href": "/services"
+            },
+            {
+                "icon": "tools",
+                "title": "Remodeling & Renovation",
+                "text": "Kitchens, bathrooms and full renovations that add value to your property.",
+                "href": "/services"
+            }
+        ],
+        "card": {
+            "bg": "",
+            "radius": 12,
+            "shadow": true
+        },
+        "css": {
+            "services": "",
+            "title": "",
+            "subtitle": "",
+            "card": ""
+        }
+    },
+    "about": {
+        "background": "#ffffff",
+        "title": "About Advantage Construction Group",
+        "text": "We are a full-service construction company focused on quality workmanship, clear communication and finishing every project on time. From the first estimate to the final walkthrough, one dedicated team takes care of your project.",
+        "titleSize": 40,
+        "statsVisible": true,
+        "stats": [
+            {
+                "value": "15+",
+                "label": "Years of experience"
+            },
+            {
+                "value": "300+",
+                "label": "Projects delivered"
+            },
+            {
+                "value": "100%",
+                "label": "Licensed & insured"
+            }
+        ],
+        "button": {
+            "visible": true,
+            "label": "About us",
+            "href": "/about"
+        },
+        "buttonStyle": {
+            "radius": 8,
+            "fontSize": 16,
+            "width": 0,
+            "transform": "none",
+            "normal": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            },
+            "hover": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            }
+        },
+        "image": null,
+        "imageVisible": true,
+        "imageAlt": "",
+        "imageSide": "right",
+        "imageRadius": 16,
+        "css": {
+            "about": "",
+            "title": "",
+            "text": "",
+            "stats": "",
+            "button": "",
+            "image": ""
+        }
+    },
+    "projects": {
+        "background": "#f3f5f8",
+        "title": "Recent Projects",
+        "subtitle": "A selection of homes and commercial spaces we have built and renovated.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "columns": 3,
+        "radius": 12,
+        "items": [
+            {
+                "image": null,
+                "alt": "",
+                "title": "Modern Family Home",
+                "caption": "Residential · Houston, TX",
+                "href": ""
+            },
+            {
+                "image": null,
+                "alt": "",
+                "title": "Downtown Office Fit-out",
+                "caption": "Commercial · Austin, TX",
+                "href": ""
+            },
+            {
+                "image": null,
+                "alt": "",
+                "title": "Kitchen Remodel",
+                "caption": "Renovation · Dallas, TX",
+                "href": ""
+            }
+        ],
+        "button": {
+            "visible": true,
+            "label": "View all projects",
+            "href": "/projects"
+        },
+        "buttonStyle": {
+            "radius": 8,
+            "fontSize": 16,
+            "width": 0,
+            "transform": "none",
+            "normal": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            },
+            "hover": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            }
+        },
+        "css": {
+            "projects": "",
+            "title": "",
+            "subtitle": "",
+            "item": "",
+            "button": ""
+        }
+    },
+    "testimonials": {
+        "background": "#ffffff",
+        "title": "What Our Clients Say",
+        "subtitle": "Real feedback from homeowners and businesses we have worked with.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "columns": 3,
+        "ratingsVisible": true,
+        "radius": 12,
+        "items": [
+            {
+                "quote": "Replace with a real client review (with the client's permission).",
+                "name": "Client name",
+                "role": "Homeowner · City, TX",
+                "rating": 5
+            },
+            {
+                "quote": "Replace with a real client review (with the client's permission).",
+                "name": "Client name",
+                "role": "Business owner · City, TX",
+                "rating": 5
+            },
+            {
+                "quote": "Replace with a real client review (with the client's permission).",
+                "name": "Client name",
+                "role": "Homeowner · City, TX",
+                "rating": 5
+            }
+        ],
+        "css": {
+            "testimonials": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    },
+    "contact": {
+        "background": "#0f2a44",
+        "title": "Ready to start your project?",
+        "text": "Tell us about your project and get a free, no-obligation estimate.",
+        "textVisible": true,
+        "titleSize": 44,
+        "align": "center",
+        "model": "phone",
+        "button": {
+            "visible": true,
+            "label": "Get a Free Estimate",
+            "href": "/contact"
+        },
+        "buttonStyle": {
+            "radius": 8,
+            "fontSize": 16,
+            "width": 0,
+            "transform": "none",
+            "normal": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            },
+            "hover": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            }
+        },
+        "infoVisible": true,
+        "info": [
+            {
+                "type": "phone",
+                "label": "(000) 000-0000",
+                "value": "+10000000000"
+            },
+            {
+                "type": "email",
+                "label": "info@example.com",
+                "value": "info@example.com"
+            },
+            {
+                "type": "area",
+                "label": "Serving Greater Houston, TX",
+                "value": ""
+            },
+            {
+                "type": "hours",
+                "label": "Mon–Fri · 8am–6pm",
+                "value": ""
+            }
+        ],
+        "css": {
+            "contact": "",
+            "title": "",
+            "text": "",
+            "button": "",
+            "info": ""
+        }
+    }
+}

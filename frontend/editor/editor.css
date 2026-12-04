@@ -665,3 +665,5 @@
 .ed-rating__star.is-on svg { fill: #d97706; }
 .ed-rating__star:hover { background: #f3f4f6; }
 .ed-rating__star:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 1px; }
+.ed-model__preview--wire { padding: 0; overflow: hidden; }
+.ed-wire { display: block; width: 100%; height: auto; }

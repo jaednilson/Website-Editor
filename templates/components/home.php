@@ -235,45 +235,71 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   </section>
 
   <?php
-  // Bloco 6 — chamada final + contato
+  // Bloco 6 — chamada final + contato (o modelo muda só o layout; o conteúdo é o mesmo)
   $c = $data['contact'];
-  $cClasses = 'home-block home-contact home-contact--' . $c['align'] . (color_is_dark($c['background']) ? ' home-contact--dark' : '');
+  $cClasses = 'home-block home-contact home-contact--' . $c['align'] . ' home-contact--m-' . $c['model'] . (color_is_dark($c['background']) ? ' home-contact--dark' : '');
   $cStyle = "--contact-bg:{$c['background']};--contact-title:{$c['titleSize']}px";
+  $infoOn = $c['infoVisible'] && $c['info'];
+  // Modelo "Destaque no telefone": o 1º telefone sai da lista e vira o número grande.
+  $featured = null;
+  if ($infoOn && $c['model'] === 'phone') {
+      foreach ($c['info'] as $i => $item) {
+          if ($item['type'] === 'phone') { $featured = $i; break; }
+      }
+  }
+  $listed = array_filter($c['info'], static fn ($i) => $i !== $featured, ARRAY_FILTER_USE_KEY);
+  $infoIcon = static fn (string $type, int $size) => '<span class="home-contact__icon"><svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e(HomeSchema::INFO_TYPES[$type]['icon']) . '"/></svg></span>';
   ?>
   <section class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>" aria-labelledby="contact-title"<?= $ed(['type' => 'contact', 'label' => 'Contato (bloco 6)']) ?>>
     <style><?= HomeSchema::contactCss($c) ?></style>
     <div class="container home-contact__inner">
-      <h2 class="home-contact__title" id="contact-title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) ?>><?= e($c['title']) ?></h2>
-      <?php if ($c['textVisible']): ?>
-        <p class="home-contact__text"<?= $ed(['type' => 'contact-text', 'label' => 'Texto', 'text' => 'contact.text']) ?>><?= e($c['text']) ?></p>
-      <?php endif; ?>
-      <?php if ($c['button']['visible']): ?>
-        <div class="home-contact__actions">
-          <a class="btn btn--accent home-contact__btn" href="<?= e($c['button']['href']) ?>"<?= $ed(['type' => 'contact-button', 'label' => 'Botão']) ?>>
-            <span<?= $ed(['text' => 'contact.button.label']) ?>><?= e($c['button']['label']) ?></span>
-          </a>
+      <div class="home-contact__box">
+        <div class="home-contact__main">
+          <div class="home-contact__copy">
+            <h2 class="home-contact__title" id="contact-title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) ?>><?= e($c['title']) ?></h2>
+            <?php if ($c['textVisible']): ?>
+              <p class="home-contact__text"<?= $ed(['type' => 'contact-text', 'label' => 'Texto', 'text' => 'contact.text']) ?>><?= e($c['text']) ?></p>
+            <?php endif; ?>
+          </div>
+          <?php if ($featured !== null): ?>
+            <?php $fp = $c['info'][$featured]; ?>
+            <a class="home-contact__call" href="tel:<?= e($fp['value']) ?>"<?= $ed(['type' => 'contact-info', 'label' => 'Contatos']) ?>>
+              <?= $infoIcon('phone', 26) ?>
+              <span<?= $ed(['text' => "contact.info.{$featured}.label"]) ?>><?= e($fp['label']) ?></span>
+            </a>
+          <?php endif; ?>
+          <?php if ($c['button']['visible']): ?>
+            <div class="home-contact__actions">
+              <a class="btn btn--accent home-contact__btn" href="<?= e($c['button']['href']) ?>"<?= $ed(['type' => 'contact-button', 'label' => 'Botão']) ?>>
+                <span<?= $ed(['text' => 'contact.button.label']) ?>><?= e($c['button']['label']) ?></span>
+              </a>
+            </div>
+          <?php endif; ?>
         </div>
-      <?php endif; ?>
-      <?php if ($c['infoVisible'] && $c['info']): ?>
-        <ul class="home-contact__info" role="list"<?= $ed(['type' => 'contact-info', 'label' => 'Contatos']) ?>>
-          <?php foreach ($c['info'] as $i => $item): ?>
-            <?php
-            $href = match ($item['type']) {
-                'phone' => 'tel:' . $item['value'],
-                'email' => 'mailto:' . $item['value'],
-                default => '',
-            };
-            $tag = $href !== '' ? 'a' : 'span';
-            ?>
-            <li>
-              <<?= $tag ?> class="home-contact__item"<?= $href !== '' ? ' href="' . e($href) . '"' : '' ?>>
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::INFO_TYPES[$item['type']]['icon']) ?>"/></svg>
-                <span<?= $ed(['text' => "contact.info.{$i}.label"]) ?>><?= e($item['label']) ?></span>
-              </<?= $tag ?>>
-            </li>
-          <?php endforeach; ?>
-        </ul>
-      <?php endif; ?>
+        <?php if ($infoOn && $listed): ?>
+          <ul class="home-contact__info" role="list"<?= $ed(['type' => 'contact-info', 'label' => 'Contatos']) ?>>
+            <?php foreach ($listed as $i => $item): ?>
+              <?php
+              $href = match ($item['type']) {
+                  'phone' => 'tel:' . $item['value'],
+                  'email' => 'mailto:' . $item['value'],
+                  default => '',
+              };
+              $tag = $href !== '' ? 'a' : 'span';
+              ?>
+              <li>
+                <<?= $tag ?> class="home-contact__item"<?= $href !== '' ? ' href="' . e($href) . '"' : '' ?>>
+                  <?= $infoIcon($item['type'], 20) ?>
+                  <span class="home-contact__label">
+                    <small class="home-contact__kind"><?= e(['phone' => 'Call', 'email' => 'Email', 'area' => 'Service area', 'hours' => 'Hours'][$item['type']]) ?></small>
+                    <span<?= $ed(['text' => "contact.info.{$i}.label"]) ?>><?= e($item['label']) ?></span>
+                  </span>
+                </<?= $tag ?>>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+      </div>
     </div>
   </section>
 </div>

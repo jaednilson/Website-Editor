@@ -81,7 +81,8 @@ const HOME_LABELS = [
   ['contact.infoVisible', 'Contatos no bloco Contato'],
   ['contact.info', 'Lista de contatos'],
   ['contact.background', 'Fundo (Contato)'],
-  ['contact.align', 'Alinhamento (Contato)'],
+  ['contact.model', 'Modelo do bloco Contato'],
+  ['contact.align','Alinhamento (Contato)'],
   ['contact.css', 'CSS personalizado (Contato)'],
   ['contact', 'Contato'],
 ];

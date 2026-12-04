@@ -71,6 +71,9 @@ final class HomeSchema
         'infoTypes'          => self::INFO_TYPES,
     ];
 
+    /** Modelos prontos do bloco final (o primeiro é o original). Só mudam o layout: o conteúdo é o mesmo. */
+    public const CONTACT_MODELS = ['classic', 'split', 'band', 'card', 'tiles', 'phone'];
+
     /** Tipos de contato do bloco final (ícone + comportamento do link). */
     public const INFO_TYPES = [
         'phone' => ['name' => 'Telefone', 'icon' => 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6v4.4A17 17 0 0 1 3 4h4.4c0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z'],
@@ -265,6 +268,7 @@ final class HomeSchema
                 'css'             => array_fill_keys(array_keys(self::TESTIMONIALS_SCOPES), ''),
             ],
             'contact' => [
+                'model'       => 'classic', // ver self::CONTACT_MODELS
                 'background'  => '#0f2a44',
                 'title'       => 'Ready to start your project?',
                 'text'        => 'Tell us about your project and get a free, no-obligation estimate.',
@@ -394,6 +398,7 @@ final class HomeSchema
             'textVisible' => (bool) ($c['textVisible'] ?? $d['textVisible']),
             'titleSize'   => $clamp($c['titleSize'] ?? null, $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], $d['titleSize']),
             'align'       => in_array($c['align'] ?? '', ['left', 'center'], true) ? $c['align'] : $d['align'],
+            'model'       => in_array($c['model'] ?? '', self::CONTACT_MODELS, true) ? $c['model'] : $d['model'],
         ];
         if ($out['title'] === '') {
             $errors['contact.title'] = 'O título é obrigatório.';

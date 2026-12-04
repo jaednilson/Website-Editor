@@ -9,7 +9,7 @@ import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
-import { ContactInfoPanel, ContactLayoutPanel } from './ContactPanels.jsx';
+import { ContactInfoPanel, ContactLayoutPanel, ContactModelsPanel } from './ContactPanels.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 
 // Ícones da lista de Elementos
@@ -35,8 +35,8 @@ const blockCss = (block, scope, scopeLabel) => ({
   errorPrefixes: [`${block}.css.${scope}`],
 });
 
-/** Janela "Elementos | Bloco | Estilo" do fundo de um bloco. */
-function blockWindow({ title, block, elements, blockChildren }) {
+/** Janela "Elementos | Bloco | [Modelos] | Estilo" do fundo de um bloco (Estilo sempre por último). */
+function blockWindow({ title, block, elements, blockChildren, models }) {
   return {
     title,
     defaultTab: 'elements',
@@ -47,6 +47,7 @@ function blockWindow({ title, block, elements, blockChildren }) {
         children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements }, errorPrefixes: [] }],
       },
       { id: 'block', label: 'Bloco', children: blockChildren },
+      ...(models ? [{ id: 'models', label: 'Modelos', children: [models] }] : []),
       { id: 'style', label: 'Estilo', children: [blockCss(block, block, 'no bloco inteiro')] },
     ],
   };
@@ -324,6 +325,7 @@ export const HOME_PANELS = {
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'contact.background' }, errorPrefixes: ['contact.background'] },
       { id: 'layout', label: 'Layout', Component: ContactLayoutPanel, errorPrefixes: ['contact.align'] },
     ],
+    models: { id: 'pick', label: 'Escolher modelo', Component: ContactModelsPanel, errorPrefixes: ['contact.model'] },
   }),
   'contact-title': textWindow({
     title: 'Título', path: 'contact.title', maxKey: 'contactTitleMax', rows: 2, block: 'contact', cssScope: 'title',
