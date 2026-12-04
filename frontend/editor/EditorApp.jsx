@@ -7,13 +7,14 @@ import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import DragHandle from './shell/DragHandle.jsx';
 import PageGuides from './shell/PageGuides.jsx';
+import { changeLabel } from './lib/changeLabel.js';
 
 export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
   const { applyHtml, restoreSnapshot } = useHeaderEditing({ state, dispatch, api, path: boot.path });
 
-  const update = useCallback((path, value) => dispatch({ type: 'update', path, value }), []);
+  const update = useCallback((path, value) => dispatch({ type: 'update', path, value, at: Date.now() }), []);
 
   // Mensagem de sucesso some sozinha.
   useEffect(() => {
@@ -49,9 +50,15 @@ export default function EditorApp({ boot }) {
   return (
     <>
       <PageGuides />
-      <DragHandle selected={state.selected} onLayout={(layout) => update('layout', layout)} />
+      <DragHandle selected={state.selected} layout={state.draft.layout} onLayout={(layout) => update('layout', layout)} />
       <Inspector
         selected={state.selected}
+        tab={state.tab}
+        child={state.child}
+        undoLabel={state.undo.length ? changeLabel(state.undo[state.undo.length - 1].path) : null}
+        onUndo={() => dispatch({ type: 'undo' })}
+        onTab={(tab, child) => dispatch({ type: 'tab', tab, child })}
+        onChild={(child) => dispatch({ type: 'child', child })}
         onClose={() => dispatch({ type: 'select', selected: null })}
         draft={state.draft}
         update={update}
@@ -59,6 +66,7 @@ export default function EditorApp({ boot }) {
         errors={state.errors}
         limits={boot.limits}
         images={boot.images}
+        select={(type) => dispatch({ type: 'select', selected: type })}
       />
       <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save} />
     </>

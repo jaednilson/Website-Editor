@@ -1,51 +1,38 @@
-import { useEffect, useState } from 'react';
-import { PANELS, subPanelsOf } from '../panels/index.js';
-import { Icon, IconButton } from '../ui/index.js';
+import { PANELS, hasErrorIn } from '../panels/index.js';
+import { WindowEdit } from '../ui/index.js';
 
-const hasErrorIn = (errors, prefixes = []) =>
-  Object.keys(errors).some((k) => prefixes.some((p) => k === p || k.startsWith(p + '.')));
-
-/** Painel lateral com os campos da área selecionada e seus subpainéis. */
-export default function Inspector({ selected, onClose, ...panelProps }) {
-  const [subId, setSubId] = useState(null);
-  useEffect(() => setSubId(null), [selected]);
-
+/**
+ * Janela de edição (.window_edit) do elemento selecionado.
+ * A posição (aba mãe/filha) e o histórico do "Desfazer" ficam no estado do editor.
+ */
+export default function Inspector({ selected, tab: tabId, child: childId, undoLabel, onUndo, onTab, onChild, onClose, ...panelProps }) {
   const def = PANELS[selected];
   if (!def) return null;
-  const subs = subPanelsOf(def);
-  const sub = subs.find((s) => s.id === subId);
-  const { Component } = sub ?? def;
+
+  const tab = def.tabs.find((t) => t.id === tabId) ?? def.tabs[0];
+  const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
+  const { Component } = child;
+
+  // Abas com indicação de erro.
+  const tabs = def.tabs.map((t) => ({
+    ...t,
+    hasError: t.children.some((c) => hasErrorIn(panelProps.errors, c.errorPrefixes)),
+    children: t.children.map((c) => ({ ...c, hasError: hasErrorIn(panelProps.errors, c.errorPrefixes) })),
+  }));
 
   return (
-    <aside className="ed-inspector" aria-label={`Editar ${sub ? `${def.title}: ${sub.title}` : def.title}`}>
-      <div className="ed-inspector__head">
-        {sub ? (
-          <div className="ed-inspector__crumb">
-            <IconButton icon="back" label={`Voltar para ${def.title}`} onClick={() => setSubId(null)} />
-            <div>
-              <span className="ed-inspector__parent">{def.title}</span>
-              <h2 className="ed-inspector__title">{sub.title}</h2>
-            </div>
-          </div>
-        ) : (
-          <h2 className="ed-inspector__title">{def.title}</h2>
-        )}
-        <IconButton icon="close" label="Fechar painel" onClick={onClose} />
-      </div>
-      <div className="ed-inspector__body">
-        <Component {...panelProps} {...(sub?.props ?? {})} />
-        {!sub && subs.length > 0 && (
-          <nav className="ed-subnav" aria-label="Mais opções">
-            {subs.map((s) => (
-              <button key={s.id} type="button" className="ed-subnav__item" onClick={() => setSubId(s.id)}>
-                <span>{s.title}</span>
-                {hasErrorIn(panelProps.errors, s.errorPrefixes) && <span className="ed-subnav__error" title="Há erros aqui" />}
-                <Icon name="next" />
-              </button>
-            ))}
-          </nav>
-        )}
-      </div>
-    </aside>
+    <WindowEdit
+      title={def.title}
+      tabs={tabs}
+      tabId={tab.id}
+      childId={child.id}
+      onTab={(id) => onTab(id, def.tabs.find((t) => t.id === id).children[0].id)}
+      onChild={onChild}
+      undoLabel={undoLabel}
+      onUndo={onUndo}
+      onClose={onClose}
+    >
+      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} {...(child.props ?? {})} />
+    </WindowEdit>
   );
 }

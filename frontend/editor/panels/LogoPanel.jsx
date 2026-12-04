@@ -1,5 +1,6 @@
-import { ImageUpload, RangeField, TextField } from '../ui/index.js';
+import { ImageUpload, TextField } from '../ui/index.js';
 
+/** Update logo › Desktop: imagem do logotipo (ou texto, sem imagem). */
 export default function LogoPanel({ draft, update, api, errors, limits, images }) {
   const logo = draft.logo;
 
@@ -13,11 +14,12 @@ export default function LogoPanel({ draft, update, api, errors, limits, images }
         error={errors['logo.image']}
         removeLabel="Usar texto"
         emptyPreview={<span>{logo.text || 'Sem logotipo'}</span>}
-        onChange={(media) => update('logo.image', media)}
+        // Sem imagem no desktop, o celular também volta a usar o texto.
+        onChange={(media) => update('logo', { ...logo, image: media, imageMobile: media ? logo.imageMobile : null })}
       />
 
       {logo.image ? (
-        <TextField label="Texto alternativo" hint="Descreve a imagem para leitores de tela e Google."
+        <TextField label="Texto alternativo" hint="Descreve a imagem para leitores de tela e Google. Vale para desktop e mobile."
           value={logo.alt} maxLength={limits.altMax} error={errors['logo.alt']}
           onChange={(v) => update('logo.alt', v)} />
       ) : (
@@ -25,9 +27,6 @@ export default function LogoPanel({ draft, update, api, errors, limits, images }
           value={logo.text} maxLength={limits.logoTextMax} error={errors['logo.text']}
           onChange={(v) => update('logo.text', v)} />
       )}
-
-      <RangeField label="Altura" unit="px" min={limits.logoHeightMin} max={limits.logoHeightMax}
-        value={logo.displayHeight} onChange={(v) => update('logo.displayHeight', v)} />
     </>
   );
 }

@@ -39,6 +39,32 @@ export function solve(blocks, dragId, dragX, { min, max, gap }) {
 }
 
 /**
+ * O arraste só enxerga os blocos visíveis. Os desligados (fora do HTML) voltam para a
+ * fila completa logo depois do vizinho que os antecedia, com vão zero — então não
+ * mudam nada na tela agora e reaparecem no mesmo lugar se forem religados.
+ * @param {{order: string[], space: number[]}} visible  layout dos blocos visíveis
+ * @param {{order: string[], space: number[]}} previous layout completo anterior
+ */
+export function withHidden(visible, previous) {
+  const order = visible.order.slice();
+  const space = visible.space.slice();
+  previous.order.forEach((id, i) => {
+    if (order.includes(id)) return;
+    let pos = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      const k = order.indexOf(previous.order[j]);
+      if (k !== -1) {
+        pos = k + 1;
+        break;
+      }
+    }
+    order.splice(pos, 0, id);
+    space.splice(pos + 1, 0, 0);
+  });
+  return { order, space };
+}
+
+/**
  * Converte posições em pixels para o formato salvo: ordem + proporção de cada vão
  * (antes, entre e depois dos blocos), em % do espaço livre.
  */

@@ -40,7 +40,30 @@ final class Img
             'fetchpriority' => !empty($o['priority']) ? 'high' : null,
         ];
 
-        $html = '<img';
+        return self::element('img', $attrs);
+    }
+
+    /**
+     * <source> de um <picture> para uma faixa de tela (ex.: logo próprio do celular).
+     * Cada tela baixa só a sua imagem; width/height evitam CLS.
+     * @param array{media: string, width: int, height: int, sizes: string} $o
+     */
+    public static function source(array $media, array $o): string
+    {
+        $srcset = implode(', ', array_map(static fn ($v) => $v['src'] . ' ' . $v['w'] . 'w', $media['variants']));
+        return self::element('source', [
+            'media'  => $o['media'],
+            'type'   => 'image/webp',
+            'srcset' => $srcset,
+            'sizes'  => $o['sizes'],
+            'width'  => (int) $o['width'],
+            'height' => (int) $o['height'],
+        ]);
+    }
+
+    private static function element(string $tag, array $attrs): string
+    {
+        $html = '<' . $tag;
         foreach ($attrs as $k => $v) {
             if ($v !== null) {
                 $html .= ' ' . $k . '="' . e($v) . '"';

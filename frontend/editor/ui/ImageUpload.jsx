@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
 
-const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
+const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 1024)} KB`);
 
 /**
  * Upload padrão de imagem para qualquer área do site.

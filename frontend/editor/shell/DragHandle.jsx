@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { getHeader } from '../lib/headerDom.js';
-import { solve, toLayout } from '../lib/freeLayout.js';
+import { solve, toLayout, withHidden } from '../lib/freeLayout.js';
 
 /** Elementos do header que podem ser posicionados (mesma lista do HeaderSchema::ITEMS). */
-export const MOVABLE = ['logo', 'nav', 'phone', 'cta'];
+export const MOVABLE = ['logo', 'nav', 'search', 'phone', 'cta'];
 const SNAP = 8; // px: distância para "grudar" no centro da página
 
 const itemEl = (type) => getHeader()?.querySelector(`[data-ed-type="${type}"]`);
@@ -46,7 +46,7 @@ function applyLayoutNow(header, { order, space }) {
  * passar do meio de um vizinho troca os dois de lado; nada sai dos limites da página.
  * Teclado: ← → movem 8 px (Shift: 40 px).
  */
-export default function DragHandle({ selected, onLayout }) {
+export default function DragHandle({ selected, layout, onLayout }) {
   const [rect, setRect] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [centerGuide, setCenterGuide] = useState(null);
@@ -93,9 +93,10 @@ export default function DragHandle({ selected, onLayout }) {
       b.el.classList.remove('ed-dragging', 'ed-shifting');
       b.el.style.transform = '';
     });
-    const layout = toLayout(placed, d.box);
-    applyLayoutNow(d.header, layout);
-    onLayout(layout);
+    // Os espaçadores do HTML correspondem só aos blocos visíveis; o layout salvo é completo.
+    const visible = toLayout(placed, d.box);
+    applyLayoutNow(d.header, visible);
+    onLayout(withHidden(visible, layout));
   }
 
   function onPointerDown(e) {

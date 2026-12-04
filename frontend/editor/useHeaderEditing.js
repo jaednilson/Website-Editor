@@ -40,7 +40,7 @@ export function useHeaderEditing({ state, dispatch, api, path }) {
     const onInput = (e) => {
       const el = e.target.closest?.('[data-ed-text]');
       if (!el || !el.closest(HEADER_SELECTOR)) return;
-      dispatch({ type: 'update', path: el.dataset.edText, value: el.textContent, rerender: false });
+      dispatch({ type: 'update', path: el.dataset.edText, value: el.textContent, rerender: false, at: Date.now() });
     };
     const onKeyDown = (e) => {
       const inline = e.target.closest?.('[data-ed-text]');
@@ -49,12 +49,26 @@ export function useHeaderEditing({ state, dispatch, api, path }) {
         inline.blur();
       }
       if (e.key === 'Escape') dispatch({ type: 'select', selected: null });
+      // Ctrl+Z desfaz a última alteração — exceto dentro de campos de texto,
+      // onde o navegador já desfaz a digitação daquele campo.
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        const t = e.target;
+        const typing = t.closest?.('input, textarea, select, [contenteditable]');
+        if (!typing) {
+          e.preventDefault();
+          dispatch({ type: 'undo' });
+        }
+      }
     };
     const onPaste = (e) => {
       if (!e.target.closest?.('[data-ed-text]')) return;
       e.preventDefault();
       const text = (e.clipboardData?.getData('text/plain') || '').replace(/\s+/g, ' ');
       document.execCommand('insertText', false, text);
+    };
+    // No modo edição, a busca do header não envia o formulário (não sai da página).
+    const onSubmit = (e) => {
+      if (e.target.closest?.(HEADER_SELECTOR)) e.preventDefault();
     };
     const onBeforeUnload = (e) => {
       if (stateRef.current.dirty) {
@@ -67,12 +81,14 @@ export function useHeaderEditing({ state, dispatch, api, path }) {
     document.addEventListener('input', onInput);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('paste', onPaste);
+    document.addEventListener('submit', onSubmit, true);
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('input', onInput);
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('paste', onPaste);
+      document.removeEventListener('submit', onSubmit, true);
       window.removeEventListener('beforeunload', onBeforeUnload);
       html.classList.remove('ed-editing');
       const current = getHeader();

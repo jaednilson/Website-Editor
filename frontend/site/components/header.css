@@ -120,7 +120,79 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.site-header__phone:hover { text-decoration: underline; }
+.site-header__phone-icon { display: inline-flex; flex-shrink: 0; }
+
+/* Modelo "Simples": ícone + número */
+.site-header__phone--simple:hover .site-header__phone-number { text-decoration: underline; }
+
+/* Modelo "Com chamada": ícone em círculo + chamada pequena + número em destaque */
+.site-header__phone--caption { gap: var(--space-3); }
+.site-header__phone--caption .site-header__phone-icon {
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+}
+.site-header__phone-text { display: grid; line-height: 1.15; }
+.site-header__phone-caption { font-size: var(--fs-sm); font-weight: 500; color: var(--hdr-text); }
+.site-header__phone--caption .site-header__phone-number { font-size: 1.0625rem; font-weight: 800; }
+.site-header__phone--caption:hover .site-header__phone-number { text-decoration: underline; }
+
+/* Modelo "Botão": número dentro de um botão com contorno */
+.site-header__phone--button {
+  padding: 0 var(--space-4);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  transition: background-color 0.15s var(--ease);
+}
+.site-header__phone--button:hover { background: var(--hdr-hover-bg); }
+
+/* Busca */
+.site-header__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0;
+}
+.site-header__search-input {
+  width: 220px;
+  height: 40px;
+  padding: 0 44px 0 16px;
+  border: 1px solid var(--hdr-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.site-header__search-input::placeholder { color: var(--color-muted); opacity: 1; }
+.site-header__search-input::-webkit-search-cancel-button { display: none; }
+.site-header__search-input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.site-header__search-btn {
+  position: absolute;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.site-header__search-btn:hover { background: var(--color-surface); }
+.site-header--dark .site-header__search-input { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.site-header--dark .site-header__search-input::placeholder { color: rgba(255, 255, 255, 0.8); }
+.site-header--dark .site-header__search-btn { color: #fff; }
+.site-header--dark .site-header__search-btn:hover { background: rgba(255, 255, 255, 0.14); }
 
 /* Botão do menu mobile */
 .site-header__toggle {

@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ColorField, CssField, RangeField, Segmented, Toggle } from '../../ui/index.js';
+import { BorderEditor } from './BorderEditor.jsx';
+import { contrast, logoSuggestions } from '../../lib/color.js';
+import { NOT_FITTING_TEXT, useHeaderFits } from '../../lib/useHeaderFits.js';
+
+const MIN_TEXT_CONTRAST = 4.5; // WCAG AA (Acessibilidade no PageSpeed)
+
+// Mesmos valores de ButtonStyle::TRANSFORMS no PHP.
+const TRANSFORMS = [
+  { value: 'none', label: 'Como digitado' },
+  { value: 'uppercase', label: 'MAIÚSCULAS' },
+  { value: 'lowercase', label: 'minúsculas' },
+  { value: 'capitalize', label: 'Primeira Letra' },
+];
+
+/**
+ * Painel padrão de estilo de botão (mesmos parâmetros para todo botão do site):
+ * Normal | Hover (fundo, cor da fonte, 4 bordas), tamanho da fonte, largura e cantos.
+ *
+ *  path        caminho do estilo no rascunho (ex.: 'navStyle', 'ctaStyle')
+ *  previewKey  mostra o hover só neste botão (.ed-preview-hover--<key> no <html>)
+ *  colorsFor   (draft) => { normal: {bg, color}, hover: {bg, color} } — cores reais, para o aviso de contraste
+ *  noun        como o botão é chamado nos textos ("os botões do menu", "o botão")
+ *  css         { key, label } — CSS personalizado opcional dentro do painel
+ *  extra       ({ groups }) => seções extras deste tipo de botão (opcional)
+ */
+export default function ButtonStylePanel({ draft, update, errors, limits, path, previewKey, colorsFor, noun, css, extra }) {
+  const [state, setState] = useState('normal');
+  const style = draft[path];
+  const s = style[state];
+  const statePath = `${path}.${state}`;
+
+  // Mostra o estado hover no botão real enquanto ele é editado.
+  useEffect(() => {
+    const cls = `ed-preview-hover--${previewKey}`;
+    document.documentElement.classList.toggle(cls, state === 'hover');
+    return () => document.documentElement.classList.remove(cls);
+  }, [state, previewKey]);
+
+  const groups = useMemo(() => {
+    const logo = logoSuggestions(draft.logo.image?.palette);
+    const brand = [
+      { label: 'Cores da marca', items: ['#ffffff', '#f3f5f8', '#0f2a44', '#1b1f24', '#c2410c'].map((v) => ({ value: v, name: 'Cor da marca' })) },
+    ];
+    return logo ? [...logo, ...brand] : brand;
+  }, [draft.logo.image]);
+
+  const eff = colorsFor(draft)[state];
+  const ratio = contrast(eff.bg, eff.color);
+  const auto = state === 'hover' ? 'Padrão' : 'Automático';
+  const fixedWidth = style.width > 0;
+  const fits = useHeaderFits();
+
+  return (
+    <>
+      <Segmented label="Estado do botão" value={state} onChange={setState}
+        options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]} />
+      {state === 'hover' && (
+        <p className="ed-field__hint">{noun} no header está mostrando o estado hover para você ver o resultado.</p>
+      )}
+
+      <ColorField label="Fundo" value={s.bg} groups={groups} error={errors[`${statePath}.bg`]}
+        specials={[{ value: '', name: auto }, { value: 'transparent', name: 'Transparente' }]}
+        onChange={(v) => update(`${statePath}.bg`, v)} />
+
+      <ColorField label="Cor da fonte" value={s.color} groups={groups} error={errors[`${statePath}.color`]}
+        specials={[{ value: '', name: auto }]}
+        onChange={(v) => update(`${statePath}.color`, v)} />
+
+      <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
+        Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
+        {ratio < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
+      </p>
+
+      <h3 className="ed-subtitle">Bordas ({state === 'hover' ? 'hover' : 'normal'})</h3>
+      <BorderEditor key={state} value={s.border} onChange={(b) => update(`${statePath}.border`, b)} />
+      <p className="ed-field__hint">Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho.</p>
+
+      {/* Seções específicas de um tipo de botão (ex.: destaque da página atual no menu). */}
+      {extra?.({ groups })}
+
+      {!fits && <p className="ed-warning" role="status">{NOT_FITTING_TEXT}</p>}
+
+      <h3 className="ed-subtitle">Texto</h3>
+      <RangeField label="Tamanho da fonte" unit="px" min={limits.btnFontMin} max={limits.btnFontMax}
+        value={style.fontSize} onChange={(v) => update(`${path}.fontSize`, v)} />
+      {style.fontSize < 14 && (
+        <p className="ed-warning" role="status">
+          Fonte pequena: difícil de ler no celular. Abaixo de 12 px o Google marca o texto como ilegível (nota de SEO).
+        </p>
+      )}
+      <div className="ed-field">
+        <span className="ed-field__label">Maiúsculas e minúsculas</span>
+        <Segmented label="Maiúsculas e minúsculas" value={style.transform}
+          onChange={(v) => update(`${path}.transform`, v)}
+          options={TRANSFORMS} />
+        <p className="ed-field__hint">
+          {style.transform === 'capitalize'
+            ? 'Deixa maiúscula a primeira letra de cada palavra (não diminui letras já digitadas em maiúscula).'
+            : 'Muda só a aparência: o texto continua salvo como foi digitado.'}
+        </p>
+      </div>
+
+      <h3 className="ed-subtitle">Largura</h3>
+      <Toggle label="Largura fixa" checked={fixedWidth}
+        onChange={(on) => update(`${path}.width`, on ? Math.max(limits.btnWidthMin, 120) : 0)} />
+      {fixedWidth ? (
+        <>
+          <RangeField label="Largura mínima" unit="px" min={limits.btnWidthMin} max={limits.btnWidthMax}
+            value={style.width} onChange={(v) => update(`${path}.width`, v)} />
+          <p className="ed-field__hint">
+            Texto centralizado. Se o texto for maior que a largura, o botão cresce para não cortar.
+          </p>
+        </>
+      ) : (
+        <p className="ed-field__hint">Automática: a largura acompanha o texto.</p>
+      )}
+
+      <h3 className="ed-subtitle">Cantos</h3>
+      <RangeField label="Arredondamento (border-radius)" unit="px" min={0} max={40}
+        value={style.radius} onChange={(v) => update(`${path}.radius`, v)} />
+
+      {css && (
+        <>
+          <h3 className="ed-subtitle">{css.title}</h3>
+          <CssField selector={css.label} value={draft.css[css.key]} error={errors[`css.${css.key}`]}
+            onChange={(v) => update(`css.${css.key}`, v)} />
+        </>
+      )}
+    </>
+  );
+}

@@ -18,45 +18,55 @@ final class HeaderSchema
         'altMax'        => 120,
         'logoHeightMin' => 24,
         'logoHeightMax' => 96,
+        'logoHeightMobileMin' => 24,
+        'logoHeightMobileMax' => 56,
         'overlayMin'    => 40, // película mínima sobre imagem: garante contraste do texto
         'overlayMax'    => 95,
+        'placeholderMax' => 40,
+        // Botões (menu e botão de ação) — ver ButtonStyle
+        'btnFontMin'    => ButtonStyle::FONT_MIN,
+        'btnFontMax'    => ButtonStyle::FONT_MAX,
+        'btnWidthMin'   => ButtonStyle::WIDTH_MIN,
+        'btnWidthMax'   => ButtonStyle::WIDTH_MAX,
+        'currentMax'    => 6, // espessura máxima do destaque da página atual
+        'captionMax'    => 30, // chamada do telefone (modelo "Com chamada")
     ];
 
-    /** Elementos posicionáveis do header (ordem horizontal editável). */
-    public const ITEMS = ['logo', 'nav', 'phone', 'cta'];
+    /**
+     * Elementos que podem ser colocados no header (aba "Elementos" do editor).
+     * Também é a ordem horizontal padrão dos blocos.
+     */
+    public const ITEMS = ['logo', 'nav', 'search', 'phone', 'cta'];
+
+    /** Modelos do elemento Telefone (aba "Modelos" do editor). */
+    public const PHONE_MODELS = ['simple', 'caption', 'button'];
 
     public function __construct(private readonly MediaLibrary $media)
     {
     }
 
-    public const BORDER_STYLES = ['solid', 'dashed', 'dotted', 'double'];
-    public const BORDER_MAX = 10;
-    public const RADIUS_MAX = 40;
-
-    private static function defaultButtonState(): array
-    {
-        $side = ['width' => 0, 'style' => 'solid', 'color' => ''];
-        return [
-            'bg'     => '', // '' = automático (segue o tema do header)
-            'color'  => '',
-            'border' => array_fill_keys(HeaderStyles::SIDES, $side),
-        ];
-    }
-
     public static function defaults(): array
     {
         return [
-            'navStyle' => [
-                'radius' => 6,
-                'normal' => self::defaultButtonState(),
-                'hover'  => self::defaultButtonState(),
-            ],
+            'navStyle' => ButtonStyle::defaults(6),
+            // Destaque do link da página atual (sublinhado). width 0 = sem destaque visual;
+            // o aria-current continua informando leitores de tela.
+            'navCurrent' => ['width' => 2, 'color' => ''],
+            'ctaStyle' => ButtonStyle::defaults(8),
             'css' => array_fill_keys(array_keys(HeaderStyles::SCOPES), ''),
+            // Quais elementos estão no header (fonte única do liga/desliga).
+            'elements' => [
+                'logo'   => true,
+                'nav'    => true,
+                'search' => false,
+                'phone'  => true,
+                'cta'    => true,
+            ],
             'layout' => [
                 'order' => self::ITEMS,
                 // Espaço livre antes, entre e depois dos itens, em % (soma 100).
-                // Padrão: logo à esquerda, menu centralizado, telefone + botão à direita.
-                'space' => [0, 50, 50, 0, 0],
+                // Padrão: logo à esquerda, menu centralizado, busca + telefone + botão à direita.
+                'space' => [0, 50, 50, 0, 0, 0],
             ],
             'background' => [
                 'color'   => '#ffffff',
@@ -65,9 +75,11 @@ final class HeaderSchema
             ],
             'logo' => [
                 'image'         => null,
+                'imageMobile'   => null, // null = mesmo logo do desktop
                 'alt'           => 'Advantage Construction Group',
                 'text'          => 'Advantage Construction Group',
                 'displayHeight' => 44,
+                'displayHeightMobile' => 40,
             ],
             'nav' => [
                 ['label' => 'Home',     'href' => '/'],
@@ -76,17 +88,49 @@ final class HeaderSchema
                 ['label' => 'Projects', 'href' => '/projects'],
                 ['label' => 'Contact',  'href' => '/contact'],
             ],
+            'search' => [
+                'placeholder' => 'Search…',
+                'action'      => '/search', // página de resultados (recebe ?q=)
+            ],
             'phone' => [
-                'visible' => true,
                 'label'   => '(000) 000-0000',
                 'number'  => '+10000000000',
+                'model'   => 'simple',      // ver self::PHONE_MODELS
+                'caption' => 'Call us now', // chamada do modelo "Com chamada"
             ],
             'cta' => [
-                'visible' => true,
                 'label'   => 'Free Estimate',
                 'href'    => '/contact',
             ],
         ];
+    }
+
+    /**
+     * Conteúdo salvo antes de existir um elemento novo (ex.: busca): insere o item logo
+     * depois do seu vizinho padrão, com vão zero — o layout salvo continua igual.
+     * @return array{0: mixed, 1: mixed} [ordem, vãos]
+     */
+    private static function migrateLayout(mixed $order, mixed $space): array
+    {
+        if (!is_array($order) || !is_array($space) || count($space) !== count($order) + 1) {
+            return [$order, $space];
+        }
+        $order = array_values($order);
+        $space = array_values($space);
+        $known = array_filter($order, static fn ($o) => is_string($o) && in_array($o, self::ITEMS, true));
+        if (count($known) !== count($order) || count(array_unique($order)) !== count($order)) {
+            return [$order, $space];
+        }
+        foreach (self::ITEMS as $i => $item) {
+            if (in_array($item, $order, true)) {
+                continue;
+            }
+            $prev = $i > 0 ? array_search(self::ITEMS[$i - 1], $order, true) : -1;
+            $pos = $prev === false ? count($order) : $prev + 1;
+            array_splice($order, $pos, 0, [$item]);
+            array_splice($space, $pos + 1, 0, [0]);
+        }
+        return [$order, $space];
     }
 
     /**
@@ -98,8 +142,17 @@ final class HeaderSchema
         $L = self::LIMITS;
         $errors = [];
 
+        // Elementos presentes no header. Conteúdo antigo guardava phone.visible/cta.visible.
+        $el = is_array($in['elements'] ?? null) ? $in['elements'] : [];
+        $legacy = ['phone' => $in['phone']['visible'] ?? null, 'cta' => $in['cta']['visible'] ?? null];
+        $out['elements'] = [];
+        foreach (self::ITEMS as $item) {
+            $out['elements'][$item] = (bool) ($el[$item] ?? $legacy[$item] ?? $d['elements'][$item]);
+        }
+        $on = $out['elements'];
+
         // Ordem dos elementos: precisa ser uma permutação exata dos itens do header.
-        $order = $in['layout']['order'] ?? null;
+        [$order, $space] = self::migrateLayout($in['layout']['order'] ?? null, $in['layout']['space'] ?? null);
         $validOrder = is_array($order)
             && count($order) === count(self::ITEMS)
             && count(array_filter($order, 'is_string')) === count($order)
@@ -110,30 +163,17 @@ final class HeaderSchema
         }
         $out['layout'] = [
             'order' => $validOrder ? array_values($order) : self::ITEMS,
-            'space' => $this->normalizeSpace($in['layout']['space'] ?? null, $errors),
+            'space' => $this->normalizeSpace($space, $errors),
         ];
 
-        // Estilo dos botões do menu
-        $ns = is_array($in['navStyle'] ?? null) ? $in['navStyle'] : [];
-        $out['navStyle'] = [
-            'radius' => max(0, min(self::RADIUS_MAX, (int) ($ns['radius'] ?? $d['navStyle']['radius']))),
+        // Estilo dos botões do menu e do botão de ação (mesmos parâmetros)
+        $out['navStyle'] = ButtonStyle::normalize($in['navStyle'] ?? null, 'navStyle', 6, $errors);
+        $out['ctaStyle'] = ButtonStyle::normalize($in['ctaStyle'] ?? null, 'ctaStyle', 8, $errors);
+        $cur = is_array($in['navCurrent'] ?? null) ? $in['navCurrent'] : $d['navCurrent'];
+        $out['navCurrent'] = [
+            'width' => max(0, min($L['currentMax'], (int) ($cur['width'] ?? $d['navCurrent']['width']))),
+            'color' => ButtonStyle::color($cur['color'] ?? '', 'navCurrent.color', $errors),
         ];
-        foreach (['normal', 'hover'] as $state) {
-            $st = is_array($ns[$state] ?? null) ? $ns[$state] : [];
-            $out['navStyle'][$state] = [
-                'bg'     => $this->optionalColor($st['bg'] ?? '', "navStyle.{$state}.bg", $errors),
-                'color'  => $this->optionalColor($st['color'] ?? '', "navStyle.{$state}.color", $errors),
-                'border' => [],
-            ];
-            foreach (HeaderStyles::SIDES as $side) {
-                $b = is_array($st['border'][$side] ?? null) ? $st['border'][$side] : [];
-                $out['navStyle'][$state]['border'][$side] = [
-                    'width' => max(0, min(self::BORDER_MAX, (int) ($b['width'] ?? 0))),
-                    'style' => in_array($b['style'] ?? '', self::BORDER_STYLES, true) ? $b['style'] : 'solid',
-                    'color' => $this->optionalColor($b['color'] ?? '', "navStyle.{$state}.border.{$side}.color", $errors),
-                ];
-            }
-        }
 
         // CSS personalizado por componente
         $out['css'] = [];
@@ -167,9 +207,11 @@ final class HeaderSchema
         $logo = is_array($in['logo'] ?? null) ? $in['logo'] : $d['logo'];
         $out['logo'] = [
             'image'         => null,
+            'imageMobile'   => null,
             'alt'           => clean_text($logo['alt'] ?? '', $L['altMax']),
             'text'          => clean_text($logo['text'] ?? '', $L['logoTextMax']),
             'displayHeight' => max($L['logoHeightMin'], min($L['logoHeightMax'], (int) ($logo['displayHeight'] ?? 44))),
+            'displayHeightMobile' => max($L['logoHeightMobileMin'], min($L['logoHeightMobileMax'], (int) ($logo['displayHeightMobile'] ?? 40))),
         ];
         if (!empty($logo['image'])) {
             $out['logo']['image'] = $this->media->find($logo['image'], 'logo');
@@ -177,10 +219,17 @@ final class HeaderSchema
                 $errors['logo.image'] = 'Imagem inválida ou inexistente.';
             }
         }
-        if ($out['logo']['image'] === null && $out['logo']['text'] === '') {
+        // Logo próprio do celular: só faz sentido quando o desktop também usa imagem.
+        if (!empty($logo['imageMobile']) && $out['logo']['image'] !== null) {
+            $out['logo']['imageMobile'] = $this->media->find($logo['imageMobile'], 'logo');
+            if ($out['logo']['imageMobile'] === null) {
+                $errors['logo.imageMobile'] = 'Imagem inválida ou inexistente.';
+            }
+        }
+        if ($on['logo'] && $out['logo']['image'] === null && $out['logo']['text'] === '') {
             $errors['logo.text'] = 'Informe o texto do logotipo ou envie uma imagem.';
         }
-        if ($out['logo']['image'] !== null && $out['logo']['alt'] === '') {
+        if ($on['logo'] && $out['logo']['image'] !== null && $out['logo']['alt'] === '') {
             $errors['logo.alt'] = 'Descreva a imagem (acessibilidade e SEO).';
         }
 
@@ -195,24 +244,44 @@ final class HeaderSchema
             $item = is_array($item) ? $item : [];
             $label = clean_text($item['label'] ?? '', $L['labelMax']);
             $href = safe_href($item['href'] ?? '');
-            if ($label === '') {
+            if ($on['nav'] && $label === '') {
                 $errors["nav.{$i}.label"] = 'Texto obrigatório.';
             }
-            if ($href === null) {
+            if ($on['nav'] && $href === null) {
                 $errors["nav.{$i}.href"] = 'Link inválido. Use /pagina, #secao ou https://...';
             }
             $out['nav'][] = ['label' => $label, 'href' => $href ?? '#'];
+        }
+
+        // Busca
+        $search = is_array($in['search'] ?? null) ? $in['search'] : $d['search'];
+        $action = safe_href($search['action'] ?? '');
+        $out['search'] = [
+            'placeholder' => clean_text($search['placeholder'] ?? '', $L['placeholderMax']),
+            'action'      => $action ?? $d['search']['action'],
+        ];
+        if ($on['search']) {
+            if ($out['search']['placeholder'] === '') {
+                $errors['search.placeholder'] = 'Texto obrigatório (também é lido por leitores de tela).';
+            }
+            if ($action === null || str_starts_with($action, '#')) {
+                $errors['search.action'] = 'Destino inválido. Use uma página, ex.: /search';
+            }
         }
 
         // Telefone
         $phone = is_array($in['phone'] ?? null) ? $in['phone'] : $d['phone'];
         $number = preg_replace('/[^0-9+]/', '', (string) ($phone['number'] ?? '')) ?? '';
         $out['phone'] = [
-            'visible' => (bool) ($phone['visible'] ?? false),
             'label'   => clean_text($phone['label'] ?? '', $L['labelMax']),
             'number'  => $number,
+            'model'   => in_array($phone['model'] ?? '', self::PHONE_MODELS, true) ? $phone['model'] : $d['phone']['model'],
+            'caption' => clean_text($phone['caption'] ?? $d['phone']['caption'], $L['captionMax']),
         ];
-        if ($out['phone']['visible']) {
+        if ($on['phone'] && $out['phone']['model'] === 'caption' && $out['phone']['caption'] === '') {
+            $errors['phone.caption'] = 'Escreva a chamada (ex.: Call us now).';
+        }
+        if ($on['phone']) {
             if ($out['phone']['label'] === '') {
                 $errors['phone.label'] = 'Texto obrigatório.';
             }
@@ -225,11 +294,10 @@ final class HeaderSchema
         $cta = is_array($in['cta'] ?? null) ? $in['cta'] : $d['cta'];
         $ctaHref = safe_href($cta['href'] ?? '');
         $out['cta'] = [
-            'visible' => (bool) ($cta['visible'] ?? false),
             'label'   => clean_text($cta['label'] ?? '', $L['labelMax']),
             'href'    => $ctaHref ?? '#',
         ];
-        if ($out['cta']['visible']) {
+        if ($on['cta']) {
             if ($out['cta']['label'] === '') {
                 $errors['cta.label'] = 'Texto obrigatório.';
             }
@@ -239,20 +307,6 @@ final class HeaderSchema
         }
 
         return [$out, $errors];
-    }
-
-    /** Cor opcional: '' (automático), 'transparent' ou #rrggbb. */
-    private function optionalColor(mixed $value, string $path, array &$errors): string
-    {
-        if ($value === '' || $value === null || $value === 'transparent') {
-            return (string) $value;
-        }
-        $hex = hex_color($value);
-        if ($hex === null) {
-            $errors[$path] = 'Cor inválida. Use o formato #RRGGBB.';
-            return '';
-        }
-        return $hex;
     }
 
     /**

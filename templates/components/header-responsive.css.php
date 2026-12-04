@@ -19,9 +19,9 @@ ob_start();
   .site-header__space--edge { flex-basis: 0; }
 }
 @media (max-width: <?= $mobile ?>px) {
-  .site-header { --header-h: 64px; }
+  .site-header { --header-h: max(64px, calc(var(--logo-h-m, 40px) + 16px)); }
   .site-header__inner { gap: var(--space-4); justify-content: space-between; }
-  .site-header__logo { height: min(var(--logo-h), 40px); }
+  .site-header__logo { height: var(--logo-h-m, 40px); }
   .site-header__toggle { display: inline-block; }
   .site-nav {
     position: fixed; inset: var(--header-h) 0 0; flex-direction: column; align-items: stretch;
@@ -35,6 +35,7 @@ ob_start();
   .site-nav__link { --nav-py: var(--space-4); font-size: 1.0625rem; }
   .site-header__actions { flex-direction: column; align-items: stretch; }
   .site-header__phone { justify-content: center; }
+  .site-header__search, .site-header__search-input { width: 100%; }
 }
 <?php
 // Minificação simples: o bloco é pequeno e vai inline em toda página.

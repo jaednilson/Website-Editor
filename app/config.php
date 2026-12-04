@@ -7,7 +7,8 @@ return [
     'lang'      => 'en',
 
     'paths' => [
-        'storage'   => BASE_PATH . '/storage',
+        // APP_STORAGE permite rodar um servidor de teste com uma cópia isolada do conteúdo.
+        'storage'   => getenv('APP_STORAGE') ?: BASE_PATH . '/storage',
         'public'    => BASE_PATH . '/public',
         'templates' => BASE_PATH . '/templates',
         'uploads'   => BASE_PATH . '/public/uploads',

@@ -5,3 +5,4 @@ export { ImageUpload } from './ImageUpload.jsx';
 export { ColorField } from './ColorField.jsx';
 export { Segmented } from './Segmented.jsx';
 export { CssField } from './CssField.jsx';
+export { WindowEdit } from './WindowEdit.jsx';

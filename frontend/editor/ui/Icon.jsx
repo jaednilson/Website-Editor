@@ -9,6 +9,7 @@ const PATHS = {
   check: 'M5 12l5 5L20 7',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   back: 'M15 6l-6 6 6 6',
+  undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   next: 'M9 6l6 6-6 6',
 };
 

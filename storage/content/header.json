@@ -1,23 +1,93 @@
 {
+    "elements": {
+        "logo": true,
+        "nav": true,
+        "search": false,
+        "phone": true,
+        "cta": true
+    },
     "layout": {
         "order": [
             "logo",
             "nav",
-            "phone",
-            "cta"
+            "search",
+            "cta",
+            "phone"
         ],
         "space": [
             0,
             0,
             100,
             0,
+            0,
             0
         ]
     },
     "navStyle": {
-        "radius": 6,
+        "radius": 10,
+        "fontSize": 14,
+        "width": 40,
+        "transform": "uppercase",
         "normal": {
-            "bg": "",
+            "bg": "transparent",
+            "color": "#b6021e",
+            "border": {
+                "top": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                },
+                "right": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                },
+                "bottom": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                },
+                "left": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                }
+            }
+        },
+        "hover": {
+            "bg": "transparent",
+            "color": "#b6021e",
+            "border": {
+                "top": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                },
+                "right": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                },
+                "bottom": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                },
+                "left": {
+                    "width": 0,
+                    "style": "solid",
+                    "color": ""
+                }
+            }
+        }
+    },
+    "ctaStyle": {
+        "radius": 30,
+        "fontSize": 16,
+        "width": 0,
+        "transform": "none",
+        "normal": {
+            "bg": "#b6021e",
             "color": "",
             "border": {
                 "top": {
@@ -43,8 +113,8 @@
             }
         },
         "hover": {
-            "bg": "",
-            "color": "",
+            "bg": "#fefdfd",
+            "color": "#b6021e",
             "border": {
                 "top": {
                     "width": 0,
@@ -69,11 +139,16 @@
             }
         }
     },
+    "navCurrent": {
+        "width": 0,
+        "color": ""
+    },
     "css": {
         "header": "",
         "logo": "",
+        "logoMobile": "",
         "nav": "",
-        "navLink": "",
+        "search": "",
         "phone": "",
         "cta": ""
     },
@@ -107,9 +182,11 @@
                 "#fefdfd"
             ]
         },
+        "imageMobile": null,
         "alt": "Advantage Construction Group",
         "text": "Advantage Construction Group",
-        "displayHeight": 44
+        "displayHeight": 44,
+        "displayHeightMobile": 40
     },
     "nav": [
         {
@@ -133,13 +210,17 @@
             "href": "/contact"
         }
     ],
+    "search": {
+        "placeholder": "Search…",
+        "action": "/search"
+    },
     "phone": {
-        "visible": true,
         "label": "(000) 000-0000",
-        "number": "+10000000000"
+        "number": "+10000000000",
+        "model": "caption",
+        "caption": "Call us now"
     },
     "cta": {
-        "visible": true,
         "label": "Free Estimate",
         "href": "/contact"
     }
