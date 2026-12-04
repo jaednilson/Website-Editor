@@ -587,3 +587,48 @@
 /* Miniatura da imagem do banner */
 .ed-banner-preview { min-height: 96px; padding: 0; overflow: hidden; }
 .ed-banner-preview img { width: 100%; height: 96px; max-height: none; object-fit: cover; }
+
+/* Serviços › Cards: lista expansível e seletor de ícones */
+.ed-card-item { display: block; padding: 0; }
+.ed-card-item__head { display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 8px; }
+.ed-card-item__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--ed-ink);
+  font: 700 14px/1.2 var(--ed-font);
+  text-align: left;
+  cursor: pointer;
+}
+.ed-card-item__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #c2410c;
+  color: #fff;
+}
+.ed-card-item__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-card-item.is-open { border-color: var(--ed-blue); background: #fff; }
+.ed-card-item__body { display: grid; gap: 12px; padding: 4px 12px 14px; }
+
+.ed-icon-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ed-icon-grid__cell {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #4b5563;
+  cursor: pointer;
+}
+.ed-icon-grid__cell:hover { border-color: #cfcfcf; color: var(--ed-ink); }
+.ed-icon-grid__cell.is-active { border-color: var(--ed-blue); background: var(--ed-blue-soft); color: var(--ed-blue); }

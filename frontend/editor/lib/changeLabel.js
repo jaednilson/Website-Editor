@@ -17,6 +17,18 @@ const HOME_LABELS = [
   ['banner.contentWidth', 'Largura do texto do banner'],
   ['banner.css', 'CSS personalizado do banner'],
   ['banner', 'Banner'],
+  ['services.items', 'Cards de serviço'],
+  ['services.card', 'Aparência dos cards'],
+  ['services.linkLabel', 'Texto do link dos cards'],
+  ['services.titleSize', 'Tamanho do título de serviços'],
+  ['services.title', 'Título de serviços'],
+  ['services.subtitleVisible', 'Subtítulo de serviços'],
+  ['services.subtitle', 'Subtítulo de serviços'],
+  ['services.background', 'Fundo de serviços'],
+  ['services.columns', 'Colunas de serviços'],
+  ['services.headAlign', 'Alinhamento do título de serviços'],
+  ['services.css', 'CSS personalizado de serviços'],
+  ['services', 'Serviços'],
 ];
 
 const HEADER_LABELS = [

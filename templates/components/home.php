@@ -44,4 +44,47 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
       </div>
     </div>
   </section>
+
+  <?php
+  // Bloco 2 — serviços
+  $s = $data['services'];
+  $card = $s['card'];
+  $sDark = color_is_dark($s['background']);
+  $cardBg = $card['bg'] !== '' && $card['bg'] !== 'transparent' ? $card['bg'] : ($sDark ? '' : '#ffffff');
+  $cardDark = $cardBg !== '' ? color_is_dark($cardBg) : $sDark;
+  $sClasses = 'home-block home-services home-services--head-' . $s['headAlign']
+      . ($sDark ? ' home-services--dark' : '')
+      . ($cardDark ? ' home-services--card-dark' : '')
+      . ($card['shadow'] ? ' home-services--shadow' : '');
+  $sStyle = "--services-bg:{$s['background']};--services-cols:{$s['columns']};--services-title:{$s['titleSize']}px;--card-radius:{$card['radius']}px"
+      . ($cardBg !== '' ? ";--card-bg:{$cardBg}" : '');
+  ?>
+  <section class="<?= e($sClasses) ?>" style="<?= e($sStyle) ?>" aria-labelledby="services-title"<?= $ed(['type' => 'services', 'label' => 'Serviços (bloco 2)']) ?>>
+    <style><?= HomeSchema::servicesCss($s) ?></style>
+    <div class="container home-services__inner">
+      <div class="home-services__head">
+        <h2 class="home-services__title" id="services-title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) ?>><?= e($s['title']) ?></h2>
+        <?php if ($s['subtitleVisible']): ?>
+          <p class="home-services__subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) ?>><?= e($s['subtitle']) ?></p>
+        <?php endif; ?>
+      </div>
+      <ul class="home-services__grid" role="list"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
+        <?php foreach ($s['items'] as $i => $item): ?>
+          <li class="home-services__card">
+            <span class="home-services__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg>
+            </span>
+            <h3 class="home-services__card-title"<?= $ed(['text' => "services.items.{$i}.title"]) ?>><?= e($item['title']) ?></h3>
+            <?php if ($item['text'] !== '' || $editable): ?>
+              <p class="home-services__card-text"<?= $ed(['text' => "services.items.{$i}.text"]) ?>><?= e($item['text']) ?></p>
+            <?php endif; ?>
+            <?php if ($item['href'] !== ''): ?>
+              <?php // o texto escondido dá contexto ao link (Acessibilidade: "Learn more about ...") ?>
+              <a class="home-services__link" href="<?= e($item['href']) ?>"><?= e($s['linkLabel']) ?><span class="sr-only"> about <?= e($item['title']) ?></span> <span aria-hidden="true">→</span></a>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </section>
 </div>

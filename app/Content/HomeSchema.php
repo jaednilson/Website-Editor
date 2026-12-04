@@ -29,6 +29,45 @@ final class HomeSchema
         'btnFontMax'      => ButtonStyle::FONT_MAX,
         'btnWidthMin'     => ButtonStyle::WIDTH_MIN,
         'btnWidthMax'     => ButtonStyle::WIDTH_MAX,
+        // bloco 2 — serviços
+        'servicesTitleMax'    => 100,
+        'servicesSubtitleMax' => 240,
+        'servicesTitleSizeMin' => 24,
+        'servicesTitleSizeMax' => 64,
+        'itemsMax'        => 8,
+        'itemTitleMax'    => 60,
+        'itemTextMax'     => 220,
+        'linkLabelMax'    => 30,
+        'cardRadiusMax'   => 32,
+        'icons'           => self::ICONS,   // seletor de ícones do editor
+        'columns'         => self::COLUMNS,
+    ];
+
+    /**
+     * Ícones dos cards de serviço: SVG embutido (traço 24×24), sem requisição extra.
+     * O editor recebe esta lista para o seletor de ícones.
+     */
+    public const ICONS = [
+        'home'     => 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
+        'building' => 'M4 21V5l8-3 8 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4',
+        'tools'    => 'M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+        'roof'     => 'M2 12l10-8 10 8M5 10v10h14V10M9 20v-5h6v5',
+        'paint'    => 'M4 4h14v5H4zM18 6.5h2V12h-8v3M11 15h2v6h-2z',
+        'hammer'   => 'M14 6l4 4M3 21l9-9M12 4l6 6-3 3-6-6z',
+        'ruler'    => 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
+        'shield'   => 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+        'truck'    => 'M3 6h11v10H3zM14 9h4l3 3v4h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',
+        'leaf'     => 'M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7',
+    ];
+
+    public const COLUMNS = [2, 3, 4];
+
+    /** CSS personalizado do bloco de serviços. */
+    public const SERVICES_SCOPES = [
+        'services' => '.home-services',
+        'title'    => '.home-services .home-services__title',
+        'subtitle' => '.home-services .home-services__subtitle',
+        'card'     => '.home-services .home-services__card',
     ];
 
     public const ALIGN = ['left', 'center', 'right'];
@@ -73,6 +112,27 @@ final class HomeSchema
                 'valign'          => 'center',
                 'contentWidth'    => 720,
                 'css'             => array_fill_keys(array_keys(self::SCOPES), ''),
+            ],
+            'services' => [
+                'background'      => '#f3f5f8',
+                'title'           => 'Our Services',
+                'subtitle'        => 'From new construction to remodeling, one team from planning to delivery.',
+                'subtitleVisible' => true,
+                'titleSize'       => 40,
+                'headAlign'       => 'center',
+                'columns'         => 3,
+                'linkLabel'       => 'Learn more',
+                'items'           => [
+                    ['icon' => 'home', 'title' => 'Residential Construction', 'text' => 'Custom homes and additions built with quality materials and clear timelines.', 'href' => '/services'],
+                    ['icon' => 'building', 'title' => 'Commercial Construction', 'text' => 'Offices, retail and light industrial projects delivered on schedule.', 'href' => '/services'],
+                    ['icon' => 'tools', 'title' => 'Remodeling & Renovation', 'text' => 'Kitchens, bathrooms and full renovations that add value to your property.', 'href' => '/services'],
+                ],
+                'card' => [
+                    'bg'     => '', // '' = automático (branco em fundo claro)
+                    'radius' => 12,
+                    'shadow' => true,
+                ],
+                'css' => array_fill_keys(array_keys(self::SERVICES_SCOPES), ''),
             ],
         ];
     }
@@ -154,7 +214,100 @@ final class HomeSchema
             $out['css'][$key] = $css;
         }
 
-        return [['banner' => $out], $errors + $cssErrors];
+        [$services, $servicesErrors] = $this->normalizeServices($in['services'] ?? null);
+
+        return [['banner' => $out, 'services' => $services], $errors + $cssErrors + $servicesErrors];
+    }
+
+    /** Bloco 2 — serviços. Erros com chaves "services.<campo>". */
+    private function normalizeServices(mixed $in): array
+    {
+        $d = self::defaults()['services'];
+        $L = self::LIMITS;
+        $s = is_array($in) ? $in : $d;
+        $errors = [];
+        $clamp = static fn ($v, int $min, int $max, int $def): int => max($min, min($max, is_numeric($v) ? (int) $v : $def));
+
+        $bg = hex_color($s['background'] ?? '');
+        if ($bg === null) {
+            $errors['services.background'] = 'Cor inválida. Use o formato #RRGGBB.';
+        }
+        $out = [
+            'background'      => $bg ?? $d['background'],
+            'title'           => clean_text($s['title'] ?? $d['title'], $L['servicesTitleMax']),
+            'subtitle'        => clean_text($s['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
+            'subtitleVisible' => (bool) ($s['subtitleVisible'] ?? $d['subtitleVisible']),
+            'titleSize'       => $clamp($s['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
+            'headAlign'       => in_array($s['headAlign'] ?? '', self::ALIGN, true) ? $s['headAlign'] : $d['headAlign'],
+            'columns'         => in_array((int) ($s['columns'] ?? 0), self::COLUMNS, true) ? (int) $s['columns'] : $d['columns'],
+            'linkLabel'       => clean_text($s['linkLabel'] ?? $d['linkLabel'], $L['linkLabelMax']),
+            'items'           => [],
+        ];
+        if ($out['title'] === '') {
+            $errors['services.title'] = 'O título da seção é obrigatório.';
+        }
+        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
+            $errors['services.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
+        }
+
+        $items = is_array($s['items'] ?? null) ? array_values($s['items']) : $d['items'];
+        if (count($items) > $L['itemsMax']) {
+            $errors['services.items'] = "Máximo de {$L['itemsMax']} cards.";
+            $items = array_slice($items, 0, $L['itemsMax']);
+        }
+        $anyLink = false;
+        foreach ($items as $i => $item) {
+            $item = is_array($item) ? $item : [];
+            $title = clean_text($item['title'] ?? '', $L['itemTitleMax']);
+            $rawHref = trim((string) ($item['href'] ?? ''));
+            $href = $rawHref === '' ? '' : safe_href($rawHref);
+            if ($title === '') {
+                $errors["services.items.{$i}.title"] = 'Nome do serviço obrigatório.';
+            }
+            if ($href === null) {
+                $errors["services.items.{$i}.href"] = 'Link inválido. Use /pagina, #secao ou https://... (ou deixe vazio).';
+            }
+            $anyLink = $anyLink || ($href ?? '') !== '';
+            $out['items'][] = [
+                'icon'  => isset(self::ICONS[$item['icon'] ?? '']) ? $item['icon'] : 'home',
+                'title' => $title,
+                'text'  => clean_text($item['text'] ?? '', $L['itemTextMax']),
+                'href'  => $href ?? '',
+            ];
+        }
+        if ($anyLink && $out['linkLabel'] === '') {
+            $errors['services.linkLabel'] = 'Escreva o texto do link dos cards (ex.: Learn more).';
+        }
+
+        $card = is_array($s['card'] ?? null) ? $s['card'] : $d['card'];
+        $out['card'] = [
+            'bg'     => ButtonStyle::color($card['bg'] ?? '', 'services.card.bg', $errors),
+            'radius' => $clamp($card['radius'] ?? null, 0, $L['cardRadiusMax'], $d['card']['radius']),
+            'shadow' => (bool) ($card['shadow'] ?? $d['card']['shadow']),
+        ];
+
+        $out['css'] = [];
+        foreach (array_keys(self::SERVICES_SCOPES) as $key) {
+            [$css, $error] = CssSanitizer::clean($s['css'][$key] ?? '');
+            if ($error !== null) {
+                $errors["services.css.{$key}"] = $error;
+            }
+            $out['css'][$key] = $css;
+        }
+
+        return [$out, $errors];
+    }
+
+    /** CSS personalizado do bloco de serviços, inline junto do bloco. */
+    public static function servicesCss(array $services): string
+    {
+        $out = '';
+        foreach (self::SERVICES_SCOPES as $key => $selector) {
+            if (($services['css'][$key] ?? '') !== '') {
+                $out .= $selector . '{' . $services['css'][$key] . '}';
+            }
+        }
+        return $out;
     }
 
     /** CSS gerado do banner (botão + CSS personalizado), inline junto do bloco. */
