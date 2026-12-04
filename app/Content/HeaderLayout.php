@@ -25,6 +25,25 @@ final class HeaderLayout
     private const GAP = 24;            // margem mínima entre blocos
     private const GUTTER = 24;         // respiro lateral da página
     private const SAFETY = 16; // folga para fontes de sistema mais largas (ex.: macOS)
+    private const FLOAT_INSET = 12; // modelo "Flutuante": afastamento da barra (frontend/site/components/header.css)
+
+    /**
+     * Altura total do header (px, com bordas e afastamentos) por modelo — mesmas fórmulas do CSS.
+     * Vai para --site-header-h: cada bloco de 100vh desconta o header fixo.
+     * @return array{0: int, 1: int} [desktop, celular]
+     */
+    public static function heights(string $model, int $logoH, int $logoHM): array
+    {
+        $desk = max(72, $logoH + 24);
+        $mob = max(64, $logoHM + 16);
+        return match ($model) {
+            'compact'  => [max(56, $logoH + 12) + 1, $mob + 1],
+            'centered' => [8 + $logoH + 4 + 56 + 8 + 1, $mob + 1], // logo + linha dos botões (56px, ver ::after no CSS)
+            'floating' => [self::FLOAT_INSET + $desk + 2, 8 + $mob + 2], // afastamento + bordas (sem borda inferior extra)
+            'accent'   => [4 + $desk + 1, 4 + $mob + 1],             // faixa de 4px no topo
+            default    => [$desk + 1, $mob + 1],
+        };
+    }
 
     /** @param array<string, bool> $rendered blocos presentes no HTML */
     public static function breakpoint(array $h, array $rendered, int $logoWidth): int
@@ -60,15 +79,25 @@ final class HeaderLayout
             + ButtonStyle::sideBorders($cs);
         $widths['cta'] = max($ctaNatural, $cs['width']);
 
+        // Modelo "Logo no topo": o logo fica numa linha própria; a linha mais larga decide.
+        $model = $h['model'] ?? 'classic';
+        $ownRow = $model === 'centered' && ($rendered['logo'] ?? false);
         $content = 0;
         $blocks = 0;
         foreach ($widths as $item => $w) {
-            if ($rendered[$item] ?? false) {
+            if (($rendered[$item] ?? false) && !($ownRow && $item === 'logo')) {
                 $content += $w;
                 $blocks++;
             }
         }
-        $content += max(0, $blocks - 1) * self::GAP + self::SAFETY;
+        $content += max(0, $blocks - 1) * self::GAP;
+        if ($ownRow) {
+            $content = max($content, $widths['logo']);
+        }
+        $content += self::SAFETY;
+        if ($model === 'floating') {
+            $content += 2 * self::FLOAT_INSET; // a barra flutuante fica afastada das bordas
+        }
 
         // Não cabe nem na largura máxima da página (limites tracejados do editor):
         // em nenhuma tela haveria espaço para uma linha só, então o header usa ☰ sempre.

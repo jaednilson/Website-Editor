@@ -6,6 +6,7 @@
  * @var string $currentPath  caminho da página atual (aria-current)
  */
 use App\Content\HeaderLayout;
+use App\Content\HeaderSchema;
 use App\Content\HeaderStyles;
 use App\Media\Img;
 
@@ -22,7 +23,8 @@ $logoSrcM = $logoImgM ?? $logoImg;
 $logoWM = $logoSrcM ? (int) round($logoSrcM['width'] * $logoHM / $logoSrcM['height']) : 0;
 $phone = $h['phone'];
 $cta = $h['cta'];
-$classes = 'site-header' . (color_is_dark($bg['color']) ? ' site-header--dark' : '') . ($bg['image'] ? ' site-header--image' : '');
+$model = $h['model'];
+$classes = 'site-header site-header--m-' . $model . (color_is_dark($bg['color']) ? ' site-header--dark' : '') . ($bg['image'] ? ' site-header--image' : '');
 $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100);
 
 // Elementos ligados no header (aba "Elementos"). Desligado = não existe no HTML,
@@ -49,20 +51,23 @@ foreach ($h['layout']['order'] as $i => $item) {
     $acc = $next;
 }
 $spacers[] = $acc;
-$o = static fn (string $item): string => ' style="--o:' . ($itemOrder[$item] ?? 0) . '"';
+// Posição livre: Clássico, Flutuante, Compacto e Faixa (só mudam a moldura). "Menu à direita" e
+// "Logo no topo" têm arrumação própria; a posição salva fica guardada para quando voltar.
+$free = !in_array($model, HeaderSchema::FIXED_LAYOUT_MODELS, true);
+$o = static fn (string $item): string => $free ? ' style="--o:' . ($itemOrder[$item] ?? 0) . '"' : '';
 
 // Botão ☰ só existe se houver algo para mostrar no painel do celular.
 $hasPanel = $rendered['nav'] || $rendered['search'] || $rendered['phone'] || $rendered['cta'];
 
 // Largura mínima em que tudo cabe em uma linha; abaixo disso, menu ☰.
 $bp = HeaderLayout::breakpoint($h, $rendered, $logoW);
+$heights = HeaderLayout::heights($model, $logoH, $logoHM); // mesmas fórmulas do CSS (--header-h)
 ?>
-<header class="<?= $classes ?>" style="<?= e($style) ?>"<?= $ed(['component' => 'header', 'type' => 'background', 'label' => 'Fundo do header', 'bp' => (string) $bp, 'fits' => HeaderLayout::fits($bp) ? '1' : '0']) ?>>
+<header class="<?= $classes ?>" style="<?= e($style) ?>"<?= $ed(['component' => 'header', 'type' => 'background', 'label' => 'Header', 'bp' => (string) $bp, 'fits' => HeaderLayout::fits($bp) ? '1' : '0']) ?>>
   <style><?= $view->render('components/header-responsive.css', [
       'bp'    => $bp,
-      // mesmas fórmulas do CSS (--header-h) + 1px da borda inferior
-      'hDesk' => max(72, $logoH + 24) + 1,
-      'hMob'  => max(64, $logoHM + 16) + 1,
+      'hDesk' => $heights[0],
+      'hMob'  => $heights[1],
   ]) ?><?= HeaderStyles::css($h, $bp) ?></style>
   <?php if ($bg['image']): ?>
     <div class="site-header__bg" aria-hidden="true">
@@ -145,7 +150,7 @@ $bp = HeaderLayout::breakpoint($h, $rendered, $logoW);
       </div>
     </nav>
 
-    <?php foreach ($spacers as $k => $grow): ?>
+    <?php foreach ($free ? $spacers : [] as $k => $grow): ?>
       <span class="site-header__space<?= $k === 0 || $k === count($spacers) - 1 ? ' site-header__space--edge' : '' ?>" style="--o:<?= 2 * $k ?>;--g:<?= round($grow, 3) ?>" aria-hidden="true"<?= $ed(['space' => (string) $k]) ?>></span>
     <?php endforeach; ?>
   </div>

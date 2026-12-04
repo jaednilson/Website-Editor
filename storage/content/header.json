@@ -23,6 +23,7 @@
             0
         ]
     },
+    "model": "classic",
     "navStyle": {
         "radius": 10,
         "fontSize": 14,

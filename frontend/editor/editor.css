@@ -498,7 +498,7 @@
 /* Grupo de opções exclusivas em chips (ex.: Mesmo logo | Logo próprio) */
 .ed-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Lista de elementos do header (Fundo do header › Elementos) */
+/* Lista de elementos do header (Header › Elementos) */
 .ed-elements { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ed-elements__item {
   display: grid;

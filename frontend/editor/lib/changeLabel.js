@@ -114,6 +114,7 @@ const HEADER_LABELS = [
   ['phone.caption', 'Chamada do telefone'],
   ['phone', 'Telefone'],
   ['cta', 'Botão de ação'],
+  ['model', 'Modelo do header'],
   ['background', 'Fundo do header'],
   ['layout', 'Posição dos elementos'],
   ['css', 'CSS personalizado'],

@@ -68,7 +68,7 @@ export default function PhoneModelsPanel({ draft, update, errors, limits }) {
           onChange={(v) => update('phone.caption', v)} />
       )}
       {!draft.elements.phone && (
-        <p className="ed-warning" role="status">O telefone está desligado no header. Ligue em Fundo do header › Elementos ou na aba Telefone.</p>
+        <p className="ed-warning" role="status">O telefone está desligado no header. Ligue em Header › Elementos ou na aba Telefone.</p>
       )}
     </>
   );

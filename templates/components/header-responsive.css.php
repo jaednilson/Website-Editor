@@ -22,15 +22,23 @@ ob_start();
   .site-header__phone--icon .site-header__phone-number { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .site-header__space { display: block; order: var(--o, 0); flex: var(--g, 0) 0 var(--space-5); }
   .site-header__space--edge { flex-basis: 0; }
+  /* Modelos */
+  .site-header--m-compact { --header-h: max(56px, calc(var(--logo-h, 44px) + 12px)); box-shadow: none; }
+  .site-header--m-navright .site-header__inner, .site-header--m-centered .site-header__inner { gap: var(--space-5); }
+  .site-header--m-navright .site-nav__list { margin-left: auto; }
+  .site-header--m-centered .site-header__inner { flex-wrap: wrap; justify-content: center; row-gap: 4px; padding-block: 8px; }
+  .site-header--m-centered .site-header__inner::after { content: ""; order: 99; height: 56px; margin-left: calc(-1 * var(--space-5)); }
+  .site-header--m-centered .site-header__brand { flex-basis: 100%; justify-content: center; }
 }
 @media (max-width: <?= $mobile ?>px) {
   :root { --site-header-h: <?= $hMob ?>px; }
   .site-header { --header-h: max(64px, calc(var(--logo-h-m, 40px) + 16px)); }
+  .site-header--m-floating { --hdr-offset: 8px; }
   .site-header__inner { gap: var(--space-4); justify-content: space-between; }
   .site-header__logo { height: var(--logo-h-m, 40px); }
   .site-header__toggle { display: inline-block; }
   .site-nav {
-    position: fixed; inset: var(--header-h) 0 0; flex-direction: column; align-items: stretch;
+    position: fixed; inset: calc(var(--header-h) + var(--hdr-extra, 0px)) 0 0; flex-direction: column; align-items: stretch;
     gap: var(--space-5); padding: var(--space-5) var(--gutter); overflow-y: auto;
     background: var(--header-bg, var(--color-bg)); border-top: 1px solid var(--hdr-border);
     visibility: hidden; opacity: 0; transform: translateY(-8px);

@@ -41,6 +41,11 @@ final class HeaderSchema
     /** Modelos do elemento Telefone (aba "Modelos" do editor). */
     public const PHONE_MODELS = ['simple', 'caption', 'button', 'solid', 'icon'];
 
+    /** Modelos prontos do header (o primeiro é o original, com posição livre). Só mudam a arrumação e a moldura. */
+    public const MODELS = ['classic', 'navright', 'centered', 'floating', 'compact', 'accent'];
+    /** Modelos com arrumação própria: ignoram a posição livre (que fica guardada). */
+    public const FIXED_LAYOUT_MODELS = ['navright', 'centered'];
+
     public function __construct(private readonly MediaLibrary $media)
     {
     }
@@ -62,6 +67,7 @@ final class HeaderSchema
                 'phone'  => true,
                 'cta'    => true,
             ],
+            'model' => 'classic', // ver self::MODELS
             'layout' => [
                 'order' => self::ITEMS,
                 // Espaço livre antes, entre e depois dos itens, em % (soma 100).
@@ -165,6 +171,8 @@ final class HeaderSchema
             'order' => $validOrder ? array_values($order) : self::ITEMS,
             'space' => $this->normalizeSpace($space, $errors),
         ];
+
+        $out['model'] = in_array($in['model'] ?? '', self::MODELS, true) ? $in['model'] : $d['model'];
 
         // Estilo dos botões do menu e do botão de ação (mesmos parâmetros)
         $out['navStyle'] = ButtonStyle::normalize($in['navStyle'] ?? null, 'navStyle', 6, $errors);

@@ -6,6 +6,7 @@ import AdminBar from './shell/AdminBar.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import DragHandle from './shell/DragHandle.jsx';
+import { FIXED_LAYOUT_MODELS } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
@@ -64,7 +65,7 @@ export default function EditorApp({ boot }) {
     <>
       <PageGuides />
       {/* Posição livre por arraste: elementos do header. */}
-      <DragHandle selected={component === 'header' ? type : null} layout={state.draft.header.layout}
+      <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
         onLayout={(layout) => updateIn('header')('layout', layout)} />
       <Inspector
         selected={state.selected}

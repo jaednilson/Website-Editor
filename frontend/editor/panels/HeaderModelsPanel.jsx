@@ -1,0 +1,95 @@
+/** Header › Modelos (mesmos valores de HeaderSchema::MODELS no PHP). */
+
+const ACCENT = '#c2410c';
+const isDarkHex = (hex) => {
+  const n = parseInt(String(hex).slice(1), 16);
+  if (Number.isNaN(n)) return false;
+  return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 150;
+};
+
+/** Modelos com arrumação própria (HeaderSchema::FIXED_LAYOUT_MODELS): ignoram a posição livre. */
+export const FIXED_LAYOUT_MODELS = ['navright', 'centered'];
+
+/**
+ * Miniatura 240×76: página cinza-clara com o header na cor atual.
+ * frame: x, y, w, h e r da barra; row(fg, y): conteúdo da barra.
+ */
+function Wire({ bg, frame = { x: 0, y: 0, w: 240, h: 24, r: 0 }, extra, children }) {
+  const fg = isDarkHex(bg) ? '#ffffff' : '#0f2a44';
+  const { x, y, w, h, r } = frame;
+  return (
+    <svg className="ed-wire" viewBox="0 0 240 76" aria-hidden="true">
+      <rect width="240" height="76" fill="#eef1f5" />
+      <rect x="20" y={y + h + 14} width="120" height="7" rx="3.5" fill="#c9d1db" />
+      <rect x="20" y={y + h + 26} width="160" height="4" rx="2" fill="#d8dee6" />
+      <rect x={x} y={y} width={w} height={h} rx={r} fill={bg} stroke="#d5dbe3" strokeWidth={r ? 1 : 0} />
+      {!r && <rect x="0" y={y + h} width="240" height="1" fill="#d5dbe3" />}
+      {extra}
+      {children(fg)}
+    </svg>
+  );
+}
+const Logo = ({ x, y, fg }) => (<><rect x={x} y={y} width="10" height="10" rx="2" fill={ACCENT} /><rect x={x + 13} y={y + 3} width="22" height="4" rx="2" fill={fg} /></>);
+const Nav = ({ x, y, fg, n = 4 }) => Array.from({ length: n }, (_, i) => <rect key={i} x={x + i * 15} y={y} width="11" height="3" rx="1.5" fill={fg} opacity=".7" />);
+const Cta = ({ x, y }) => <rect x={x} y={y} width="26" height="10" rx="5" fill={ACCENT} />;
+
+const MODELS = [
+  {
+    id: 'classic', name: 'Clássico (original)',
+    desc: 'Uma linha, com posição livre: você arrasta os elementos para onde quiser.',
+    wire: (bg) => <Wire bg={bg}>{(fg) => (<><Logo x={12} y={7} fg={fg} /><Nav x={92} y={10.5} fg={fg} /><Cta x={202} y={7} /></>)}</Wire>,
+  },
+  {
+    id: 'navright', name: 'Menu à direita',
+    desc: 'Logo à esquerda; menu, telefone e botão juntos à direita. Visual limpo e muito usado.',
+    wire: (bg) => <Wire bg={bg}>{(fg) => (<><Logo x={12} y={7} fg={fg} /><Nav x={112} y={10.5} fg={fg} /><Cta x={202} y={7} /></>)}</Wire>,
+  },
+  {
+    id: 'centered', name: 'Logo no topo',
+    desc: 'Duas linhas no computador: logo centralizado em cima, menu e botões embaixo. Dá destaque à marca.',
+    wire: (bg) => <Wire bg={bg} frame={{ x: 0, y: 0, w: 240, h: 36, r: 0 }}>{(fg) => (<><Logo x={102} y={5} fg={fg} /><Nav x={70} y={25} fg={fg} /><Cta x={140} y={21} /></>)}</Wire>,
+  },
+  {
+    id: 'floating', name: 'Flutuante',
+    desc: 'Barra arredondada que flutua sobre a página, afastada das bordas, com sombra suave.',
+    wire: (bg) => <Wire bg={bg} frame={{ x: 8, y: 6, w: 224, h: 22, r: 8 }}>{(fg) => (<><Logo x={18} y={12} fg={fg} /><Nav x={92} y={15.5} fg={fg} /><Cta x={196} y={12} /></>)}</Wire>,
+  },
+  {
+    id: 'compact', name: 'Compacto',
+    desc: 'Mais baixo e sem sombra: sobra mais tela para o conteúdo. Bom com logo pequeno.',
+    wire: (bg) => <Wire bg={bg} frame={{ x: 0, y: 0, w: 240, h: 16, r: 0 }}>{(fg) => (<><Logo x={12} y={3} fg={fg} /><Nav x={92} y={6.5} fg={fg} /><Cta x={202} y={3} /></>)}</Wire>,
+  },
+  {
+    id: 'accent', name: 'Faixa de destaque',
+    desc: 'Uma faixa laranja fina no topo do header, reforçando a cor da marca.',
+    wire: (bg) => <Wire bg={bg} extra={<rect x="0" y="0" width="240" height="3" fill={ACCENT} />}>{(fg) => (<><Logo x={12} y={8} fg={fg} /><Nav x={92} y={11.5} fg={fg} /><Cta x={202} y={8} /></>)}</Wire>,
+  },
+];
+
+export default function HeaderModelsPanel({ draft, update }) {
+  const model = draft.model ?? 'classic';
+  const bg = draft.background.color;
+  return (
+    <>
+      <p className="ed-recommend" role="status">
+        O modelo muda só a arrumação e a moldura do header. Logo, menu, telefone, botões, cores e CSS continuam os mesmos.
+      </p>
+      <div className="ed-models" role="radiogroup" aria-label="Modelo do header">
+        {MODELS.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={model === m.id}
+            className={`ed-model${model === m.id ? ' is-active' : ''}`} onClick={() => update('model', m.id)}>
+            <span className="ed-model__preview ed-model__preview--wire">{m.wire(bg)}</span>
+            <span className="ed-model__name">{m.name}</span>
+            <span className="ed-model__desc">{m.desc}</span>
+          </button>
+        ))}
+      </div>
+      {FIXED_LAYOUT_MODELS.includes(model) && (
+        <p className="ed-field__hint" role="status">
+          Neste modelo os elementos não são arrastados. Sua posição livre fica guardada e volta ao escolher Clássico, Flutuante, Compacto ou Faixa de destaque.
+        </p>
+      )}
+      <p className="ed-field__hint">No celular todos os modelos usam o menu ☰.</p>
+    </>
+  );
+}
