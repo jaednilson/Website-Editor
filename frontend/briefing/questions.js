@@ -18,6 +18,10 @@ export const SECTIONS = [
     hint: 'Quem é a empresa. A IA usa isto para escrever o "Sobre", o topo das páginas e o SEO.',
     fields: [
       { id: 'nome', label: 'Nome da empresa', type: 'text', required: true, example: 'Advantage Construction Group LLC' },
+      {
+        id: 'fonteLogo', label: 'Fonte da logo', type: 'text', example: 'Montserrat Bold',
+        hint: 'A IA procura essa fonte no Google Fonts (a mesma ou a mais parecida) e aplica aos títulos do site. Em branco: a IA escolhe a melhor para o segmento.',
+      },
       { id: 'nomeCurto', label: 'Nome curto (como o cliente chama)', type: 'text', example: 'Advantage' },
       { id: 'slogan', label: 'Slogan ou frase de efeito', type: 'text', example: 'Construindo com qualidade e confiança' },
       { id: 'ramo', label: 'Ramo / segmento', type: 'text', required: true, example: 'Construção residencial e comercial' },

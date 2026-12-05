@@ -12,6 +12,9 @@ import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
 import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
 
+/** Janela das Configurações do site (engrenagem): componente global "site". */
+const SETTINGS = selKey('site', 'settings');
+
 const APPLY_NAMES = { header: 'Header', footer: 'Footer', home: 'Home', services: 'Services' };
 const APPLY_PATHS = { home: '/', services: '/services' };
 
@@ -92,7 +95,8 @@ export default function EditorApp({ boot }) {
   if (state.mode === 'view') {
     return (
       <AdminBar user={boot.user} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
-        notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })} />
+        notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })}
+        onSettings={() => { dispatch({ type: 'edit:start' }); dispatch({ type: 'select', selected: SETTINGS }); }} />
     );
   }
 
@@ -125,7 +129,9 @@ export default function EditorApp({ boot }) {
         updateIn={updateIn}
         pagePath={boot.path}
       />
-      <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save} />
+      <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
+        settingsOpen={state.selected === SETTINGS}
+        onSettings={() => dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS })} />
     </>
   );
 }

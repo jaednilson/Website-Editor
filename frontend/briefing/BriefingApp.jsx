@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SECTIONS, filled, sectionStatus } from './questions.js';
 import { buildPrompt, fileName, parsePrompt, setPages, versionTag } from './prompt.js';
+import { answersFromSite, fillEmpty } from './fromSite.js';
 
 const STATUS_TEXT = { ok: 'Completa', missing: 'Obrigatória faltando', empty: 'Pendente' };
 const PROMPT = 'prompt';
@@ -45,6 +46,21 @@ export default function BriefingApp({ boot }) {
     centerRef.current?.scrollTo(0, 0);
   }, [current]);
 
+  // Busca no aside: filtra qualquer pergunta (nome, dica, exemplo, subcampos das listas).
+  // Com busca, o center mostra SÓ as perguntas encontradas, de todas as seções juntas.
+  const [query, setQuery] = useState('');
+  const searching = query.trim() !== '';
+  const results = useMemo(() => searchQuestions(query).filter((r) => !r.field.showIf || r.field.showIf(answers)), [query, answers]);
+  /** Clique num resultado: rola até a pergunta (já visível no center) e põe o cursor nela. */
+  const goTo = (r) => {
+    const el = document.getElementById(`q-${r.section.id}-${r.field.id}`);
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el?.querySelector('input, textarea, select, button')?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    centerRef.current?.scrollTo(0, 0);
+  }, [query]);
+
   useEffect(() => {
     if (!notice) return undefined;
     const t = setTimeout(() => setNotice(null), 4000);
@@ -78,6 +94,15 @@ export default function BriefingApp({ boot }) {
     } catch {
       setNotice({ type: 'error', text: 'Não foi possível copiar. Use "Baixar .md".' });
     }
+  };
+
+  // Preencher com o site atual: só completa campos vazios (nada digitado é sobrescrito).
+  const fillFromSite = () => {
+    const [next, count] = fillEmpty(answers, answersFromSite(boot.current ?? {}, boot.placeholders ?? {}));
+    setAnswers(next);
+    setNotice(count
+      ? { type: 'ok', text: `${count} campo(s) preenchido(s) com o que já está no site. Confira e complete o restante.` }
+      : { type: 'ok', text: 'Nada novo para preencher: os campos já estavam respondidos ou o site ainda não tem essas informações.' });
   };
 
   const open = async (e) => {
@@ -128,6 +153,27 @@ export default function BriefingApp({ boot }) {
         <aside className="data_painel_aside">
           <nav className="data_painel_lista" aria-label="Seções do questionário">
             <p className="dica">{done} de {SECTIONS.length} seções completas · nada é salvo no servidor</p>
+            <input type="search" className="data_painel_busca" placeholder="Buscar pergunta…" aria-label="Buscar pergunta"
+              value={query} onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) goTo(results[0]); if (e.key === 'Escape') setQuery(''); }} />
+            {query.trim() ? (
+              <ul aria-label="Perguntas encontradas">
+                {results.length === 0 && <li className="dica bf-busca__vazio">Nenhuma pergunta encontrada.</li>}
+                {results.map((r) => (
+                  <li key={`${r.section.id}-${r.field.id}`}>
+                    <button type="button" className="data_painel_item" onClick={() => goTo(r)}>
+                      <span className={`bf-status bf-status--${filled(r.field, answers[r.section.id]?.[r.field.id]) ? 'ok' : 'empty'}`} aria-hidden="true">
+                        {filled(r.field, answers[r.section.id]?.[r.field.id]) ? '✓' : '?'}
+                      </span>
+                      <span className="bf-item__text">
+                        <strong>{r.field.label}</strong>
+                        <span>{r.section.title}{r.sub ? ` › ${r.sub}` : ''}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
             <ul>
               {SECTIONS.map((s, i) => (
                 <li key={s.id}>
@@ -149,49 +195,101 @@ export default function BriefingApp({ boot }) {
                 </button>
               </li>
             </ul>
+            )}
           </nav>
         </aside>
 
         <div className="data_painel_top">
           <div className="data_painel_cabecalho">
-            <h2>{current === PROMPT ? 'Prompt gerado' : section.title}</h2>
-            <span className="selo">{current === PROMPT ? 'Pronto para enviar' : `${index + 1} de ${SECTIONS.length}`}</span>
-            <p className="dica">{current === PROMPT
-              ? 'Este é o texto que vai no .md. Ele é montado sem IA: instruções fixas + suas respostas + um bloco JSON no fim.'
-              : section.hint}</p>
+            {searching ? (
+              <>
+                <h2>Busca: “{query.trim()}”</h2>
+                <span className="selo">{results.length} {results.length === 1 ? 'pergunta' : 'perguntas'}</span>
+                <p className="dica">Mostrando só as perguntas encontradas, de todas as seções. As respostas valem normalmente. Esc limpa a busca.</p>
+              </>
+            ) : (
+              <>
+                <h2>{current === PROMPT ? 'Prompt gerado' : section.title}</h2>
+                <span className="selo">{current === PROMPT ? 'Pronto para enviar' : `${index + 1} de ${SECTIONS.length}`}</span>
+                <p className="dica">{current === PROMPT
+                  ? 'Este é o texto que vai no .md. Ele é montado sem IA: instruções fixas + suas respostas + um bloco JSON no fim.'
+                  : section.hint}</p>
+              </>
+            )}
           </div>
         </div>
 
         <main className="data_painel_center" ref={centerRef}>
-          {current === PROMPT ? (
+          {searching ? (
+            <div className="bf-fields">
+              {results.length === 0 && <p className="campo__dica">Nenhuma pergunta encontrada.</p>}
+              {results.map((r) => (
+                <div key={`${r.section.id}-${r.field.id}`} id={`q-${r.section.id}-${r.field.id}`} className="bf-q">
+                  <span className="bf-q__secao">{r.section.title}</span>
+                  <Field field={r.field} value={answers[r.section.id]?.[r.field.id]} pages={boot.pages}
+                    onChange={(v) => set(r.section.id, r.field.id, v)} />
+                </div>
+              ))}
+            </div>
+          ) : current === PROMPT ? (
             <pre className="bf-prompt">{prompt}</pre>
           ) : (
             <div className="bf-fields">
               {section.fields.filter((f) => !f.showIf || f.showIf(answers)).map((f) => (
-                <Field key={f.id} field={f} value={answers[section.id]?.[f.id]} pages={boot.pages}
-                  onChange={(v) => set(section.id, f.id, v)} />
+                <div key={f.id} id={`q-${section.id}-${f.id}`} className="bf-q">
+                  <Field field={f} value={answers[section.id]?.[f.id]} pages={boot.pages}
+                    onChange={(v) => set(section.id, f.id, v)} />
+                </div>
               ))}
             </div>
           )}
         </main>
 
         <footer className="data_painel_botton">
-          <div className="data_painel_acoes">
-            <button type="button" className="botao" disabled={index === 0 && current !== PROMPT} onClick={() => go(-1)}>← Voltar</button>
-            <button type="button" className="botao" disabled={current === PROMPT} onClick={() => go(1)}>Próxima →</button>
-            <span className="espaco" />
-            <input ref={fileRef} type="file" accept=".md,.txt,text/markdown,text/plain" hidden onChange={open} />
-            <button type="button" className="botao" onClick={() => fileRef.current?.click()}>Abrir arquivo .md</button>
-            <button type="button" className="botao" onClick={copy}>Copiar</button>
-            <button type="button" className="botao" onClick={download}>Baixar .md</button>
-            <button type="button" className="botao botao--primario" onClick={apply}
-              title="Coloca nome, telefone, e-mail e cidades no rascunho do site (você confere antes de publicar)">Aplicar no site</button>
-          </div>
+          {/* Aviso flutuante acima da barra: não muda a altura (a barra termina junto com o aside) */}
           {notice && <p className={`bf-notice bf-notice--${notice.type}`} role="status">{notice.text}</p>}
+          <div className="data_painel_acoes">
+            {/* 1ª linha: ações do briefing */}
+            <div className="bf-acoes__linha">
+              <input ref={fileRef} type="file" accept=".md,.txt,text/markdown,text/plain" hidden onChange={open} />
+              <button type="button" className="botao" onClick={fillFromSite}
+                title="Copia para o questionário o que já existe no site (nome, contatos, cidades, serviços, perguntas…). Só completa campos vazios.">Site atual</button>
+              <button type="button" className="botao" onClick={() => fileRef.current?.click()} title="Carrega um briefing .md baixado antes para corrigir e baixar de novo">Abrir .md</button>
+              <button type="button" className="botao" onClick={copy}>Copiar</button>
+              <button type="button" className="botao" onClick={download}>Baixar .md</button>
+              <button type="button" className="botao botao--primario" onClick={apply}
+                title="Coloca nome, telefone, e-mail e cidades no rascunho do site (você confere antes de publicar)">Aplicar no site</button>
+            </div>
+            {/* 2ª linha: navegação entre as seções */}
+            <div className="bf-acoes__nav">
+              <button type="button" className="botao" disabled={index === 0 && current !== PROMPT} onClick={() => go(-1)}>← Voltar</button>
+              <button type="button" className="botao" disabled={current === PROMPT} onClick={() => go(1)}>Próxima →</button>
+            </div>
+          </div>
         </footer>
       </div>
     </div>
   );
+}
+
+/** Texto sem acentos e em minúsculas (busca tolerante: "servico" acha "Serviço"). */
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Perguntas que combinam com a busca: nome, dica, exemplo e subcampos das listas. */
+function searchQuestions(query) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const out = [];
+  SECTIONS.forEach((section) => section.fields.forEach((field) => {
+    const subs = (field.item ?? []).map((s) => s.label);
+    const hay = fold([section.title, field.label, field.hint, field.example, ...(field.options ?? []), ...subs].join(' '));
+    if (!words.every((w) => hay.includes(w))) return;
+    // Subcampo que mais combina com a busca (ex.: "depoimento nome" → "Nome do cliente").
+    const score = (s) => words.filter((w) => fold(s).includes(w)).length;
+    const sub = subs.filter((s) => score(s) > 0).sort((a, b) => score(b) - score(a) || (fold(a).startsWith(words[words.length - 1]) ? -1 : 1))[0];
+    out.push({ section, field, sub });
+  }));
+  return out;
 }
 
 /** Um campo do questionário, conforme o tipo. */

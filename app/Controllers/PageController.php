@@ -58,7 +58,7 @@ final class PageController
         $canEdit = $auth->canEdit();
         $content = $this->app->content();
 
-        $names = ['header', ...$components, 'footer'];
+        $names = ['header', 'site', ...$components, 'footer'];
         $data = [];
         $html = [];
         foreach ($names as $name) {
@@ -95,6 +95,7 @@ final class PageController
             'preload' => $this->lcpPreload($data),
             'header'  => $html['header'],
             'footer'  => $html['footer'],
+            'site'    => $html['site'],
             'content' => $this->app->view()->render($template, ['blocks' => $html]),
             'editor'  => $editor,
         ]);

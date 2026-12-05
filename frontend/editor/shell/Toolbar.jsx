@@ -1,8 +1,9 @@
 import { Button } from '../ui/index.js';
 import { NOT_FITTING_TEXT, useHeaderFits } from '../lib/useHeaderFits.js';
+import GearButton from './GearButton.jsx';
 
-/** Barra do modo edição. */
-export default function Toolbar({ dirty, saving, notice, onCancel, onSave }) {
+/** Barra do modo edição + engrenagem (Configurações do site) ao lado. */
+export default function Toolbar({ dirty, saving, notice, onCancel, onSave, onSettings, settingsOpen }) {
   const fits = useHeaderFits();
   const error = notice?.type === 'error';
   const info = notice?.type === 'info';
@@ -14,6 +15,8 @@ export default function Toolbar({ dirty, saving, notice, onCancel, onSave }) {
       : dirty ? 'Alterações não salvas' : 'Clique em uma área destacada da página';
 
   return (
+    <div className="ed-dock">
+    <GearButton onClick={onSettings} active={settingsOpen} />
     <div className="ed-bar ed-toolbar" role="toolbar" aria-label="Modo edição">
       <span className="ed-toolbar__badge">Editando</span>
       <span className={`ed-toolbar__status${error ? ' is-error' : ''}${info ? ' is-info' : ''}${warning ? ' is-warning' : ''}`} role="status" title={warning || info ? status : undefined}>
@@ -23,6 +26,7 @@ export default function Toolbar({ dirty, saving, notice, onCancel, onSave }) {
       <Button variant="primary" icon="check" onClick={onSave} disabled={saving || !dirty}>
         {saving ? 'Salvando…' : 'Salvar e publicar'}
       </Button>
+    </div>
     </div>
   );
 }

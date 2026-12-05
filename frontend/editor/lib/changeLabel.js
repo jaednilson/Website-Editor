@@ -146,7 +146,16 @@ const FOOTER_LABELS = [
   ['contact', 'Contato'],
 ];
 
-const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, footer: FOOTER_LABELS };
+/** Configurações do site (engrenagem). */
+const SITE_LABELS = [
+  ['colors.accent', 'Cor de destaque'], ['colors.primary', 'Cor principal'], ['colors.text', 'Cor do texto'],
+  ['colors.bg', 'Fundo das páginas'], ['colors.surface', 'Fundo alternativo'],
+  ['fonts.headingFamily', 'Fonte dos títulos (Google)'], ['fonts.bodyFamily', 'Fonte do texto (Google)'],
+  ['fonts.heading', 'Fonte dos títulos'], ['fonts.body', 'Fonte do texto'], ['fonts.baseSize', 'Tamanho base do texto'],
+  ['layout.container', 'Largura do conteúdo'], ['css', 'CSS global'],
+];
+
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, footer: FOOTER_LABELS, site: SITE_LABELS };
 
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];

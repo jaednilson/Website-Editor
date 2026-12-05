@@ -8,6 +8,8 @@ use App\Content\HeaderSchema;
 use App\Content\HomeSchema;
 use App\Content\AboutPageSchema;
 use App\Content\FooterSchema;
+use App\Content\SiteSchema;
+use App\Media\FontLibrary;
 use App\Content\ServicesPageSchema;
 use App\Media\MediaLibrary;
 
@@ -77,6 +79,7 @@ final class App
             new AboutPageSchema($this->media()),
             new FooterSchema(),
             new ServicesPageSchema($this->media()),
+            new SiteSchema(new FontLibrary($this->store(), $this->path('uploads'))),
             $this->media(),
             $this->path('public'),
         );

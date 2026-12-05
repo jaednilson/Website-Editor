@@ -6,6 +6,7 @@
  * @var string $lang
  * @var string $header  HTML do componente header
  * @var string $footer  HTML do componente footer (global, como o header)
+ * @var string $site    configurações globais (só variáveis CSS; depois do header para valer mais)
  * @var string $content HTML da página
  * @var array|null $editor dados de boot do editor (somente usuário master)
  */
@@ -30,6 +31,7 @@ $assets = $app->assets();
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <?= $header ?>
+<?= $site ?>
 <main id="main" tabindex="-1">
 <?= $content ?>
 </main>

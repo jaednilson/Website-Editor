@@ -44,8 +44,9 @@ Com as respostas, o sistema **monta um prompt pronto**, sem IA, a partir de um m
 | Botão | O que faz |
 |---|---|
 | **Baixar .md** | Gera e baixa o arquivo `.md` com o prompt completo e as respostas. Nome: `AAAA-MM-DD_vNN_empresa.md` (data primeiro = ordem cronológica; v01 no primeiro, +1 a cada reabrir e baixar). O usuário guarda em `bio_pageweb/` (fora do Git e do servidor). |
-| **Abrir arquivo .md** | Carrega um `.md` baixado antes. As respostas voltam ao questionário para corrigir e baixar de novo, sem responder tudo outra vez. |
+| **Abrir .md** | Carrega um `.md` baixado antes. As respostas voltam ao questionário para corrigir e baixar de novo, sem responder tudo outra vez. |
 | **Copiar** | Copia o prompt para a área de transferência. |
+| **Site atual** (Preencher com o site atual) | Copia para o questionário o que já está publicado (nome, contatos, cidades, história, serviços, números, depoimentos, equipe, processo, perguntas e páginas ativas). Só completa campos **vazios**, sem sobrescrever o que foi digitado, e ignora dados de exemplo: `(000) 000-0000`, `example.com`, depoimentos de modelo, "Team member" e os números 15+/300+/100% de fábrica. |
 | **Aplicar no site** | Coloca as informações básicas nos lugares certos do site (ver seção 9). Muda só o **rascunho** do editor: o usuário confere e só vai ao ar com "Salvar e publicar". |
 
 ## 7. Formato do `.md` gerado
@@ -72,7 +73,7 @@ O modelo é fixo e sempre igual. **Não** é tudo concatenado numa frase, nem s�
 
 Cada pergunta tem um exemplo e uma dica curta, e as obrigatórias ficam marcadas. **Não há perguntas de estilo, cores ou imagens.**
 
-1. **Empresa:** nome, nome curto, slogan, ramo/segmento, ano de fundação, história curta, diferenciais, licenças/certificações.
+1. **Empresa:** nome, **fonte da logo** (a IA procura a mesma ou a mais parecida no Google Fonts e aplica aos títulos em Configurações do site; em branco, a IA escolhe), nome curto, slogan, ramo/segmento, ano de fundação, história curta, diferenciais, licenças/certificações.
 2. **Local de atuação:** país, estado, cidade-sede, cidades/regiões atendidas, "idioma diferente?" (opcional).
 3. **Contato:** telefone, WhatsApp, e-mail, endereço, horário de atendimento, redes sociais, perfil no Google.
 4. **Público e objetivo:** cliente ideal, ação principal do site (pedir orçamento, ligar, WhatsApp…), tom de voz dos textos (formal, próximo, técnico…).

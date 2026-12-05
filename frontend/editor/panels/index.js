@@ -3,6 +3,7 @@ import { HOME_PANELS, homeRegionOf } from './home/index.js';
 import { ABOUT_PANELS, aboutRegionOf } from './about/index.js';
 import { FOOTER_PANELS, footerRegionOf } from './footer.js';
 import { SERVICES_PANELS, servicesRegionOf } from './services/index.js';
+import { SITE_PANELS, siteRegionOf } from './site.js';
 import { parseSel } from '../lib/headerDom.js';
 
 /**
@@ -23,6 +24,7 @@ export const PANELS = {
   home: HOME_PANELS,
   about: ABOUT_PANELS,
   services: SERVICES_PANELS,
+  site: SITE_PANELS,
   footer: FOOTER_PANELS,
 };
 
@@ -31,6 +33,7 @@ const REGION_OF = {
   home: homeRegionOf,
   about: aboutRegionOf,
   services: servicesRegionOf,
+  site: siteRegionOf,
   footer: footerRegionOf,
 };
 

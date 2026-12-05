@@ -19,7 +19,8 @@ const INSTRUCTIONS = [
   'Escreva o conteúdo (textos) de todas as páginas e seções do site a partir do projeto Website-Editor (https://github.com/jaednilson/Website-Editor).',
   'NÃO altere o sistema do editor: nada de código, templates, componentes ou da forma como o editor está montado.',
   'NÃO crie páginas, blocos ou campos novos: use apenas os campos que o editor já tem. Se o cliente precisar de algo que o sistema não oferece, apenas avise.',
-  'NÃO defina estilos, cores nem imagens: isso é feito manualmente no editor.',
+  'NÃO defina estilos, cores nem imagens: isso é feito manualmente no editor. A única exceção é a fonte (próxima instrução).',
+  'Fonte da logo: procure no Google Fonts (fonts.google.com) a MESMA fonte informada; se não existir lá, a mais parecida (mesma classificação, proporções e peso). Aplique aos títulos em storage/content/site.json: "fonts": { "heading": "google", "headingFamily": "<nome exato no Google Fonts>" }. O texto corrido continua com a fonte do sistema, salvo se combinar melhor com outra do Google ("body": "google", "bodyFamily"). Informe qual fonte escolheu e por quê. Se o campo estiver em branco, escolha a melhor fonte do Google Fonts para o segmento ou mantenha a do sistema.',
   'Decida o idioma dos textos pelo local de atuação (ex.: Estados Unidos → inglês; Brasil → português), salvo se "Idioma diferente" estiver preenchido.',
   'Textos e decisões em branco (slogan, descrições, serviços, processo, perguntas frequentes, tom, ação principal, SEO, páginas e menu): decida a melhor resposta para o segmento, o local e o público.',
   'FATOS em branco (números, depoimentos, equipe, certificações, ano de fundação, contatos): não existem. Nunca invente; desative o bloco correspondente (ele vira Faixa Fina no editor) ou simplesmente não mencione.',
@@ -81,6 +82,7 @@ export function buildPrompt(answers, versao = 1) {
     '',
     ...PAGES.map((p) => `- ${p.name} (${p.path}): ${p.blocks.join(', ')}`),
     '- Footer (global, em todas as páginas): chamada final + contatos',
+    '- Configurações do site (global, storage/content/site.json): fontes dos títulos e do texto (do sistema ou do Google Fonts), cores, largura',
     '',
   ];
   SECTIONS.forEach((s, i) => {
