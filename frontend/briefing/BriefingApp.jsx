@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SECTIONS, filled, sectionStatus } from './questions.js';
-import { buildPrompt, fileName, parsePrompt, setPages, versionTag } from './prompt.js';
+import { buildPrompt, fileName, parsePrompt, setPages, slugOf, versionTag } from './prompt.js';
 import { answersFromSite, fillEmpty } from './fromSite.js';
 
 const STATUS_TEXT = { ok: 'Completa', missing: 'Obrigatória faltando', empty: 'Pendente' };
@@ -15,7 +15,21 @@ const defaultPages = (pages) => Object.fromEntries(pages.map((p) => [p.id, { on:
  * Layout Data Panel do Caseart Documents: aside (seções) · top (cabeçalho) · center (perguntas, só ele rola) · botton (ações).
  * Nada é salvo no servidor: as respostas vivem nesta página e saem como .md.
  */
+/** Chamada à API local (bio_pageweb/), com o token de segurança da sessão. */
+async function request(url, json, csrf) {
+  const res = await fetch(url, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrf },
+    body: JSON.stringify(json),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `Erro ${res.status}`);
+  return data;
+}
+
 export default function BriefingApp({ boot }) {
+  const post = (url, json) => request(url, json, boot.csrf);
   setPages(boot.pages);
   const [answers, setAnswers] = useState({});
   // Versão do briefing: v01 no primeiro; ao abrir um .md baixado antes, passa a ser a seguinte.
@@ -97,12 +111,38 @@ export default function BriefingApp({ boot }) {
   };
 
   // Preencher com o site atual: só completa campos vazios (nada digitado é sobrescrito).
-  const fillFromSite = () => {
+  const fillFromPublished = () => {
     const [next, count] = fillEmpty(answers, answersFromSite(boot.current ?? {}, boot.placeholders ?? {}));
     setAnswers(next);
     setNotice(count
       ? { type: 'ok', text: `${count} campo(s) preenchido(s) com o que já está no site. Confira e complete o restante.` }
       : { type: 'ok', text: 'Nada novo para preencher: os campos já estavam respondidos ou o site ainda não tem essas informações.' });
+  };
+
+  /** Nome da empresa para achar os .md dela em bio_pageweb/: o digitado ou o do site publicado. */
+  const companySlug = () => slugOf(answers.empresa?.nome || boot.current?.header?.logo?.text || '');
+
+  // "Site atual": carrega a ÚLTIMA ATUALIZAÇÃO (o .md mais recente em bio_pageweb/, salvo pelo
+  // "Aplicar no site"); sem nenhum salvo (ou fora do computador local), usa o site publicado.
+  const fillFromSite = async () => {
+    if (!boot.local) {
+      fillFromPublished();
+      return;
+    }
+    try {
+      const res = await post('/api/briefing/latest', { slug: companySlug() });
+      if (!res.name) {
+        fillFromPublished();
+        return;
+      }
+      if (touched && !window.confirm(`Carregar a última atualização (${res.name})? As respostas que estão na tela serão substituídas.`)) return;
+      const loaded = parsePrompt(res.markdown);
+      setAnswers(loaded.answers);
+      setVersao(loaded.versao + 1);
+      setNotice({ type: 'ok', text: `Carregado da última atualização: ${res.name}. O próximo salvamento será a ${versionTag(loaded.versao + 1)}.` });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message });
+    }
   };
 
   const open = async (e) => {
@@ -122,9 +162,20 @@ export default function BriefingApp({ boot }) {
 
   // Aplicar no site: as respostas vão para a aba do navegador (não para o servidor) e o
   // editor as coloca no RASCUNHO das páginas; nada é publicado sem "Salvar e publicar".
-  const apply = () => {
+  const apply = async () => {
     const missing = ['nome', 'telefone', 'email'].filter((k) => !String((k === 'nome' ? answers.empresa : answers.contato)?.[k] ?? '').trim());
     if (missing.length && !window.confirm('Nome, telefone ou e-mail estão vazios: só o que estiver preenchido será aplicado. Continuar?')) return;
+    // Guarda esta atualização em bio_pageweb/ (próxima versão da empresa) antes de aplicar.
+    if (boot.local) {
+      try {
+        const { versao: v } = await post('/api/briefing/version', { slug: slugOf(answers.empresa?.nome) });
+        const { name } = await post('/api/briefing/save', { name: fileName(answers, v), markdown: buildPrompt(answers, v) });
+        setVersao(v);
+        setNotice({ type: 'ok', text: `Salvo em bio_pageweb/${name}. Aplicando no site…` });
+      } catch (err) {
+        if (!window.confirm(`Não foi possível salvar o .md em bio_pageweb (${err.message}). Aplicar no site mesmo assim?`)) return;
+      }
+    }
     sessionStorage.setItem(APPLY_KEY, JSON.stringify({ answers, pending: ['header', 'footer', 'home', 'services'] }));
     leaving.current = true;
     window.location.href = '/?aplicar-briefing=1';
@@ -138,7 +189,7 @@ export default function BriefingApp({ boot }) {
       <header className="bf-top">
         <div className="bf-top__brand">
           <span className="bf-top__dot" aria-hidden="true" />
-          <strong>Novo site</strong>
+          <strong>Briefing</strong>
           <span>Questionário de briefing → prompt</span>
         </div>
         <div className="bf-top__right">

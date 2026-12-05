@@ -23,7 +23,7 @@ Com as respostas, o sistema **monta um prompt pronto**, sem IA, a partir de um m
 
 - **Automaticamente só no primeiro login de uma instalação nova.** Uma instalação nova é um site ainda vazio, sem conteúdo salvo em `storage/content/`.
 - Nos logins seguintes, o login vai **direto para a edição**, como hoje.
-- Fica sempre disponível por um botão **"Novo site"** na barra do editor (AdminBar).
+- Fica sempre disponível por um botão **"Briefing"** na barra do editor (AdminBar).
 - Só o usuário master logado tem acesso. Visitantes nunca veem.
 
 ## 4. Idioma
@@ -46,8 +46,8 @@ Com as respostas, o sistema **monta um prompt pronto**, sem IA, a partir de um m
 | **Baixar .md** | Gera e baixa o arquivo `.md` com o prompt completo e as respostas. Nome: `AAAA-MM-DD_vNN_empresa.md` (data primeiro = ordem cronológica; v01 no primeiro, +1 a cada reabrir e baixar). O usuário guarda em `bio_pageweb/` (fora do Git e do servidor). |
 | **Abrir .md** | Carrega um `.md` baixado antes. As respostas voltam ao questionário para corrigir e baixar de novo, sem responder tudo outra vez. |
 | **Copiar** | Copia o prompt para a área de transferência. |
-| **Site atual** (Preencher com o site atual) | Copia para o questionário o que já está publicado (nome, contatos, cidades, história, serviços, números, depoimentos, equipe, processo, perguntas e páginas ativas). Só completa campos **vazios**, sem sobrescrever o que foi digitado, e ignora dados de exemplo: `(000) 000-0000`, `example.com`, depoimentos de modelo, "Team member" e os números 15+/300+/100% de fábrica. |
-| **Aplicar no site** | Coloca as informações básicas nos lugares certos do site (ver seção 9). Muda só o **rascunho** do editor: o usuário confere e só vai ao ar com "Salvar e publicar". |
+| **Site atual** | Carrega a **última atualização**: o `.md` mais recente da `bio_pageweb/` (salvo pelo "Aplicar no site"), de preferência da mesma empresa, substituindo as respostas da tela (com confirmação). Sem nenhum `.md` salvo, ou fora do computador local, completa os campos vazios com o site publicado e ignora dados de exemplo. |
+| **Aplicar no site** | **Salva o `.md` em `bio_pageweb/`** (próxima versão da empresa: `AAAA-MM-DD_vNN_empresa.md`, nunca sobrescreve; só no computador local) e coloca as informações básicas nos lugares certos do site (ver seção 9). Muda só o **rascunho** do editor: o usuário confere e só vai ao ar com "Salvar e publicar". |
 
 ## 7. Formato do `.md` gerado
 

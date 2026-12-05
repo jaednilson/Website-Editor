@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\BriefingController;
+use App\Controllers\DeployController;
 use App\Controllers\EditorApiController;
 use App\Controllers\PageController;
 use App\Core\Http;
@@ -24,18 +25,28 @@ $pages  = new PageController($app);
 $auth   = new AuthController($app);
 $editor = new EditorApiController($app);
 $briefing = new BriefingController($app);
+$deploy = new DeployController($app);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
 $router->get('/about', [$pages, 'about']);
 $router->get('/services', [$pages, 'services']);
 $router->get('/briefing', [$briefing, 'show']);
+// bio_pageweb/ (só no computador local)
+$router->post('/api/briefing/version', [$briefing, 'version']);
+$router->post('/api/briefing/save', [$briefing, 'saveMd']);
+$router->post('/api/briefing/latest', [$briefing, 'latest']);
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
 $router->post('/logout', [$auth, 'logout']);
 $router->post('/api/content/preview', [$editor, 'preview']);
 $router->post('/api/content/save', [$editor, 'save']);
 $router->post('/api/media', [$editor, 'uploadMedia']);
+// Subir projeto (só no computador de desenvolvimento)
+$router->post('/api/deploy/status', [$deploy, 'status']);
+$router->post('/api/deploy/save', [$deploy, 'save']);
+$router->post('/api/deploy/test', [$deploy, 'test']);
+$router->post('/api/deploy/run', [$deploy, 'run']);
 
 try {
     $handler = $router->match(Http::method(), Http::path());

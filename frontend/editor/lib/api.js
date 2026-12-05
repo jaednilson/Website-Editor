@@ -22,6 +22,7 @@ export function createApi({ csrf, endpoints }) {
       const err = new Error(data?.message || `Erro ${res.status}`);
       err.status = res.status;
       err.errors = data?.errors || {};
+      err.data = data;
       throw err;
     }
     return data;
@@ -30,6 +31,10 @@ export function createApi({ csrf, endpoints }) {
   return {
     /** Renderiza o rascunho de um componente (nada é salvo). */
     preview: (component, data, path, signal) => post(endpoints.preview, { json: { component, data, path }, signal }),
+    /** Subir projeto (só no computador local): status | save | test | run. */
+    deploy: (action, json = {}) => post(`/api/deploy/${action}`, { json }),
+    /** Último Briefing salvo em bio_pageweb/ (só no computador local). */
+    briefingLatest: (slug = '') => post('/api/briefing/latest', { json: { slug } }),
     /** Publica vários componentes de uma vez (tudo ou nada). */
     save: (components, path) => post(endpoints.save, { json: { components, path } }),
     /** preset: política de imagem do servidor (logo, header-bg, banner-bg...). */

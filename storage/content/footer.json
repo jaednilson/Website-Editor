@@ -1,4 +1,5 @@
 {
+    "hiddenOn": [],
     "contact": {
         "background": "#1b1f24",
         "title": "Ready to start your project?",
@@ -74,17 +75,17 @@
         "info": [
             {
                 "type": "phone",
-                "label": "(000) 000-0000",
-                "value": "+10000000000"
+                "label": "(404) 447-5196",
+                "value": "+14044475196"
             },
             {
                 "type": "email",
-                "label": "info@example.com",
-                "value": "info@example.com"
+                "label": "contact@advcgroup.com",
+                "value": "contact@advcgroup.com"
             },
             {
                 "type": "area",
-                "label": "Serving Greater Houston, TX",
+                "label": "Georgia, Estados Unidos",
                 "value": ""
             },
             {

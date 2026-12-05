@@ -122,13 +122,16 @@ export function parsePrompt(text) {
   return { answers: data.answers, versao: Number(data.versao) || 1 };
 }
 
+/** Nome da empresa como parte do nome do arquivo (sem acentos): "Construção Ltda" → "construcao-ltda". */
+export const slugOf = (name) => String(name ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'site';
+
 /**
  * Nome do arquivo: AAAA-MM-DD_vNN_empresa.md — data primeiro (ano-mês-dia), então a pasta
  * bio_pageweb/ fica em ordem cronológica; vNN = versão do briefing daquela empresa.
  */
 export function fileName(answers, versao = 1) {
-  const slug = String(answers.empresa?.nome ?? 'site').normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site';
+  const slug = slugOf(answers.empresa?.nome);
   const d = new Date();
   const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return `${date}_${versionTag(versao)}_${slug}.md`;

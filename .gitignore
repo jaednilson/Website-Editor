@@ -5,6 +5,8 @@ storage/users.json
 storage/ratelimit/
 storage/revisions/
 storage/sessions/
+# Conexão do "Subir projeto" (token criptografado) e arquivos temporários do envio: nunca vão para o Git
+storage/deploy/
 
 # Prompts gerados pelo questionário (um .md por site de cliente): nunca vão para o Git/GitHub
 /bio_pageweb/

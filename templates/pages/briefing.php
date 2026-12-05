@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Novo site — questionário</title>
+<title>Briefing — questionário</title>
 <link rel="icon" href="data:,">
 <?= $assets->entryTags('frontend/briefing/main.jsx') ?>
 </head>

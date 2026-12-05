@@ -79,6 +79,7 @@ final class PageController
                 'components' => $data,
                 'limits'     => array_combine($names, array_map([$content, 'limits'], $names)),
                 'images'     => ImagePresets::forEditor(),
+                'deploy'     => DeployController::available(), // botão "Subir projeto": só no computador local
                 'endpoints'  => [
                     'preview' => '/api/content/preview',
                     'save'    => '/api/content/save',

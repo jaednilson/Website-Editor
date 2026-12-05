@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createApi } from './lib/api.js';
 import { changedComponents, initState, reducer } from './state.js';
 import { useEditing } from './useEditing.js';
 import AdminBar from './shell/AdminBar.jsx';
+import { DeployWindow } from './shell/DeployWindow.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import DragHandle from './shell/DragHandle.jsx';
@@ -24,6 +25,14 @@ export default function EditorApp({ boot }) {
   const { applyHtml, restoreSnapshot } = useEditing({ state, dispatch, api, path: boot.path });
 
   const { component, type } = parseSel(state.selected);
+
+  // Subir projeto (botão ao lado da engrenagem): só no computador local (boot.deploy).
+  const [deployOpen, setDeployOpen] = useState(false);
+  const toggleDeploy = boot.deploy ? () => {
+    dispatch({ type: 'select', selected: null });
+    setDeployOpen((o) => !o);
+  } : null;
+  const deployWindow = deployOpen && <DeployWindow api={api} companyName={state.draft.header?.logo?.text} onClose={() => setDeployOpen(false)} />;
 
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
   const updateIn = useCallback((comp) => (path, value) => dispatch({ type: 'update', component: comp, path, value, at: Date.now() }), []);
@@ -94,9 +103,13 @@ export default function EditorApp({ boot }) {
 
   if (state.mode === 'view') {
     return (
+      <>
+      {deployWindow}
       <AdminBar user={boot.user} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
         notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })}
-        onSettings={() => { dispatch({ type: 'edit:start' }); dispatch({ type: 'select', selected: SETTINGS }); }} />
+        onSettings={() => { setDeployOpen(false); dispatch({ type: 'edit:start' }); dispatch({ type: 'select', selected: SETTINGS }); }}
+        onDeploy={toggleDeploy} deployOpen={deployOpen} />
+      </>
     );
   }
 
@@ -131,7 +144,9 @@ export default function EditorApp({ boot }) {
       />
       <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
         settingsOpen={state.selected === SETTINGS}
-        onSettings={() => dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS })} />
+        onSettings={() => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); }}
+        onDeploy={toggleDeploy} deployOpen={deployOpen} />
+      {deployWindow}
     </>
   );
 }

@@ -747,3 +747,15 @@
 .ed-gfont.is-active { border-style: solid; border-color: #fd6600; background: #fff3eb; }
 .ed-gfont__row { display: flex; gap: 6px; }
 .ed-gfont__row .ed-input { flex: 1; }
+
+/* Subir projeto (botão ao lado da engrenagem + janela) */
+.ed-deploy { display: grid; gap: 10px; }
+.ed-deploy__row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+.ed-deploy__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ed-deploy__actions .ed-field__hint { margin-right: auto; }
+.ed-deploy__go { justify-content: center; min-height: 44px; font-size: 15px; }
+.ed-deploy__msg { margin: 0 0 10px; }
+.ed-deploy__log { margin: 0; padding: 10px 10px 10px 30px; border: 1px solid #e2e2e2; border-radius: 10px; background: #fafafa; font: 12px/1.6 ui-monospace, Consolas, monospace; }
+.ed-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; }
+.ed-check input { margin-top: 2px; accent-color: #fd6600; }
+.ed-check small { color: var(--ed-muted); }
