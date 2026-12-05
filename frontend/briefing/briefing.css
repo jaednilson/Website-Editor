@@ -153,3 +153,6 @@ body { margin: 0; background: var(--fundo); }
   .data_painel_lista ul { flex-direction: row; overflow-x: auto; }
   .data_painel_item { min-width: 180px; }
 }
+.bf-pages__ia { gap: 8px; align-items: flex-start; }
+.bf-pages__ia strong { color: var(--texto-forte); }
+.bf-pages__voltar { align-self: flex-start; }

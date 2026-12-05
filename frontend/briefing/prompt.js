@@ -4,7 +4,14 @@
  */
 import { SECTIONS, VERSION, filled } from './questions.js';
 
-const MISSING = '(não informado — escrever genérico e marcar para revisão)';
+/** Resposta em branco: texto/decisão → a IA decide; fato → não existe (o bloco sai do site). */
+const missing = (field) => {
+  if (field.type === 'pages') return '(em branco — decida as páginas, os blocos ativos e os nomes do menu, só entre os que o sistema já tem)';
+  if (!field.fact) return '(em branco — decida a melhor resposta)';
+  return field.blocks
+    ? `(em branco — fato inexistente: não invente; desative ${field.blocks})`
+    : '(em branco — fato inexistente: não invente e não mencione)';
+};
 const JSON_MARK = '<!-- briefing-json -->';
 
 /** Instruções fixas para a IA (seção 2 do documento). */
@@ -14,7 +21,9 @@ const INSTRUCTIONS = [
   'NÃO crie páginas, blocos ou campos novos: use apenas os campos que o editor já tem. Se o cliente precisar de algo que o sistema não oferece, apenas avise.',
   'NÃO defina estilos, cores nem imagens: isso é feito manualmente no editor.',
   'Decida o idioma dos textos pelo local de atuação (ex.: Estados Unidos → inglês; Brasil → português), salvo se "Idioma diferente" estiver preenchido.',
-  'Use somente informações verdadeiras deste questionário. O que faltar, escreva de forma genérica e marque para revisão. Nunca invente depoimentos, números ou certificações.',
+  'Textos e decisões em branco (slogan, descrições, serviços, processo, perguntas frequentes, tom, ação principal, SEO, páginas e menu): decida a melhor resposta para o segmento, o local e o público.',
+  'FATOS em branco (números, depoimentos, equipe, certificações, ano de fundação, contatos): não existem. Nunca invente; desative o bloco correspondente (ele vira Faixa Fina no editor) ou simplesmente não mencione.',
+  'Páginas e menu: o sistema serve a qualquer segmento. Se "Páginas" estiver em branco, escolha as páginas, os blocos ativos, a ordem e os nomes do menu mais adequados ao segmento, usando apenas as páginas e os blocos existentes.',
   'Escreva também o SEO de cada página (título até 60 caracteres e descrição de 120 a 160 caracteres), citando as cidades atendidas quando fizer sentido.',
   'Entregue o conteúdo no formato dos arquivos storage/content/<componente>.json do projeto (mesmos campos que o editor já tem).',
 ];
@@ -23,7 +32,7 @@ const lines = (v) => String(v ?? '').split('\n').map((s) => s.trim()).filter(Boo
 
 /** Uma resposta como texto (uma linha ou sub-lista indentada). */
 function valueText(field, value) {
-  if (!filled(field, value)) return MISSING;
+  if (!filled(field, value)) return missing(field);
   if (field.type === 'lines') return lines(value).join('; ');
   if (field.type === 'list') {
     return '\n' + value
@@ -52,18 +61,26 @@ function pagesText(value) {
   }).join('\n');
 }
 
-/** Prompt completo em Markdown. */
-export function buildPrompt(answers) {
+/** Versão como texto de 2 dígitos: 1 → "v01". */
+export const versionTag = (n) => `v${String(n).padStart(2, '0')}`;
+
+/** Prompt completo em Markdown. versao: 1 no primeiro briefing; +1 a cada "Abrir arquivo .md" + baixar. */
+export function buildPrompt(answers, versao = 1) {
   const name = String(answers.empresa?.nome ?? '').trim() || 'Nova empresa';
   const today = new Date().toLocaleDateString('pt-BR');
   const out = [
     `# Briefing — ${name}`,
     '',
-    `> Gerado pelo questionário de briefing do editor em ${today}. Sem IA: modelo fixo com as respostas.`,
+    `> **Versão ${versionTag(versao)} · ${today}** — gerado pelo questionário de briefing do editor. Sem IA: modelo fixo com as respostas.`,
     '',
     '## Instruções para a IA',
     '',
     ...INSTRUCTIONS.map((t) => `- ${t}`),
+    '',
+    '### Páginas e blocos que o sistema tem hoje',
+    '',
+    ...PAGES.map((p) => `- ${p.name} (${p.path}): ${p.blocks.join(', ')}`),
+    '- Footer (global, em todas as páginas): chamada final + contatos',
     '',
   ];
   SECTIONS.forEach((s, i) => {
@@ -80,7 +97,7 @@ export function buildPrompt(answers) {
     '',
     JSON_MARK,
     '```json',
-    JSON.stringify({ briefing: VERSION, answers }, null, 2),
+    JSON.stringify({ briefing: VERSION, versao, answers }, null, 2),
     '```',
     '',
   );
@@ -100,12 +117,17 @@ export function parsePrompt(text) {
     throw new Error('O bloco de respostas do arquivo foi alterado e não pode ser lido.');
   }
   if (!data || typeof data.answers !== 'object' || !data.briefing) throw new Error('Formato de respostas desconhecido.');
-  return data.answers;
+  return { answers: data.answers, versao: Number(data.versao) || 1 };
 }
 
-/** Nome do arquivo: briefing-<empresa>-<data>.md */
-export function fileName(answers) {
+/**
+ * Nome do arquivo: AAAA-MM-DD_vNN_empresa.md — data primeiro (ano-mês-dia), então a pasta
+ * bio_pageweb/ fica em ordem cronológica; vNN = versão do briefing daquela empresa.
+ */
+export function fileName(answers, versao = 1) {
   const slug = String(answers.empresa?.nome ?? 'site').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'site';
-  return `briefing-${slug}-${new Date().toISOString().slice(0, 10)}.md`;
+  const d = new Date();
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${date}_${versionTag(versao)}_${slug}.md`;
 }

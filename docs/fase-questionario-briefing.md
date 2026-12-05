@@ -43,7 +43,7 @@ Com as respostas, o sistema **monta um prompt pronto**, sem IA, a partir de um m
 
 | Botão | O que faz |
 |---|---|
-| **Baixar .md** | Gera e baixa o arquivo `.md` com o prompt completo e as respostas. |
+| **Baixar .md** | Gera e baixa o arquivo `.md` com o prompt completo e as respostas. Nome: `AAAA-MM-DD_vNN_empresa.md` (data primeiro = ordem cronológica; v01 no primeiro, +1 a cada reabrir e baixar). O usuário guarda em `bio_pageweb/` (fora do Git e do servidor). |
 | **Abrir arquivo .md** | Carrega um `.md` baixado antes. As respostas voltam ao questionário para corrigir e baixar de novo, sem responder tudo outra vez. |
 | **Copiar** | Copia o prompt para a área de transferência. |
 | **Aplicar no site** | Coloca as informações básicas nos lugares certos do site (ver seção 9). Muda só o **rascunho** do editor: o usuário confere e só vai ao ar com "Salvar e publicar". |
@@ -57,9 +57,15 @@ O modelo é fixo e sempre igual. **Não** é tudo concatenado numa frase, nem s�
    - "Não altere o sistema do editor (código, templates, componentes); não crie páginas, blocos ou campos novos; use apenas os campos que o editor já tem."
    - "Não defina estilos, cores nem imagens: isso é feito manualmente no editor."
    - "Decida o idioma dos textos pelo local de atuação."
-   - "Use somente informações verdadeiras do questionário; o que faltar, escreva de forma genérica e marque para revisão; nunca invente depoimentos, números ou certificações."
+   - "Textos e decisões em branco: decida a melhor resposta para o segmento, o local e o público."
+   - "FATOS em branco não existem: nunca invente; desative o bloco correspondente (vira Faixa Fina) ou não mencione."
+   - "Páginas e menu em branco: escolha as páginas, os blocos ativos, a ordem e os nomes do menu mais adequados ao segmento, usando só o que o sistema já tem."
+   - Logo depois das instruções vem a **lista das páginas e blocos que o sistema tem hoje**, gerada automaticamente.
 2. **Respostas organizadas por seção**, uma por linha, no formato `Campo: valor`.
-3. **Pergunta sem resposta** vira `(não informado — escrever genérico e marcar para revisão)`.
+3. **Pergunta em branco**, conforme o tipo (regra de 2026-12-05):
+   - **Fatos** (números, depoimentos, equipe, certificações, ano de fundação, contatos) → `(em branco — fato inexistente: não invente; desative <bloco>)`. **O bloco sai do site.** Ex.: Depoimentos em branco = sem bloco de depoimentos.
+   - **Textos e decisões** (slogan, descrições, serviços, processo, **perguntas frequentes**, tom, ação principal, SEO) → `(em branco — decida a melhor resposta)`. **A IA escreve.** As perguntas frequentes continuam sendo escritas pela IA quando ficam em branco.
+   - **Páginas** → `(em branco — decida as páginas, os blocos ativos e os nomes do menu…)`.
 4. **No fim, um bloco JSON** com todas as respostas. Serve para a IA ler sem ambiguidade e para o botão "Abrir arquivo .md" recarregar o questionário.
 
 ## 8. Perguntas (por seção)
@@ -70,10 +76,12 @@ Cada pergunta tem um exemplo e uma dica curta, e as obrigatórias ficam marcadas
 2. **Local de atuação:** país, estado, cidade-sede, cidades/regiões atendidas, "idioma diferente?" (opcional).
 3. **Contato:** telefone, WhatsApp, e-mail, endereço, horário de atendimento, redes sociais, perfil no Google.
 4. **Público e objetivo:** cliente ideal, ação principal do site (pedir orçamento, ligar, WhatsApp…), tom de voz dos textos (formal, próximo, técnico…).
-5. **Páginas:** quais das páginas que o sistema já tem serão usadas (hoje: Home, About, Services), e quais blocos de cada página ficam ativos.
-6. **Conteúdo:** serviços (nome + o que inclui), números (anos, obras, clientes), depoimentos reais (texto + nome, com autorização), equipe (nome + cargo), processo de trabalho (etapas), perguntas frequentes e respostas.
-7. **SEO local:** palavras-chave, cidades-alvo, concorrentes.
-8. **Técnico (informativo):** domínio, e-mail que recebe os contatos.
+5. **Conteúdo:** serviços (nome + o que inclui), números (anos, obras, clientes), depoimentos reais (texto + nome, com autorização), equipe (nome + cargo), processo de trabalho (etapas), perguntas frequentes e respostas.
+6. **SEO local:** palavras-chave, cidades-alvo, concorrentes.
+7. **Técnico (informativo):** domínio, e-mail que recebe os contatos.
+8. **Páginas (última, opcional):** o editor precisa servir a **qualquer segmento**, por isso, **em branco, a IA decide** as páginas, os blocos ativos e os nomes do menu, entre o que o sistema já tem. O botão "Escolher manualmente" liga e desliga cada página e cada bloco; "Deixar a IA decidir" volta ao padrão.
+
+As obrigatórias são só: nome, ramo, país, cidade-sede, telefone e e-mail.
 
 ## 9. "Aplicar no site": o que vai para onde
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SECTIONS, filled, sectionStatus } from './questions.js';
-import { buildPrompt, fileName, parsePrompt, setPages } from './prompt.js';
+import { buildPrompt, fileName, parsePrompt, setPages, versionTag } from './prompt.js';
 
 const STATUS_TEXT = { ok: 'Completa', missing: 'Obrigatória faltando', empty: 'Pendente' };
 const PROMPT = 'prompt';
@@ -16,14 +16,16 @@ const defaultPages = (pages) => Object.fromEntries(pages.map((p) => [p.id, { on:
  */
 export default function BriefingApp({ boot }) {
   setPages(boot.pages);
-  const [answers, setAnswers] = useState(() => ({ paginas: { escolha: defaultPages(boot.pages) } }));
+  const [answers, setAnswers] = useState({});
+  // Versão do briefing: v01 no primeiro; ao abrir um .md baixado antes, passa a ser a seguinte.
+  const [versao, setVersao] = useState(1);
   const [current, setCurrent] = useState(SECTIONS[0].id);
   const [notice, setNotice] = useState(null);
   const fileRef = useRef(null);
   const leaving = useRef(false);
   const centerRef = useRef(null);
 
-  const prompt = useMemo(() => buildPrompt(answers), [answers]);
+  const prompt = useMemo(() => buildPrompt(answers, versao), [answers, versao]);
   const touched = useMemo(() => SECTIONS.some((s) => s.id !== 'paginas' && sectionStatus(s, answers) !== 'empty'), [answers]);
   const index = SECTIONS.findIndex((s) => s.id === current);
   const section = SECTIONS[index];
@@ -63,7 +65,7 @@ export default function BriefingApp({ boot }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = fileName(answers);
+    a.download = fileName(answers, versao);
     a.click();
     URL.revokeObjectURL(url);
     setNotice({ type: 'ok', text: `Arquivo ${a.download} baixado.` });
@@ -84,9 +86,10 @@ export default function BriefingApp({ boot }) {
     if (!file) return;
     try {
       const loaded = parsePrompt(await file.text());
-      setAnswers({ paginas: { escolha: defaultPages(boot.pages) }, ...loaded });
+      setAnswers(loaded.answers);
+      setVersao(loaded.versao + 1);
       setCurrent(SECTIONS[0].id);
-      setNotice({ type: 'ok', text: `Respostas de ${file.name} carregadas. Corrija o que mudou e baixe de novo.` });
+      setNotice({ type: 'ok', text: `Respostas de ${file.name} carregadas. Corrija o que mudou e baixe de novo: será a ${versionTag(loaded.versao + 1)}.` });
     } catch (err) {
       setNotice({ type: 'error', text: err.message });
     }
@@ -114,6 +117,7 @@ export default function BriefingApp({ boot }) {
           <span>Questionário de briefing → prompt</span>
         </div>
         <div className="bf-top__right">
+          <span className="selo" title="Versão deste briefing (sobe ao reabrir um .md e baixar de novo)">{versionTag(versao)}</span>
           {boot.fresh && <span className="selo selo--laranja">Site novo</span>}
           <span className="bf-top__user">{boot.user}</span>
           <a className="botao botao--ghost" href="/">Ir para o site</a>
@@ -132,7 +136,7 @@ export default function BriefingApp({ boot }) {
                     <span className={`bf-status bf-status--${status[s.id]}`} aria-hidden="true">{status[s.id] === 'ok' ? '✓' : i + 1}</span>
                     <span className="bf-item__text">
                       <strong>{s.title}</strong>
-                      <span>{STATUS_TEXT[status[s.id]]}</span>
+                      <span>{status[s.id] === 'empty' && s.emptyText ? s.emptyText : STATUS_TEXT[status[s.id]]}</span>
                     </span>
                   </button>
                 </li>
@@ -278,12 +282,30 @@ const BLOCK_NAMES = {
   list: 'Serviços em detalhe', why: 'Por que nos escolher', areas: 'Áreas atendidas', faq: 'Perguntas frequentes',
 };
 
-/** Páginas que o sistema já tem: liga/desliga a página e cada bloco. */
+/**
+ * Páginas que o sistema já tem. Padrão: em branco = a IA decide páginas, blocos e menu.
+ * "Escolher manualmente" liga/desliga cada página e cada bloco.
+ */
 function PagesField({ pages, value, onChange }) {
-  const v = value ?? {};
+  if (!value) {
+    return (
+      <div className="bf-pages">
+        <div className="cartao-item bf-pages__ia">
+          <strong>A IA decide</strong>
+          <p className="campo__dica">
+            Pelo segmento, a IA escolhe as páginas, os blocos ativos, a ordem e os nomes do menu — só entre o que o sistema
+            já tem ({pages.map((p) => p.name).join(', ')} + Footer). Recomendado.
+          </p>
+          <button type="button" className="botao" onClick={() => onChange(defaultPages(pages))}>Escolher manualmente</button>
+        </div>
+      </div>
+    );
+  }
+  const v = value;
   const setPage = (id, patch) => onChange({ ...v, [id]: { on: true, off: [], ...(v[id] ?? {}), ...patch } });
   return (
     <div className="bf-pages">
+      <button type="button" className="botao botao--ghost bf-pages__voltar" onClick={() => onChange(undefined)}>← Deixar a IA decidir</button>
       {pages.map((p) => {
         const pv = v[p.id] ?? { on: true, off: [] };
         return (
