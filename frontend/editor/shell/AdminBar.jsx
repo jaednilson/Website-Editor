@@ -7,6 +7,8 @@ export default function AdminBar({ user, csrf, logoutUrl, notice, onEdit }) {
       {notice && <span className={`ed-notice ed-notice--${notice.type}`} role="status">{notice.text}</span>}
       <span className="ed-adminbar__user"><span className="ed-dot" aria-hidden="true" />{user}</span>
       <Button variant="primary" icon="edit" onClick={onEdit}>Editar site</Button>
+      {/* Questionário de briefing → prompt (tela própria) */}
+      <a className="ed-btn ed-btn--secondary" href="/briefing">Novo site</a>
       <form method="post" action={logoutUrl}>
         <input type="hidden" name="_csrf" value={csrf} />
         <Button variant="ghost" icon="logout" type="submit">Sair</Button>

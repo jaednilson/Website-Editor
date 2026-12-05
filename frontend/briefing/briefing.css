@@ -1,0 +1,155 @@
+/* Questionário de briefing — uso e estilo do Caseart Documents (Data Panel).
+   Escopo: SÓ esta tela. O editor do site e as .window_edit não usam este arquivo. */
+:root {
+  --fundo: #f5f6f8;
+  --superficie: #ffffff;
+  --borda: #e2e4e9;
+  --texto: #3a3f4b;
+  --texto-forte: #12151c;
+  --texto-suave: #6b7280;
+  --destaque: #f96300;            /* laranja da logo Caseart */
+  --destaque-escuro: #c2410c;
+  --destaque-fundo: rgba(249, 99, 0, 0.1);
+  --ok: #16a34a;
+  --ok-fundo: #f0fdf4;
+  --ok-texto: #15803d;
+  --sombra: 0 8px 24px -8px rgba(15, 23, 42, 0.18);
+  font-family: 'Exo', 'Segoe UI', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+  color-scheme: light dark;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #15171c;
+    --superficie: #1d2027;
+    --borda: #343844;
+    --texto: #c9cdd6;
+    --texto-forte: #f3f4f6;
+    --texto-suave: #8b92a0;
+    --destaque: #fb8a3c;
+    --destaque-escuro: #fdba74;
+    --destaque-fundo: rgba(249, 99, 0, 0.16);
+    --ok: #4ade80;
+    --ok-fundo: rgba(22, 163, 74, 0.1);
+    --ok-texto: #86efac;
+    --sombra: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Barra do topo */
+.bf { min-height: 100vh; padding: 0 24px; }
+.bf-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 64px; margin-bottom: 24px; border-bottom: 1px solid var(--borda); }
+.bf-top__brand { display: flex; align-items: baseline; gap: 10px; color: var(--texto-forte); }
+.bf-top__brand strong { font-size: 18px; }
+.bf-top__brand span:last-child { color: var(--texto-suave); font-size: 13px; }
+.bf-top__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--destaque); align-self: center; }
+.bf-top__right { display: flex; align-items: center; gap: 12px; }
+.bf-top__user { color: var(--texto-suave); font-size: 13px; }
+
+/* ===== Data Panel (mesmo modelo do Caseart Documents) =====
+   aside à esquerda na altura toda · top / center / botton à direita.
+   A página não rola: top e botton são fixos; só o center rola. */
+.data_painel {
+  --data-painel-aside: 300px;
+  --data-painel-conteudo: 760px;
+  display: grid;
+  grid-template-columns: var(--data-painel-aside) minmax(0, var(--data-painel-conteudo));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'aside top' 'aside center' 'aside botton';
+  column-gap: 24px;
+  row-gap: 10px;
+  justify-content: center;
+  height: calc(100vh - 112px);
+  overflow: hidden;
+}
+.data_painel_aside { grid-area: aside; display: flex; flex-direction: column; min-height: 0; }
+.data_painel_top { grid-area: top; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.data_painel_center { grid-area: center; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-gutter: stable; }
+.data_painel_botton { grid-area: botton; min-width: 0; padding-bottom: 16px; }
+
+/* aside: cartão com a lista (só ela rola) */
+.data_painel_lista { display: flex; flex-direction: column; flex: 1; gap: 12px; min-height: 0; padding: 12px; overflow: hidden; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
+.data_painel_lista ul { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.data_painel_lista .dica { margin: 0; color: var(--texto-suave); font-size: 12px; }
+.data_painel_item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px;
+  border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.data_painel_item:not(.ativo):hover { background: var(--fundo); border-color: var(--borda); }
+.data_painel_item.ativo { background: var(--destaque-fundo); border-color: var(--destaque); }
+.data_painel_item.ativo strong { color: var(--destaque-escuro); }
+.data_painel_item--fixo { margin-top: 6px; border-top: 3px solid var(--destaque); border-radius: 0 0 8px 8px; }
+.data_painel_item:focus-visible, .botao:focus-visible, .campo__input:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+.bf-item__text { display: grid; line-height: 1.25; }
+.bf-item__text strong { color: var(--texto-forte); font-size: 14px; }
+.bf-item__text span { color: var(--texto-suave); font-size: 12px; }
+.bf-status { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--fundo); border: 1px solid var(--borda); font-size: 12px; font-weight: 700; }
+.bf-status--ok { background: var(--ok-fundo); border-color: var(--ok); color: var(--ok-texto); }
+.bf-status--missing { background: var(--destaque-fundo); border-color: var(--destaque); color: var(--destaque-escuro); }
+.bf-status--prompt { border: 0; background: none; font-size: 16px; }
+
+/* top: nome da seção · selo · dica */
+.data_painel_cabecalho { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 16px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
+.data_painel_cabecalho h2 { margin: 0; color: var(--texto-forte); font-size: 20px; }
+.data_painel_cabecalho .dica { flex-basis: 100%; margin: 0; color: var(--texto-suave); font-size: 13px; }
+.selo { padding: 2px 10px; border-radius: 999px; background: var(--fundo); border: 1px solid var(--borda); color: var(--texto-suave); font-size: 12px; font-weight: 600; }
+.selo--laranja { background: var(--destaque-fundo); border-color: var(--destaque); color: var(--destaque-escuro); }
+
+/* center: campos */
+.bf-fields { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
+.campo { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.campo__rotulo { color: var(--texto-forte); font-size: 13px; font-weight: 600; }
+.campo__obrigatorio { color: var(--destaque); }
+.campo__dica { margin: 0; color: var(--texto-suave); font-size: 12px; }
+.campo__input {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--borda); border-radius: 8px;
+  background: var(--superficie); color: var(--texto-forte); font: inherit; resize: vertical;
+}
+.campo__input:hover { border-color: var(--texto-suave); }
+.campo__input:focus { border-color: var(--destaque); outline: none; box-shadow: 0 0 0 3px var(--destaque-fundo); }
+.campo--pendente .campo__input { border-left: 3px solid var(--destaque); }
+.campo--lista { gap: 10px; }
+.cartao-item { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo); min-width: 0; }
+.cartao-item--off { opacity: 0.6; }
+.cartao-item__topo { display: flex; align-items: center; gap: 6px; }
+.espaco { flex: 1; }
+.bf-pages { display: flex; flex-direction: column; gap: 10px; }
+.bf-pages__blocks { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-left: 26px; }
+.bf-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.bf-check input { width: 16px; height: 16px; accent-color: var(--destaque); }
+.bf-check--forte { font-weight: 700; color: var(--texto-forte); }
+.bf-check small { color: var(--texto-suave); font-weight: 400; }
+.bf-prompt { margin: 0; padding: 16px; white-space: pre-wrap; word-break: break-word; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; color: var(--texto-forte); font: 13px/1.6 ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+
+/* botton: ações */
+.data_painel_acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--borda); border-radius: 8px; background: var(--superficie); color: var(--texto-forte);
+  font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.botao:hover:not(:disabled) { border-color: var(--destaque); color: var(--destaque-escuro); }
+.botao:disabled { opacity: 0.45; cursor: not-allowed; }
+.botao--primario { border-color: var(--destaque); background: var(--destaque); color: #fff; }
+.botao--primario:hover:not(:disabled) { background: var(--destaque-escuro); color: #fff; }
+.botao--ghost { border-color: transparent; background: none; }
+.botao--mini { min-height: 28px; padding: 0 8px; font-size: 12px; }
+.botao--perigo:hover:not(:disabled) { border-color: #dc2626; color: #dc2626; }
+.bf-notice { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+.bf-notice--ok { background: var(--ok-fundo); color: var(--ok-texto); }
+.bf-notice--error { background: rgba(220, 38, 38, 0.1); color: #b91c1c; }
+
+/* Telas menores: o aside vai para cima e a página volta a rolar */
+@media (max-width: 960px) {
+  .data_painel { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'aside' 'top' 'center' 'botton'; height: auto; overflow: visible; }
+  .data_painel_center { overflow: visible; }
+  .data_painel_lista ul { flex-direction: row; overflow-x: auto; }
+  .data_painel_item { min-width: 180px; }
+}

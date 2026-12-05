@@ -65,6 +65,17 @@ final class ContentService
         return $data;
     }
 
+    /** Instalação nova: nenhum componente tem conteúdo salvo ainda (site de cliente novo). */
+    public function isFresh(): bool
+    {
+        foreach (array_keys($this->schemas()) as $name) {
+            if ($this->store->read('content/' . $name) !== null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Atalho usado em vários lugares. */
     public function header(): array
     {

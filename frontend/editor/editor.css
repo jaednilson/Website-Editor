@@ -718,3 +718,6 @@
 .ed-features { display: grid; gap: 6px; }
 .ed-features__row { display: flex; gap: 6px; align-items: center; }
 .ed-features__row .ed-input { flex: 1; }
+
+/* Barra do modo edição: mensagem informativa (ex.: questionário aplicado no rascunho) */
+.ed-toolbar__status.is-info { max-width: 520px; color: #1d4ed8; font-weight: 600; white-space: normal; line-height: 1.3; font-size: 12px; }

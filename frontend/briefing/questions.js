@@ -1,0 +1,157 @@
+/**
+ * Perguntas do questionário (docs/fase-questionario-briefing.md, seção 8).
+ * Sem perguntas de estilo, cores ou imagens: o questionário serve para a IA ESCREVER os textos.
+ *
+ * Tipos de campo:
+ *  text | textarea | select (options) | lines (um item por linha) | list (itens com subcampos) | pages
+ *  required: obrigatória · example: exemplo (placeholder) · hint: dica curta
+ */
+export const VERSION = 1;
+
+export const SECTIONS = [
+  {
+    id: 'empresa',
+    title: 'Empresa',
+    hint: 'Quem é a empresa. A IA usa isto para escrever o "Sobre", o topo das páginas e o SEO.',
+    fields: [
+      { id: 'nome', label: 'Nome da empresa', type: 'text', required: true, example: 'Advantage Construction Group LLC' },
+      { id: 'nomeCurto', label: 'Nome curto (como o cliente chama)', type: 'text', example: 'Advantage' },
+      { id: 'slogan', label: 'Slogan ou frase de efeito', type: 'text', example: 'Construindo com qualidade e confiança' },
+      { id: 'ramo', label: 'Ramo / segmento', type: 'text', required: true, example: 'Construção residencial e comercial' },
+      { id: 'fundacao', label: 'Ano de fundação', type: 'text', example: '2009' },
+      { id: 'historia', label: 'História curta', type: 'textarea', example: 'Como começou, o que faz hoje, o que a diferencia…', hint: 'Fale livremente: a IA reescreve no tom certo.' },
+      { id: 'diferenciais', label: 'Diferenciais (um por linha)', type: 'lines', example: 'Orçamento grátis\nEquipe própria\nGarantia de 1 ano' },
+      { id: 'certificacoes', label: 'Licenças e certificações (uma por linha)', type: 'lines', example: 'Licensed & insured\nMembro da associação X', hint: 'Só o que for real: a IA nunca inventa certificações.' },
+    ],
+  },
+  {
+    id: 'local',
+    title: 'Local de atuação',
+    hint: 'Define o idioma dos textos (ex.: EUA → inglês) e as cidades citadas para o Google local.',
+    fields: [
+      { id: 'pais', label: 'País', type: 'select', required: true, options: ['Estados Unidos', 'Brasil', 'Portugal', 'Canadá', 'Reino Unido', 'Outro'] },
+      { id: 'paisOutro', label: 'Qual país? (se marcou "Outro")', type: 'text', showIf: (a) => a.local?.pais === 'Outro' },
+      { id: 'estado', label: 'Estado / região', type: 'text', example: 'Texas' },
+      { id: 'cidade', label: 'Cidade-sede', type: 'text', required: true, example: 'Houston' },
+      { id: 'cidades', label: 'Cidades / regiões atendidas (uma por linha)', type: 'lines', example: 'Houston\nKaty\nSugar Land' },
+      { id: 'idioma', label: 'Idioma diferente? (opcional)', type: 'text', example: 'Ex.: site em português para público brasileiro nos EUA', hint: 'Deixe vazio: a IA decide o idioma pelo país.' },
+    ],
+  },
+  {
+    id: 'contato',
+    title: 'Contato',
+    hint: 'Aparece no header, no footer e na página de contato.',
+    fields: [
+      { id: 'telefone', label: 'Telefone (como deve aparecer)', type: 'text', required: true, example: '(713) 555-0123' },
+      { id: 'whatsapp', label: 'WhatsApp', type: 'text', example: '+1 713 555 0123' },
+      { id: 'email', label: 'E-mail', type: 'text', required: true, example: 'contato@empresa.com' },
+      { id: 'endereco', label: 'Endereço', type: 'text', example: '123 Main St, Houston, TX' },
+      { id: 'horario', label: 'Horário de atendimento', type: 'text', example: 'Seg–Sex 8h–18h' },
+      { id: 'redes', label: 'Redes sociais (uma por linha)', type: 'lines', example: 'https://instagram.com/empresa\nhttps://facebook.com/empresa' },
+      { id: 'google', label: 'Perfil no Google (link)', type: 'text', example: 'https://g.page/empresa' },
+    ],
+  },
+  {
+    id: 'publico',
+    title: 'Público e objetivo',
+    hint: 'Para quem a IA escreve e o que o visitante deve fazer no site.',
+    fields: [
+      { id: 'cliente', label: 'Cliente ideal', type: 'textarea', example: 'Proprietários de casas de médio e alto padrão; pequenas empresas…' },
+      { id: 'acao', label: 'Ação principal do site', type: 'select', required: true, options: ['Pedir orçamento', 'Ligar', 'Chamar no WhatsApp', 'Agendar visita', 'Outra'] },
+      { id: 'tom', label: 'Tom de voz dos textos', type: 'select', options: ['Profissional e próximo', 'Formal', 'Descontraído', 'Técnico'] },
+    ],
+  },
+  {
+    id: 'paginas',
+    title: 'Páginas',
+    hint: 'Escolha entre as páginas e blocos que o sistema já tem. A IA não cria páginas ou blocos novos.',
+    fields: [{ id: 'escolha', label: 'Páginas e blocos ativos', type: 'pages' }],
+  },
+  {
+    id: 'conteudo',
+    title: 'Conteúdo',
+    hint: 'A matéria-prima dos textos. Só informações reais: a IA nunca inventa números ou depoimentos.',
+    fields: [
+      {
+        id: 'servicos', label: 'Serviços', type: 'list', addLabel: 'Adicionar serviço', max: 8,
+        item: [
+          { id: 'nome', label: 'Nome do serviço', type: 'text', example: 'Reforma de cozinha' },
+          { id: 'descricao', label: 'Descrição curta', type: 'textarea', example: 'O que é e para quem é' },
+          { id: 'inclui', label: 'O que inclui (um por linha)', type: 'lines', example: 'Projeto\nDemolição\nAcabamento' },
+        ],
+      },
+      {
+        id: 'numeros', label: 'Números da empresa', type: 'list', addLabel: 'Adicionar número', max: 4,
+        item: [
+          { id: 'valor', label: 'Número', type: 'text', example: '15+' },
+          { id: 'descricao', label: 'Descrição', type: 'text', example: 'anos de experiência' },
+        ],
+      },
+      {
+        id: 'depoimentos', label: 'Depoimentos reais (com autorização)', type: 'list', addLabel: 'Adicionar depoimento', max: 6,
+        item: [
+          { id: 'texto', label: 'Depoimento', type: 'textarea' },
+          { id: 'nome', label: 'Nome do cliente', type: 'text' },
+          { id: 'identificacao', label: 'Identificação', type: 'text', example: 'Proprietário · Katy, TX' },
+        ],
+      },
+      {
+        id: 'equipe', label: 'Equipe', type: 'list', addLabel: 'Adicionar pessoa', max: 8,
+        item: [
+          { id: 'nome', label: 'Nome', type: 'text' },
+          { id: 'cargo', label: 'Cargo', type: 'text', example: 'Gerente de projetos' },
+        ],
+      },
+      {
+        id: 'processo', label: 'Processo de trabalho (etapas)', type: 'list', addLabel: 'Adicionar etapa', max: 6,
+        item: [
+          { id: 'etapa', label: 'Etapa', type: 'text', example: 'Visita técnica' },
+          { id: 'descricao', label: 'Descrição', type: 'text' },
+        ],
+      },
+      {
+        id: 'faq', label: 'Perguntas frequentes', type: 'list', addLabel: 'Adicionar pergunta', max: 10,
+        item: [
+          { id: 'pergunta', label: 'Pergunta', type: 'text' },
+          { id: 'resposta', label: 'Resposta', type: 'textarea' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'seo',
+    title: 'SEO local',
+    hint: 'Como os clientes procuram a empresa no Google.',
+    fields: [
+      { id: 'palavras', label: 'Palavras-chave (uma por linha)', type: 'lines', example: 'reforma de cozinha em Houston\nconstrutora em Katy' },
+      { id: 'cidadesAlvo', label: 'Cidades-alvo (uma por linha)', type: 'lines', hint: 'Vazio = usa as cidades atendidas.' },
+      { id: 'concorrentes', label: 'Concorrentes (sites, um por linha)', type: 'lines' },
+    ],
+  },
+  {
+    id: 'tecnico',
+    title: 'Técnico',
+    hint: 'Informativo: não muda o site.',
+    fields: [
+      { id: 'dominio', label: 'Domínio', type: 'text', example: 'empresa.com' },
+      { id: 'emailContatos', label: 'E-mail que recebe os contatos', type: 'text', example: 'orcamentos@empresa.com' },
+    ],
+  },
+];
+
+/** O campo tem resposta? */
+export function filled(field, value) {
+  if (field.type === 'list') return Array.isArray(value) && value.some((it) => Object.values(it ?? {}).some((v) => String(v ?? '').trim()));
+  if (field.type === 'pages') return Boolean(value && Object.values(value).some((p) => p.on));
+  return String(value ?? '').trim() !== '';
+}
+
+/** Situação da seção: 'ok' (completa) · 'missing' (obrigatória faltando) · 'empty' (pendente). */
+export function sectionStatus(section, answers) {
+  const a = answers[section.id] ?? {};
+  const visible = section.fields.filter((f) => !f.showIf || f.showIf(answers));
+  if (visible.some((f) => f.required && !filled(f, a[f.id]))) {
+    return visible.some((f) => filled(f, a[f.id])) ? 'missing' : 'empty';
+  }
+  return visible.some((f) => filled(f, a[f.id])) ? 'ok' : 'empty';
+}

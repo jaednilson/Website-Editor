@@ -1,0 +1,313 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SECTIONS, filled, sectionStatus } from './questions.js';
+import { buildPrompt, fileName, parsePrompt, setPages } from './prompt.js';
+
+const STATUS_TEXT = { ok: 'Completa', missing: 'Obrigatória faltando', empty: 'Pendente' };
+const PROMPT = 'prompt';
+export const APPLY_KEY = 'briefing:apply';
+
+/** Páginas: todas ligadas, com todos os blocos ativos. */
+const defaultPages = (pages) => Object.fromEntries(pages.map((p) => [p.id, { on: true, off: [] }]));
+
+/**
+ * Questionário de briefing → prompt (docs/fase-questionario-briefing.md).
+ * Layout Data Panel do Caseart Documents: aside (seções) · top (cabeçalho) · center (perguntas, só ele rola) · botton (ações).
+ * Nada é salvo no servidor: as respostas vivem nesta página e saem como .md.
+ */
+export default function BriefingApp({ boot }) {
+  setPages(boot.pages);
+  const [answers, setAnswers] = useState(() => ({ paginas: { escolha: defaultPages(boot.pages) } }));
+  const [current, setCurrent] = useState(SECTIONS[0].id);
+  const [notice, setNotice] = useState(null);
+  const fileRef = useRef(null);
+  const leaving = useRef(false);
+  const centerRef = useRef(null);
+
+  const prompt = useMemo(() => buildPrompt(answers), [answers]);
+  const touched = useMemo(() => SECTIONS.some((s) => s.id !== 'paginas' && sectionStatus(s, answers) !== 'empty'), [answers]);
+  const index = SECTIONS.findIndex((s) => s.id === current);
+  const section = SECTIONS[index];
+
+  // Nada é salvo: avisa antes de fechar a página com respostas.
+  useEffect(() => {
+    const warn = (e) => {
+      if (!touched || leaving.current) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [touched]);
+
+  useEffect(() => {
+    centerRef.current?.scrollTo(0, 0);
+  }, [current]);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  const set = (sectionId, fieldId, value) =>
+    setAnswers((a) => ({ ...a, [sectionId]: { ...(a[sectionId] ?? {}), [fieldId]: value } }));
+
+  const go = (dir) => {
+    const i = current === PROMPT ? SECTIONS.length : index;
+    const next = i + dir;
+    setCurrent(next >= SECTIONS.length ? PROMPT : SECTIONS[Math.max(0, next)].id);
+  };
+
+  const download = () => {
+    const blob = new Blob([prompt], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName(answers);
+    a.click();
+    URL.revokeObjectURL(url);
+    setNotice({ type: 'ok', text: `Arquivo ${a.download} baixado.` });
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setNotice({ type: 'ok', text: 'Prompt copiado. É só colar na conversa.' });
+    } catch {
+      setNotice({ type: 'error', text: 'Não foi possível copiar. Use "Baixar .md".' });
+    }
+  };
+
+  const open = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const loaded = parsePrompt(await file.text());
+      setAnswers({ paginas: { escolha: defaultPages(boot.pages) }, ...loaded });
+      setCurrent(SECTIONS[0].id);
+      setNotice({ type: 'ok', text: `Respostas de ${file.name} carregadas. Corrija o que mudou e baixe de novo.` });
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message });
+    }
+  };
+
+  // Aplicar no site: as respostas vão para a aba do navegador (não para o servidor) e o
+  // editor as coloca no RASCUNHO das páginas; nada é publicado sem "Salvar e publicar".
+  const apply = () => {
+    const missing = ['nome', 'telefone', 'email'].filter((k) => !String((k === 'nome' ? answers.empresa : answers.contato)?.[k] ?? '').trim());
+    if (missing.length && !window.confirm('Nome, telefone ou e-mail estão vazios: só o que estiver preenchido será aplicado. Continuar?')) return;
+    sessionStorage.setItem(APPLY_KEY, JSON.stringify({ answers, pending: ['header', 'footer', 'home', 'services'] }));
+    leaving.current = true;
+    window.location.href = '/?aplicar-briefing=1';
+  };
+
+  const status = Object.fromEntries(SECTIONS.map((s) => [s.id, sectionStatus(s, answers)]));
+  const done = SECTIONS.filter((s) => status[s.id] === 'ok').length;
+
+  return (
+    <div className="bf">
+      <header className="bf-top">
+        <div className="bf-top__brand">
+          <span className="bf-top__dot" aria-hidden="true" />
+          <strong>Novo site</strong>
+          <span>Questionário de briefing → prompt</span>
+        </div>
+        <div className="bf-top__right">
+          {boot.fresh && <span className="selo selo--laranja">Site novo</span>}
+          <span className="bf-top__user">{boot.user}</span>
+          <a className="botao botao--ghost" href="/">Ir para o site</a>
+        </div>
+      </header>
+
+      <div className="data_painel">
+        <aside className="data_painel_aside">
+          <nav className="data_painel_lista" aria-label="Seções do questionário">
+            <p className="dica">{done} de {SECTIONS.length} seções completas · nada é salvo no servidor</p>
+            <ul>
+              {SECTIONS.map((s, i) => (
+                <li key={s.id}>
+                  <button type="button" className={`data_painel_item${current === s.id ? ' ativo' : ''}`}
+                    aria-current={current === s.id ? 'step' : undefined} onClick={() => setCurrent(s.id)}>
+                    <span className={`bf-status bf-status--${status[s.id]}`} aria-hidden="true">{status[s.id] === 'ok' ? '✓' : i + 1}</span>
+                    <span className="bf-item__text">
+                      <strong>{s.title}</strong>
+                      <span>{STATUS_TEXT[status[s.id]]}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button type="button" className={`data_painel_item data_painel_item--fixo${current === PROMPT ? ' ativo' : ''}`}
+                  onClick={() => setCurrent(PROMPT)}>
+                  <span className="bf-status bf-status--prompt" aria-hidden="true">📄</span>
+                  <span className="bf-item__text"><strong>Prompt gerado</strong><span>Prévia do .md</span></span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </aside>
+
+        <div className="data_painel_top">
+          <div className="data_painel_cabecalho">
+            <h2>{current === PROMPT ? 'Prompt gerado' : section.title}</h2>
+            <span className="selo">{current === PROMPT ? 'Pronto para enviar' : `${index + 1} de ${SECTIONS.length}`}</span>
+            <p className="dica">{current === PROMPT
+              ? 'Este é o texto que vai no .md. Ele é montado sem IA: instruções fixas + suas respostas + um bloco JSON no fim.'
+              : section.hint}</p>
+          </div>
+        </div>
+
+        <main className="data_painel_center" ref={centerRef}>
+          {current === PROMPT ? (
+            <pre className="bf-prompt">{prompt}</pre>
+          ) : (
+            <div className="bf-fields">
+              {section.fields.filter((f) => !f.showIf || f.showIf(answers)).map((f) => (
+                <Field key={f.id} field={f} value={answers[section.id]?.[f.id]} pages={boot.pages}
+                  onChange={(v) => set(section.id, f.id, v)} />
+              ))}
+            </div>
+          )}
+        </main>
+
+        <footer className="data_painel_botton">
+          <div className="data_painel_acoes">
+            <button type="button" className="botao" disabled={index === 0 && current !== PROMPT} onClick={() => go(-1)}>← Voltar</button>
+            <button type="button" className="botao" disabled={current === PROMPT} onClick={() => go(1)}>Próxima →</button>
+            <span className="espaco" />
+            <input ref={fileRef} type="file" accept=".md,.txt,text/markdown,text/plain" hidden onChange={open} />
+            <button type="button" className="botao" onClick={() => fileRef.current?.click()}>Abrir arquivo .md</button>
+            <button type="button" className="botao" onClick={copy}>Copiar</button>
+            <button type="button" className="botao" onClick={download}>Baixar .md</button>
+            <button type="button" className="botao botao--primario" onClick={apply}
+              title="Coloca nome, telefone, e-mail e cidades no rascunho do site (você confere antes de publicar)">Aplicar no site</button>
+          </div>
+          {notice && <p className={`bf-notice bf-notice--${notice.type}`} role="status">{notice.text}</p>}
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/** Um campo do questionário, conforme o tipo. */
+function Field({ field, value, pages, onChange }) {
+  const id = `bf-${field.id}`;
+  const label = (
+    <label className="campo__rotulo" htmlFor={id}>
+      {field.label}{field.required && <span className="campo__obrigatorio" title="Obrigatória"> *</span>}
+    </label>
+  );
+  const hint = field.hint && <p className="campo__dica">{field.hint}</p>;
+
+  if (field.type === 'list') return <ListField field={field} value={value ?? []} onChange={onChange} />;
+  if (field.type === 'pages') return <PagesField pages={pages} value={value} onChange={onChange} />;
+
+  let input;
+  if (field.type === 'select') {
+    input = (
+      <select id={id} className="campo__input" value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Selecione…</option>
+        {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  } else if (field.type === 'textarea' || field.type === 'lines') {
+    input = <textarea id={id} className="campo__input" rows={field.type === 'lines' ? 4 : 5} placeholder={field.example}
+      value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
+  } else {
+    input = <input id={id} className="campo__input" type="text" placeholder={field.example ? `Ex.: ${field.example}` : ''}
+      value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
+  }
+  return (
+    <div className={`campo${field.required && !filled(field, value) ? ' campo--pendente' : ''}`}>
+      {label}
+      {input}
+      {hint}
+    </div>
+  );
+}
+
+/** Lista de itens com subcampos (serviços, depoimentos, FAQ…). */
+function ListField({ field, value, onChange }) {
+  const setItem = (i, key, v) => onChange(value.map((it, j) => (j === i ? { ...it, [key]: v } : it)));
+  const move = (i, dir) => {
+    const next = value.slice();
+    [next[i], next[i + dir]] = [next[i + dir], next[i]];
+    onChange(next);
+  };
+  return (
+    <fieldset className="campo campo--lista">
+      <legend className="campo__rotulo">{field.label}</legend>
+      {value.length === 0 && <p className="campo__dica">Nenhum item ainda.</p>}
+      {value.map((it, i) => (
+        <div className="cartao-item" key={i}>
+          <div className="cartao-item__topo">
+            <strong>{i + 1}.</strong>
+            <span className="espaco" />
+            <button type="button" className="botao botao--mini" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Subir">↑</button>
+            <button type="button" className="botao botao--mini" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label="Descer">↓</button>
+            <button type="button" className="botao botao--mini botao--perigo" onClick={() => onChange(value.filter((_, j) => j !== i))}>Remover</button>
+          </div>
+          {field.item.map((sub) => {
+            const sid = `bf-${field.id}-${i}-${sub.id}`;
+            return (
+              <div className="campo" key={sub.id}>
+                <label className="campo__rotulo" htmlFor={sid}>{sub.label}</label>
+                {sub.type === 'text' ? (
+                  <input id={sid} className="campo__input" type="text" placeholder={sub.example ? `Ex.: ${sub.example}` : ''}
+                    value={it[sub.id] ?? ''} onChange={(e) => setItem(i, sub.id, e.target.value)} />
+                ) : (
+                  <textarea id={sid} className="campo__input" rows={3} placeholder={sub.example}
+                    value={it[sub.id] ?? ''} onChange={(e) => setItem(i, sub.id, e.target.value)} />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <button type="button" className="botao" disabled={value.length >= field.max} onClick={() => onChange([...value, {}])}>
+        + {field.addLabel}{value.length >= field.max ? ` (máx. ${field.max})` : ''}
+      </button>
+    </fieldset>
+  );
+}
+
+const BLOCK_NAMES = {
+  banner: 'Banner (topo)', services: 'Serviços', about: 'Sobre', projects: 'Projetos', testimonials: 'Depoimentos',
+  hero: 'Topo da página', story: 'Nossa história', values: 'Missão, visão e valores', process: 'Como trabalhamos', team: 'Equipe',
+  list: 'Serviços em detalhe', why: 'Por que nos escolher', areas: 'Áreas atendidas', faq: 'Perguntas frequentes',
+};
+
+/** Páginas que o sistema já tem: liga/desliga a página e cada bloco. */
+function PagesField({ pages, value, onChange }) {
+  const v = value ?? {};
+  const setPage = (id, patch) => onChange({ ...v, [id]: { on: true, off: [], ...(v[id] ?? {}), ...patch } });
+  return (
+    <div className="bf-pages">
+      {pages.map((p) => {
+        const pv = v[p.id] ?? { on: true, off: [] };
+        return (
+          <fieldset key={p.id} className={`cartao-item${pv.on ? '' : ' cartao-item--off'}`}>
+            <legend className="sr-only">{p.name}</legend>
+            <label className="bf-check bf-check--forte">
+              <input type="checkbox" checked={pv.on} onChange={(e) => setPage(p.id, { on: e.target.checked })} />
+              <span>{p.name} <small>{p.path}</small></span>
+            </label>
+            {pv.on && (
+              <div className="bf-pages__blocks">
+                {p.blocks.map((b) => (
+                  <label key={b} className="bf-check">
+                    <input type="checkbox" checked={!(pv.off ?? []).includes(b)}
+                      onChange={(e) => setPage(p.id, { off: e.target.checked ? pv.off.filter((x) => x !== b) : [...(pv.off ?? []), b] })} />
+                    <span>{BLOCK_NAMES[b] ?? b}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </fieldset>
+        );
+      })}
+      <p className="campo__dica">O Footer (chamada final + contatos) é o mesmo em todas as páginas.</p>
+    </div>
+  );
+}

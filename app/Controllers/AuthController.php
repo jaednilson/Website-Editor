@@ -48,7 +48,8 @@ final class AuthController
         }
 
         $limiter->clear($key);
-        Http::redirect('/');
+        // Site novo (sem conteúdo salvo): primeiro o questionário de briefing; senão, direto para o site.
+        Http::redirect($this->app->content()->isFresh() ? '/briefing' : '/');
     }
 
     public function logout(): void

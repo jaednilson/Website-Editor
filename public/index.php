@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\BriefingController;
 use App\Controllers\EditorApiController;
 use App\Controllers\PageController;
 use App\Core\Http;
@@ -22,11 +23,13 @@ header('X-Frame-Options: SAMEORIGIN');
 $pages  = new PageController($app);
 $auth   = new AuthController($app);
 $editor = new EditorApiController($app);
+$briefing = new BriefingController($app);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
 $router->get('/about', [$pages, 'about']);
 $router->get('/services', [$pages, 'services']);
+$router->get('/briefing', [$briefing, 'show']);
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
 $router->post('/logout', [$auth, 'logout']);

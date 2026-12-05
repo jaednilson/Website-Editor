@@ -21,6 +21,8 @@ export default defineConfig({
       input: {
         site: 'frontend/site/site.css',
         editor: 'frontend/editor/main.jsx',
+        // questionário de briefing (tela própria, só para o master; estilo Caseart Documents)
+        briefing: 'frontend/briefing/main.jsx',
       },
     },
   },

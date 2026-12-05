@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { createApi } from './lib/api.js';
 import { changedComponents, initState, reducer } from './state.js';
 import { useEditing } from './useEditing.js';
@@ -10,6 +10,10 @@ import { FIXED_LAYOUT_MODELS } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
+import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
+
+const APPLY_NAMES = { header: 'Header', footer: 'Footer', home: 'Home', services: 'Services' };
+const APPLY_PATHS = { home: '/', services: '/services' };
 
 export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
@@ -21,6 +25,39 @@ export default function EditorApp({ boot }) {
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
   const updateIn = useCallback((comp) => (path, value) => dispatch({ type: 'update', component: comp, path, value, at: Date.now() }), []);
   const update = useMemo(() => (component ? updateIn(component) : null), [component, updateIn]);
+
+  // "Aplicar no site" do questionário: aplica no RASCUNHO os componentes desta página;
+  // os de outras páginas ficam pendentes (só na aba do navegador) até a página ser aberta.
+  const applied = useRef(false);
+  useEffect(() => {
+    if (applied.current) return;
+    applied.current = true;
+    let data = null;
+    try {
+      data = JSON.parse(sessionStorage.getItem(APPLY_KEY) ?? 'null');
+    } catch {
+      sessionStorage.removeItem(APPLY_KEY);
+    }
+    if (!data?.answers || !Array.isArray(data.pending)) return;
+    const here = data.pending.filter((c) => boot.components[c]);
+    if (!here.length) return;
+    const updates = briefingUpdates(data.answers, boot.components, here);
+    const rest = data.pending.filter((c) => !here.includes(c));
+    if (rest.length) sessionStorage.setItem(APPLY_KEY, JSON.stringify({ ...data, pending: rest }));
+    else sessionStorage.removeItem(APPLY_KEY);
+    dispatch({ type: 'edit:start' });
+    // Um passo de Desfazer por campo (tempos afastados: não se juntam).
+    updates.forEach((u, i) => dispatch({ type: 'update', component: u.component, path: u.path, value: u.value, at: (i + 1) * 5000 }));
+    const left = rest.filter((c) => APPLY_PATHS[c]).map((c) => `${APPLY_NAMES[c]} (${APPLY_PATHS[c]})`);
+    dispatch({
+      type: 'notice',
+      notice: {
+        type: 'info',
+        text: `Questionário aplicado no rascunho (${here.map((c) => APPLY_NAMES[c] ?? c).join(', ')}): confira e clique em Salvar e publicar.`
+          + (left.length ? ` Depois abra ${left.join(' e ')} para aplicar o restante.` : ''),
+      },
+    });
+  }, [boot.components]);
 
   // Mensagem de sucesso some sozinha.
   useEffect(() => {

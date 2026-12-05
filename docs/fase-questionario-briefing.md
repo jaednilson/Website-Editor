@@ -89,6 +89,8 @@ Só as informações básicas e objetivas. Os textos completos ficam para a IA e
 | Serviços (nome + frase) | Home (cards de serviços) e Services (Serviços em detalhe) |
 | Perguntas frequentes | Services (Perguntas frequentes) |
 
+- **Idioma:** as respostas são escritas em português. Horário, serviços e perguntas frequentes só entram quando o site for em português (país Brasil ou Portugal, sem "idioma diferente"). Nos outros casos (ex.: EUA) entram apenas dados neutros: nome, telefone (com o código do país), e-mail e cidades. O resto a IA escreve no idioma certo a partir do prompt.
+- **Várias páginas:** o editor aplica o que pertence à página aberta (Home: header, footer e cards; Services: áreas, serviços e perguntas). O restante fica pendente só na aba do navegador e é aplicado quando a outra página é aberta. Uma mensagem avisa o que falta.
 - O botão altera o **rascunho** do editor e marca "Alterações não salvas". O usuário confere e decide se publica.
 - O "Desfazer" funciona normalmente.
 - Estilos, cores e imagens **nunca** são alterados por este botão.
