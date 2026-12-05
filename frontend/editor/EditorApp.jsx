@@ -86,7 +86,7 @@ export default function EditorApp({ boot }) {
         select={(t) => dispatch({ type: 'select', selected: selKey(component, t) })}
         selectIn={(comp, t) => dispatch({ type: 'select', selected: selKey(comp, t) })}
         updateIn={updateIn}
-        path={boot.path}
+        pagePath={boot.path}
       />
       <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save} />
     </>

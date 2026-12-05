@@ -9,7 +9,7 @@ import {
   StoryLayoutPanel, TeamMembersPanel, ValuesItemsPanel,
 } from './AboutPagePanels.jsx';
 
-const ICON = {
+export const ICON = {
   crumbs: 'M4 12h4l2-3 2 6 2-3h6',
   seo: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
   values: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
@@ -17,12 +17,12 @@ const ICON = {
   team: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-5.9',
 };
 
-const colorChild = (block) => ({ id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: `${block}.background` }, errorPrefixes: [`${block}.background`] });
-const headLayout = (block, itemsName, columns = true) => ({
+export const colorChild = (block) => ({ id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: `${block}.background` }, errorPrefixes: [`${block}.background`] });
+export const headLayout = (block, itemsName, columns = true) => ({
   id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block, itemsName, columns },
   errorPrefixes: [`${block}.columns`, `${block}.headAlign`],
 });
-const headTexts = (block) => ({
+export const headTexts = (block) => ({
   [`${block}-title`]: textWindow({
     title: 'Título', path: `${block}.title`, maxKey: 'titleMax', rows: 2, block, cssScope: 'title',
     hint: 'Título da seção (h2).', size: { path: `${block}.titleSize`, minKey: 'titleSizeMin', maxKey: 'titleSizeMax' },
@@ -33,7 +33,7 @@ const headTexts = (block) => ({
   }),
 });
 /** Janela de uma lista (cards, etapas, pessoas): conteúdo | Estilo (aparência + CSS). */
-const listWindow = ({ title, block, Component, errorPrefix, look, cssLabel }) => ({
+export const listWindow = ({ title, block, Component, errorPrefix, look, cssLabel }) => ({
   title,
   defaultTab: 'items',
   tabs: [

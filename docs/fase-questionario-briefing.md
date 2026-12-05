@@ -1,0 +1,124 @@
+# Fase: Questionário de briefing → prompt (sem IA)
+
+> Especificação combinada com o usuário em 2026-12-04, antes da implementação.
+> Objetivo: usar este projeto como base para criar sites de clientes mais rápido.
+
+## 1. O que é
+
+Um questionário dentro do editor, respondido **em português** pelo usuário master. Ele reúne as **informações da empresa** de que a IA precisa para **escrever os textos** do site.
+
+Com as respostas, o sistema **monta um prompt pronto**, sem IA, a partir de um modelo fixo com lacunas. O usuário envia esse prompt ao Claude.
+
+## 2. O que a IA faz com o prompt (e o que NÃO faz)
+
+**Faz:** cria o **conteúdo (textos) de todas as páginas** do site, seção por seção. São títulos, subtítulos, parágrafos, serviços, números, perguntas frequentes, textos de botão e SEO (título e descrição de cada página). Tudo vai para os campos que o editor **já tem**.
+
+**Não faz:**
+- **Não altera o sistema do editor**: nem código, nem templates, nem componentes, nem a forma como o editor está montado.
+- **Não cria páginas, blocos ou campos novos.** Usa só as páginas e os blocos que o sistema já oferece. Se o cliente precisar de algo que o sistema não tem, a IA apenas **avisa**, sem implementar.
+- **Não decide estilo nem cores.** Estilos, cores, modelos e "Estilos prontos" são ajustados **individualmente e à mão** no editor.
+- **Não trata imagens**: logo, fotos, vídeos e ícones são sempre manuais em "editar site".
+
+## 3. Quando aparece
+
+- **Automaticamente só no primeiro login de uma instalação nova.** Uma instalação nova é um site ainda vazio, sem conteúdo salvo em `storage/content/`.
+- Nos logins seguintes, o login vai **direto para a edição**, como hoje.
+- Fica sempre disponível por um botão **"Novo site"** na barra do editor (AdminBar).
+- Só o usuário master logado tem acesso. Visitantes nunca veem.
+
+## 4. Idioma
+
+- O questionário e o prompt são **sempre em português**.
+- O questionário tem a pergunta **"Local de atuação"** (país, estado e cidades).
+- **O idioma dos textos do site é decidido pela IA a partir do local**: EUA → inglês, Brasil → português, e assim por diante.
+- Há um campo opcional **"Idioma diferente?"**, para exceções (ex.: empresa nos EUA com público brasileiro). Normalmente fica vazio.
+
+## 5. Nada é salvo no servidor
+
+- As respostas existem **só enquanto a página está aberta**.
+- **Não** são gravadas no servidor nem "na nuvem", por segurança.
+- O usuário guarda os arquivos no próprio servidor local, por conta própria.
+
+## 6. Botões do questionário
+
+| Botão | O que faz |
+|---|---|
+| **Baixar .md** | Gera e baixa o arquivo `.md` com o prompt completo e as respostas. |
+| **Abrir arquivo .md** | Carrega um `.md` baixado antes. As respostas voltam ao questionário para corrigir e baixar de novo, sem responder tudo outra vez. |
+| **Copiar** | Copia o prompt para a área de transferência. |
+| **Aplicar no site** | Coloca as informações básicas nos lugares certos do site (ver seção 9). Muda só o **rascunho** do editor: o usuário confere e só vai ao ar com "Salvar e publicar". |
+
+## 7. Formato do `.md` gerado
+
+O modelo é fixo e sempre igual. **Não** é tudo concatenado numa frase, nem só respostas soltas linha a linha.
+
+1. **Instruções fixas para a IA**, sempre as mesmas, refletindo a seção 2:
+   - "Escreva o conteúdo (textos) de todas as páginas e seções do site a partir deste projeto."
+   - "Não altere o sistema do editor (código, templates, componentes); não crie páginas, blocos ou campos novos; use apenas os campos que o editor já tem."
+   - "Não defina estilos, cores nem imagens: isso é feito manualmente no editor."
+   - "Decida o idioma dos textos pelo local de atuação."
+   - "Use somente informações verdadeiras do questionário; o que faltar, escreva de forma genérica e marque para revisão; nunca invente depoimentos, números ou certificações."
+2. **Respostas organizadas por seção**, uma por linha, no formato `Campo: valor`.
+3. **Pergunta sem resposta** vira `(não informado — escrever genérico e marcar para revisão)`.
+4. **No fim, um bloco JSON** com todas as respostas. Serve para a IA ler sem ambiguidade e para o botão "Abrir arquivo .md" recarregar o questionário.
+
+## 8. Perguntas (por seção)
+
+Cada pergunta tem um exemplo e uma dica curta, e as obrigatórias ficam marcadas. **Não há perguntas de estilo, cores ou imagens.**
+
+1. **Empresa:** nome, nome curto, slogan, ramo/segmento, ano de fundação, história curta, diferenciais, licenças/certificações.
+2. **Local de atuação:** país, estado, cidade-sede, cidades/regiões atendidas, "idioma diferente?" (opcional).
+3. **Contato:** telefone, WhatsApp, e-mail, endereço, horário de atendimento, redes sociais, perfil no Google.
+4. **Público e objetivo:** cliente ideal, ação principal do site (pedir orçamento, ligar, WhatsApp…), tom de voz dos textos (formal, próximo, técnico…).
+5. **Páginas:** quais das páginas que o sistema já tem serão usadas (hoje: Home, About, Services), e quais blocos de cada página ficam ativos.
+6. **Conteúdo:** serviços (nome + o que inclui), números (anos, obras, clientes), depoimentos reais (texto + nome, com autorização), equipe (nome + cargo), processo de trabalho (etapas), perguntas frequentes e respostas.
+7. **SEO local:** palavras-chave, cidades-alvo, concorrentes.
+8. **Técnico (informativo):** domínio, e-mail que recebe os contatos.
+
+## 9. "Aplicar no site": o que vai para onde
+
+Só as informações básicas e objetivas. Os textos completos ficam para a IA escrever a partir do prompt.
+
+| Resposta | Onde aplica |
+|---|---|
+| Nome da empresa | Header (texto do logo, quando não houver imagem; texto alternativo do logo) |
+| Telefone | Header (telefone) e Footer (contato: telefone) |
+| E-mail | Footer (contato: e-mail) |
+| Cidades atendidas | Footer (contato: área de atendimento) e Services (Áreas atendidas) |
+| Horário | Footer (contato: horário) |
+| Serviços (nome + frase) | Home (cards de serviços) e Services (Serviços em detalhe) |
+| Perguntas frequentes | Services (Perguntas frequentes) |
+
+- O botão altera o **rascunho** do editor e marca "Alterações não salvas". O usuário confere e decide se publica.
+- O "Desfazer" funciona normalmente.
+- Estilos, cores e imagens **nunca** são alterados por este botão.
+
+## 10. Decisões em aberto (para a implementação)
+
+### Uso e estilo: igual ao Caseart Documents
+
+Referência: https://github.com/jaednilson/Caseart-Documents. Os arquivos-modelo são `src/componentes/DataPanel.jsx`, `src/componentes/dataPanel.css` e `src/index.css`.
+
+O questionário é uma **tela inteira própria**, no layout **Data Panel** do Caseart Documents. Não é uma `.window_edit` flutuante.
+
+> **Escopo:** este estilo vale **somente para a tela do questionário** (o sistema de montagem do prompt). O editor do site, as `.window_edit`, as abas e os painéis **não são alterados**: continuam exatamente como estão.
+
+| Região | Uso no questionário |
+|---|---|
+| **aside** (esquerda, altura toda) | Lista das seções do questionário (Empresa, Local de atuação, Contato…), com o andamento de cada uma: completa, pendente ou com obrigatória faltando. A seção aberta fica com o **laranja da logo** (`.data_painel_item.ativo`), e as outras têm o hover padrão. |
+| **top** (fixo, nunca rola) | Cabeçalho da seção aberta: `h2`, um selo (ex.: "3 de 8") e uma linha de dica (`.data_painel_cabecalho`). Se for preciso, abas horizontais (`.data_painel_abas`): ativa com texto `#c2410c` e sublinhado `#f96300`. |
+| **center** (a única região que rola) | As perguntas da seção, com `scrollbar-gutter: stable`, para o conteúdo não "balançar". |
+| **botton** (fixo, nunca rola) | Barra de ações (`.data_painel_acoes`): Voltar / Próxima, Abrir arquivo .md, Copiar, Baixar .md e Aplicar no site. |
+
+A página não rola: só o center rola.
+
+**Tokens visuais** (de `src/index.css` do Caseart Documents):
+
+- **fundo** `#f5f6f8`, **superfície** `#ffffff`, **borda** `#e2e4e9`
+- **texto** `#3a3f4b`, **texto forte** `#12151c`, **texto suave** `#6b7280`
+- **destaque** (laranja da logo Caseart) `#f96300`, **destaque escuro** `#c2410c`, **fundo de destaque** `rgba(249, 99, 0, 0.1)`
+- **sombra** `0 8px 24px -8px rgba(15, 23, 42, 0.18)`
+- **Fonte Exo.** Ela carrega só no editor, para o usuário master; o site do visitante não é afetado e o PageSpeed continua igual.
+- **Modo escuro** (`prefers-color-scheme: dark`) com os mesmos tokens escuros do Caseart Documents.
+- **Status em verde**, como no Caseart Documents: seção completa em `#16a34a`, fundo `#f0fdf4`.
+- O texto final das instruções fixas do prompt será revisado com o usuário na implementação, seguindo a seção 2.

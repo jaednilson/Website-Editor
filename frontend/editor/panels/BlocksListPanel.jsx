@@ -6,7 +6,7 @@ import { PAGE_BLOCKS, isBlockOn, missingH1, pageOf, setBlockOn } from '../lib/pa
  * Desativado = some para o visitante; no editor vira uma "Faixa Fina" no lugar.
  * O footer é global: aqui ele é ligado/desligado só nesta página e fica sempre por último.
  */
-export default function BlocksListPanel({ site, updateIn, selectIn, path }) {
+export default function BlocksListPanel({ site, updateIn, selectIn, pagePath: path }) {
   const page = pageOf(site);
   if (!page) return <p className="ed-field__hint">Esta página não tem blocos.</p>;
   const blocks = PAGE_BLOCKS[page];

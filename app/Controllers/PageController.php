@@ -31,6 +31,14 @@ final class PageController
         ]);
     }
 
+    public function services(): void
+    {
+        $this->page('/services', 'pages/services', ['services'], static fn (array $data): array => [
+            'title'       => $data['services']['seo']['title'],
+            'description' => $data['services']['seo']['description'],
+        ]);
+    }
+
     public function notFound(): void
     {
         $this->page(Http::path(), 'pages/not-found', [], [
@@ -103,7 +111,8 @@ final class PageController
         // Só se o bloco do topo estiver ativo (desativado não existe no HTML).
         $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);
         $image = ($on('home', 'banner') ? $data['home']['banner']['background']['image'] : null)
-            ?? ($on('about', 'hero') ? $data['about']['hero']['background']['image'] : null);
+            ?? ($on('about', 'hero') ? $data['about']['hero']['background']['image'] : null)
+            ?? ($on('services', 'hero') ? $data['services']['hero']['background']['image'] : null);
         if (!$image) {
             return '';
         }

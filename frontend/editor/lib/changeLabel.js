@@ -115,14 +115,17 @@ const ABOUT_FIELDS = [
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
   ['description', 'Descrição'], ['breadcrumbVisible', 'Trilha'], ['eyebrow', 'Chamada'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
   ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
-  ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items', 'Cards'], ['steps', 'Etapas'], ['members', 'Pessoas'],
+  ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items', 'Itens'], ['steps', 'Etapas'], ['members', 'Pessoas'],
   ['radius', 'Cantos'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
 ];
-const ABOUT_LABELS = [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos']].concat(Object.entries(ABOUT_BLOCKS).flatMap(([b, name]) => [
+/** Rótulos de uma página interna a partir dos nomes dos blocos. */
+const pageLabels = (blocks) => [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos']].concat(Object.entries(blocks).flatMap(([b, name]) => [
   ...ABOUT_FIELDS.map(([f, label]) => [`${b}.${f}`, `${label} (${name})`]),
   [b, name],
 ]));
+const ABOUT_LABELS = pageLabels(ABOUT_BLOCKS);
+const SERVICES_LABELS = pageLabels({ seo: 'SEO', hero: 'Topo', list: 'Serviços', why: 'Por que nos escolher', areas: 'Áreas atendidas', faq: 'Perguntas frequentes' });
 
 /** Footer (global): chamada final + contatos. */
 const FOOTER_LABELS = [
@@ -143,7 +146,7 @@ const FOOTER_LABELS = [
   ['contact', 'Contato'],
 ];
 
-const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, footer: FOOTER_LABELS };
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, footer: FOOTER_LABELS };
 
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];

@@ -1,0 +1,176 @@
+<?php
+/**
+ * Componente Services (página /services): topo + blocos de conteúdo.
+ * Fonte única do markup: site e editor. Classes page-* compartilhadas (frontend/site/components/page.css).
+ * @var array $data      conteúdo normalizado (ServicesPageSchema)
+ * @var bool  $editable  usuário master logado: adiciona marcações data-ed-*
+ */
+use App\Content\HomeSchema;
+use App\Content\PageBlocks;
+use App\Content\ServicesPageSchema;
+use App\Media\Img;
+
+$ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
+$dark = static fn (string $color): string => color_is_dark($color) ? ' is-dark' : '';
+$style = static fn (string $block, array $b): string => '<style>' . ServicesPageSchema::servicesCss($block, $b) . '</style>';
+$head = static function (string $block, array $b) use ($ed): string {
+    $html = '<div class="page-head page-head--' . e($b['headAlign']) . '">'
+        . '<h2 class="page-head__title" id="' . $block . '-title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . '>' . e($b['title']) . '</h2>';
+    if ($b['subtitleVisible']) {
+        $html .= '<p class="page-head__subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . '>' . e($b['subtitle']) . '</p>';
+    }
+    return $html . '</div>';
+};
+$icon = static fn (string $name, int $size = 26): string => '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e(HomeSchema::ICONS[$name]) . '"/></svg>';
+$check = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+$pin = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>';
+
+$h = $data['hero'];
+$hb = $h['background'];
+?>
+<div class="services-page"<?= $ed(['component' => 'services']) ?>>
+  <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
+  <?php $html = []; ob_start(); ?>
+  <section class="page-hero page-hero--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
+    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
+    aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
+    <?= $style('hero', $h) ?>
+    <?php if ($hb['image']): ?>
+      <div class="page-hero__bg" aria-hidden="true">
+        <?= Img::tag($hb['image'], [
+            'alt' => '', 'class' => 'page-hero__bg-img', 'sizes' => '100vw', 'priority' => true,
+            'width' => $hb['image']['width'], 'height' => $hb['image']['height'],
+        ]) ?>
+      </div>
+    <?php endif; ?>
+    <div class="container page-hero__inner">
+      <?php if ($h['breadcrumbVisible']): ?>
+        <nav class="page-hero__crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Services</li>
+          </ol>
+        </nav>
+      <?php endif; ?>
+      <h1 class="page-hero__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= e($h['title']) ?></h1>
+      <?php if ($h['subtitleVisible']): ?>
+        <p class="page-hero__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= e($h['subtitle']) ?></p>
+      <?php endif; ?>
+    </div>
+  </section>
+  <?php $html['hero'] = ob_get_clean(); ob_start(); ?>
+
+  <?php $l = $data['list']; // Serviços em detalhe: linhas alternadas (foto de um lado, texto do outro) ?>
+  <section class="page-block page-services<?= $dark($l['background']) ?>"
+    style="<?= e("--block-bg:{$l['background']};--block-title:{$l['titleSize']}px;--services-radius:{$l['imageRadius']}px") ?>"
+    aria-labelledby="list-title"<?= $ed(['type' => 'list', 'label' => 'Serviços em detalhe']) ?>>
+    <?= $style('list', $l) ?>
+    <div class="container page-block__inner">
+      <?= $head('list', $l) ?>
+      <div class="page-services__items"<?= $ed(['type' => 'list-items', 'label' => 'Serviços']) ?>>
+        <?php foreach ($l['items'] as $i => $it): ?>
+          <article class="page-services__item" id="<?= e(ServicesPageSchema::anchor($it['title'])) ?>" aria-labelledby="service-<?= $i ?>">
+            <div class="page-services__media">
+              <?php if ($it['image']): ?>
+                <?= Img::tag($it['image'], [
+                    'alt' => $it['alt'], 'class' => 'page-services__img',
+                    'sizes' => '(min-width: 960px) min(560px, 45vw), 100vw',
+                    'width' => $it['image']['width'], 'height' => $it['image']['height'],
+                ]) ?>
+              <?php else: ?>
+                <span class="page-services__placeholder"><?= $icon($it['icon'], 72) ?></span>
+              <?php endif; ?>
+            </div>
+            <div class="page-services__content">
+              <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
+              <h3 class="page-services__title" id="service-<?= $i ?>"<?= $ed(['text' => "list.items.{$i}.title"]) ?>><?= e($it['title']) ?></h3>
+              <?php if ($it['text'] !== ''): ?>
+                <p class="page-services__text"<?= $ed(['text' => "list.items.{$i}.text"]) ?>><?= e($it['text']) ?></p>
+              <?php endif; ?>
+              <?php if ($it['features']): ?>
+                <ul class="page-services__features" role="list">
+                  <?php foreach ($it['features'] as $f): ?>
+                    <li><?= $check ?><span><?= e($f) ?></span></li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+              <?php if ($l['button']['visible']): ?>
+                <a class="btn btn--accent page-services__btn" href="<?= e($l['button']['href']) ?>"<?= $i === 0 ? $ed(['type' => 'list-button', 'label' => 'Botão']) : '' ?>>
+                  <?= e($l['button']['label']) ?><span class="sr-only"> — <?= e($it['title']) ?></span>
+                </a>
+              <?php endif; ?>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+  <?php $html['list'] = ob_get_clean(); ob_start(); ?>
+
+  <?php $w = $data['why']; // Por que nos escolher ?>
+  <section class="page-block page-why<?= $dark($w['background']) ?>"
+    style="<?= e("--block-bg:{$w['background']};--block-title:{$w['titleSize']}px;--cols:{$w['columns']};--card-radius:{$w['radius']}px") ?>"
+    aria-labelledby="why-title"<?= $ed(['type' => 'why', 'label' => 'Por que nos escolher']) ?>>
+    <?= $style('why', $w) ?>
+    <div class="container page-block__inner">
+      <?= $head('why', $w) ?>
+      <ul class="page-values__grid" role="list"<?= $ed(['type' => 'why-items', 'label' => 'Cards']) ?>>
+        <?php foreach ($w['items'] as $i => $it): ?>
+          <li class="page-values__card">
+            <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
+            <h3 class="page-values__title"<?= $ed(['text' => "why.items.{$i}.title"]) ?>><?= e($it['title']) ?></h3>
+            <?php if ($it['text'] !== ''): ?>
+              <p class="page-values__text"<?= $ed(['text' => "why.items.{$i}.text"]) ?>><?= e($it['text']) ?></p>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </section>
+  <?php $html['why'] = ob_get_clean(); ob_start(); ?>
+
+  <?php $a = $data['areas']; // Áreas atendidas (SEO local) ?>
+  <section class="page-block page-areas<?= $dark($a['background']) ?>"
+    style="<?= e("--block-bg:{$a['background']};--block-title:{$a['titleSize']}px") ?>"
+    aria-labelledby="areas-title"<?= $ed(['type' => 'areas', 'label' => 'Áreas atendidas']) ?>>
+    <?= $style('areas', $a) ?>
+    <div class="container page-block__inner">
+      <?= $head('areas', $a) ?>
+      <ul class="page-areas__list page-areas__list--<?= e($a['headAlign']) ?>" role="list"<?= $ed(['type' => 'areas-items', 'label' => 'Cidades']) ?>>
+        <?php foreach ($a['items'] as $name): ?>
+          <li class="page-areas__item"><?= $pin ?><span><?= e($name) ?></span></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+  </section>
+  <?php $html['areas'] = ob_get_clean(); ob_start(); ?>
+
+  <?php $q = $data['faq']; // Perguntas frequentes: <details> abre/fecha sem JavaScript ?>
+  <section class="page-block page-faq<?= $dark($q['background']) ?>"
+    style="<?= e("--block-bg:{$q['background']};--block-title:{$q['titleSize']}px") ?>"
+    aria-labelledby="faq-title"<?= $ed(['type' => 'faq', 'label' => 'Perguntas frequentes']) ?>>
+    <?= $style('faq', $q) ?>
+    <div class="container page-block__inner">
+      <?= $head('faq', $q) ?>
+      <div class="page-faq__list"<?= $ed(['type' => 'faq-items', 'label' => 'Perguntas']) ?>>
+        <?php foreach ($q['items'] as $i => $qa): ?>
+          <details class="page-faq__item"<?= $i === 0 ? ' open' : '' ?>>
+            <summary class="page-faq__q"<?= $ed(['text' => "faq.items.{$i}.q"]) ?>><?= e($qa['q']) ?></summary>
+            <p class="page-faq__a"<?= $ed(['text' => "faq.items.{$i}.a"]) ?>><?= e($qa['a']) ?></p>
+          </details>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <?php // Dados estruturados: o Google pode mostrar as perguntas direto no resultado da busca ?>
+    <script type="application/ld+json"><?= json_encode([
+        '@context'   => 'https://schema.org',
+        '@type'      => 'FAQPage',
+        'mainEntity' => array_map(static fn ($qa) => [
+            '@type' => 'Question', 'name' => $qa['q'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa['a']],
+        ], $q['items']),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+  </section>
+  <?php $html['faq'] = ob_get_clean(); ?>
+  <?= PageBlocks::render($data['blocks'], $html, ['hero' => 'Topo da página', 'list' => 'Serviços em detalhe', 'why' => 'Por que nos escolher', 'areas' => 'Áreas atendidas', 'faq' => 'Perguntas frequentes'], $editable) ?>
+</div>

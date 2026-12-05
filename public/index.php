@@ -26,6 +26,7 @@ $editor = new EditorApiController($app);
 $router = new Router();
 $router->get('/', [$pages, 'home']);
 $router->get('/about', [$pages, 'about']);
+$router->get('/services', [$pages, 'services']);
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
 $router->post('/logout', [$auth, 'logout']);

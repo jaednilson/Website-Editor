@@ -19,6 +19,13 @@ export const PAGE_BLOCKS = {
     process: { name: 'Como trabalhamos' },
     team: { name: 'Equipe' },
   },
+  services: {
+    hero: { name: 'Topo da página', h1: true },
+    list: { name: 'Serviços em detalhe' },
+    why: { name: 'Por que nos escolher' },
+    areas: { name: 'Áreas atendidas' },
+    faq: { name: 'Perguntas frequentes' },
+  },
 };
 
 /** Componente da página aberta (home, about...). */

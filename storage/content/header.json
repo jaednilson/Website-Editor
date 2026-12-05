@@ -31,7 +31,7 @@
         "transform": "uppercase",
         "normal": {
             "bg": "transparent",
-            "color": "#b6021e",
+            "color": "",
             "border": {
                 "top": {
                     "width": 0,
@@ -57,7 +57,7 @@
         },
         "hover": {
             "bg": "transparent",
-            "color": "#b6021e",
+            "color": "",
             "border": {
                 "top": {
                     "width": 0,
@@ -88,7 +88,7 @@
         "width": 0,
         "transform": "none",
         "normal": {
-            "bg": "#b6021e",
+            "bg": "",
             "color": "",
             "border": {
                 "top": {
@@ -114,8 +114,8 @@
             }
         },
         "hover": {
-            "bg": "#fefdfd",
-            "color": "#b6021e",
+            "bg": "",
+            "color": "",
             "border": {
                 "top": {
                     "width": 0,
@@ -154,13 +154,13 @@
         "cta": ""
     },
     "background": {
-        "color": "#ffffff",
+        "color": "#fefdfd",
         "image": null,
         "overlay": 70
     },
     "logo": {
         "image": {
-            "id": "logo-25a3640a1c5919da",
+            "id": "logo-9ba092ab5829e32e",
             "preset": "logo",
             "width": 339,
             "height": 88,
@@ -168,19 +168,19 @@
                 {
                     "w": 185,
                     "h": 48,
-                    "src": "/uploads/logo-25a3640a1c5919da-185.webp",
-                    "bytes": 3948
+                    "src": "/uploads/logo-9ba092ab5829e32e-185.webp",
+                    "bytes": 3962
                 },
                 {
                     "w": 339,
                     "h": 88,
-                    "src": "/uploads/logo-25a3640a1c5919da-339.webp",
-                    "bytes": 8530
+                    "src": "/uploads/logo-9ba092ab5829e32e-339.webp",
+                    "bytes": 8534
                 }
             ],
             "palette": [
-                "#b6021e",
-                "#fefdfd"
+                "#b7021e",
+                "#fefdfe"
             ]
         },
         "imageMobile": null,
@@ -224,5 +224,6 @@
     "cta": {
         "label": "Free Estimate",
         "href": "/contact"
-    }
+    },
+    "brandColors": true
 }

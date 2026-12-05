@@ -715,3 +715,6 @@
 .ed-blocks__text { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
 .ed-blocks__text strong { font-size: 13px; }
 .ed-blocks__text span { color: var(--ed-muted); font-size: 11px; }
+.ed-features { display: grid; gap: 6px; }
+.ed-features__row { display: flex; gap: 6px; align-items: center; }
+.ed-features__row .ed-input { flex: 1; }

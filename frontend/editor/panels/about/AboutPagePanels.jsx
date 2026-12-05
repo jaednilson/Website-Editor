@@ -12,7 +12,7 @@ import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
  *  head      (item, i) => { title, thumb? }
  *  children  (item, i, p) => campos do item aberto (p = caminho do item)
  */
-function ItemList({ draft, update, errors, path, max, noun, newItem, head, children }) {
+export function ItemList({ draft, update, errors, path, max, noun, newItem, head, children }) {
   const items = getIn(draft, path);
   const [open, setOpen] = useState(0);
   const setItems = (next) => update(path, next);
@@ -55,7 +55,7 @@ function ItemList({ draft, update, errors, path, max, noun, newItem, head, child
   );
 }
 
-const Textarea = ({ label, value, max, error, rows = 3, onChange }) => (
+export const Textarea = ({ label, value, max, error, rows = 3, onChange }) => (
   <Field label={label} error={error}>
     {(a11y) => (
       <textarea className="ed-input" rows={rows} maxLength={max} value={value}
@@ -164,11 +164,11 @@ export function RadiusPanel({ draft, update, limits, path, maxKey, label }) {
   );
 }
 
-/** Missão, visão e valores › Cards. */
+/** Cards com ícone (Missão/visão/valores, Por que nos escolher...). block = chave do bloco. */
 export function ValuesItemsPanel(props) {
-  const { update, errors, limits } = props;
+  const { update, errors, limits, block = 'values' } = props;
   return (
-    <ItemList {...props} path="values.items" max={limits.itemsMax} noun="card"
+    <ItemList {...props} path={`${block}.items`} max={limits.itemsMax} noun="card"
       newItem={{ icon: 'home', title: 'New value', text: '' }}
       head={(it, i) => ({
         title: it.title || `Card ${i + 1}`,

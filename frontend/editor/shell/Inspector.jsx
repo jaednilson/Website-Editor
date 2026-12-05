@@ -23,16 +23,16 @@ export default function Inspector({ selected, tab: tabId, child: childId, undoLa
   }));
 
   // Janelas de bloco: botão Ativo/Desativado ao lado de Desfazer (o footer liga/desliga só nesta página).
-  const { site, updateIn, path } = panelProps;
+  const { site, updateIn, pagePath } = panelProps;
   const page = pageOf(site);
   const blockId = def.blockId === 'contact' ? 'footer' : def.blockId;
-  const blockOn = blockId && page ? isBlockOn(site, page, blockId, path) : null;
+  const blockOn = blockId && page ? isBlockOn(site, page, blockId, pagePath) : null;
 
   return (
     <WindowEdit
       title={def.title}
       blockActive={blockOn}
-      onToggleBlock={blockOn === null ? null : () => setBlockOn(site, updateIn, page, blockId, !blockOn, path)}
+      onToggleBlock={blockOn === null ? null : () => setBlockOn(site, updateIn, page, blockId, !blockOn, pagePath)}
       tabs={tabs}
       tabId={tab.id}
       childId={child.id}

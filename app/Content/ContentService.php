@@ -12,6 +12,7 @@ use App\Media\MediaLibrary;
  *  - footer: global (todas as páginas): chamada final + contatos
  *  - home:   página inicial (blocos de 100vh)
  *  - about:  página /about
+ *  - services: página /services
  * Cada componente tem um schema (defaults / normalize / LIMITS) e um template.
  */
 final class ContentService
@@ -24,15 +25,16 @@ final class ContentService
         private readonly HomeSchema $home,
         private readonly AboutPageSchema $about,
         private readonly FooterSchema $footer,
+        private readonly ServicesPageSchema $services,
         private readonly MediaLibrary $media,
         private readonly string $publicDir,
     ) {
     }
 
-    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|FooterSchema> */
+    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|ServicesPageSchema|FooterSchema> */
     private function schemas(): array
     {
-        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer];
+        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer, 'services' => $this->services];
     }
 
     public function has(string $name): bool
