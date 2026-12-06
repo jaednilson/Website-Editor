@@ -80,7 +80,7 @@ final class ServicesPageSchema
                 'description' => 'Residential and commercial construction, remodeling and renovations delivered on time and on budget by Advantage Construction Group. Get a free estimate.',
             ],
             'hero' => [
-                'background'        => ['color' => '#0f2a44', 'image' => null, 'overlay' => 60, 'focus' => 'center center'],
+                'background'        => ['color' => '#0f2a44', 'image' => null, 'imageMobile' => null, 'overlay' => 60, 'focus' => 'center center', 'focusMobile' => null],
                 'title'             => 'Our Construction Services',
                 'subtitle'          => 'From new builds to complete renovations, one experienced team handles your project from planning to final walkthrough.',
                 'subtitleVisible'   => true,
@@ -179,12 +179,7 @@ final class ServicesPageSchema
         $d = $D['hero'];
         $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
         $out['hero'] = [
-            'background' => [
-                'color'   => $this->color($bg['color'] ?? '', 'hero.background.color', $d['background']['color'], $errors),
-                'image'   => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
-                'overlay' => $this->clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
-                'focus'   => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
-            ],
+            'background' => $this->heroBackground($bg, $d['background'], $errors),
             'title'             => $this->required($h, 'title', $L['titleMax'], 'hero.title', 'O título é obrigatório (é o h1 da página, importante para o Google).', $errors),
             'subtitle'          => clean_text($h['subtitle'] ?? '', $L['subtitleMax']),
             'subtitleVisible'   => (bool) ($h['subtitleVisible'] ?? $d['subtitleVisible']),
@@ -194,6 +189,7 @@ final class ServicesPageSchema
         ];
         $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
         $out['hero']['css'] = $this->css($h, 'hero', $errors);
+        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle'], 'hero', $errors);
 
         // Serviços em detalhe
         $l = $blk('list');
@@ -221,6 +217,7 @@ final class ServicesPageSchema
             }
             $features = array_map(static fn ($f) => clean_text($f, $L['featureMax']), is_array($it['features'] ?? null) ? array_values($it['features']) : []);
             $item['features'] = array_slice(array_values(array_filter($features, 'strlen')), 0, $L['featuresMax']);
+            $item['textColors'] = TextColors::normalize($it, ['title', 'text', 'features'], "list.items.{$i}", $errors);
             $out['list']['items'][] = $item;
         }
         $out['list']['css'] = $this->css($l, 'list', $errors);
@@ -242,6 +239,7 @@ final class ServicesPageSchema
             if ($item['title'] === '') {
                 $errors["why.items.{$i}.title"] = 'Título obrigatório.';
             }
+            $item['textColors'] = TextColors::normalize($it, ['title', 'text'], "why.items.{$i}", $errors);
             $out['why']['items'][] = $item;
         }
         $out['why']['css'] = $this->css($w, 'why', $errors);
@@ -264,6 +262,7 @@ final class ServicesPageSchema
             $errors['areas.items'] = 'Adicione pelo menos uma cidade ou desative o bloco.';
         }
         $out['areas']['css'] = $this->css($a, 'areas', $errors);
+        $out['areas']['textColors'] += TextColors::normalize($a, ['items'], 'areas', $errors);
 
         // Perguntas frequentes
         $f = $blk('faq');
@@ -273,6 +272,7 @@ final class ServicesPageSchema
             if ($qa['q'] === '' || $qa['a'] === '') {
                 $errors["faq.items.{$i}"] = 'Preencha a pergunta e a resposta.';
             }
+            $qa['textColors'] = TextColors::normalize($it, ['q', 'a'], "faq.items.{$i}", $errors);
             $out['faq']['items'][] = $qa;
         }
         $out['faq']['css'] = $this->css($f, 'faq', $errors);

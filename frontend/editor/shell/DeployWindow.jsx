@@ -75,7 +75,7 @@ async function briefingDomain(api, slug) {
 const slugOf = (name) => String(name ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 
-export function DeployWindow({ api, onClose, companyName = '' }) {
+export function DeployWindow({ api, onClose, device, onDevice, companyName = '' }) {
   const companySlug = slugOf(companyName);
   const [tab, setTab] = useState('connection');
   const [cfg, setCfg] = useState(null);
@@ -106,7 +106,8 @@ export function DeployWindow({ api, onClose, companyName = '' }) {
 
   if (!cfg) {
     return (
-      <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId="cpanel" onTab={setTab} onChild={() => {}} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
+      <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId="cpanel" onTab={setTab} onChild={() => {}}
+        device={device} onDevice={onDevice} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
         <p className="ed-field__hint">{msg?.text ?? 'Carregando…'}</p>
       </WindowEdit>
     );
@@ -172,7 +173,7 @@ export function DeployWindow({ api, onClose, companyName = '' }) {
 
   return (
     <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'}
-      onTab={setTab} onChild={() => {}} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
+      onTab={setTab} onChild={() => {}} device={device} onDevice={onDevice} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
       {msg && <p className={msg.type === 'error' ? 'ed-field__error ed-deploy__msg' : 'ed-ok ed-deploy__msg'} role="status">{msg.text}</p>}
 
       {tab === 'connection' ? (

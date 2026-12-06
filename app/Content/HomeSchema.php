@@ -31,6 +31,10 @@ final class HomeSchema
         'btnFontMax'      => ButtonStyle::FONT_MAX,
         'btnWidthMin'     => ButtonStyle::WIDTH_MIN,
         'btnWidthMax'     => ButtonStyle::WIDTH_MAX,
+        'downModels'     => BannerDown::MODELS,
+        'downAnimations' => BannerDown::ANIMATIONS,
+        'downSizeMin'    => BannerDown::SIZE_MIN,
+        'downSizeMax'    => BannerDown::SIZE_MAX,
         // bloco 2 — serviços
         'servicesTitleMax'    => 100,
         'servicesSubtitleMax' => 240,
@@ -159,8 +163,10 @@ final class HomeSchema
                 'background' => [
                     'color'   => '#0f2a44',
                     'image'   => null,
+                    'imageMobile' => null,
                     'overlay' => 55,
                     'focus'   => 'center center',
+                    'focusMobile' => null,
                 ],
                 'image' => null,
                 'imageVisible' => false,
@@ -172,6 +178,7 @@ final class HomeSchema
                 'subtitleVisible' => true,
                 'button'          => ['visible' => true, 'label' => 'Get a Free Estimate', 'href' => '/contact'],
                 'buttonStyle'     => ButtonStyle::defaults(8),
+                'down'            => BannerDown::DEFAULTS,
                 'titleSize'       => 56,
                 'subtitleSize'    => 20,
                 'align'           => 'left',
@@ -277,8 +284,10 @@ final class HomeSchema
             'background' => [
                 'color'   => $color ?? $d['background']['color'],
                 'image'   => null,
+                'imageMobile' => null,
                 'overlay' => $clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
                 'focus'   => in_array($bg['focus'] ?? '', self::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
+                'focusMobile' => in_array($bg['focusMobile'] ?? '', self::FOCUS, true) ? $bg['focusMobile'] : null,
             ],
             'image' => null,
             'imageVisible' => (bool) ($b['imageVisible'] ?? false),
@@ -301,10 +310,12 @@ final class HomeSchema
                 $out['imagePosition'][$k] = $position[$k];
             }
         }
-        if (!empty($bg['image'])) {
-            $out['background']['image'] = $this->media->find($bg['image'], 'banner-bg');
-            if ($out['background']['image'] === null) {
-                $errors['banner.background.image'] = 'Imagem inválida ou inexistente.';
+        foreach (['image' => 'banner-bg', 'imageMobile' => 'banner-bg-mobile'] as $field => $preset) {
+            if (!empty($bg[$field])) {
+                $out['background'][$field] = $this->media->find($bg[$field], $preset);
+                if ($out['background'][$field] === null) {
+                    $errors["banner.background.{$field}"] = 'Imagem inválida ou inexistente.';
+                }
             }
         }
 
@@ -314,6 +325,7 @@ final class HomeSchema
             $errors['banner.title'] = 'O título é obrigatório (é o h1 da página, importante para o Google).';
         }
         $out['subtitle'] = clean_text($b['subtitle'] ?? $d['subtitle'], $L['subtitleMax']);
+        $out['textColors'] = TextColors::normalize($b, ['title', 'subtitle'], 'banner', $errors);
         $out['subtitleVisible'] = (bool) ($b['subtitleVisible'] ?? $d['subtitleVisible']);
         if ($out['subtitleVisible'] && $out['subtitle'] === '') {
             $errors['banner.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
@@ -336,6 +348,7 @@ final class HomeSchema
             }
         }
         $out['buttonStyle'] = ButtonStyle::normalize($b['buttonStyle'] ?? null, 'banner.buttonStyle', 8, $errors);
+        $out['down'] = BannerDown::normalize($b['down'] ?? null, $errors);
 
         // Tamanhos e alinhamento
         $out['titleSize'] = $clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']);
@@ -395,6 +408,7 @@ final class HomeSchema
         $out = [
             'background'      => $bg ?? $d['background'],
             'title'           => clean_text($t['title'] ?? $d['title'], $L['servicesTitleMax']),
+            'textColors'      => TextColors::normalize($t, ['title', 'subtitle'], 'testimonials', $errors),
             'subtitle'        => clean_text($t['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
             'subtitleVisible' => (bool) ($t['subtitleVisible'] ?? $d['subtitleVisible']),
             'titleSize'       => $clamp($t['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
@@ -431,6 +445,7 @@ final class HomeSchema
                 'name'   => $name,
                 'role'   => clean_text($item['role'] ?? '', $L['personRoleMax']),
                 'rating' => $clamp($item['rating'] ?? null, 1, 5, 5),
+                'textColors' => TextColors::normalize($item, ['quote', 'name', 'role'], "testimonials.items.{$i}", $errors),
             ];
         }
 
@@ -485,6 +500,7 @@ final class HomeSchema
         $out = [
             'background'      => $bg ?? $d['background'],
             'title'           => clean_text($p['title'] ?? $d['title'], $L['servicesTitleMax']),
+            'textColors'      => TextColors::normalize($p, ['title', 'subtitle'], 'projects', $errors),
             'subtitle'        => clean_text($p['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
             'subtitleVisible' => (bool) ($p['subtitleVisible'] ?? $d['subtitleVisible']),
             'titleSize'       => $clamp($p['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
@@ -531,6 +547,7 @@ final class HomeSchema
                 'image'   => $image,
                 'alt'     => $alt,
                 'title'   => $title,
+                'textColors' => TextColors::normalize($item, ['title', 'caption'], "projects.items.{$i}", $errors),
                 'caption' => clean_text($item['caption'] ?? '', $L['projectCaptionMax']),
                 'href'    => $href ?? '',
             ];
@@ -594,6 +611,7 @@ final class HomeSchema
             'background'   => $bg ?? $d['background'],
             'title'        => clean_text($a['title'] ?? $d['title'], $L['aboutTitleMax']),
             'text'         => clean_text($a['text'] ?? $d['text'], $L['aboutTextMax']),
+            'textColors'   => TextColors::normalize($a, ['title', 'text'], 'about', $errors),
             'titleSize'    => $clamp($a['titleSize'] ?? null, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'], $d['titleSize']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
@@ -617,7 +635,10 @@ final class HomeSchema
             if ($out['statsVisible'] && ($value === '' || $label === '')) {
                 $errors["about.stats.{$i}"] = 'Preencha o número e a descrição.';
             }
-            $out['stats'][] = ['value' => $value, 'label' => $label];
+            $out['stats'][] = [
+                'value' => $value, 'label' => $label,
+                'textColors' => TextColors::normalize($st, ['value', 'label'], "about.stats.{$i}", $errors),
+            ];
         }
 
         $btn = is_array($a['button'] ?? null) ? $a['button'] : $d['button'];
@@ -693,6 +714,7 @@ final class HomeSchema
         $out = [
             'background'      => $bg ?? $d['background'],
             'title'           => clean_text($s['title'] ?? $d['title'], $L['servicesTitleMax']),
+            'textColors'      => TextColors::normalize($s, ['title', 'subtitle'], 'services', $errors),
             'subtitle'        => clean_text($s['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
             'subtitleVisible' => (bool) ($s['subtitleVisible'] ?? $d['subtitleVisible']),
             'titleSize'       => $clamp($s['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
@@ -730,6 +752,7 @@ final class HomeSchema
                 'icon'  => isset(self::ICONS[$item['icon'] ?? '']) ? $item['icon'] : 'home',
                 'title' => $title,
                 'text'  => clean_text($item['text'] ?? '', $L['itemTextMax']),
+                'textColors' => TextColors::normalize($item, ['title', 'text'], "services.items.{$i}", $errors),
                 'href'  => $href ?? '',
             ];
         }

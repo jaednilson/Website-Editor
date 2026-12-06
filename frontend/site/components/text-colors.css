@@ -1,0 +1,11 @@
+:root body [data-text-color] { color: var(--text-color); }
+
+@media (max-width: 767.98px) {
+  :root:where(:not([data-ed-device="desktop"])) body [data-text-color-mobile] {
+    color: var(--text-color-mobile);
+  }
+}
+
+:root:where([data-ed-device="mobile"]) body [data-text-color-mobile] {
+  color: var(--text-color-mobile);
+}

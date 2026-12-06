@@ -4,6 +4,7 @@
  * @var App\Core\App $app
  * @var array $meta  title, description
  * @var string $lang
+ * @var string $themeColor cor da interface do navegador
  * @var string $header  HTML do componente header
  * @var string $footer  HTML do componente footer (global, como o header)
  * @var string $site    configurações globais (só variáveis CSS; depois do header para valer mais)
@@ -19,7 +20,7 @@ $assets = $app->assets();
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($meta['title']) ?></title>
 <meta name="description" content="<?= e($meta['description']) ?>">
-<meta name="theme-color" content="#0f2a44">
+<meta name="theme-color" content="<?= e($themeColor) ?>">
 <?php if (!empty($favicon['variants'])): ?>
 <?php // Favicon (Header › Favicon): a menor variante na aba; 180 px no iPhone; 192 px no Android
 $fv = static function (int $w) use ($favicon): array {

@@ -25,7 +25,7 @@ $logoWM = $logoSrcM ? (int) round($logoSrcM['width'] * $logoHM / $logoSrcM['heig
 $phone = $h['phone'];
 $cta = $h['cta'];
 $model = $h['model'];
-$classes = 'site-header site-header--m-' . $model . (color_is_dark($bg['color']) ? ' site-header--dark' : '') . ($bg['image'] ? ' site-header--image' : '');
+$classes = 'site-header site-header--m-' . $model . (color_is_dark($bg['color']) ? ' site-header--dark' : '') . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
 $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100);
 
 // Elementos ligados no header (aba "Elementos"). Desligado = não existe no HTML,
@@ -69,14 +69,7 @@ $heights = HeaderLayout::heights($model, $logoH, $logoHM); // mesmas fórmulas d
       'hDesk' => $heights[0],
       'hMob'  => $heights[1],
   ]) ?><?= BrandColors::css(BrandColors::fromPalette($logoImg['palette'] ?? null), $bg['color']) ?><?= HeaderStyles::css($h, $bp) ?></style>
-  <?php if ($bg['image']): ?>
-    <div class="site-header__bg" aria-hidden="true">
-      <?= Img::tag($bg['image'], [
-          'alt' => '', 'class' => 'site-header__bg-img', 'sizes' => '100vw', 'eager' => true,
-          'width' => $bg['image']['width'], 'height' => $bg['image']['height'],
-      ]) ?>
-    </div>
-  <?php endif; ?>
+  <?= Img::background($bg, 'site-header__bg') ?>
   <div class="container site-header__inner">
     <?php if ($rendered['logo']): ?>
       <a class="site-header__item site-header__brand" href="/"<?= $o('logo') ?><?= $edItem('logo', 'Logotipo') ?>>

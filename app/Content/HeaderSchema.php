@@ -11,6 +11,8 @@ use App\Media\MediaLibrary;
  */
 final class HeaderSchema
 {
+    private const DEFAULT_THEME_COLOR = '#0f2a44';
+
     public const LIMITS = [
         'navMax'        => 8,
         'labelMax'      => 40,
@@ -82,9 +84,11 @@ final class HeaderSchema
             'background' => [
                 'color'   => '#ffffff',
                 'image'   => null,
+                'imageMobile' => null,
                 'overlay' => 70,
             ],
             'favicon' => null, // ícone da aba do navegador (preset favicon, PNG)
+            'themeColor' => '', // automático: cor mais presente na paleta do logotipo
             'logo' => [
                 'image'         => null,
                 'imageMobile'   => null, // null = mesmo logo do desktop
@@ -115,6 +119,13 @@ final class HeaderSchema
                 'href'    => '/contact',
             ],
         ];
+    }
+
+    public static function resolveThemeColor(array $header): string
+    {
+        return hex_color($header['themeColor'] ?? null)
+            ?? hex_color($header['logo']['image']['palette'][0] ?? null)
+            ?? self::DEFAULT_THEME_COLOR;
     }
 
     /**
@@ -208,12 +219,15 @@ final class HeaderSchema
         $out['background'] = [
             'color'   => $color ?? $d['background']['color'],
             'image'   => null,
+            'imageMobile' => null,
             'overlay' => max($L['overlayMin'], min($L['overlayMax'], (int) ($bg['overlay'] ?? $d['background']['overlay']))),
         ];
-        if (!empty($bg['image'])) {
-            $out['background']['image'] = $this->media->find($bg['image'], 'header-bg');
-            if ($out['background']['image'] === null) {
-                $errors['background.image'] = 'Imagem inválida ou inexistente.';
+        foreach (['image' => 'header-bg', 'imageMobile' => 'header-bg-mobile'] as $field => $preset) {
+            if (!empty($bg[$field])) {
+                $out['background'][$field] = $this->media->find($bg[$field], $preset);
+                if ($out['background'][$field] === null) {
+                    $errors["background.{$field}"] = 'Imagem inválida ou inexistente.';
+                }
             }
         }
 
@@ -224,6 +238,13 @@ final class HeaderSchema
             if ($out['favicon'] === null) {
                 $errors['favicon'] = 'Ícone inválido ou inexistente. Envie de novo.';
             }
+        }
+
+        $themeColor = $in['themeColor'] ?? $d['themeColor'];
+        $out['themeColor'] = $themeColor === '' ? '' : hex_color($themeColor);
+        if ($out['themeColor'] === null) {
+            $errors['themeColor'] = 'Cor inválida. Use o formato #RRGGBB.';
+            $out['themeColor'] = $d['themeColor'];
         }
 
         // Logo

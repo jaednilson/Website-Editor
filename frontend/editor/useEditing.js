@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { automaticThemeColor } from './lib/themeColor.js';
 import {
   ROOT_SELECTOR, allRoots, componentOf, disableInline, enableInline, focusAtEnd, getRoot, markSelected,
   replaceComponent, selKey,
@@ -42,6 +43,12 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
   const snapshotRef = useRef({});
   const renderedRef = useRef({});
   const [domVersion, setDomVersion] = useState(0);
+
+  const header = state.draft.header;
+  const themeColor = header?.themeColor || automaticThemeColor(header);
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
+  }, [themeColor]);
 
   // Liga/desliga o modo edição no DOM.
   useEffect(() => {
@@ -163,7 +170,7 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
   // Destaque da área selecionada (reaplicado após cada troca de HTML).
   useEffect(() => {
     if (editing) markSelected(state.selected);
-  }, [editing, state.selected, domVersion]);
+  }, [editing, state.selected, state.device, domVersion]);
 
   // Prévia ao vivo: para cada componente com mudança estrutural, o PHP renderiza o rascunho.
   const timersRef = useRef({});

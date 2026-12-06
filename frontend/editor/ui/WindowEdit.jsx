@@ -1,10 +1,15 @@
 import { useId, useRef } from 'react';
 import { Icon } from './Icon.jsx';
 
+const DEVICES = [
+  { id: 'desktop', label: 'Desktop' },
+  { id: 'mobile', label: 'Mobile' },
+];
+
 /**
  * Padrão da janela de edição de qualquer elemento do site.
  *
- *  .window_edit   janela (título do elemento + restaurar o que foi alterado nela + fechar)
+ *  .window_edit   janela (título, restaurar, dispositivo e fechar)
  *  .abas_mae      abas principais (ex.: Estilo | Conteúdo), alternam entre si
  *  .abas_filhos   abas filhas da aba mãe ativa (ex.: Estilo dos botões | CSS personalizado)
  *  corpo          conteúdo da aba filha ativa
@@ -13,11 +18,16 @@ import { Icon } from './Icon.jsx';
  * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Restaurar.
  * restoreLabel: o que foi alterado nesta janela (null = nada para restaurar).
  */
-export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children }) {
+export function WindowEdit({
+  title, tabs, tabId, childId, onTab, onChild, device, onDevice, deviceErrors = [],
+  restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children,
+}) {
   const id = useId();
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
+  const showChildTabs = tab.children.length > 1 || !child.device;
   const panelId = `${id}-panel`;
+  const labelId = showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
 
   return (
     <aside className="window_edit" aria-label={`Editar ${title}`}>
@@ -38,6 +48,20 @@ export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, restor
               <Icon name={blockActive ? 'eye' : 'eyeOff'} size={16} />
             </button>
           )}
+          <div className="window_edit__devices" role="group" aria-label="Configurações por dispositivo">
+            {DEVICES.map(({ id, label }) => {
+              const hasError = deviceErrors.includes(id);
+              return (
+                <button key={id} type="button" className="window_edit__btn window_edit__btn--device"
+                  aria-label={label} aria-pressed={device === id} onClick={() => onDevice(id)}
+                  title={hasError ? `${label} (há erros nas configurações)` : label}
+                  aria-description={hasError ? 'Há erros nas configurações' : undefined}>
+                  <Icon name={id} />
+                  {hasError && <span className="window_edit__error window_edit__device-error" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
           <button type="button" className="window_edit__btn window_edit__btn--close" onClick={onClose}
             title="Fechar janela (Esc)" aria-label="Fechar janela">
             <Icon name="close" size={16} />
@@ -49,10 +73,12 @@ export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, restor
       <Abas className="abas_mae" label={`Seções de ${title}`} items={[...tabs].sort((a, b) => a.label.localeCompare(b.label, 'pt'))} active={tab.id}
         onSelect={onTab} controls={panelId} idBase={`${id}-mae`} />
 
-      <Abas className="abas_filhos" label={`Opções de ${tab.label}`} items={tab.children} active={child.id}
-        onSelect={onChild} controls={panelId} idBase={`${id}-filho`} />
+      {showChildTabs && (
+        <Abas className="abas_filhos" label={`Opções de ${tab.label}`} items={tab.children} active={child.id}
+          onSelect={onChild} controls={panelId} idBase={`${id}-filho`} />
+      )}
 
-      <div className="window_edit__body" role="tabpanel" id={panelId} aria-labelledby={`${id}-filho-${child.id}`}>
+      <div className="window_edit__body" role="tabpanel" id={panelId} aria-labelledby={labelId}>
         {children}
       </div>
     </aside>

@@ -13,6 +13,10 @@ npm run dev        # Vite em modo watch + PHP em http://127.0.0.1:8000
 
 Login do editor: `http://127.0.0.1:8000/login`
 
+Para acessar pelo celular na mesma rede, mantenha o `npm run dev` e, em outro terminal, execute
+`npm run serve -- --host 192.168.1.2`, trocando o IP pelo IPv4 deste computador na rede local.
+Abra `http://192.168.1.2:8000/` no celular. Se precisar liberar a porta 8000 no firewall, limite a regra à rede local.
+
 Criar/trocar a senha de um usuário:
 
 ```bash

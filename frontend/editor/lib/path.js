@@ -1,7 +1,8 @@
 /** Atualização imutável por caminho: setIn(obj, 'nav.2.label', 'Home'). */
 export function setIn(obj, path, value) {
   const [head, ...rest] = path.split('.');
-  const isArray = Array.isArray(obj);
+  // Mapas PHP vazios chegam como []. Caminhos com chave nomeada precisam de um objeto no rascunho.
+  const isArray = Array.isArray(obj) && /^\d+$/.test(head);
   const key = isArray ? Number(head) : head;
   const copy = isArray ? obj.slice() : { ...obj };
   copy[key] = rest.length ? setIn(obj?.[key] ?? {}, rest.join('.'), value) : value;

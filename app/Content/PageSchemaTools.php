@@ -39,6 +39,7 @@ trait PageSchemaTools
             'background'      => $this->color($b['background'] ?? '', "{$block}.background", $d['background'], $errors),
             'title'           => $this->required($b, 'title', $L['titleMax'], "{$block}.title", 'O título é obrigatório.', $errors),
             'subtitle'        => clean_text($b['subtitle'] ?? '', $L['subtitleMax']),
+            'textColors'      => TextColors::normalize($b, ['title', 'subtitle'], $block, $errors),
             'subtitleVisible' => (bool) ($b['subtitleVisible'] ?? $d['subtitleVisible']),
             'titleSize'       => $this->clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']),
             'headAlign'       => in_array($b['headAlign'] ?? '', HomeSchema::ALIGN, true) ? $b['headAlign'] : $d['headAlign'],
@@ -90,6 +91,18 @@ trait PageSchemaTools
             $errors[$path] = 'Imagem inválida ou inexistente.';
         }
         return $media;
+    }
+
+    private function heroBackground(array $bg, array $defaults, array &$errors): array
+    {
+        return [
+            'color' => $this->color($bg['color'] ?? '', 'hero.background.color', $defaults['color'], $errors),
+            'image' => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
+            'imageMobile' => $this->image($bg['imageMobile'] ?? null, 'page-banner-bg-mobile', 'hero.background.imageMobile', $errors),
+            'overlay' => $this->clamp($bg['overlay'] ?? null, self::LIMITS['overlayMin'], self::LIMITS['overlayMax'], $defaults['overlay']),
+            'focus' => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $defaults['focus'],
+            'focusMobile' => in_array($bg['focusMobile'] ?? '', HomeSchema::FOCUS, true) ? $bg['focusMobile'] : null,
+        ];
     }
 
     private function css(array $b, string $block, array &$errors): array

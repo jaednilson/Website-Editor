@@ -7,6 +7,7 @@
  */
 use App\Content\FooterSchema;
 use App\Content\PageBlocks;
+use App\Content\TextColors;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 
@@ -21,8 +22,6 @@ if (in_array($currentPath, $data['hiddenOn'], true)) {
 $c = $data['contact'];
 $cClasses = 'site-footer site-footer--' . $c['align'] . ' site-footer--m-' . $c['model'] . (color_is_dark($c['background']) ? ' site-footer--dark' : '');
 $cStyle = "--contact-bg:{$c['background']};--contact-title:{$c['titleSize']}px;--contact-text-size:{$c['textSize']}px"
-    . ($c['titleColor'] !== '' ? ";--contact-title-color:{$c['titleColor']}" : '')
-    . ($c['textColor'] !== '' ? ";--contact-text-color:{$c['textColor']}" : '')
     . ';' . \App\Content\BlockBox::vars($c['box']);
 $infoOn = $c['infoVisible'] && $c['info'];
 // Modelo "Destaque no telefone": o 1º telefone sai da lista e vira o número grande.
@@ -35,22 +34,22 @@ if ($infoOn && $c['model'] === 'phone') {
 $listed = array_filter($c['info'], static fn ($i) => $i !== $featured, ARRAY_FILTER_USE_KEY);
 $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__icon"><svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e(FooterSchema::INFO_TYPES[$type]['icon']) . '"/></svg></span>';
 ?>
-<footer class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>" aria-labelledby="contact-title"<?= $ed(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer']) ?>>
+<footer id="site-footer" class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>" aria-labelledby="contact-title"<?= $ed(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer']) ?>>
   <style><?= FooterSchema::css($c) ?></style>
   <div class="container site-footer__inner">
     <div class="site-footer__box">
       <div class="site-footer__main">
         <div class="site-footer__copy">
-          <h2 class="site-footer__title" id="contact-title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) ?>><?= t($c['title']) ?></h2>
+          <h2 class="site-footer__title" id="contact-title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) . TextColors::attrs($c, 'title') ?>><?= t($c['title']) ?></h2>
           <?php if ($c['textVisible']): ?>
-            <p class="site-footer__text"<?= $ed(['type' => 'contact-text', 'label' => 'Texto', 'text' => 'contact.text']) ?>><?= t($c['text']) ?></p>
+            <p class="site-footer__text"<?= $ed(['type' => 'contact-text', 'label' => 'Texto', 'text' => 'contact.text']) . TextColors::attrs($c, 'text') ?>><?= t($c['text']) ?></p>
           <?php endif; ?>
         </div>
         <?php if ($featured !== null): ?>
           <?php $fp = $c['info'][$featured]; ?>
           <a class="site-footer__call" href="tel:<?= e($fp['value']) ?>"<?= $ed(['type' => 'contact-info', 'label' => 'Contatos']) ?>>
             <?= $infoIcon('phone', 26) ?>
-            <span<?= $ed(['text' => "contact.info.{$featured}.label"]) ?>><?= e($fp['label']) ?></span>
+            <span<?= $ed(['text' => "contact.info.{$featured}.label"]) . TextColors::attrs($fp, 'label') ?>><?= e($fp['label']) ?></span>
           </a>
         <?php endif; ?>
         <?php if ($c['button']['visible']): ?>
@@ -77,7 +76,7 @@ $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__ic
                 <?= $infoIcon($item['type'], 20) ?>
                 <span class="site-footer__label">
                   <small class="site-footer__kind"><?= e(['phone' => 'Call', 'email' => 'Email', 'area' => 'Service area', 'hours' => 'Hours'][$item['type']]) ?></small>
-                  <span<?= $ed(['text' => "contact.info.{$i}.label"]) ?>><?= e($item['label']) ?></span>
+                  <span<?= $ed(['text' => "contact.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></span>
                 </span>
               </<?= $tag ?>>
             </li>

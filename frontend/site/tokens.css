@@ -2,9 +2,12 @@
 :root {
   --color-primary: #0f2a44;
   --color-primary-hover: #163a5e;
-  --color-accent: #c2410c;        /* contraste AA com branco */
-  --color-accent-hover: #9a3412;
-  --color-on-accent: #ffffff;     /* texto sobre a cor de destaque (BrandColors troca junto com o logo) */
+  --brand-accent: #c2410c;
+  --brand-accent-hover: #9a3412;
+  --brand-on-accent: #ffffff;
+  --color-accent: var(--brand-accent);
+  --color-accent-hover: var(--brand-accent-hover);
+  --color-on-accent: var(--brand-on-accent);
   --color-text: #1b1f24;
   --color-muted: #5b6672;
   --color-bg: #ffffff;

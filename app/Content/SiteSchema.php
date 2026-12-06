@@ -7,9 +7,9 @@ use App\Media\FontLibrary;
 
 /**
  * Componente "site": configurações globais (engrenagem ao lado da barra do editor).
- *  colors  cor principal, texto, fundo das páginas, fundo alternativo e destaque
+ *  colors  cor principal, texto, fundo das páginas, fundo alternativo e destaque por dispositivo
  *          (destaque '' = automático: cor do logo, ver BrandColors)
- *  fonts   fonte dos títulos, do texto e do menu + tamanho base
+ *  fonts   fontes dos títulos, do texto e do menu por dispositivo + tamanho base global
  *  layout  largura máxima do conteúdo
  *  css     CSS personalizado global
  * Gera só variáveis CSS (:root): todo o site já usa os tokens de frontend/site/tokens.css.
@@ -43,6 +43,11 @@ final class SiteSchema
 
     /** Fontes que cada parte do site pode usar ('same' no menu = igual à fonte do texto). */
     public const FONT_TARGETS = ['heading', 'body', 'menu'];
+    private const COLOR_KEYS = ['primary', 'text', 'bg', 'surface', 'accent'];
+    private const MOBILE_DEFAULTS = [
+        'heading' => 'desktop', 'body' => 'desktop', 'menu' => 'desktop',
+        'headingFamily' => '', 'bodyFamily' => '', 'menuFamily' => '',
+    ];
 
     public const LIMITS = [
         'baseSizeMin'  => 14,
@@ -68,6 +73,7 @@ final class SiteSchema
                 'bg'      => '#ffffff',
                 'surface' => '#f3f5f8', // fundo alternativo (seções cinza-claras, cartões)
                 'accent'  => '',        // '' = automático (cor do logo)
+                'mobile'  => [],
             ],
             'fonts' => [
                 'heading'  => 'system', // id de FONTS ou 'google'
@@ -76,6 +82,7 @@ final class SiteSchema
                 'headingFamily' => '', // nome no Google Fonts (quando heading = 'google')
                 'bodyFamily'    => '',
                 'menuFamily'    => '',
+                'mobile'   => self::MOBILE_DEFAULTS,
                 'baseSize' => 16,
                 'faces'    => '', // @font-face das fontes do Google (gerado; servidas pelo próprio site)
             ],
@@ -95,50 +102,32 @@ final class SiteSchema
 
         $c = is_array($in['colors'] ?? null) ? $in['colors'] : $d['colors'];
         $colors = [];
-        foreach (['primary', 'text', 'bg', 'surface'] as $k) {
-            $hex = hex_color($c[$k] ?? '');
+        foreach (self::COLOR_KEYS as $k) {
+            $value = $c[$k] ?? $d['colors'][$k];
+            $hex = $k === 'accent' && $value === '' ? '' : hex_color($value);
             if ($hex === null) {
                 $errors["colors.{$k}"] = 'Cor inválida. Use o formato #RRGGBB.';
             }
             $colors[$k] = $hex ?? $d['colors'][$k];
         }
-        $accent = (string) ($c['accent'] ?? '');
-        if ($accent !== '' && hex_color($accent) === null) {
-            $errors['colors.accent'] = 'Cor inválida. Use o formato #RRGGBB.';
-            $accent = '';
-        }
-        $colors['accent'] = $accent === '' ? '' : (string) hex_color($accent);
+        $mobileInput = is_array($c['mobile'] ?? null) ? $c['mobile'] : [];
+        $mobileColors = self::normalizeMobileColors($mobileInput, $errors);
+        $mobilePalette = array_replace($colors, $mobileColors);
         if (BrandColors::contrast($colors['text'], $colors['bg']) < 4.5) {
-            $errors['colors.text'] = 'O texto ficaria difícil de ler sobre o fundo (contraste mínimo 4.5:1, exigido pelo Google).';
+            $errors['colors.text'] = 'O texto ficaria difícil de ler sobre o fundo no Desktop (contraste mínimo 4.5:1).';
         }
+        if (array_intersect_key($mobileColors, ['text' => true, 'bg' => true])
+            && BrandColors::contrast($mobilePalette['text'], $mobilePalette['bg']) < 4.5) {
+            $errors['colors.mobile.text'] = 'O texto ficaria difícil de ler sobre o fundo no Mobile (contraste mínimo 4.5:1).';
+        }
+        $colors['mobile'] = $mobileColors;
 
         $f = is_array($in['fonts'] ?? null) ? $in['fonts'] : $d['fonts'];
-        $fonts = ['baseSize' => max($L['baseSizeMin'], min($L['baseSizeMax'], (int) ($f['baseSize'] ?? $d['fonts']['baseSize'])))];
         $faces = [];
-        foreach (self::FONT_TARGETS as $k) {
-            $id = (string) ($f[$k] ?? $d['fonts'][$k]);
-            if ($k === 'menu' && $id === 'same') {
-                $fonts['menu'] = 'same';
-                $fonts['menuFamily'] = '';
-                continue;
-            }
-            $fonts[$k . 'Family'] = '';
-            if ($id === 'google') {
-                $name = clean_text($f[$k . 'Family'] ?? '', 48);
-                $font = $name !== '' ? $this->fontLibrary->get($name) : null;
-                if ($font === null) {
-                    $errors["fonts.{$k}Family"] = $name === '' ? 'Informe o nome da fonte do Google Fonts.' : "Fonte \"{$name}\" não encontrada no Google Fonts. Confira o nome em fonts.google.com.";
-                    $fonts[$k] = $d['fonts'][$k];
-                    $fonts[$k . 'Family'] = $name;
-                    continue;
-                }
-                $fonts[$k] = 'google';
-                $fonts[$k . 'Family'] = $font['family'];
-                $faces[$font['family']] = $font['css'];
-                continue;
-            }
-            $fonts[$k] = isset(self::FONTS[$id]) ? $id : $d['fonts'][$k];
-        }
+        $fonts = $this->normalizeFonts($f, $d['fonts'], 'fonts', $faces, $errors);
+        $mobile = is_array($f['mobile'] ?? null) ? $f['mobile'] : [];
+        $fonts['mobile'] = $this->normalizeFonts($mobile, self::MOBILE_DEFAULTS, 'fonts.mobile', $faces, $errors);
+        $fonts['baseSize'] = max($L['baseSizeMin'], min($L['baseSizeMax'], (int) ($f['baseSize'] ?? $d['fonts']['baseSize'])));
         $fonts['faces'] = implode('', $faces);
 
         $l = is_array($in['layout'] ?? null) ? $in['layout'] : $d['layout'];
@@ -152,34 +141,71 @@ final class SiteSchema
         return [['colors' => $colors, 'fonts' => $fonts, 'layout' => $layout, 'css' => ['site' => $css]], $errors];
     }
 
+    private static function normalizeMobileColors(array $input, array &$errors): array
+    {
+        $colors = [];
+        foreach (self::COLOR_KEYS as $key) {
+            $value = $input[$key] ?? '';
+            if ($value === '') {
+                continue;
+            }
+            $color = $key === 'accent' && $value === 'auto' ? 'auto' : hex_color($value);
+            if ($color === null) {
+                $errors["colors.mobile.{$key}"] = 'Cor inválida. Use o formato #RRGGBB.';
+            } else {
+                $colors[$key] = $color;
+            }
+        }
+        return $colors;
+    }
+
+    private function normalizeFonts(array $input, array $defaults, string $path, array &$faces, array &$errors): array
+    {
+        $fonts = [];
+        foreach (self::FONT_TARGETS as $target) {
+            $id = $input[$target] ?? $defaults[$target];
+            $family = $target . 'Family';
+            $fonts[$target] = $defaults[$target];
+            $fonts[$family] = '';
+            if ($id === 'google') {
+                $name = clean_line($input[$family] ?? '', 48);
+                $font = $name !== '' ? $this->fontLibrary->get($name) : null;
+                if ($font === null) {
+                    $errors["{$path}.{$family}"] = $name === '' ? 'Informe o nome da fonte do Google Fonts.'
+                        : "Não foi possível carregar \"{$name}\". Confira o nome no Google Fonts e tente novamente.";
+                    $fonts[$family] = $name;
+                    continue;
+                }
+                $fonts[$target] = 'google';
+                $fonts[$family] = $font['family'];
+                $faces[$font['family']] = $font['css'];
+            } elseif (is_string($id) && (isset(self::FONTS[$id]) || ($target === 'menu' && $id === 'same'))) {
+                $fonts[$target] = $id;
+            }
+        }
+        return $fonts;
+    }
+
     /** Variáveis globais (sobrescrevem tokens.css) + CSS personalizado. */
     public static function css(array $s): string
     {
         $c = $s['colors'];
-        $vars = [
-            '--color-primary'       => $c['primary'],
-            '--color-primary-hover' => self::shade($c['primary']),
-            '--color-text'          => $c['text'],
-            '--color-bg'            => $c['bg'],
-            '--color-surface'       => $c['surface'],
-            '--font-sans'           => self::stack($s['fonts'], 'body'),
-            '--font-heading'        => self::stack($s['fonts'], 'heading'),
-            '--font-menu'           => ($s['fonts']['menu'] ?? 'same') === 'same' ? 'var(--font-sans)' : self::stack($s['fonts'], 'menu'),
-            '--container'           => $s['layout']['container'] . 'px',
-        ];
-        // Destaque escolhido à mão: vale mais que a cor do logo (botões "Automático" passam a usá-lo).
-        if ($c['accent'] !== '') {
-            $brand = BrandColors::fromPalette([$c['accent']]) ?? ['main' => $c['accent'], 'hover' => self::shade($c['accent']), 'on' => '#ffffff'];
-            $vars['--color-accent'] = $brand['main'];
-            $vars['--color-accent-hover'] = $brand['hover'];
-            $vars['--color-on-accent'] = $brand['on'];
-        }
+        $colorVars = self::colorVars($c);
+        $mobileColorVars = self::colorVars(array_replace($c, $c['mobile'] ?? []));
+        $desktop = $s['fonts'];
+        $desktopFonts = self::fontVars($desktop);
+        $vars = $colorVars + $desktopFonts + ['--container' => $s['layout']['container'] . 'px'];
         $out = $s['fonts']['faces'] ?? '';
-        $out .= ':root{';
-        foreach ($vars as $k => $v) {
-            $out .= "{$k}:{$v};";
+        $out .= ':root' . self::declarations($vars);
+        $mobile = $desktop;
+        foreach (self::FONT_TARGETS as $target) {
+            if (($desktop['mobile'][$target] ?? 'desktop') !== 'desktop') {
+                $mobile[$target] = $desktop['mobile'][$target];
+                $mobile[$target . 'Family'] = $desktop['mobile'][$target . 'Family'];
+            }
         }
-        $out = rtrim($out, ';') . '}';
+        $out .= self::mobileCss('data-ed-device', array_diff_assoc($mobileColorVars, $colorVars));
+        $out .= self::mobileCss('data-ed-font-device', array_diff_assoc(self::fontVars($mobile), $desktopFonts));
         if ($s['fonts']['baseSize'] !== 16) {
             $out .= 'html{font-size:' . round($s['fonts']['baseSize'] / 16 * 100, 2) . '%}';
         }
@@ -187,6 +213,52 @@ final class SiteSchema
             $out .= self::SCOPES['site'] . '{' . $s['css']['site'] . '}';
         }
         return $out;
+    }
+
+    private static function colorVars(array $colors): array
+    {
+        $accent = $colors['accent'];
+        $brand = in_array($accent, ['', 'auto'], true)
+            ? ['main' => 'var(--brand-accent)', 'hover' => 'var(--brand-accent-hover)', 'on' => 'var(--brand-on-accent)']
+            : (BrandColors::fromPalette([$accent]) ?? ['main' => $accent, 'hover' => self::shade($accent), 'on' => '#ffffff']);
+        return [
+            '--color-primary'       => $colors['primary'],
+            '--color-primary-hover' => self::shade($colors['primary']),
+            '--color-text'          => $colors['text'],
+            '--color-bg'            => $colors['bg'],
+            '--color-surface'       => $colors['surface'],
+            '--color-accent'        => $brand['main'],
+            '--color-accent-hover'  => $brand['hover'],
+            '--color-on-accent'     => $brand['on'],
+        ];
+    }
+
+    private static function mobileCss(string $deviceAttribute, array $vars): string
+    {
+        if (!$vars) {
+            return '';
+        }
+        $rule = self::declarations($vars);
+        return "@media(max-width:767.98px){:root:not([{$deviceAttribute}=\"desktop\"])" . $rule . '}'
+            . ":root[{$deviceAttribute}=\"mobile\"]" . $rule;
+    }
+
+    private static function declarations(array $vars): string
+    {
+        $out = '';
+        foreach ($vars as $name => $value) {
+            $out .= "{$name}:{$value};";
+        }
+        return '{' . rtrim($out, ';') . '}';
+    }
+
+    private static function fontVars(array $fonts): array
+    {
+        return [
+            '--font-sans' => self::stack($fonts, 'body'),
+            '--font-heading' => self::stack($fonts, 'heading'),
+            '--font-menu' => ($fonts['menu'] ?? 'same') === 'same' ? 'var(--font-sans)' : self::stack($fonts, 'menu'),
+        ];
     }
 
     /** Pilha da fonte: Google (com o padrão do sistema como reserva enquanto carrega) ou do sistema. */

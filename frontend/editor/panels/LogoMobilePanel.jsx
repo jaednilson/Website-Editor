@@ -13,7 +13,7 @@ export default function LogoMobilePanel({ draft, update, api, errors, images }) 
     return (
       <p className="ed-field__hint">
         O logotipo do desktop está em modo texto, e o celular usa o mesmo texto.
-        Para ter um logo próprio no celular, envie primeiro a imagem em <strong>Update logo › Desktop</strong>.
+        Para ter um logo próprio no celular, selecione <strong>Desktop</strong> no cabeçalho desta janela e envie primeiro a imagem.
       </p>
     );
   }

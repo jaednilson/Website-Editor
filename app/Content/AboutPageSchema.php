@@ -81,7 +81,7 @@ final class AboutPageSchema
                 'description' => 'Meet Advantage Construction Group: our story, values and the team that delivers quality residential and commercial construction on time and on budget.',
             ],
             'hero' => [
-                'background'      => ['color' => '#0f2a44', 'image' => null, 'overlay' => 60, 'focus' => 'center center'],
+                'background'      => ['color' => '#0f2a44', 'image' => null, 'imageMobile' => null, 'overlay' => 60, 'focus' => 'center center', 'focusMobile' => null],
                 'title'           => 'About Advantage Construction Group',
                 'subtitle'        => 'A construction partner built on quality workmanship, honest communication and projects delivered on time.',
                 'subtitleVisible' => true,
@@ -182,12 +182,7 @@ final class AboutPageSchema
         $d = $D['hero'];
         $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
         $out['hero'] = [
-            'background' => [
-                'color'   => $this->color($bg['color'] ?? '', 'hero.background.color', $d['background']['color'], $errors),
-                'image'   => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
-                'overlay' => $this->clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
-                'focus'   => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
-            ],
+            'background' => $this->heroBackground($bg, $d['background'], $errors),
             'title'             => $this->required($h, 'title', $L['titleMax'], 'hero.title', 'O título é obrigatório (é o h1 da página, importante para o Google).', $errors),
             'subtitle'          => clean_text($h['subtitle'] ?? '', $L['subtitleMax']),
             'subtitleVisible'   => (bool) ($h['subtitleVisible'] ?? $d['subtitleVisible']),
@@ -197,6 +192,7 @@ final class AboutPageSchema
         ];
         $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
         $out['hero']['css'] = $this->css($h, 'hero', $errors);
+        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle'], 'hero', $errors);
 
         // Nossa história
         $a = $blk('story');
@@ -206,6 +202,7 @@ final class AboutPageSchema
             'eyebrow'      => clean_text($a['eyebrow'] ?? '', $L['labelMax']),
             'title'        => $this->required($a, 'title', $L['titleMax'], 'story.title', 'O título é obrigatório.', $errors),
             'text'         => self::paragraphs($a['text'] ?? '', $L['storyTextMax']),
+            'textColors'   => TextColors::normalize($a, ['title', 'text', 'eyebrow'], 'story', $errors),
             'titleSize'    => $this->clamp($a['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
@@ -219,7 +216,10 @@ final class AboutPageSchema
             if ($out['story']['statsVisible'] && ($value === '' || $label === '')) {
                 $errors["story.stats.{$i}"] = 'Preencha o número e a descrição.';
             }
-            $out['story']['stats'][] = ['value' => $value, 'label' => $label];
+            $out['story']['stats'][] = [
+                'value' => $value, 'label' => $label,
+                'textColors' => TextColors::normalize($st, ['value', 'label'], "story.stats.{$i}", $errors),
+            ];
         }
         $out['story']['image'] = $this->image($a['image'] ?? null, 'about-img', 'story.image', $errors);
         $out['story']['imageVisible'] = (bool) ($a['imageVisible'] ?? $d['imageVisible']);
@@ -247,6 +247,7 @@ final class AboutPageSchema
             if ($item['title'] === '') {
                 $errors["values.items.{$i}.title"] = 'Título obrigatório.';
             }
+            $item['textColors'] = TextColors::normalize($it, ['title', 'text'], "values.items.{$i}", $errors);
             $out['values']['items'][] = $item;
         }
         $out['values']['css'] = $this->css($v, 'values', $errors);
@@ -259,6 +260,7 @@ final class AboutPageSchema
             if ($step['title'] === '') {
                 $errors["process.steps.{$i}.title"] = 'Título obrigatório.';
             }
+            $step['textColors'] = TextColors::normalize($st, ['title', 'text'], "process.steps.{$i}", $errors);
             $out['process']['steps'][] = $step;
         }
         $out['process']['css'] = $this->css($p, 'process', $errors);
@@ -280,6 +282,7 @@ final class AboutPageSchema
             if ($member['name'] === '') {
                 $errors["team.members.{$i}.name"] = 'Nome obrigatório.';
             }
+            $member['textColors'] = TextColors::normalize($m, ['name', 'role'], "team.members.{$i}", $errors);
             $out['team']['members'][] = $member;
         }
         $out['team']['css'] = $this->css($t, 'team', $errors);

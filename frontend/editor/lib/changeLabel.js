@@ -2,7 +2,9 @@
 const HOME_LABELS = [
   ['seo.title', 'Título da página (SEO)'],
   ['seo.description', 'Descrição da página (SEO)'],
+  ['banner.background.imageMobile', 'Imagem de fundo do banner (Mobile)'],
   ['banner.background.image', 'Imagem do banner'],
+  ['banner.background.focusMobile', 'Foco da imagem do banner (Mobile)'],
   ['banner.background.focus', 'Foco da imagem do banner'],
   ['banner.background.overlay', 'Película do banner'],
   ['banner.imageMobile', 'Imagem do banner no celular'],
@@ -15,6 +17,20 @@ const HOME_LABELS = [
   ['banner.buttonStyle', 'Estilo do botão do banner'],
   ['banner.button.visible', 'Botão no banner'],
   ['banner.button', 'Botão do banner'],
+  ['banner.down.href', 'Destino do Down'],
+  ['banner.down.model', 'Modelo do Down'],
+  ['banner.down.hoverModel', 'Modelo do Down no hover'],
+  ['banner.down.style.normal.bg', 'Fundo normal do Down'],
+  ['banner.down.style.normal.color', 'Cor normal do ícone Down'],
+  ['banner.down.style.hover.bg', 'Fundo do Down no hover'],
+  ['banner.down.style.hover.color', 'Cor do ícone Down no hover'],
+  ['banner.down.size', 'Tamanho do Down'],
+  ['banner.down.shadow.visible', 'Sombra da borda do Down'],
+  ['banner.down.shadow.intensity', 'Intensidade da sombra do Down'],
+  ['banner.down.normal', 'Animação normal do Down'],
+  ['banner.down.hover', 'Animação hover do Down'],
+  ['banner.down.visible', 'Visibilidade do Down'],
+  ['banner.down', 'Down do banner'],
   ['banner.align', 'Alinhamento do banner'],
   ['banner.valign', 'Alinhamento do banner'],
   ['banner.contentWidth', 'Largura do texto do banner'],
@@ -109,6 +125,8 @@ const HEADER_LABELS = [
   ['cta', 'Botão de ação'],
   ['model', 'Modelo do header'],
   ['favicon', 'Favicon'],
+  ['themeColor', 'Cor do tema'],
+  ['background.imageMobile', 'Imagem de fundo do header (Mobile)'],
   ['background', 'Fundo do header'],
   ['layout', 'Posição dos elementos'],
   ['css', 'CSS personalizado'],
@@ -117,7 +135,8 @@ const HEADER_LABELS = [
 /** Página About: nome do bloco + campo. */
 const ABOUT_BLOCKS = { seo: 'SEO', hero: 'Topo', story: 'Nossa história', values: 'Valores', process: 'Como trabalhamos', team: 'Equipe' };
 const ABOUT_FIELDS = [
-  ['background.image', 'Imagem de fundo'], ['background.overlay', 'Película'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
+  ['background.imageMobile', 'Imagem de fundo (Mobile)'], ['background.image', 'Imagem de fundo'],
+  ['background.overlay', 'Película'], ['background.focusMobile', 'Foco da imagem (Mobile)'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
   ['description', 'Descrição'], ['breadcrumbVisible', 'Trilha'], ['eyebrow', 'Chamada'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
   ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
@@ -146,8 +165,6 @@ const FOOTER_LABELS = [
   ['contact.titleSize', 'Tamanho do título (Footer)'],
   ['contact.textSize', 'Tamanho do texto (Footer)'],
   ['contact.box', 'Altura e margem (Footer)'],
-  ['contact.titleColor', 'Cor do título (Footer)'],
-  ['contact.textColor', 'Cor do texto (Footer)'],
   ['contact.title', 'Título (Footer)'],
   ['contact.textVisible', 'Texto no footer'],
   ['contact.text', 'Texto (Footer)'],
@@ -170,6 +187,10 @@ const SITE_LABELS = [
   ['fonts.headingFamily', 'Fonte dos títulos (Google)'], ['fonts.bodyFamily', 'Fonte do texto (Google)'], ['fonts.menuFamily', 'Fonte do menu (Google)'],
   ['fonts.menu', 'Fonte do menu'],
   ['fonts.heading', 'Fonte dos títulos'], ['fonts.body', 'Fonte do texto'], ['fonts.baseSize', 'Tamanho base do texto'],
+  ['fonts.mobile.headingFamily', 'Fonte dos títulos Mobile (Google)'],
+  ['fonts.mobile.bodyFamily', 'Fonte do texto Mobile (Google)'],
+  ['fonts.mobile.menuFamily', 'Fonte do menu Mobile (Google)'],
+  ['fonts.mobile.heading', 'Fonte dos títulos Mobile'], ['fonts.mobile.body', 'Fonte do texto Mobile'], ['fonts.mobile.menu', 'Fonte do menu Mobile'],
   ['layout.container', 'Largura do conteúdo'], ['css', 'CSS global'],
 ];
 
@@ -178,6 +199,17 @@ const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LA
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];
   if (!labels || !path) return 'Última alteração';
+  const textColor = /\.textColors\.([^.]+)\.(desktop|mobile)$/.exec(path);
+  if (textColor) {
+    const names = { title: 'do título', subtitle: 'do subtítulo', eyebrow: 'da chamada', caption: 'da legenda' };
+    return `Cor ${names[textColor[1]] ?? 'do texto'} (${textColor[2] === 'mobile' ? 'Mobile' : 'Desktop'})`;
+  }
+  if (component === 'site' && path.startsWith('colors.mobile.')) {
+    return `${changeLabel(component, path.replace('colors.mobile.', 'colors.'))} (Mobile)`;
+  }
+  if (component === 'home' && path.startsWith('banner.down.mobile.')) {
+    return `${changeLabel(component, path.replace('banner.down.mobile.', 'banner.down.'))} (Mobile)`;
+  }
   const hit = labels.find(([prefix]) => path === prefix || path.startsWith(prefix + '.'));
   return hit ? hit[1] : 'Última alteração';
 }

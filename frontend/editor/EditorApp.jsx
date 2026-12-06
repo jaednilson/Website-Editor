@@ -42,7 +42,9 @@ export default function EditorApp({ boot }) {
     document.documentElement.classList.toggle('ed-scroll-lock', windowOpen);
     return () => document.documentElement.classList.remove('ed-scroll-lock');
   }, [windowOpen]);
-  const deployWindow = deployOpen && <DeployWindow api={api} companyName={state.draft.header?.logo?.text} onClose={() => setDeployOpen(false)} />;
+  const onDevice = (device) => dispatch({ type: 'device', device });
+  const deployWindow = deployOpen && <DeployWindow api={api} companyName={state.draft.header?.logo?.text}
+    device={state.device} onDevice={onDevice} onClose={() => setDeployOpen(false)} />;
 
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
   const updateIn = useCallback((comp) => (path, value) => dispatch({ type: 'update', component: comp, path, value, at: Date.now() }), []);
@@ -148,8 +150,10 @@ export default function EditorApp({ boot }) {
         child={state.child}
         restoreLabel={restoreLabel}
         onRestore={() => dispatch({ type: 'restore' })}
-        onTab={(tab, child) => dispatch({ type: 'tab', tab, child })}
+        onTab={(tab) => dispatch({ type: 'tab', tab })}
         onChild={(child) => dispatch({ type: 'child', child })}
+        device={state.device}
+        onDevice={onDevice}
         onClose={() => dispatch({ type: 'select', selected: null })}
         draft={component ? state.draft[component] : null}
         site={state.draft}

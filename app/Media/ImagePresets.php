@@ -41,6 +41,15 @@ final class ImagePresets
             'budget'    => 180_000,
             'recommend' => '2560 × 320 px (proporção 8:1), JPG ou PNG. Mínimo 1280 px de largura. Imagens maiores são recortadas na faixa escolhida.',
         ],
+        'header-bg-mobile' => [
+            'mode'      => 'band',
+            'aspect'    => 5,
+            'widths'    => [480, 640, 960, 1200],
+            'minWidth'  => 640,
+            'quality'   => 76,
+            'budget'    => 95_000,
+            'recommend' => '1200 × 240 px (5:1), JPG ou PNG. Mínimo 640 px de largura após o recorte. Coloque o assunto na faixa escolhida.',
+        ],
         // Fundo do banner da home: maior imagem da página (LCP).
         'banner-bg' => [
             'mode'      => 'cover',
@@ -52,10 +61,30 @@ final class ImagePresets
             'budget'    => 280_000,
             'recommend' => '2560 × 1440 px (16:9), JPG. Mínimo 1600 px de largura. Fotos com um ponto de interesse claro funcionam melhor; ajuste o foco depois de enviar.',
         ],
+        'banner-bg-mobile' => [
+            'mode'      => 'cover',
+            'minAspect' => 9 / 16,
+            'maxAspect' => 9 / 16,
+            'widths'    => [360, 540, 720, 960, 1080],
+            'minWidth'  => 720,
+            'quality'   => 74,
+            'budget'    => 200_000,
+            'recommend' => '1080 × 1920 px (9:16), JPG em retrato. Mínimo 720 px de largura após o recorte. Deixe o assunto perto do centro para caber em celulares de alturas diferentes.',
+        ],
         'page-banner-bg' => [
             'mode' => 'band', 'aspect' => 5, 'widths' => [640, 960, 1280, 1600, 1920],
             'minWidth' => 1000, 'quality' => 78, 'budget' => 160_000,
             'recommend' => '1920 × 384 px (5:1), imagem panorâmica para o banner pequeno de páginas internas.',
+        ],
+        'page-banner-bg-mobile' => [
+            'mode'      => 'cover',
+            'minAspect' => 4 / 5,
+            'maxAspect' => 4 / 5,
+            'widths'    => [360, 540, 720, 960, 1080],
+            'minWidth'  => 720,
+            'quality'   => 74,
+            'budget'    => 160_000,
+            'recommend' => '1080 × 1350 px (4:5), JPG em retrato. Mínimo 720 px de largura após o recorte. Deixe o assunto perto do centro para o banner das páginas internas.',
         ],
         // Imagem do Banner (elemento "Imagem"): resolução real, sem recorte, até 1600 × 900 px.
         // No site aparece no tamanho real e só encolhe quando não cabe no Banner.

@@ -1,6 +1,7 @@
 /** Janelas de edição do componente "contact" (página /contact), no mesmo padrão da About/Services. */
 import { I, blockCss, blockWindow } from '../home/index.js';
 import { BlockButtonStylePanel } from '../home/parts.jsx';
+import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
 import { ABOUT_PANELS, colorChild, headLayout, headTexts } from '../about/index.js';
 import { CaptchaImagePanel, CaptchaStylesPanel } from './CaptchaPanels.jsx';
 import { FormInfoPanel, FormLabelsPanel, FormSendPanel, FormServicesPanel, FormSocialPanel, FormSubmitPanel } from './ContactPagePanels.jsx';
@@ -85,6 +86,10 @@ export const CONTACT_PANELS = {
           { id: 'list', label: 'Lista de contatos', Component: FormInfoPanel, errorPrefixes: ['form.info', 'form.infoTitle'] },
           { id: 'social', label: 'Redes sociais', Component: FormSocialPanel, errorPrefixes: ['form.social'] },
         ],
+      },
+      {
+        id: 'colors', label: 'Cores',
+        children: [textColorChild('form.infoTitle', 'Título'), ...listTextColorsTab('form.info', { label: 'Contatos' }).children],
       },
       { id: 'style', label: 'Estilo', children: [blockCss('form', 'info', 'no quadro de contatos')] },
     ],

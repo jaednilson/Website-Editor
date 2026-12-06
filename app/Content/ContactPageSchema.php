@@ -72,7 +72,7 @@ final class ContactPageSchema
                 'description' => 'Get in touch for a free, no-obligation estimate. Send us a message or call us and we will get back to you shortly.',
             ],
             'hero' => [
-                'background'        => ['color' => '#0f2a44', 'image' => null, 'overlay' => 60, 'focus' => 'center center'],
+                'background'        => ['color' => '#0f2a44', 'image' => null, 'imageMobile' => null, 'overlay' => 60, 'focus' => 'center center', 'focusMobile' => null],
                 'title'             => 'Contact Us',
                 'subtitle'          => 'Tell us about your project and we will get back to you shortly.',
                 'subtitleVisible'   => true,
@@ -137,12 +137,7 @@ final class ContactPageSchema
         $d = $D['hero'];
         $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
         $out['hero'] = [
-            'background' => [
-                'color'   => $this->color($bg['color'] ?? '', 'hero.background.color', $d['background']['color'], $errors),
-                'image'   => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
-                'overlay' => $this->clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
-                'focus'   => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
-            ],
+            'background' => $this->heroBackground($bg, $d['background'], $errors),
             'title'             => $this->required($h, 'title', $L['titleMax'], 'hero.title', 'O título é obrigatório (é o h1 da página, importante para o Google).', $errors),
             'subtitle'          => clean_text($h['subtitle'] ?? '', $L['subtitleMax']),
             'subtitleVisible'   => (bool) ($h['subtitleVisible'] ?? $d['subtitleVisible']),
@@ -152,11 +147,13 @@ final class ContactPageSchema
         ];
         $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
         $out['hero']['css'] = $this->css($h, 'hero', $errors);
+        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle'], 'hero', $errors);
 
         // Formulário + informações
         $f = $blk('form');
         $d = $D['form'];
         $out['form'] = $this->head($f, 'form', $d, $errors);
+        $out['form']['textColors'] += TextColors::normalize($f, ['infoTitle'], 'form', $errors);
 
         $recipient = strtolower(trim((string) ($f['recipient'] ?? '')));
         if ($recipient !== '' && filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
@@ -215,7 +212,10 @@ final class ContactPageSchema
             if ($label === '') {
                 $errors["form.info.{$i}.label"] = 'Texto obrigatório.';
             }
-            $out['form']['info'][] = ['type' => $type, 'label' => $label, 'value' => mb_substr($value, 0, 120)];
+            $out['form']['info'][] = [
+                'type' => $type, 'label' => $label, 'value' => mb_substr($value, 0, 120),
+                'textColors' => TextColors::normalize($item, ['label'], "form.info.{$i}", $errors),
+            ];
         }
         $out['form']['social'] = [];
         foreach (array_slice(is_array($f['social'] ?? null) ? array_values($f['social']) : [], 0, $L['socialMax']) as $i => $url) {

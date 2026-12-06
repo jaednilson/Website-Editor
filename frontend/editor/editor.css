@@ -125,6 +125,9 @@
 .ed-banner-positions__cell span { width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; }
 .ed-banner-positions__cell.is-active { border-color: #fd6600; background: #fff3eb; }
 .ed-banner-positions__cell.is-active span { background: #fd6600; }
+.ed-container-mobile-positions { width: min(132px, 100%); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; }
+.ed-container-mobile-positions .ed-banner-positions__cell { position: relative; }
+.ed-container-mobile-positions .ed-banner-positions__cell:focus-within { outline: 2px solid var(--cs-orange); outline-offset: 2px; }
 
 .ed-editing .ed-dragging {
   z-index: 2;
@@ -133,6 +136,11 @@
   cursor: grabbing;
 }
 .ed-editing .site-banner .site-banner__image-wrap[data-ed-type] { position: absolute; }
+.ed-editing .site-banner > [data-ed-type="banner-down"] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
 .ed-editing .ed-shifting { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1); }
 
 /* ---------- Barras flutuantes ---------- */
@@ -174,9 +182,9 @@
 .ed-notice--error { background: #fee2e2; color: var(--ed-danger); }
 
 /* ---------- Janela de edição padrão de cada elemento (estilo Caseart) ----------
-   .window_edit  janela: título + Restaurar + Fechar, com a linha laranja/grafite do timbrado
+   .window_edit  janela: título, Restaurar, dispositivo e Fechar
    .abas_mae     abas principais (conteúdo | Estilo)
-   .abas_filhos  abas filhas da aba mãe ativa (ex.: Desktop | Mobile)
+   .abas_filhos  abas filhas da aba mãe ativa (ex.: Fundo | Layout)
    corpo         painel da aba filha ativa */
 .window_edit {
   /* Identidade Caseart */
@@ -193,7 +201,10 @@
   top: 104px;
   right: 20px;
   z-index: 1000;
-  width: min(390px, calc(100vw - 40px));
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: min(390px, calc(100vw - 40px));
+  max-width: min(560px, calc(100vw - 40px));
   max-height: calc(100vh - 200px);
   display: flex;
   flex-direction: column;
@@ -211,6 +222,8 @@
 .window_edit__head {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -232,6 +245,8 @@
   align-items: center;
   gap: 8px;
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -240,13 +255,14 @@
   content: "";
   width: 10px;
   height: 10px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--cs-orange);
   box-shadow: 0 0 0 3px var(--cs-peach);
 }
 
 /* Botões do cabeçalho */
-.window_edit__actions { display: flex; align-items: center; gap: 6px; }
+.window_edit__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-inline-start: auto; }
 .window_edit__btn {
   display: inline-flex;
   align-items: center;
@@ -261,13 +277,19 @@
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.window_edit__btn--undo { padding: 0 14px 0 10px; }
+.window_edit__btn--undo { padding: 0 14px 0 10px; white-space: nowrap; }
 .window_edit__btn--undo .ed-icon { color: var(--cs-orange); }
 .window_edit__btn--undo:hover:not(:disabled) { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
 .window_edit__btn--close { width: 34px; padding: 0; }
 .window_edit__btn--close:hover { border-color: var(--cs-graphite); background: var(--cs-graphite); color: #fff; }
 .window_edit__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .window_edit__btn:focus-visible { outline: 2px solid var(--cs-orange); outline-offset: 2px; }
+
+.window_edit__devices { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #e2e2e2; border-radius: 999px; }
+.window_edit__btn--device { position: relative; width: 30px; height: 28px; padding: 0; border-color: transparent; }
+.window_edit__btn--device:hover { background: var(--cs-gray); }
+.window_edit__btn--device[aria-pressed="true"] { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
+.window_edit__device-error { position: absolute; top: 2px; right: 2px; }
 
 /* Abas mãe */
 .abas_mae,
@@ -502,7 +524,7 @@
 .ed-list__actions { display: flex; flex-direction: column; gap: 2px; }
 
 @media (max-width: 640px) {
-  .window_edit { top: auto; bottom: 84px; right: 12px; left: 12px; width: auto; max-height: 60vh; }
+  .window_edit { top: auto; bottom: 84px; right: 12px; left: 12px; width: auto; min-width: 0; max-width: none; max-height: 60vh; }
   .ed-toolbar__status { display: none; }
   .ed-adminbar { right: 12px; bottom: 12px; }
 }
@@ -510,12 +532,11 @@
 /* Grupo de opções exclusivas em chips (ex.: Mesmo logo | Logo próprio) */
 .ed-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Lista de elementos do header (Header › Elementos) */
-/* Elementos: uma linha compacta por elemento — ⠿ alça · ícone · nome/descrição · Editar · chave */
+/* Lista de elementos: ícone, nome/descrição, Editar e chave, com alça nas linhas arrastáveis. */
 .ed-elements { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ed-elements__item {
   display: grid;
-  grid-template-columns: 14px 28px minmax(0, 1fr) auto auto;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
   align-items: center;
   gap: 8px;
   padding: 7px 10px 7px 6px;
@@ -524,11 +545,11 @@
   background: #fafafa;
   transition: border-color 0.15s, background-color 0.15s;
 }
+.ed-elements__item:has(> .ed-elements__drag) { grid-template-columns: 14px max-content minmax(0, 1fr) max-content max-content; }
 .ed-elements__drag { display: grid; place-items: center; width: 14px; height: 28px; color: #9ca3af; font-size: 16px; line-height: 1; cursor: grab; user-select: none; border-radius: 4px; }
 .ed-elements__drag:hover { color: #fd6600; }
 .ed-elements__drag:active { cursor: grabbing; }
 .ed-elements__drag:focus-visible { outline: 2px solid #fd6600; outline-offset: 1px; }
-.ed-elements__drag--none { cursor: default; }
 .ed-elements__item.is-on { border-color: #f6c7a6; background: #fff; }
 .ed-elements__icon {
   display: grid;
@@ -541,8 +562,10 @@
 }
 .ed-elements__item.is-on .ed-elements__icon { background: var(--ed-blue-soft); color: var(--ed-blue); }
 .ed-elements__text { display: grid; gap: 1px; min-width: 0; }
+.ed-elements__text strong,
+.ed-elements__text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-elements__text strong { font-size: 13px; }
-.ed-elements__text span { overflow: hidden; color: var(--ed-muted); font-size: 11.5px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.ed-elements__text span { color: var(--ed-muted); font-size: 11.5px; line-height: 1.3; }
 .ed-elements__item .ed-toggle { gap: 0; }
 
 /* Modelos de elemento (ex.: Telefone › Modelos): cartões com miniatura */
@@ -575,6 +598,18 @@
 }
 .ed-model__name { font-weight: 800; font-size: 14px; }
 .ed-model__desc { color: var(--ed-muted); font-size: 12px; }
+.ed-down-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ed-down-models .ed-model { text-align: center; }
+.ed-down-models .ed-model__preview { justify-content: center; color: var(--cs-graphite); }
+.ed-down-preview { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: var(--cs-gray); font-size: 13px; }
+.ed-down-preview__surface {
+  display: grid;
+  place-items: center;
+  flex: 0 0 max(56px, calc(var(--banner-down-size, 44px) + 12px));
+  height: max(56px, calc(var(--banner-down-size, 44px) + 12px));
+  border-radius: 8px;
+}
+.ed-down-preview .site-banner__down { position: static; flex-shrink: 0; margin: 0; z-index: auto; }
 
 /* Miniaturas do telefone (imitam o visual do site) */
 .ed-phone-demo { display: inline-flex; align-items: center; gap: 8px; color: #0f2a44; font-weight: 600; font-size: 14px; white-space: nowrap; }
@@ -606,7 +641,9 @@
 
 /* Miniatura da imagem do banner */
 .ed-banner-preview { min-height: 96px; padding: 0; overflow: hidden; }
-.ed-banner-preview img { width: 100%; height: 96px; max-height: none; object-fit: cover; }
+.ed-banner-preview img { width: 100%; height: 96px; max-height: none; object-fit: cover; object-position: var(--ed-image-focus, center); }
+.ed-banner-preview--mobile:has(img) { width: min(132px, 100%); aspect-ratio: var(--ed-image-ratio); min-height: 0; }
+.ed-banner-preview--mobile img { height: 100%; }
 
 /* Serviços › Cards: lista expansível e seletor de ícones */
 .ed-card-item { display: block; padding: 0; }
@@ -755,16 +792,19 @@
 .ed-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ed-fonts__item { display: grid; gap: 2px; padding: 8px 10px; border: 1.5px solid #e2e2e2; border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
 .ed-fonts__item:hover { border-color: #cfcfcf; }
+.ed-fonts__item.is-desktop { border-color: #f7cfb4; background: #fff5ed; }
 .ed-fonts__item.is-active { border-color: #fd6600; background: #fff3eb; }
+.ed-fonts__inherit { grid-column: 1 / -1; }
 .ed-fonts__sample { font-size: 17px; font-weight: 700; color: #1b1f24; line-height: 1.2; }
 .ed-fonts__name { color: var(--ed-muted); font-size: 11px; }
+.ed-fonts__desktop { justify-self: start; padding: 1px 6px; border-radius: 5px; background: #ffe1cc; color: #984400; font-size: 11px; }
 
 /* As Configurações do site (fontes) mudam h1–h4 da página: a interface do editor fica sempre com a fonte dela. */
 #ed-root h1, #ed-root h2, #ed-root h3, #ed-root h4 { font-family: var(--ed-font); }
 .ed-gfont { display: grid; gap: 6px; margin: -4px 0 6px; padding: 10px; border: 1.5px dashed #e2e2e2; border-radius: 10px; }
 .ed-gfont.is-active { border-style: solid; border-color: #fd6600; background: #fff3eb; }
 .ed-gfont__row { display: flex; gap: 6px; }
-.ed-gfont__row .ed-input { flex: 1; }
+.ed-gfont__row .ed-input { flex: 1; min-width: 0; }
 
 /* Subir projeto (botão ao lado da engrenagem + janela) */
 .ed-deploy { display: grid; gap: 10px; }
@@ -844,10 +884,10 @@ html.ed-scroll-lock { overflow: hidden; scrollbar-gutter: stable; }
 
 /* Elementos › Container: área para soltar; os filhos ficam dentro, menores (ordem = de cima para baixo) */
 .ed-cel { display: block; padding: 7px 10px 8px 6px; border-style: dashed; }
-.ed-cel__head { display: grid; grid-template-columns: 14px 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.ed-cel__head { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .ed-cel.is-over { border-color: #fd6600; background: #fff3eb; }
-.ed-cel__kids { display: grid; gap: 4px; margin: 6px 0 0 22px; padding: 0; list-style: none; }
-.ed-elements__item--child { grid-template-columns: 14px 22px minmax(0, 1fr) auto auto; padding: 4px 8px 4px 4px; border-radius: 8px; }
+.ed-cel__kids { display: grid; gap: 4px; margin: 10px 2px 3px 4px; padding: 0; list-style: none; }
+.ed-elements__item--child { padding: 4px 8px 4px 4px; border-radius: 8px; }
 .ed-elements__item--child .ed-elements__icon { width: 22px; height: 22px; border-radius: 6px; }
 .ed-elements__item--child .ed-elements__text strong { font-size: 12.5px; }
 .ed-elements__item.is-drop-top { box-shadow: inset 0 2px 0 #fd6600; }

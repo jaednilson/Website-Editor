@@ -11,7 +11,7 @@ const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 10
  */
 export function ImageUpload({
   api, preset, policy, value, onChange, extra, error,
-  previewClass = '', emptyPreview = null, removeLabel = 'Remover imagem',
+  previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
 }) {
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -37,12 +37,13 @@ export function ImageUpload({
 
   const largest = value?.variants?.[value.variants.length - 1];
   const smallest = value?.variants?.[0];
+  const preview = largest ?? fallbackPreview?.variants?.[0];
   const shownError = uploadError || error;
 
   return (
     <div className="ed-upload">
-      <div className={`ed-logo-preview ${previewClass}`}>
-        {largest ? <img src={largest.src} alt="" /> : emptyPreview}
+      <div className={`ed-logo-preview ${previewClass}`} style={previewStyle}>
+        {preview ? <img src={preview.src} alt="" /> : emptyPreview}
       </div>
 
       {largest && (

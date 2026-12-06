@@ -9,8 +9,9 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * groups:   [{ label, items: [{ value, name, low? , original? }] }]
  * specials: [{ value: '' | 'transparent', name }]
  */
-export function ColorField({ label, value, onChange, groups = [], specials = [], error, hint }) {
+export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint }) {
   const v = value ?? '';
+  const pickerColor = v === '' || v === 'auto' ? automaticColor : v;
   const [text, setText] = useState(v);
   useEffect(() => setText(v), [v]);
 
@@ -47,10 +48,10 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
             </div>
           ))}
           <div className="ed-color">
-            <input type="color" value={HEX.test(v) ? v : '#ffffff'} aria-label={`${label} (seletor livre)`}
+            <input type="color" value={HEX.test(pickerColor) ? pickerColor : '#ffffff'} aria-label={`${label} (seletor livre)`}
               onChange={(e) => onChange(e.target.value.toLowerCase())} />
             <input className="ed-input" type="text" value={text} maxLength={11}
-              placeholder={v === 'transparent' ? 'transparente' : specials.length ? 'automático' : ''}
+              placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (specials.length ? 'automático' : '')}
               spellCheck={false} onChange={(e) => commitText(e.target.value.trim())} {...a11y} />
           </div>
         </div>

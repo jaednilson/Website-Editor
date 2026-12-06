@@ -8,6 +8,7 @@
 use App\Content\ContactPageSchema;
 use App\Content\FooterSchema;
 use App\Content\PageBlocks;
+use App\Content\TextColors;
 use App\Media\Img;
 use App\Security\Captcha;
 
@@ -35,14 +36,7 @@ $hb = $h['background'];
     style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
     aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
     <?= $style('hero', $h) ?>
-    <?php if ($hb['image']): ?>
-      <div class="site-banner-small__bg" aria-hidden="true">
-        <?= Img::tag($hb['image'], [
-            'alt' => '', 'class' => 'site-banner-small__bg-img', 'sizes' => '100vw', 'priority' => true,
-            'width' => $hb['image']['width'], 'height' => $hb['image']['height'],
-        ]) ?>
-      </div>
-    <?php endif; ?>
+    <?= Img::background($hb, 'site-banner-small__bg', priority: true) ?>
     <div class="container site-banner-small__inner">
       <?php if ($h['breadcrumbVisible']): ?>
         <nav class="site-banner-small__crumbs" aria-label="Breadcrumb">
@@ -52,9 +46,9 @@ $hb = $h['background'];
           </ol>
         </nav>
       <?php endif; ?>
-      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= t($h['title']) ?></h1>
+      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
       <?php if ($h['subtitleVisible']): ?>
-        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= t($h['subtitle']) ?></p>
+        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
       <?php endif; ?>
     </div>
   </section>
@@ -86,9 +80,9 @@ $hb = $h['background'];
     <div class="container site-block__inner page-contact__inner">
       <div class="page-contact__main">
         <div class="page-head page-head--<?= e($f['headAlign']) ?>">
-          <h2 class="page-head__title" id="form-title" data-cel="title"<?= $ed(['type' => 'form-title', 'label' => 'Título', 'text' => 'form.title']) ?>><?= t($f['title']) ?></h2>
+          <h2 class="page-head__title" id="form-title" data-cel="title"<?= $ed(['type' => 'form-title', 'label' => 'Título', 'text' => 'form.title']) . TextColors::attrs($f, 'title') ?>><?= t($f['title']) ?></h2>
           <?php if ($f['subtitleVisible']): ?>
-            <p class="page-head__subtitle" data-cel="subtitle"<?= $ed(['type' => 'form-subtitle', 'label' => 'Subtítulo', 'text' => 'form.subtitle']) ?>><?= t($f['subtitle']) ?></p>
+            <p class="page-head__subtitle" data-cel="subtitle"<?= $ed(['type' => 'form-subtitle', 'label' => 'Subtítulo', 'text' => 'form.subtitle']) . TextColors::attrs($f, 'subtitle') ?>><?= t($f['subtitle']) ?></p>
           <?php endif; ?>
         </div>
 
@@ -190,7 +184,7 @@ $hb = $h['background'];
       <?php if ($infoOn): ?>
         <aside class="page-contact__info" aria-labelledby="info-title"<?= $ed(['type' => 'form-info', 'label' => 'Informações de contato']) ?>>
           <?php if ($f['infoTitle'] !== ''): ?>
-            <h3 class="page-contact__info-title" id="info-title"<?= $ed(['text' => 'form.infoTitle']) ?>><?= e($f['infoTitle']) ?></h3>
+            <h3 class="page-contact__info-title" id="info-title"<?= $ed(['text' => 'form.infoTitle']) . TextColors::attrs($f, 'infoTitle') ?>><?= e($f['infoTitle']) ?></h3>
           <?php endif; ?>
           <?php if ($f['info']): ?>
             <ul class="page-contact__list" role="list">
@@ -198,11 +192,11 @@ $hb = $h['background'];
                 <li class="page-contact__item">
                   <span class="page-contact__icon"><?= $svg(FooterSchema::INFO_TYPES[$item['type']]['icon']) ?></span>
                   <?php if ($item['type'] === 'phone'): ?>
-                    <a href="tel:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) ?>><?= e($item['label']) ?></a>
+                    <a href="tel:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></a>
                   <?php elseif ($item['type'] === 'email'): ?>
-                    <a href="mailto:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) ?>><?= e($item['label']) ?></a>
+                    <a href="mailto:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></a>
                   <?php else: ?>
-                    <span<?= $ed(['text' => "form.info.{$i}.label"]) ?>><?= e($item['label']) ?></span>
+                    <span<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></span>
                   <?php endif; ?>
                 </li>
               <?php endforeach; ?>

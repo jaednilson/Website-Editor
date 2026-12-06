@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Content\HeaderSchema;
 use App\Core\App;
 use App\Core\Http;
 use App\Media\ImagePresets;
+use App\Media\Img;
 
 /** Páginas públicas. Cada página é um documento independente (MPA) montado por componentes. */
 final class PageController
@@ -109,6 +111,7 @@ final class PageController
             'lang'    => $this->app->config['lang'],
             'preload' => $this->lcpPreload($data),
             'favicon' => $data['header']['favicon'] ?? null,
+            'themeColor' => HeaderSchema::resolveThemeColor($data['header']),
             'header'  => $html['header'],
             'footer'  => $html['footer'],
             'site'    => $html['site'],
@@ -127,14 +130,10 @@ final class PageController
     {
         // Só se o bloco do topo estiver ativo (desativado não existe no HTML).
         $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);
-        $image = ($on('home', 'banner') ? $data['home']['banner']['background']['image'] : null)
-            ?? ($on('about', 'hero') ? $data['about']['hero']['background']['image'] : null)
-            ?? ($on('services', 'hero') ? $data['services']['hero']['background']['image'] : null)
-            ?? ($on('contact', 'hero') ? $data['contact']['hero']['background']['image'] : null);
-        if (!$image) {
-            return '';
-        }
-        $srcset = implode(', ', array_map(static fn ($v) => $v['src'] . ' ' . $v['w'] . 'w', $image['variants']));
-        return '<link rel="preload" as="image" imagesrcset="' . e($srcset) . '" imagesizes="100vw" fetchpriority="high">';
+        $background = ($on('home', 'banner') ? $data['home']['banner']['background'] : null)
+            ?? ($on('about', 'hero') ? $data['about']['hero']['background'] : null)
+            ?? ($on('services', 'hero') ? $data['services']['hero']['background'] : null)
+            ?? ($on('contact', 'hero') ? $data['contact']['hero']['background'] : null);
+        return Img::backgroundPreload($background ?? []);
     }
 }

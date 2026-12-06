@@ -1,6 +1,6 @@
 /**
  * .container-element (1 por bloco): agrupa Título, Subtítulo e Botão na ordem escolhida.
- * Dados em <página>.blocks.container.<bloco> = { members, position, align, css }
+ * Dados em <página>.blocks.container.<bloco> = { members, position, positionMobile?, align, css }
  * (mesmo formato de App\Content\ContainerElement no PHP). Sempre gravado como objeto inteiro:
  * o PHP manda {} vazio como [] e um caminho aninhado não funcionaria.
  */
@@ -28,11 +28,47 @@ export function ContainerPositionPanel({ draft, update, block, grid }) {
       <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
       <p className="ed-field__hint">
         {block === 'banner'
-          ? 'O container fica solto no Banner, colado nas bordas conforme a posição, sem passar dos limites do conteúdo.'
-          : 'Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura.'}
-        {' '}No celular ele volta ao fluxo normal.
+          ? 'Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular.'
+          : 'Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.'}
       </p>
     </>
+  );
+}
+
+const MOBILE_COLUMNS = [['left', 'esquerda'], ['center', 'centro'], ['right', 'direita']];
+const MOBILE_ROWS = [['top', 'Topo'], ['middle', 'Meio'], ['bottom', 'Base']];
+
+/** Container (Banner) › Posição, no modo Mobile. */
+export function ContainerMobilePositionPanel({ draft, update, block }) {
+  const [cel, save] = useContainer(draft, update, block);
+  const position = cel.positionMobile ?? null;
+
+  return (
+    <Field label="Posição do container no celular" hint="Escolha onde o container fica no espaço livre do Banner em telas de até 767 px.">
+      {({ id, 'aria-describedby': hintId }) => (
+        <>
+          <div className="ed-row">
+            <button type="button" className="ed-chip" aria-pressed={position === null}
+              onClick={() => { if (position !== null) save({ positionMobile: null }); }}>Automático</button>
+          </div>
+          <div className="ed-banner-positions ed-container-mobile-positions" role="radiogroup"
+            aria-label="Posicionamento no Banner" aria-describedby={hintId}>
+            {MOBILE_ROWS.flatMap(([y, row]) => MOBILE_COLUMNS.map(([x, column]) => {
+              const selected = position?.x === x && position?.y === y;
+              const label = `${row}, ${column}`;
+              return (
+                <label key={`${x}-${y}`} title={label} className={`ed-banner-positions__cell${selected ? ' is-active' : ''}`}>
+                  <input id={x === 'left' && y === 'top' ? id : undefined} type="radio" name={id}
+                    checked={selected} aria-label={label} className="sr-only"
+                    onChange={() => save({ positionMobile: { x, y } })} />
+                  <span aria-hidden="true" />
+                </label>
+              );
+            }))}
+          </div>
+        </>
+      )}
+    </Field>
   );
 }
 

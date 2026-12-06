@@ -6,18 +6,19 @@ import { SERVICES_PANELS, servicesRegionOf } from './services/index.js';
 import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
 import { parseSel } from '../lib/headerDom.js';
-import { ContainerAlignPanel, ContainerCssPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
+import { ContainerAlignPanel, ContainerCssPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
 /**
  * Registro das janelas de edição (.window_edit), por componente da página:
  *   PANELS[componente][data-ed-type] => janela
  * Padrão para todo elemento:
- *  - title:      nome do elemento (topo da janela, com Restaurar e Fechar)
+ *  - title:      nome do elemento (topo da janela)
  *  - tabs:       abas mãe (.abas_mae) — primeiro o conteúdo/"Elementos";
  *                "Estilo" é SEMPRE a última aba mãe, em qualquer janela
  *  - children:   abas filhas (.abas_filhos) da aba mãe; cada uma abre um painel
- *                (quando o elemento muda entre telas: "Desktop" | "Mobile")
+ *  - device:     quando a aba filha é exclusiva de 'desktop' ou 'mobile'
  *  - errorPrefixes: campos do servidor que pertencem à aba (marca a aba com erro)
+ *  - errorPrefixesByDevice: campos próprios de um dispositivo numa aba compartilhada
  *  - defaultTab: aba mãe aberta ao selecionar o elemento
  * Para tornar uma nova área editável: marque o HTML (data-ed-type) e registre aqui.
  */
@@ -35,11 +36,20 @@ export const PANELS = {
 const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
 const containerWindow = (block, blockTitle) => {
   const err = [`blocks.container.${block}`];
+  const positionTabs = GRIDS.map(([id, label, grid]) => ({
+    id, label, Component: ContainerPositionPanel, props: { block, grid },
+    device: block === 'banner' ? 'desktop' : undefined,
+  }));
+  if (block === 'banner') {
+    positionTabs.push({
+      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block }, device: 'mobile',
+    });
+  }
   return {
     title: `Container (${blockTitle})`,
     defaultTab: 'position',
     tabs: [
-      { id: 'position', label: 'Posição', children: GRIDS.map(([id, label, grid]) => ({ id, label, Component: ContainerPositionPanel, props: { block, grid }, errorPrefixes: [] })) },
+      { id: 'position', label: 'Posição', children: positionTabs },
       { id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] },
       { id: 'style', label: 'Estilo', children: [{ id: 'css', label: 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
     ],
@@ -62,7 +72,12 @@ const REGION_OF = {
 };
 
 export const hasErrorIn = (errors, prefixes = []) =>
-  Object.keys(errors).some((k) => prefixes.some((p) => k === p || k.startsWith(p + '.')));
+  Object.keys(errors).some((k) => prefixes.some((p) => p instanceof RegExp ? p.test(k) : k === p || k.startsWith(p + '.')));
+
+export function errorDevicesFor(child, errors) {
+  return Object.keys(child.errorPrefixesByDevice ?? {})
+    .filter((device) => hasErrorIn(errors, child.errorPrefixesByDevice[device]));
+}
 
 /** Janela de uma seleção ("componente:tipo"). */
 export function panelOf(key) {
@@ -70,25 +85,43 @@ export function panelOf(key) {
   return PANELS[component]?.[type] ?? null;
 }
 
+/** Abas filhas compartilhadas ou próprias do dispositivo selecionado. */
+export function childrenForDevice(tab, device) {
+  return tab.children.filter((child) => !child.device || child.device === device);
+}
+
+export function deviceChildId(tab, device, currentId) {
+  const children = childrenForDevice(tab, device);
+  return (children.find((child) => child.device === device)
+    ?? children.find((child) => child.id === currentId)
+    ?? children[0])?.id ?? null;
+}
+
 /**
  * Onde a janela abre ao selecionar um elemento: na primeira aba com erro;
- * senão na aba padrão do elemento. Retorna { selected, tab, child }.
+ * senão na aba padrão do elemento para o dispositivo atual.
  */
-export function initialView(selected, allErrors) {
+export function initialView(selected, allErrors, device) {
   const def = panelOf(selected);
   if (!def) return { selected, tab: null, child: null };
   const errors = allErrors[parseSel(selected).component] ?? {};
   for (const tab of def.tabs) {
-    const child = tab.children.find((c) => hasErrorIn(errors, c.errorPrefixes));
-    if (child) return { selected, tab: tab.id, child: child.id };
+    for (const child of tab.children) {
+      const devices = errorDevicesFor(child, errors);
+      if (devices.length || hasErrorIn(errors, child.errorPrefixes)) {
+        const errorDevice = devices.includes(device) ? device : devices[0];
+        return { selected, tab: tab.id, child: child.id, device: child.device ?? errorDevice ?? device };
+      }
+    }
   }
   const tab = def.tabs.find((t) => t.id === def.defaultTab) ?? def.tabs[0];
-  return { selected, tab: tab.id, child: tab.children[0].id };
+  return { selected, tab: tab.id, child: deviceChildId(tab, device) };
 }
 
 /** Em qual elemento (data-ed-type) de um componente um campo/erro pertence. */
 export function regionOfError(component, key) {
   const cel = /^blocks\.container\.([a-z]+)/.exec(key);
   if (cel) return `${cel[1]}-container`;
-  return REGION_OF[component]?.(key) ?? null;
+  const color = /^([^.]+)\.textColors\.([^.]+)\./.exec(key);
+  return REGION_OF[component]?.(color ? `${color[1]}.${color[2]}` : key) ?? null;
 }

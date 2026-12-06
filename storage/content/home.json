@@ -30,7 +30,11 @@
                     "y": 25
                 },
                 "align": "left",
-                "css": ""
+                "css": "",
+                "positionMobile": {
+                    "x": "center",
+                    "y": "top"
+                }
             }
         }
     },
@@ -41,9 +45,42 @@
     "banner": {
         "background": {
             "color": "#650111",
-            "image": null,
+            "image": {
+                "id": "banner-bg-3ecc88b4419ed96c",
+                "preset": "banner-bg",
+                "width": 1600,
+                "height": 900,
+                "variants": [
+                    {
+                        "w": 640,
+                        "h": 360,
+                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-640.webp",
+                        "bytes": 13010
+                    },
+                    {
+                        "w": 960,
+                        "h": 540,
+                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-960.webp",
+                        "bytes": 22116
+                    },
+                    {
+                        "w": 1280,
+                        "h": 720,
+                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-1280.webp",
+                        "bytes": 31464
+                    },
+                    {
+                        "w": 1600,
+                        "h": 900,
+                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-1600.webp",
+                        "bytes": 47172
+                    }
+                ]
+            },
+            "imageMobile": null,
             "overlay": 55,
-            "focus": "center center"
+            "focus": "center center",
+            "focusMobile": null
         },
         "image": {
             "id": "banner-image-fe735b740a0ad559",
@@ -137,6 +174,29 @@
                         "style": "solid",
                         "color": ""
                     }
+                }
+            }
+        },
+        "down": {
+            "visible": true,
+            "href": "",
+            "size": 60,
+            "shadow": {
+                "visible": true,
+                "intensity": 0
+            },
+            "model": "square",
+            "hoverModel": "",
+            "normal": "pulse",
+            "hover": "bounce",
+            "style": {
+                "normal": {
+                    "bg": "transparent",
+                    "color": ""
+                },
+                "hover": {
+                    "bg": "",
+                    "color": "#f1f0f1"
                 }
             }
         },

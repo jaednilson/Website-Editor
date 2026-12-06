@@ -39,7 +39,7 @@ final class PageBlocks
         // .container-element: 1 por bloco (o topo .site-banner-small das páginas internas não tem)
         $container = [];
         foreach ((is_array($in['container'] ?? null) ? $in['container'] : []) as $id => $c) {
-            if (in_array($id, $ids, true) && $id !== 'hero' && ($c = ContainerElement::normalize($c, $errors, "blocks.container.{$id}")) !== null) {
+            if (in_array($id, $ids, true) && $id !== 'hero' && ($c = ContainerElement::normalize($c, $errors, "blocks.container.{$id}", $id === 'banner')) !== null) {
                 $container[$id] = $c;
             }
         }

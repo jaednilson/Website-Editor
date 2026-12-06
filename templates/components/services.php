@@ -7,6 +7,7 @@
  */
 use App\Content\HomeSchema;
 use App\Content\PageBlocks;
+use App\Content\TextColors;
 use App\Content\ServicesPageSchema;
 use App\Media\Img;
 
@@ -35,14 +36,7 @@ $hb = $h['background'];
     style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
     aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
     <?= $style('hero', $h) ?>
-    <?php if ($hb['image']): ?>
-      <div class="site-banner-small__bg" aria-hidden="true">
-        <?= Img::tag($hb['image'], [
-            'alt' => '', 'class' => 'site-banner-small__bg-img', 'sizes' => '100vw', 'priority' => true,
-            'width' => $hb['image']['width'], 'height' => $hb['image']['height'],
-        ]) ?>
-      </div>
-    <?php endif; ?>
+    <?= Img::background($hb, 'site-banner-small__bg', priority: true) ?>
     <div class="container site-banner-small__inner">
       <?php if ($h['breadcrumbVisible']): ?>
         <nav class="site-banner-small__crumbs" aria-label="Breadcrumb">
@@ -52,9 +46,9 @@ $hb = $h['background'];
           </ol>
         </nav>
       <?php endif; ?>
-      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= t($h['title']) ?></h1>
+      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
       <?php if ($h['subtitleVisible']): ?>
-        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= t($h['subtitle']) ?></p>
+        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
       <?php endif; ?>
     </div>
   </section>
@@ -83,14 +77,14 @@ $hb = $h['background'];
             </div>
             <div class="page-services__content">
               <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-              <h3 class="page-services__title" id="service-<?= $i ?>"<?= $ed(['text' => "list.items.{$i}.title"]) ?>><?= t($it['title']) ?></h3>
+              <h3 class="page-services__title" id="service-<?= $i ?>"<?= $ed(['text' => "list.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
               <?php if ($it['text'] !== ''): ?>
-                <p class="page-services__text"<?= $ed(['text' => "list.items.{$i}.text"]) ?>><?= t($it['text']) ?></p>
+                <p class="page-services__text"<?= $ed(['text' => "list.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
               <?php endif; ?>
               <?php if ($it['features']): ?>
                 <ul class="page-services__features" role="list">
                   <?php foreach ($it['features'] as $f): ?>
-                    <li><?= $check ?><span><?= e($f) ?></span></li>
+                    <li><?= $check ?><span<?= TextColors::attrs($it, 'features') ?>><?= e($f) ?></span></li>
                   <?php endforeach; ?>
                 </ul>
               <?php endif; ?>
@@ -118,9 +112,9 @@ $hb = $h['background'];
         <?php foreach ($w['items'] as $i => $it): ?>
           <li class="page-values__card">
             <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-            <h3 class="page-values__title"<?= $ed(['text' => "why.items.{$i}.title"]) ?>><?= t($it['title']) ?></h3>
+            <h3 class="page-values__title"<?= $ed(['text' => "why.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
             <?php if ($it['text'] !== ''): ?>
-              <p class="page-values__text"<?= $ed(['text' => "why.items.{$i}.text"]) ?>><?= t($it['text']) ?></p>
+              <p class="page-values__text"<?= $ed(['text' => "why.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
             <?php endif; ?>
           </li>
         <?php endforeach; ?>
@@ -138,7 +132,7 @@ $hb = $h['background'];
       <?= $head('areas', $a) ?>
       <ul class="page-areas__list page-areas__list--<?= e($a['headAlign']) ?>" role="list"<?= $ed(['type' => 'areas-items', 'label' => 'Cidades']) ?>>
         <?php foreach ($a['items'] as $name): ?>
-          <li class="page-areas__item"><?= $pin ?><span><?= e($name) ?></span></li>
+          <li class="page-areas__item"><?= $pin ?><span<?= TextColors::attrs($a, 'items') ?>><?= e($name) ?></span></li>
         <?php endforeach; ?>
       </ul>
     </div>
@@ -155,8 +149,8 @@ $hb = $h['background'];
       <div class="page-faq__list"<?= $ed(['type' => 'faq-items', 'label' => 'Perguntas']) ?>>
         <?php foreach ($q['items'] as $i => $qa): ?>
           <details class="page-faq__item"<?= $i === 0 ? ' open' : '' ?>>
-            <summary class="page-faq__q"<?= $ed(['text' => "faq.items.{$i}.q"]) ?>><?= t($qa['q']) ?></summary>
-            <p class="page-faq__a"<?= $ed(['text' => "faq.items.{$i}.a"]) ?>><?= t($qa['a']) ?></p>
+            <summary class="page-faq__q"><span<?= $ed(['text' => "faq.items.{$i}.q"]) . TextColors::attrs($qa, 'q') ?>><?= t($qa['q']) ?></span></summary>
+            <p class="page-faq__a"<?= $ed(['text' => "faq.items.{$i}.a"]) . TextColors::attrs($qa, 'a') ?>><?= t($qa['a']) ?></p>
           </details>
         <?php endforeach; ?>
       </div>

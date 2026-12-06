@@ -71,14 +71,14 @@ export function variants(hex) {
 }
 
 /**
- * Sugestões de fundo a partir da paleta do logo: para cada cor do logo,
- * a cor original + 3 variações. Cada opção informa o contraste com a cor
- * principal do logo e é marcada quando o logo ficaria pouco visível.
+ * Sugestões a partir da paleta do logo: a cor original + 3 variações.
+ * Ao escolher um fundo, o contraste ajuda a manter o logo visível.
  */
-export function logoSuggestions(palette) {
+export function logoSuggestions(palette, { showContrast = true } = {}) {
   if (!palette?.length) return null;
   const main = mainColor(palette);
   const describe = (value, name) => {
+    if (!showContrast) return { value, name };
     const ratio = contrast(value, main);
     return { value, name: `${name} · contraste com o logo ${ratio.toFixed(1)}:1`, low: ratio < LOGO_MIN_CONTRAST };
   };

@@ -1,5 +1,5 @@
 /** Janelas de edição do componente "about" (página /about), no mesmo padrão da home. */
-import TextPanel from '../home/TextPanel.jsx';
+import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
 import BannerBackgroundPanel from '../home/BannerBackgroundPanel.jsx';
 import { BlockColorPanel } from '../home/parts.jsx';
 import { ColumnsLayoutPanel } from '../home/LayoutPanels.jsx';
@@ -33,11 +33,12 @@ export const headTexts = (block) => ({
   }),
 });
 /** Janela de uma lista (cards, etapas, pessoas): conteúdo | Estilo (aparência + CSS). */
-export const listWindow = ({ title, block, Component, errorPrefix, look, cssLabel }) => ({
+export const listWindow = ({ title, block, Component, errorPrefix, look, cssLabel, colors }) => ({
   title,
   defaultTab: 'items',
   tabs: [
     { id: 'items', label: title, children: [{ id: 'list', label: 'Lista', Component, errorPrefixes: [errorPrefix] }] },
+    colors,
     { id: 'style', label: 'Estilo', children: [...(look ? [look] : []), blockCss(block, 'item', cssLabel)] },
   ],
 });
@@ -84,21 +85,13 @@ export const ABOUT_PANELS = {
     ],
     blockChildren: [colorChild('story'), { id: 'layout', label: 'Layout', Component: StoryLayoutPanel, errorPrefixes: ['story.imageSide'] }],
   }),
-  'story-title': {
-    title: 'Título',
-    defaultTab: 'content',
-    tabs: [
-      {
-        id: 'content',
-        label: 'Título',
-        children: [
-          { id: 'text', label: 'Texto', Component: TextPanel, props: { path: 'story.title', maxKey: 'titleMax', label: 'Título', hint: 'Título da seção (h2).', rows: 2 }, errorPrefixes: ['story.title'] },
-          { id: 'eyebrow', label: 'Chamada', Component: EyebrowPanel, errorPrefixes: ['story.eyebrow'] },
-        ],
-      },
-      textWindow({ title: 'Título', path: 'story.title', maxKey: 'titleMax', block: 'story', cssScope: 'title', hint: '', size: { path: 'story.titleSize', minKey: 'titleSizeMin', maxKey: 'titleSizeMax' } }).tabs[1],
-    ],
-  },
+  'story-title': textWindow({
+    title: 'Título', path: 'story.title', maxKey: 'titleMax', block: 'story', cssScope: 'title',
+    hint: 'Título da seção (h2).', rows: 2,
+    size: { path: 'story.titleSize', minKey: 'titleSizeMin', maxKey: 'titleSizeMax' },
+    extraContent: [{ id: 'eyebrow', label: 'Chamada', Component: EyebrowPanel, errorPrefixes: ['story.eyebrow'] }],
+    extraColors: [textColorChild('story.eyebrow', 'Chamada', 'story.background')],
+  }),
   'story-text': textWindow({
     title: 'Texto', path: 'story.text', maxKey: 'storyTextMax', rows: 10, block: 'story', cssScope: 'text', paragraphs: true,
     hint: 'Conte como a empresa começou, o que faz hoje e o que a diferencia.',
@@ -108,6 +101,7 @@ export const ABOUT_PANELS = {
     defaultTab: 'content',
     tabs: [
       { id: 'content', label: 'Números', children: [{ id: 'list', label: 'Lista', Component: StatsPanel, errorPrefixes: ['story.stats'] }] },
+      listTextColorsTab('story.stats', { value: 'Número', label: 'Descrição' }, 'story.background'),
       { id: 'style', label: 'Estilo', children: [blockCss('story', 'stats', 'nos números')] },
     ],
   },
@@ -141,6 +135,7 @@ export const ABOUT_PANELS = {
   ...headTexts('values'),
   'values-items': listWindow({
     title: 'Cards', block: 'values', Component: ValuesItemsPanel, errorPrefix: 'values.items', cssLabel: 'em cada card',
+    colors: listTextColorsTab('values.items', { title: 'Título', text: 'Texto' }),
     look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'values.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['values.radius'] },
   }),
 
@@ -156,7 +151,10 @@ export const ABOUT_PANELS = {
     blockChildren: [colorChild('process'), headLayout('process', 'etapas', false)],
   }),
   ...headTexts('process'),
-  'process-steps': listWindow({ title: 'Etapas', block: 'process', Component: ProcessStepsPanel, errorPrefix: 'process.steps', cssLabel: 'em cada etapa' }),
+  'process-steps': listWindow({
+    title: 'Etapas', block: 'process', Component: ProcessStepsPanel, errorPrefix: 'process.steps', cssLabel: 'em cada etapa',
+    colors: listTextColorsTab('process.steps', { title: 'Título', text: 'Texto' }),
+  }),
 
   // ---------- Equipe ----------
   team: blockWindow({
@@ -172,6 +170,7 @@ export const ABOUT_PANELS = {
   ...headTexts('team'),
   'team-members': listWindow({
     title: 'Pessoas', block: 'team', Component: TeamMembersPanel, errorPrefix: 'team.members', cssLabel: 'em cada pessoa',
+    colors: listTextColorsTab('team.members', { name: 'Nome', role: 'Cargo' }),
     look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'team.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento das fotos' }, errorPrefixes: ['team.radius'] },
   }),
 };

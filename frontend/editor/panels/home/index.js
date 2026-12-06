@@ -2,9 +2,12 @@ import CssPanel from '../CssPanel.jsx';
 import BlockBoxPanel from '../BlockBoxPanel.jsx';
 import TextPanel from './TextPanel.jsx';
 import SizePanel from './SizePanel.jsx';
-import TextColorPanel from './TextColorPanel.jsx';
+import { listTextColorsTab, textColorChild } from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
+import {
+  BannerDownAnimationPanel, BannerDownLinkPanel, BannerDownModelsPanel, BannerDownSizePanel, BannerDownStylePanel,
+} from './BannerDownPanels.jsx';
 import BannerLayoutPanel from './BannerLayoutPanel.jsx';
 import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
@@ -82,17 +85,14 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
   };
 }
 
-/** Janela de um texto de bloco (título, subtítulo, parágrafo): conteúdo | Estilo (tamanho opcional + CSS). */
-export function textWindow({ title, path, maxKey, hint, rows, size, color, block, cssScope, paragraphs = false }) {
+/** Janela de um texto de bloco (título, subtítulo, parágrafo). */
+export function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope, paragraphs = false, extraContent = [], extraColors = [] }) {
   const styleChildren = [];
   if (size) {
     styleChildren.push({ id: 'size', label: 'Tamanho', Component: SizePanel, props: { path: size.path, minKey: size.minKey, maxKey: size.maxKey }, errorPrefixes: [size.path] });
   }
-  if (color) {
-    // color: { path, bgPath, noun } — cor do texto (Automático = segue o fundo do bloco)
-    styleChildren.push({ id: 'color', label: 'Cor', Component: TextColorPanel, props: color, errorPrefixes: [color.path] });
-  }
   styleChildren.push(blockCss(block, cssScope, `no ${title.toLowerCase()}`));
+  const bgPath = ['hero', 'banner'].includes(block) ? `${block}.background.color` : `${block}.background`;
   return {
     title,
     defaultTab: 'content',
@@ -100,8 +100,9 @@ export function textWindow({ title, path, maxKey, hint, rows, size, color, block
       {
         id: 'content',
         label: title,
-        children: [{ id: 'text', label: 'Texto', Component: TextPanel, props: { path, maxKey, label: title, hint, rows, paragraphs }, errorPrefixes: [path] }],
+        children: [{ id: 'text', label: 'Texto', Component: TextPanel, props: { path, maxKey, label: title, hint, rows, paragraphs }, errorPrefixes: [path] }, ...extraContent],
       },
+      { id: 'colors', label: 'Cores', children: [textColorChild(path, title, bgPath), ...extraColors] },
       { id: 'style', label: 'Estilo', children: styleChildren },
     ],
   };
@@ -146,6 +147,7 @@ export const HOME_PANELS = {
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
       { id: 'banner-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
       { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', icon: I.image, editableWhenOff: true },
+      { id: 'banner-down', name: 'Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, errorPrefixes: ['banner.background'] },
@@ -154,6 +156,29 @@ export const HOME_PANELS = {
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
   }),
+  'banner-down': {
+    title: 'Down',
+    defaultTab: 'link',
+    tabs: [
+      { id: 'link', label: 'Link', children: [{
+        id: 'destination', label: 'Destino', Component: BannerDownLinkPanel,
+        errorPrefixesByDevice: { desktop: ['banner.down.href'], mobile: ['banner.down.mobile.href'] },
+      }] },
+      { id: 'models', label: 'Estilos prontos', children: [{ id: 'icons', label: 'Modelos SVG', Component: BannerDownModelsPanel }] },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          {
+            id: 'appearance', label: 'Fundo e ícone', Component: BannerDownStylePanel,
+            errorPrefixesByDevice: { desktop: ['banner.down.style'], mobile: ['banner.down.mobile.style'] },
+          },
+          { id: 'size', label: 'Tamanho e sombra', Component: BannerDownSizePanel },
+        ],
+      },
+      { id: 'animation', label: 'Animação', children: [{ id: 'effects', label: 'Normal e Hover', Component: BannerDownAnimationPanel }] },
+    ],
+  },
   'banner-image': {
     title: 'Imagem do Banner', defaultTab: 'image',
     tabs: [
@@ -162,7 +187,7 @@ export const HOME_PANELS = {
         label: 'Imagem',
         children: [
           { id: 'upload', label: 'Enviar imagem', Component: BannerImagePanel, errorPrefixes: ['banner.image', 'banner.imageAlt'] },
-          { id: 'mobile', label: 'Mobile', Component: BannerImageMobilePanel, errorPrefixes: ['banner.imageMobile'] },
+          { id: 'mobile', label: 'Visibilidade no celular', device: 'mobile', Component: BannerImageMobilePanel, errorPrefixes: ['banner.imageMobile'] },
         ],
       },
       {
@@ -224,6 +249,7 @@ export const HOME_PANELS = {
         label: 'Cards',
         children: [{ id: 'list', label: 'Lista de serviços', Component: ServicesCardsPanel, errorPrefixes: ['services.items', 'services.linkLabel'] }],
       },
+      listTextColorsTab('services.items', { title: 'Título', text: 'Texto' }, 'services.card.bg'),
       {
         id: 'style',
         label: 'Estilo',
@@ -265,6 +291,7 @@ export const HOME_PANELS = {
     defaultTab: 'content',
     tabs: [
       { id: 'content', label: 'Números', children: [{ id: 'list', label: 'Lista', Component: AboutStatsPanel, errorPrefixes: ['about.stats'] }] },
+      listTextColorsTab('about.stats', { value: 'Número', label: 'Descrição' }, 'about.background'),
       { id: 'style', label: 'Estilo', children: [blockCss('about', 'stats', 'nos números')] },
     ],
   },
@@ -318,6 +345,7 @@ export const HOME_PANELS = {
         label: 'Projetos',
         children: [{ id: 'list', label: 'Lista de projetos', Component: ProjectsItemsPanel, errorPrefixes: ['projects.items'] }],
       },
+      listTextColorsTab('projects.items', { title: 'Título', caption: 'Legenda' }),
       {
         id: 'style',
         label: 'Estilo',
@@ -363,6 +391,7 @@ export const HOME_PANELS = {
         label: 'Depoimentos',
         children: [{ id: 'list', label: 'Lista de depoimentos', Component: TestimonialsItemsPanel, errorPrefixes: ['testimonials.items'] }],
       },
+      listTextColorsTab('testimonials.items', { quote: 'Depoimento', name: 'Nome', role: 'Identificação' }),
       {
         id: 'style',
         label: 'Estilo',
@@ -386,6 +415,7 @@ export function homeRegionOf(key) {
     if (field === 'title' || field === 'titleSize') return 'banner-title';
     if (field === 'subtitle' || field === 'subtitleSize') return 'banner-subtitle';
     if (field === 'button' || field === 'buttonStyle') return 'banner-button';
+    if (field === 'down') return 'banner-down';
     return 'banner';
   }
   if (block === 'services') {

@@ -1,5 +1,5 @@
 import { dropErrors, getIn, setIn } from './lib/path.js';
-import { initialView, regionOfError } from './panels/index.js';
+import { deviceChildId, initialView, panelOf, regionOfError } from './panels/index.js';
 import { selKey } from './lib/headerDom.js';
 
 const UNDO_MAX = 50;
@@ -13,6 +13,7 @@ const COALESCE_MS = 1000; // digitação contínua no mesmo campo = uma alteraç
  *  renderVersions: muda quando a alteração exige nova prévia do servidor
  *                  (texto editado direto na página não exige: o DOM já mostra o texto)
  *  selected/tab/child: onde a janela de edição está ("componente:tipo", aba mãe, aba filha)
+ *  device:         dispositivo selecionado para todas as janelas de edição
  *  undo:           alterações anteriores (Ctrl+Z)
  *  win:            o que a janela aberta alterou (botão Restaurar): { snap: { componente: rascunho ao abrir }, paths: [{ component, path }] }
  */
@@ -24,6 +25,7 @@ export function initState(boot) {
     selected: null,
     tab: null,
     child: null,
+    device: 'desktop',
     undo: [],
     win: null,
     versions: {},
@@ -52,13 +54,22 @@ export function reducer(state, action) {
     case 'select':
       if (state.selected === action.selected) return state;
       // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
-      return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors) : { selected: null, tab: null, child: null }) };
+      return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors, state.device) : { selected: null, tab: null, child: null }) };
 
-    case 'tab':
-      return { ...state, tab: action.tab, child: action.child };
+    case 'tab': {
+      const tab = panelOf(state.selected)?.tabs.find((t) => t.id === action.tab);
+      return tab ? { ...state, tab: tab.id, child: deviceChildId(tab, state.device) } : state;
+    }
 
     case 'child':
       return { ...state, child: action.child };
+
+    case 'device': {
+      const { device } = action;
+      if (device === state.device) return state;
+      const tab = panelOf(state.selected)?.tabs.find((t) => t.id === state.tab);
+      return { ...state, device, child: tab ? deviceChildId(tab, device, state.child) : state.child };
+    }
 
     case 'update': {
       const { component, path, value, rerender } = action;
@@ -104,7 +115,7 @@ export function reducer(state, action) {
         // o servidor redesenha o componente (inclusive textos editados na página)
         renderVersions: bump(state.renderVersions, last.component),
         // Mostra o elemento que foi desfeito, se for outro.
-        ...(key && key !== state.selected ? { ...initialView(key, state.errors), win: null } : {}),
+        ...(key && key !== state.selected ? { ...initialView(key, state.errors, state.device), win: null } : {}),
       };
     }
 
@@ -163,7 +174,7 @@ export function reducer(state, action) {
         saving: false,
         errors,
         notice: { type: 'error', text: action.message },
-        ...(type ? initialView(selKey(component, type), errors) : {}),
+        ...(type ? initialView(selKey(component, type), errors, state.device) : {}),
       };
     }
 

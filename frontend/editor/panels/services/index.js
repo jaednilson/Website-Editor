@@ -2,6 +2,7 @@
 import { I, blockCss, blockWindow, buttonWindow } from '../home/index.js';
 import { ABOUT_PANELS, ICON, colorChild, headLayout, headTexts, listWindow } from '../about/index.js';
 import { RadiusPanel } from '../about/AboutPagePanels.jsx';
+import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
 import { AreasPanel, FaqPanel, ServicesListPanel, WhyItemsPanel } from './ServicesPagePanels.jsx';
 
 const PIN = 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z';
@@ -29,6 +30,7 @@ export const SERVICES_PANELS = {
   ...headTexts('list'),
   'list-items': listWindow({
     title: 'Serviços', block: 'list', Component: ServicesListPanel, errorPrefix: 'list.items', cssLabel: 'em cada serviço',
+    colors: listTextColorsTab('list.items', { title: 'Título', text: 'Texto', features: 'Itens incluídos' }, 'list.background'),
     look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'list.imageRadius', maxKey: 'imageRadiusMax', label: 'Arredondamento das fotos' }, errorPrefixes: ['list.imageRadius'] },
   }),
   'list-button': buttonWindow({ title: 'Botão dos serviços', block: 'list', where: 'dos serviços' }),
@@ -47,6 +49,7 @@ export const SERVICES_PANELS = {
   ...headTexts('why'),
   'why-items': listWindow({
     title: 'Cards', block: 'why', Component: WhyItemsPanel, errorPrefix: 'why.items', cssLabel: 'em cada card',
+    colors: listTextColorsTab('why.items', { title: 'Título', text: 'Texto' }),
     look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'why.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['why.radius'] },
   }),
 
@@ -62,7 +65,10 @@ export const SERVICES_PANELS = {
     blockChildren: [colorChild('areas'), headLayout('areas', 'cidades', false)],
   }),
   ...headTexts('areas'),
-  'areas-items': listWindow({ title: 'Cidades', block: 'areas', Component: AreasPanel, errorPrefix: 'areas.items', cssLabel: 'em cada cidade' }),
+  'areas-items': listWindow({
+    title: 'Cidades', block: 'areas', Component: AreasPanel, errorPrefix: 'areas.items', cssLabel: 'em cada cidade',
+    colors: { id: 'colors', label: 'Cores', children: [textColorChild('areas.items', 'Cidades')] },
+  }),
 
   // ---------- Perguntas frequentes ----------
   faq: blockWindow({
@@ -76,7 +82,10 @@ export const SERVICES_PANELS = {
     blockChildren: [colorChild('faq'), headLayout('faq', 'perguntas', false)],
   }),
   ...headTexts('faq'),
-  'faq-items': listWindow({ title: 'Perguntas', block: 'faq', Component: FaqPanel, errorPrefix: 'faq.items', cssLabel: 'em cada pergunta' }),
+  'faq-items': listWindow({
+    title: 'Perguntas', block: 'faq', Component: FaqPanel, errorPrefix: 'faq.items', cssLabel: 'em cada pergunta',
+    colors: listTextColorsTab('faq.items', { q: 'Pergunta', a: 'Resposta' }),
+  }),
 };
 
 /** Em qual elemento da página Services um campo/erro pertence. */

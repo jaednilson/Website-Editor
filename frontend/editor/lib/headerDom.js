@@ -26,7 +26,8 @@ export function regionEl(component, type) {
   const root = getRoot(component);
   if (!root || !type) return null;
   if (root.dataset.edType === type) return root;
-  return root.querySelector(`[data-ed-type="${CSS.escape(type)}"]`);
+  const elements = root.querySelectorAll(`[data-ed-type="${CSS.escape(type)}"]`);
+  return Array.from(elements).find((el) => el.getClientRects().length) ?? elements[0] ?? null;
 }
 
 export function enableInline(root) {

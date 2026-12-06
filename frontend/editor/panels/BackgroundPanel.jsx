@@ -11,9 +11,15 @@ const BRAND_SWATCHES = [
   { name: 'Laranja', value: '#c2410c' },
 ];
 
-export default function BackgroundPanel({ draft, update, api, errors, limits, images }) {
+export default function BackgroundPanel({ draft, update, api, errors, limits, images, device }) {
   const bg = draft.background;
-  const [focus, setFocus] = useState('center');
+  const [focusByDevice, setFocusByDevice] = useState({ desktop: 'center', mobile: 'center' });
+  const mobile = device === 'mobile';
+  const preset = mobile ? 'header-bg-mobile' : 'header-bg';
+  const imageField = mobile ? 'imageMobile' : 'image';
+  const image = bg[imageField];
+  const fallback = mobile ? bg.image : null;
+  const focus = focusByDevice[device];
   const palette = draft.logo.image?.palette;
 
   const groups = useMemo(() => {
@@ -33,10 +39,11 @@ export default function BackgroundPanel({ draft, update, api, errors, limits, im
         </p>
       )}
 
-      <h3 className="ed-subtitle">Imagem de fundo (opcional)</h3>
+      <h3 className="ed-subtitle">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</h3>
+      {mobile && fallback && !image && <p className="ed-field__hint">Usando a imagem Desktop no celular. Envie uma foto para ter um fundo próprio.</p>}
       <Field label="Parte da imagem a usar" hint="A faixa do header é estreita: escolha antes de enviar.">
         {(a11y) => (
-          <select className="ed-select" value={focus} onChange={(e) => setFocus(e.target.value)} {...a11y}>
+          <select className="ed-select" value={focus} onChange={(e) => setFocusByDevice({ ...focusByDevice, [device]: e.target.value })} {...a11y}>
             <option value="top">Topo da imagem</option>
             <option value="center">Centro da imagem</option>
             <option value="bottom">Base da imagem</option>
@@ -45,20 +52,22 @@ export default function BackgroundPanel({ draft, update, api, errors, limits, im
       </Field>
 
       <ImageUpload
+        key={preset}
         api={api}
-        preset="header-bg"
-        policy={images['header-bg']}
-        value={bg.image}
+        preset={preset}
+        policy={images[preset]}
+        value={image}
+        fallbackPreview={fallback}
         extra={{ focus }}
-        error={errors['background.image']}
+        error={errors[`background.${imageField}`]}
         previewClass="ed-bg-preview"
         emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: somente cor</span>}
-        onChange={(media) => update('background.image', media)}
+        onChange={(media) => update(`background.${imageField}`, media)}
       />
 
-      {bg.image && (
+      {(image || fallback) && (
         <>
-          <RangeField label="Película de cor sobre a imagem" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+          <RangeField label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
             value={bg.overlay} onChange={(v) => update('background.overlay', v)} />
           <p className="ed-field__hint">0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.</p>
         </>

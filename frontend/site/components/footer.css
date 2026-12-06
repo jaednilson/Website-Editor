@@ -37,7 +37,7 @@
   line-height: 1.1;
   letter-spacing: -0.02em;
   text-wrap: balance;
-  color: var(--contact-title-color, inherit); /* Título › Estilo › Cor (vazio = automático) */
+  color: var(--contact-title-color, inherit);
 }
 .site-footer__text { margin: 0; max-width: 56ch; color: var(--contact-text-color, var(--contact-muted)); font-size: var(--contact-text-size, 1.1875rem); line-height: 1.55; text-wrap: pretty; }
 .site-footer__actions { margin-top: var(--space-1); }

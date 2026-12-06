@@ -1,4 +1,5 @@
-import { hasErrorIn, panelOf } from '../panels/index.js';
+import { useEffect } from 'react';
+import { childrenForDevice, errorDevicesFor, hasErrorIn, panelOf } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
 import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
 
@@ -7,20 +8,36 @@ import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
  * Os painéis recebem o conteúdo só do componente deles (draft/update/errors/limits)
  * e o rascunho de todos os componentes em `site` (ex.: cores do logotipo).
  */
-export default function Inspector({ selected, tab: tabId, child: childId, restoreLabel, onRestore, onTab, onChild, onClose, ...panelProps }) {
+export default function Inspector({
+  selected, tab: tabId, child: childId, device, onDevice, restoreLabel, onRestore, onTab, onChild, onClose, ...panelProps
+}) {
   const def = panelOf(selected);
+  const preview = Boolean(def);
+  useEffect(() => {
+    if (!preview) return;
+    const { dataset } = document.documentElement;
+    dataset.edDevice = device;
+    return () => { delete dataset.edDevice; };
+  }, [device, preview]);
   if (!def) return null;
 
-  const tab = def.tabs.find((t) => t.id === tabId) ?? def.tabs[0];
+  // Erros de opções ocultas continuam sinalizados no respectivo dispositivo.
+  const deviceErrors = new Set();
+  const tabs = def.tabs.map((t) => {
+    const children = t.children.map((c) => {
+      const errorsByDevice = errorDevicesFor(c, panelProps.errors);
+      errorsByDevice.forEach((errorDevice) => deviceErrors.add(errorDevice));
+      const hasError = errorsByDevice.includes(device) || hasErrorIn(panelProps.errors, c.errorPrefixes);
+      if (hasError && c.device) deviceErrors.add(c.device);
+      return { ...c, hasError };
+    });
+    const visibleChildren = childrenForDevice({ ...t, children }, device);
+    return { ...t, children: visibleChildren, hasError: visibleChildren.some((c) => c.hasError) };
+  });
+
+  const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
   const { Component } = child;
-
-  // Abas com indicação de erro.
-  const tabs = def.tabs.map((t) => ({
-    ...t,
-    hasError: t.children.some((c) => hasErrorIn(panelProps.errors, c.errorPrefixes)),
-    children: t.children.map((c) => ({ ...c, hasError: hasErrorIn(panelProps.errors, c.errorPrefixes) })),
-  }));
 
   // Janelas de bloco: botão Ativo/Desativado ao lado de Restaurar (o footer liga/desliga só nesta página).
   const { site, updateIn, pagePath } = panelProps;
@@ -36,13 +53,16 @@ export default function Inspector({ selected, tab: tabId, child: childId, restor
       tabs={tabs}
       tabId={tab.id}
       childId={child.id}
-      onTab={(id) => onTab(id, def.tabs.find((t) => t.id === id).children[0].id)}
+      onTab={onTab}
       onChild={onChild}
+      device={device}
+      onDevice={onDevice}
+      deviceErrors={[...deviceErrors]}
       restoreLabel={restoreLabel}
       onRestore={onRestore}
       onClose={onClose}
     >
-      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} {...(child.props ?? {})} />
+      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} {...(child.props ?? {})} />
     </WindowEdit>
   );
 }

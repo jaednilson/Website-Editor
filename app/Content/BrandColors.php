@@ -11,9 +11,9 @@ namespace App\Content;
  * no editor continuam valendo (têm prioridade).
  *
  * Variáveis (em :root, geradas junto do header, que existe em todas as páginas):
- *  --color-accent        cor principal do logo (a primeira cor viva da paleta)
- *  --color-accent-hover  a mesma, mais escura (hover)
- *  --color-on-accent     texto sobre a cor (branco ou grafite, o de maior contraste)
+ *  --brand-accent        cor principal do logo (a primeira cor viva da paleta)
+ *  --brand-accent-hover  a mesma, mais escura (hover)
+ *  --brand-on-accent     texto sobre a cor (branco ou grafite, o de maior contraste)
  *  --hdr-nav             texto dos botões do menu, se a cor tiver contraste com o fundo do header
  */
 final class BrandColors
@@ -60,7 +60,7 @@ final class BrandColors
         if ($brand === null) {
             return '';
         }
-        $out = ":root{--color-accent:{$brand['main']};--color-accent-hover:{$brand['hover']};--color-on-accent:{$brand['on']}}";
+        $out = ":root{--brand-accent:{$brand['main']};--brand-accent-hover:{$brand['hover']};--brand-on-accent:{$brand['on']}}";
         if (self::contrast($brand['main'], $headerBg) >= self::TEXT_CONTRAST) {
             $out .= ".site-header{--hdr-nav:{$brand['main']}}";
         }

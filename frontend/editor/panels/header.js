@@ -6,6 +6,7 @@ import NavButtonsPanel from './NavButtonsPanel.jsx';
 import PhonePanel from './PhonePanel.jsx';
 import CtaPanel from './CtaPanel.jsx';
 import BackgroundPanel from './BackgroundPanel.jsx';
+import ThemePanel from './ThemePanel.jsx';
 import CssPanel from './CssPanel.jsx';
 import ElementsPanel from './ElementsPanel.jsx';
 import CtaStylePanel from './CtaStylePanel.jsx';
@@ -55,6 +56,7 @@ export const HEADER_PANELS = {
         label: 'Estilo',
         children: [
           { id: 'fill', label: 'Cor e imagem', Component: BackgroundPanel, errorPrefixes: ['background'] },
+          { id: 'theme', label: 'Theme', Component: ThemePanel, errorPrefixes: ['themeColor'] },
           cssTab('header', 'no header inteiro'),
         ],
       },
@@ -68,8 +70,8 @@ export const HEADER_PANELS = {
         id: 'content',
         label: 'Update logo',
         children: [
-          { id: 'desktop', label: 'Desktop', Component: LogoPanel, errorPrefixes: ['logo.image', 'logo.alt', 'logo.text'] },
-          { id: 'mobile', label: 'Mobile', Component: LogoMobilePanel, errorPrefixes: ['logo.imageMobile'] },
+          { id: 'desktop', label: 'Desktop', device: 'desktop', Component: LogoPanel, errorPrefixes: ['logo.image', 'logo.alt', 'logo.text'] },
+          { id: 'mobile', label: 'Mobile', device: 'mobile', Component: LogoMobilePanel, errorPrefixes: ['logo.imageMobile'] },
         ],
       },
       {
@@ -77,11 +79,11 @@ export const HEADER_PANELS = {
         label: 'Estilo',
         children: [
           {
-            id: 'desktop', label: 'Desktop', Component: LogoStylePanel, props: { device: 'desktop' },
+            id: 'desktop', label: 'Desktop', device: 'desktop', Component: LogoStylePanel, props: { device: 'desktop' },
             errorPrefixes: ['logo.displayHeight', 'css.logo'],
           },
           {
-            id: 'mobile', label: 'Mobile', Component: LogoStylePanel, props: { device: 'mobile' },
+            id: 'mobile', label: 'Mobile', device: 'mobile', Component: LogoStylePanel, props: { device: 'mobile' },
             errorPrefixes: ['logo.displayHeightMobile', 'css.logoMobile'],
           },
         ],
@@ -170,7 +172,7 @@ export function headerRegionOf(key) {
   if (head === 'ctaStyle') return 'cta';
   if (head === 'navCurrent') return 'nav';
   if (head === 'elements') return 'background';
-  if (head === 'model' || head === 'favicon') return 'background';
+  if (head === 'model' || head === 'favicon' || head === 'themeColor') return 'background';
   if (head === 'css') {
     if (scope === 'header') return 'background';
     if (scope.startsWith('logo')) return 'logo';

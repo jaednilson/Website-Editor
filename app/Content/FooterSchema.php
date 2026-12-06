@@ -56,8 +56,7 @@ final class FooterSchema
                 'textVisible' => true,
                 'titleSize'   => 44,
                 'textSize'    => 19,
-                'titleColor'  => '', // '' = automático (segue o fundo)
-                'textColor'   => '',
+                'textColors'  => [],
                 'box'         => BlockBox::defaults(), // Bloco › Altura e Margem
                 'align'       => 'center',
                 'button'      => ['visible' => true, 'label' => 'Get a Free Estimate', 'href' => '/contact'],
@@ -99,14 +98,19 @@ final class FooterSchema
         if ($bg === null) {
             $errors['contact.background'] = 'Cor inválida. Use o formato #RRGGBB.';
         }
+        $c['textColors'] = is_array($c['textColors'] ?? null) ? $c['textColors'] : [];
+        foreach (['title', 'text'] as $field) {
+            if (!array_key_exists($field, $c['textColors']) && isset($c[$field . 'Color'])) {
+                $c['textColors'][$field] = ['desktop' => $c[$field . 'Color']];
+            }
+        }
         $out = [
             'background'  => $bg ?? $d['background'],
             'title'       => clean_text($c['title'] ?? $d['title'], $L['contactTitleMax']),
             'text'        => clean_text($c['text'] ?? $d['text'], $L['contactTextMax']),
             'textVisible' => (bool) ($c['textVisible'] ?? $d['textVisible']),
             'titleSize'   => $clamp($c['titleSize'] ?? null, $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], $d['titleSize']),
-            'titleColor'  => self::textColor($c['titleColor'] ?? '', 'contact.titleColor', $errors),
-            'textColor'   => self::textColor($c['textColor'] ?? '', 'contact.textColor', $errors),
+            'textColors'  => TextColors::normalize($c, ['title', 'text'], 'contact', $errors),
             'box'         => BlockBox::normalize($c['box'] ?? null),
             'textSize'    => $clamp($c['textSize'] ?? null, $L['contactTextSizeMin'], $L['contactTextSizeMax'], $d['textSize']),
             'align'       => in_array($c['align'] ?? '', ['left', 'center'], true) ? $c['align'] : $d['align'],
@@ -164,7 +168,10 @@ final class FooterSchema
             if ($out['infoVisible'] && $label === '') {
                 $errors["contact.info.{$i}.label"] = 'Texto obrigatório.';
             }
-            $out['info'][] = ['type' => $type, 'label' => $label, 'value' => mb_substr($value, 0, 120)];
+            $out['info'][] = [
+                'type' => $type, 'label' => $label, 'value' => mb_substr($value, 0, 120),
+                'textColors' => TextColors::normalize($item, ['label'], "contact.info.{$i}", $errors),
+            ];
         }
 
         $out['css'] = [];
@@ -189,19 +196,5 @@ final class FooterSchema
             }
         }
         return $out;
-    }
-
-    /** Cor de um texto: '' (automático, segue o fundo) ou #RRGGBB. */
-    private static function textColor(mixed $value, string $path, array &$errors): string
-    {
-        if ($value === '' || $value === null) {
-            return '';
-        }
-        $hex = hex_color($value);
-        if ($hex === null) {
-            $errors[$path] = 'Cor inválida. Use o formato #RRGGBB.';
-            return '';
-        }
-        return $hex;
     }
 }

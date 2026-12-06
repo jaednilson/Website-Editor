@@ -12,6 +12,9 @@ namespace App\Media;
  */
 final class Img
 {
+    private const MOBILE_BACKGROUND = '(max-width: 767.98px)';
+    private const EMPTY_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
     /**
      * @param array $media manifesto da MediaLibrary
      * @param array{alt: string, width: int, height: int, sizes: string, class?: string, eager?: bool, priority?: bool} $o
@@ -24,13 +27,12 @@ final class Img
             }
         }
         $variants = $media['variants'];
-        $srcset = implode(', ', array_map(static fn ($v) => $v['src'] . ' ' . $v['w'] . 'w', $variants));
         $fallback = $variants[intdiv(count($variants) - 1, 2)]['src'];
 
         $attrs = [
             'class'   => $o['class'] ?? null,
             'src'     => $fallback,
-            'srcset'  => $srcset,
+            'srcset'  => self::srcset($media),
             'sizes'   => $o['sizes'],
             'width'   => (int) $o['width'],
             'height'  => (int) $o['height'],
@@ -50,15 +52,69 @@ final class Img
      */
     public static function source(array $media, array $o): string
     {
-        $srcset = implode(', ', array_map(static fn ($v) => $v['src'] . ' ' . $v['w'] . 'w', $media['variants']));
         return self::element('source', [
             'media'  => $o['media'],
             'type'   => 'image/webp',
-            'srcset' => $srcset,
+            'srcset' => self::srcset($media),
             'sizes'  => $o['sizes'],
             'width'  => (int) $o['width'],
             'height' => (int) $o['height'],
         ]);
+    }
+
+    /** Fundo decorativo com imagem própria no celular e imagem desktop como fallback. */
+    public static function background(array $bg, string $class, bool $priority = false): string
+    {
+        $desktop = $bg['image'] ?? null;
+        $mobile = $bg['imageMobile'] ?? null;
+        if (!$desktop && !$mobile) {
+            return '';
+        }
+
+        $img = $desktop ? self::tag($desktop, [
+            'alt' => '', 'class' => $class . '-img', 'sizes' => '100vw', 'eager' => true, 'priority' => $priority,
+            'width' => $desktop['width'], 'height' => $desktop['height'],
+        ]) : self::element('img', [
+            'alt' => '', 'class' => $class . '-img', 'src' => self::EMPTY_IMAGE, 'width' => 1, 'height' => 1,
+            'fetchpriority' => $priority ? 'high' : null,
+        ]);
+        if ($mobile) {
+            $img = '<picture>' . self::source($mobile, [
+                'media' => self::MOBILE_BACKGROUND, 'sizes' => '100vw',
+                'width' => $mobile['width'], 'height' => $mobile['height'],
+            ]) . $img . '</picture>';
+        }
+        $focus = $bg['focusMobile'] ?? ($mobile ? 'center center' : null);
+        return self::element('div', [
+            'class' => $class,
+            'aria-hidden' => 'true',
+            'style' => $focus === null ? null : "--bg-mobile-focus:{$focus}",
+        ]) . $img . '</div>';
+    }
+
+    /** Pré-carrega só a imagem que o <picture> escolheria para a largura atual. */
+    public static function backgroundPreload(array $bg): string
+    {
+        $desktop = $bg['image'] ?? null;
+        $mobile = $bg['imageMobile'] ?? null;
+        $out = '';
+        foreach ([
+            [$desktop, $mobile ? 'not all and ' . self::MOBILE_BACKGROUND : null],
+            [$mobile, self::MOBILE_BACKGROUND],
+        ] as [$image, $media]) {
+            if ($image) {
+                $out .= self::element('link', [
+                    'rel' => 'preload', 'as' => 'image', 'imagesrcset' => self::srcset($image),
+                    'imagesizes' => '100vw', 'media' => $media, 'fetchpriority' => 'high',
+                ]);
+            }
+        }
+        return $out;
+    }
+
+    private static function srcset(array $media): string
+    {
+        return implode(', ', array_map(static fn ($v) => $v['src'] . ' ' . $v['w'] . 'w', $media['variants']));
     }
 
     private static function element(string $tag, array $attrs): string

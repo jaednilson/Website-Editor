@@ -5,6 +5,7 @@
 import { BlockColorPanel } from './home/parts.jsx';
 import { ContactInfoPanel, ContactLayoutPanel, ContactModelsPanel } from './home/ContactPanels.jsx';
 import { I, blockCss, blockWindow, buttonWindow, textWindow } from './home/index.js';
+import { listTextColorsTab } from './home/TextColorPanel.jsx';
 
 export const FOOTER_PANELS = {
   contact: blockWindow({
@@ -27,13 +28,11 @@ export const FOOTER_PANELS = {
     title: 'Título', path: 'contact.title', maxKey: 'contactTitleMax', rows: 2, block: 'contact', cssScope: 'title',
     hint: 'Última chamada da página: convide o visitante a dar o próximo passo.',
     size: { path: 'contact.titleSize', minKey: 'contactTitleSizeMin', maxKey: 'contactTitleSizeMax' },
-    color: { path: 'contact.titleColor', bgPath: 'contact.background', noun: 'o título' },
   }),
   'contact-text': textWindow({
     title: 'Texto', path: 'contact.text', maxKey: 'contactTextMax', rows: 3, block: 'contact', cssScope: 'text',
     hint: 'Uma frase curta reforçando a vantagem (ex.: orçamento grátis, sem compromisso).',
     size: { path: 'contact.textSize', minKey: 'contactTextSizeMin', maxKey: 'contactTextSizeMax' },
-    color: { path: 'contact.textColor', bgPath: 'contact.background', noun: 'o texto' },
   }),
   'contact-button': buttonWindow({ title: 'Botão (Contato)', block: 'contact', where: 'da chamada final' }),
   'contact-info': {
@@ -41,6 +40,7 @@ export const FOOTER_PANELS = {
     defaultTab: 'items',
     tabs: [
       { id: 'items', label: 'Contatos', children: [{ id: 'list', label: 'Lista de contatos', Component: ContactInfoPanel, errorPrefixes: ['contact.info'] }] },
+      listTextColorsTab('contact.info', { label: 'Texto' }, 'contact.background'),
       { id: 'style', label: 'Estilo', children: [blockCss('contact', 'info', 'na faixa de contatos')] },
     ],
   },
@@ -51,8 +51,8 @@ export function footerRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'contact') {
     if (field === 'css') return { title: 'contact-title', text: 'contact-text', button: 'contact-button', info: 'contact-info' }[sub] ?? 'contact';
-    if (field === 'title' || field === 'titleSize' || field === 'titleColor') return 'contact-title';
-    if (field === 'text' || field === 'textSize' || field === 'textColor') return 'contact-text';
+    if (field === 'title' || field === 'titleSize') return 'contact-title';
+    if (field === 'text' || field === 'textSize') return 'contact-text';
     if (field === 'button' || field === 'buttonStyle') return 'contact-button';
     if (field === 'info') return 'contact-info';
     return 'contact';

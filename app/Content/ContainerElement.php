@@ -10,6 +10,7 @@ namespace App\Content;
  * Conteúdo (em <página>.blocks.container.<bloco>):
  *  members   ordem dos elementos dentro: subconjunto de MEMBERS (vazio = bloco como sempre)
  *  position  {x, y, ax?, ay?} — mesmas grades da imagem do Banner (1x1 … 10x10)
+ *  positionMobile  {x, y} — encaixe no celular; null mantém o fluxo automático (só Banner)
  *  align     alinhamento interno: left | center | right
  *  css       CSS personalizado do container
  *
@@ -18,15 +19,17 @@ namespace App\Content;
  *    colado nas bordas conforme a posição, sem passar dos limites.
  *  - Demais blocos: linha de cima/meio = acima do conteúdo do bloco; linha de baixo = abaixo;
  *    a coluna define onde ele fica na largura (nunca passa das bordas). Assim nada fica por cima dos cards.
- *  - Celular: volta ao fluxo normal, um elemento embaixo do outro.
+ *  - Celular: o grupo segue no fluxo e pode ser posicionado no espaço livre do Banner.
  * A montagem é feita aqui (uma vez para todos os blocos): os templates só marcam os elementos.
  */
 final class ContainerElement
 {
     public const MEMBERS = ['title', 'subtitle', 'button'];
     public const ALIGN = ['left', 'center', 'right'];
+    private const MOBILE_X = ['left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end'];
+    private const MOBILE_Y = ['top' => 'flex-start', 'middle' => 'center', 'bottom' => 'flex-end'];
 
-    public static function normalize(mixed $in, array &$errors, string $path): ?array
+    public static function normalize(mixed $in, array &$errors, string $path, bool $isBanner = false): ?array
     {
         if (!is_array($in)) {
             return null;
@@ -44,12 +47,21 @@ final class ContainerElement
         if ($error !== null) {
             $errors["{$path}.css"] = $error;
         }
-        return [
+        $out = [
             'members'  => $members,
             'position' => $position,
             'align'    => in_array($in['align'] ?? '', self::ALIGN, true) ? $in['align'] : 'left',
             'css'      => $css,
         ];
+        if ($isBanner) {
+            $mobile = $in['positionMobile'] ?? null;
+            $out['positionMobile'] = is_array($mobile)
+                && in_array($mobile['x'] ?? null, array_keys(self::MOBILE_X), true)
+                && in_array($mobile['y'] ?? null, array_keys(self::MOBILE_Y), true)
+                ? ['x' => $mobile['x'], 'y' => $mobile['y']]
+                : null;
+        }
+        return $out;
     }
 
     /** Encaixe da posição: [horizontal 0–100, vertical 'start'|'center'|'end', vertical 0–100]. */
@@ -114,6 +126,14 @@ final class ContainerElement
             // Área = largura do conteúdo × altura do Banner (mesma da imagem do Banner)
             $area = $doc->createElement('div');
             $area->setAttribute('class', 'cel-area');
+            $mobile = $c['positionMobile'] ?? null;
+            if ($mobile !== null) {
+                $x = self::MOBILE_X[$mobile['x']];
+                $y = self::MOBILE_Y[$mobile['y']];
+                $order = $mobile['y'] === 'bottom' ? 1 : -1;
+                $area->setAttribute('class', 'cel-area cel-area--mobile-positioned');
+                $area->setAttribute('style', "--cel-mobile-x:{$x};--cel-mobile-y:{$y};--cel-mobile-order:{$order}");
+            }
             $area->appendChild($box);
             $block->appendChild($area);
         } else {

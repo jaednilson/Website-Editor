@@ -13,7 +13,7 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
 
 /**
  * Elementos › Adicionar ou remover: lista dos elementos de um bloco (uma linha compacta por elemento).
- * items: [{ id, name, desc, icon, fixed? , path? (booleano liga/desliga), editableWhenOff? }]
+ * items: [{ id, name, desc, icon, fixed?, path?, mobilePath?, editableWhenOff? }]
  *  - fixed: sempre presente (ex.: título h2) · path: liga/desliga no conteúdo · desc pode ser (draft) => texto
  * cel: { block, eligible, elementMember } — primeira linha "Container" (.container-element).
  *  Título, Subtítulo e Botão têm a alça ⠿ (antes do ícone):
@@ -22,7 +22,7 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
  *   - arrastar entre os filhos = muda a ordem (de cima para baixo = ordem no site)
  *  Teclado (na alça): Enter entra/sai do Container · ↑ ↓ mudam a ordem dentro dele.
  */
-export function BlockElementsPanel({ draft, update, select, items, cel = null }) {
+export function BlockElementsPanel({ draft, device, update, select, items, cel = null }) {
   const [container, saveContainer] = useContainer(draft, update, cel?.block ?? '');
   const drag = useRef(null);             // membro sendo arrastado
   const [over, setOver] = useState(null); // destaque: 'cel' | `${membro}:top|bottom`
@@ -30,7 +30,8 @@ export function BlockElementsPanel({ draft, update, select, items, cel = null })
   const memberOf = (el) => cel?.elementMember[el.id] ?? null;
   const byMember = Object.fromEntries(items.filter(memberOf).map((el) => [memberOf(el), el]));
   const setMembers = (next) => saveContainer({ members: next });
-  const isOn = (el) => el.fixed || Boolean(getIn(draft, el.path));
+  const visibilityPath = (el) => device === 'mobile' && el.mobilePath ? el.mobilePath : el.path;
+  const isOn = (el) => el.fixed || Boolean(getIn(draft, visibilityPath(el)) ?? getIn(draft, el.path));
 
   // Soltar: dentro do Container (numa posição) ou fora dele
   const dropAt = (index) => {
@@ -90,7 +91,7 @@ export function BlockElementsPanel({ draft, update, select, items, cel = null })
             title={child ? 'Arraste para ordenar ou para fora do Container' : 'Arraste para o Container'}
             onDragStart={(e) => { drag.current = m; e.dataTransfer.setData('text/plain', m); e.dataTransfer.effectAllowed = 'move'; }}
             onDragEnd={end} onKeyDown={onKey}>⠿</span>
-        ) : <span className="ed-elements__drag ed-elements__drag--none" aria-hidden="true" />}
+        ) : null}
         <span className="ed-elements__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>
         </span>
@@ -101,7 +102,7 @@ export function BlockElementsPanel({ draft, update, select, items, cel = null })
           <span className="ed-elements__fixed">Fixo</span>
         ) : (
           <Toggle label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}
-            checked={on} onChange={(v) => update(el.path, v)} />
+            checked={on} onChange={(v) => update(visibilityPath(el), v)} />
         )}
       </li>
     );
@@ -122,7 +123,6 @@ export function BlockElementsPanel({ draft, update, select, items, cel = null })
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(null); }}
             onDrop={(e) => { e.preventDefault(); e.stopPropagation(); dropAt(null); end(); }}>
             <div className="ed-cel__head">
-              <span className="ed-elements__drag ed-elements__drag--none" aria-hidden="true" />
               <span className="ed-elements__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={CEL_ICON} /></svg>
               </span>
