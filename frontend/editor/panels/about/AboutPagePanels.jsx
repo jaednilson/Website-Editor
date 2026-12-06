@@ -55,28 +55,33 @@ export function ItemList({ draft, update, errors, path, max, noun, newItem, head
   );
 }
 
-export const Textarea = ({ label, value, max, error, rows = 3, onChange }) => (
+/** Texto de várias linhas: Enter quebra a linha no site (oneLine: o Enter vira espaço, ex.: descrição do Google). */
+export const Textarea = ({ label, value, max, error, rows = 3, onChange, oneLine = false }) => (
   <Field label={label} error={error}>
     {(a11y) => (
       <textarea className="ed-input" rows={rows} maxLength={max} value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))} {...a11y} />
+        onChange={(e) => onChange(oneLine ? e.target.value.replace(/\s*\n\s*/g, ' ') : e.target.value.replace(/\n\s*\n+/g, '\n'))} {...a11y} />
     )}
   </Field>
 );
 
 /** Topo › SEO: título e descrição que aparecem no Google (com prévia do resultado). */
-export function SeoPanel({ draft, update, errors, limits }) {
+export function SeoPanel({ draft, update, errors, limits, pagePath = '/' }) {
   const seo = draft.seo;
+  // Endereço como o Google mostra: domínio do site (no computador local, o do projeto) + página aberta
+  const local = ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(window.location.hostname);
+  const domain = local ? 'advcgroup.com' : window.location.hostname.replace(/^www\./, '');
+  const url = pagePath === '/' ? domain : `${domain} › ${pagePath.replace(/^\/+|\/+$/g, '').split('/').join(' › ')}`;
   return (
     <>
       <TextField label="Título da página (Google e aba do navegador)" value={seo.title} maxLength={limits.seoTitleMax}
         error={errors['seo.title']} hint={`${seo.title.length}/${limits.seoTitleMax} — ideal até 60 caracteres.`}
         onChange={(v) => update('seo.title', v)} />
-      <Textarea label="Descrição (aparece abaixo do título no Google)" value={seo.description} max={limits.seoDescriptionMax}
+      <Textarea oneLine label="Descrição (aparece abaixo do título no Google)" value={seo.description} max={limits.seoDescriptionMax}
         error={errors['seo.description']} onChange={(v) => update('seo.description', v)} />
       <p className="ed-field__hint">{seo.description.length}/{limits.seoDescriptionMax} — ideal entre 120 e 160 caracteres.</p>
       <div className="ed-serp" aria-label="Prévia no Google">
-        <span className="ed-serp__url">advcgroup.com › about</span>
+        <span className="ed-serp__url">{url}</span>
         <span className="ed-serp__title">{seo.title || 'Título da página'}</span>
         <span className="ed-serp__desc">{seo.description || 'Descrição da página.'}</span>
       </div>
@@ -84,7 +89,7 @@ export function SeoPanel({ draft, update, errors, limits }) {
   );
 }
 
-/** Topo › Bloco › Alinhamento. */
+/** Topo › Estilo › Alinhamento. */
 export function HeroLayoutPanel({ draft, update }) {
   return (
     <Field label="Alinhamento do conteúdo">
@@ -96,7 +101,7 @@ export function HeroLayoutPanel({ draft, update }) {
   );
 }
 
-/** Nossa história › Bloco › Layout: lado da imagem. */
+/** Nossa história › Estilo › Layout: lado da imagem. */
 export function StoryLayoutPanel({ draft, update }) {
   return (
     <Field label="Lado da imagem (desktop)" hint="No celular a imagem fica abaixo do texto.">

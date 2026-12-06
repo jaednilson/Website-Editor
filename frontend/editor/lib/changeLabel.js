@@ -1,5 +1,7 @@
-/** Nome amigável de uma alteração (componente + caminho no rascunho), para o botão Desfazer. */
+/** Nome amigável de uma alteração (componente + caminho no rascunho), para o botão Restaurar e o Ctrl+Z. */
 const HOME_LABELS = [
+  ['seo.title', 'Título da página (SEO)'],
+  ['seo.description', 'Descrição da página (SEO)'],
   ['banner.background.image', 'Imagem do banner'],
   ['banner.background.focus', 'Foco da imagem do banner'],
   ['banner.background.overlay', 'Película do banner'],
@@ -17,6 +19,7 @@ const HOME_LABELS = [
   ['banner.contentWidth', 'Largura do texto do banner'],
   ['banner.css', 'CSS personalizado do banner'],
   ['blocks.hidden', 'Blocos ativos/desativados'],
+  ['blocks.box', 'Altura e margem do bloco'],
   ['blocks.order', 'Ordem dos blocos'],
   ['banner', 'Banner'],
   ['services.items', 'Cards de serviço'],
@@ -103,6 +106,7 @@ const HEADER_LABELS = [
   ['phone', 'Telefone'],
   ['cta', 'Botão de ação'],
   ['model', 'Modelo do header'],
+  ['favicon', 'Favicon'],
   ['background', 'Fundo do header'],
   ['layout', 'Posição dos elementos'],
   ['css', 'CSS personalizado'],
@@ -120,17 +124,27 @@ const ABOUT_FIELDS = [
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
 ];
 /** Rótulos de uma página interna a partir dos nomes dos blocos. */
-const pageLabels = (blocks) => [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos']].concat(Object.entries(blocks).flatMap(([b, name]) => [
+const pageLabels = (blocks) => [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos'], ['blocks.box', 'Altura e margem do bloco']].concat(Object.entries(blocks).flatMap(([b, name]) => [
   ...ABOUT_FIELDS.map(([f, label]) => [`${b}.${f}`, `${label} (${name})`]),
   [b, name],
 ]));
 const ABOUT_LABELS = pageLabels(ABOUT_BLOCKS);
+const CONTACT_LABELS = [
+  ['form.recipient', 'E-mail que recebe as mensagens'], ['form.labels.submit', 'Texto do botão de envio'], ['form.labels', 'Rótulos dos campos'],
+  ['form.services', 'Serviços do formulário'], ['form.successMessage', 'Mensagem de sucesso'], ['form.errorMessage', 'Mensagem de erro'],
+  ['form.infoVisible', 'Informações de contato (liga/desliga)'], ['form.infoTitle', 'Título das informações de contato'],
+  ['form.info', 'Informações de contato'], ['form.social', 'Redes sociais'],
+].concat(pageLabels({ seo: 'SEO', hero: 'Topo', form: 'Formulário' }));
 const SERVICES_LABELS = pageLabels({ seo: 'SEO', hero: 'Topo', list: 'Serviços', why: 'Por que nos escolher', areas: 'Áreas atendidas', faq: 'Perguntas frequentes' });
 
 /** Footer (global): chamada final + contatos. */
 const FOOTER_LABELS = [
   ['hiddenOn', 'Footer nesta página (ativo/desativado)'],
   ['contact.titleSize', 'Tamanho do título (Footer)'],
+  ['contact.textSize', 'Tamanho do texto (Footer)'],
+  ['contact.box', 'Altura e margem (Footer)'],
+  ['contact.titleColor', 'Cor do título (Footer)'],
+  ['contact.textColor', 'Cor do texto (Footer)'],
   ['contact.title', 'Título (Footer)'],
   ['contact.textVisible', 'Texto no footer'],
   ['contact.text', 'Texto (Footer)'],
@@ -155,7 +169,7 @@ const SITE_LABELS = [
   ['layout.container', 'Largura do conteúdo'], ['css', 'CSS global'],
 ];
 
-const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, footer: FOOTER_LABELS, site: SITE_LABELS };
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, contact: CONTACT_LABELS, footer: FOOTER_LABELS, site: SITE_LABELS };
 
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];

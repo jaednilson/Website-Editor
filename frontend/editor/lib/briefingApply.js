@@ -6,7 +6,8 @@
  *
  * Idioma: as respostas são escritas em português. Textos (horário, serviços, perguntas)
  * só entram se o site for em português; nos outros casos entram apenas dados neutros
- * (nome, telefone, e-mail, cidades) e o resto a IA escreve no idioma certo pelo prompt.
+ * (nome, telefone e e-mail). Cidades/área também ficam para a IA: a resposta pode estar em português
+ * (ex.: "Georgia, Estados Unidos") e num site em inglês precisa ser traduzida.
  */
 export const APPLY_KEY = 'briefing:apply';
 
@@ -73,14 +74,29 @@ export function briefingUpdates(a, draft, only) {
     };
     if (tel) put('phone', tel, phoneNumber(tel, a.local?.pais));
     if (email) put('email', email, email);
-    if (cidades.length) put('area', clip(cidades.join(' · '), 60));
+    if (pt && cidades.length) put('area', clip(cidades.join(' · '), 60));
     if (pt && horario) put('hours', horario);
-    if (tel || email || cidades.length) push('footer', 'contact.info', info);
+    if (tel || email || (pt && cidades.length)) push('footer', 'contact.info', info);
+  }
+
+  // Contact: e-mail que recebe o formulário (Briefing › Contato) + telefone e e-mail no quadro ao lado
+  if (draft.contact) {
+    const destino = clip(a.contato?.formulario === 'Não' ? '' : (a.contato?.emailFormulario || a.contato?.email), 120);
+    if (destino) push('contact', 'form.recipient', destino);
+    const info = draft.contact.form.info.map((it) => ({ ...it }));
+    const put = (type, label, value = '') => {
+      const i = info.findIndex((it) => it.type === type);
+      if (i >= 0) info[i] = { type, label, value };
+      else if (info.length < 6) info.push({ type, label, value });
+    };
+    if (tel) put('phone', tel, phoneNumber(tel, a.local?.pais));
+    if (email) put('email', email, email);
+    if (tel || email) push('contact', 'form.info', info);
   }
 
   // Services: áreas atendidas (nomes de cidade são neutros); serviços e perguntas só em português
   if (draft.services) {
-    if (cidades.length) push('services', 'areas.items', cidades.slice(0, 30).map((c) => clip(c, 40)));
+    if (pt && cidades.length) push('services', 'areas.items', cidades.slice(0, 30).map((c) => clip(c, 40)));
     if (pt && servicos.length) {
       const old = draft.services.list.items;
       push('services', 'list.items', servicos.slice(0, 8).map((s, i) => ({

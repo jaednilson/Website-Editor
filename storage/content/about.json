@@ -12,8 +12,8 @@
         ]
     },
     "seo": {
-        "title": "About Us — Advantage Construction Group",
-        "description": "Meet Advantage Construction Group: our story, values and the team that delivers quality residential and commercial construction on time and on budget."
+        "title": "About Advantage Construction Group | Atlanta, GA",
+        "description": "Meet Advantage Construction Group, an Atlanta-based exterior contractor for roofing, siding, windows, doors and painting across Georgia. Free estimates."
     },
     "hero": {
         "background": {
@@ -23,7 +23,7 @@
             "focus": "center center"
         },
         "title": "About Advantage Construction Group",
-        "subtitle": "A construction partner built on quality workmanship, honest communication and projects delivered on time.",
+        "subtitle": "An Atlanta-based team for roofing, siding, windows, doors and exterior painting, serving homeowners across Georgia.",
         "subtitleVisible": true,
         "breadcrumbVisible": true,
         "titleSize": 52,
@@ -37,10 +37,10 @@
     "story": {
         "background": "#ffffff",
         "eyebrow": "Our story",
-        "title": "Built on trust, one project at a time",
-        "text": "Advantage Construction Group was founded with a simple idea: construction should be done right, on schedule and with clear communication from start to finish.\n\nToday we deliver residential and commercial projects across the region, from new homes and additions to office fit-outs and full renovations. Every project is led by one dedicated team that plans, builds and stands behind the work.",
+        "title": "Built on doing the job right",
+        "text": "Advantage Construction Group was founded in Atlanta in 2025 with a simple idea: exterior work should be done right, on schedule and with clear communication from start to finish.\n\nToday we help homeowners across Georgia protect and upgrade their homes with roofing, siding, windows, doors and exterior painting. Every project starts with a free estimate and is handled by one dedicated team that plans the work, keeps you informed and stands behind the result.",
         "titleSize": 40,
-        "statsVisible": true,
+        "statsVisible": false,
         "stats": [
             {
                 "value": "15+",
@@ -71,7 +71,7 @@
     "values": {
         "background": "#f3f5f8",
         "title": "What drives us",
-        "subtitle": "The principles behind every estimate, every schedule and every finished space.",
+        "subtitle": "The principles behind every estimate, every schedule and every finished project.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -81,17 +81,17 @@
             {
                 "icon": "ruler",
                 "title": "Our Mission",
-                "text": "Deliver well-built spaces with honest pricing, clear timelines and a team that communicates every step of the way."
+                "text": "Deliver quality exterior work with honest, free estimates, clear timelines and a team that communicates every step of the way."
             },
             {
-                "icon": "building",
+                "icon": "home",
                 "title": "Our Vision",
-                "text": "Be the most trusted construction partner in our community, known for quality that lasts for generations."
+                "text": "Be the exterior contractor Georgia homeowners recommend to their family and neighbors."
             },
             {
                 "icon": "shield",
                 "title": "Our Values",
-                "text": "Safety first, integrity in every decision, respect for your home and budget, and pride in our craft."
+                "text": "Respect for your home and budget, straightforward communication, careful work and pride in every detail."
             }
         ],
         "css": {
@@ -104,26 +104,26 @@
     "process": {
         "background": "#ffffff",
         "title": "How we work",
-        "subtitle": "A clear process from the first conversation to the final walkthrough.",
+        "subtitle": "A clear process from your first call to the final walkthrough.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "steps": [
             {
                 "title": "Consultation",
-                "text": "We visit the site, listen to your goals and answer your questions."
+                "text": "We listen to your goals, look at your home and answer your questions."
             },
             {
-                "title": "Planning & estimate",
-                "text": "You receive a detailed scope, timeline and transparent estimate."
+                "title": "Free estimate",
+                "text": "You receive a clear scope, timeline and transparent estimate, with no obligation."
             },
             {
-                "title": "Construction",
-                "text": "Our crew builds with quality materials and keeps you updated weekly."
+                "title": "The work",
+                "text": "Our crew works with quality materials and keeps you updated along the way."
             },
             {
                 "title": "Final walkthrough",
-                "text": "We review every detail together and stand behind our work."
+                "text": "We review every detail with you and make sure you are happy with the result."
             }
         ],
         "css": {

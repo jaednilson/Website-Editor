@@ -65,8 +65,8 @@ final class FontLibrary
     private function download(string $family, string $slug): ?array
     {
         $css = null;
-        // O Google exige o nome exato: tenta como digitado e com Iniciais Maiúsculas ("playfair display" → "Playfair Display").
-        $names = array_unique([$family, ucwords(strtolower($family))]);
+        // Só o nome exato, como está em fonts.google.com (sem correção automática).
+        $names = [$family];
         foreach ($names as $family) {
             foreach (self::WEIGHTS as $weights) {
                 $query = 'family=' . rawurlencode($family) . ($weights !== '' ? ':wght@' . $weights : '') . '&display=swap';

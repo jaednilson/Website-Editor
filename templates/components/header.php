@@ -52,8 +52,7 @@ foreach ($h['layout']['order'] as $i => $item) {
     $acc = $next;
 }
 $spacers[] = $acc;
-// Posição livre: Clássico, Flutuante, Compacto e Faixa (só mudam a moldura). "Menu à direita" e
-// "Logo no topo" têm arrumação própria; a posição salva fica guardada para quando voltar.
+// Posição livre em todos os modelos (no "Logo no topo", o logo fica na linha de cima).
 $free = !in_array($model, HeaderSchema::FIXED_LAYOUT_MODELS, true);
 $o = static fn (string $item): string => $free ? ' style="--o:' . ($itemOrder[$item] ?? 0) . '"' : '';
 

@@ -10,3 +10,5 @@ storage/deploy/
 
 # Prompts gerados pelo questionário (um .md por site de cliente): nunca vão para o Git/GitHub
 /bio_pageweb/
+storage/messages/
+storage/app.key

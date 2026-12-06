@@ -14,6 +14,7 @@ use App\Media\MediaLibrary;
  *  - home:   página inicial (blocos de 100vh)
  *  - about:  página /about
  *  - services: página /services
+ *  - contact: página /contact (formulário)
  * Cada componente tem um schema (defaults / normalize / LIMITS) e um template.
  */
 final class ContentService
@@ -27,16 +28,17 @@ final class ContentService
         private readonly AboutPageSchema $about,
         private readonly FooterSchema $footer,
         private readonly ServicesPageSchema $services,
+        private readonly ContactPageSchema $contact,
         private readonly SiteSchema $site,
         private readonly MediaLibrary $media,
         private readonly string $publicDir,
     ) {
     }
 
-    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|ServicesPageSchema|FooterSchema|SiteSchema> */
+    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|ServicesPageSchema|ContactPageSchema|FooterSchema|SiteSchema> */
     private function schemas(): array
     {
-        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer, 'services' => $this->services, 'site' => $this->site];
+        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer, 'services' => $this->services, 'contact' => $this->contact, 'site' => $this->site];
     }
 
     public function has(string $name): bool

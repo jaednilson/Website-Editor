@@ -1,0 +1,153 @@
+{
+    "blocks": {
+        "order": [
+            "hero",
+            "form"
+        ],
+        "hidden": []
+    },
+    "seo": {
+        "title": "Contact Us | Free Estimates in Georgia",
+        "description": "Request a free, no-obligation estimate for roofing, siding, windows, doors or exterior painting in Georgia. Call (404) 447-5196 or send us a message."
+    },
+    "hero": {
+        "background": {
+            "color": "#0f2a44",
+            "image": null,
+            "overlay": 60,
+            "focus": "center center"
+        },
+        "title": "Contact Us",
+        "subtitle": "Tell us about your project and get a free, no-obligation estimate.",
+        "subtitleVisible": true,
+        "breadcrumbVisible": true,
+        "titleSize": 52,
+        "align": "left",
+        "css": {
+            "hero": "",
+            "title": "",
+            "subtitle": ""
+        }
+    },
+    "form": {
+        "background": "#ffffff",
+        "title": "Request a free estimate",
+        "subtitle": "Fill out the form and our team will get back to you shortly. Prefer to talk? Call us any day, 8 AM to 6 PM.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "left",
+        "recipient": "contact@advcgroup.com",
+        "labels": {
+            "name": "Full name",
+            "email": "Email",
+            "phone": "Phone",
+            "service": "Service of interest",
+            "message": "Tell us about your project",
+            "submit": "Send message"
+        },
+        "services": [
+            "Roofing",
+            "Siding",
+            "Windows",
+            "Doors",
+            "Exterior Painting",
+            "Other"
+        ],
+        "successMessage": "Thank you! Your message has been sent. We will get back to you shortly.",
+        "errorMessage": "Sorry, we could not send your message. Please try again or call us at (404) 447-5196.",
+        "infoVisible": true,
+        "infoTitle": "Get in touch",
+        "info": [
+            {
+                "type": "phone",
+                "label": "(404) 447-5196",
+                "value": "+14044475196"
+            },
+            {
+                "type": "email",
+                "label": "contact@advcgroup.com",
+                "value": "contact@advcgroup.com"
+            },
+            {
+                "type": "area",
+                "label": "Serving all of Georgia",
+                "value": ""
+            },
+            {
+                "type": "hours",
+                "label": "Every day · 8 AM – 6 PM",
+                "value": ""
+            }
+        ],
+        "social": [
+            "https://www.facebook.com/advcgroup",
+            "https://www.instagram.com/advcgroup/"
+        ],
+        "buttonStyle": {
+            "radius": 8,
+            "fontSize": 16,
+            "width": 0,
+            "transform": "none",
+            "normal": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            },
+            "hover": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            }
+        },
+        "css": {
+            "form": "",
+            "title": "",
+            "subtitle": "",
+            "fields": "",
+            "button": "",
+            "info": ""
+        }
+    }
+}

@@ -309,7 +309,7 @@ export default function BriefingApp({ boot }) {
               <button type="button" className="botao" onClick={copy}>Copiar</button>
               <button type="button" className="botao" onClick={download}>Baixar .md</button>
               <button type="button" className="botao botao--primario" onClick={apply}
-                title="Coloca nome, telefone, e-mail e cidades no rascunho do site (você confere antes de publicar)">Aplicar no site</button>
+                title="Coloca nome, telefone e e-mail no rascunho do site (você confere antes de publicar); salva o .md em bio_pageweb">Aplicar no site</button>
             </div>
             {/* 2ª linha: navegação entre as seções */}
             <div className="bf-acoes__nav">

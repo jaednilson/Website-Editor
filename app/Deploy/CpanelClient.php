@@ -59,10 +59,18 @@ final class CpanelClient
             'cpanel_jsonapi_func'       => $func,
         ] + $params);
         $res = $this->request('/json-api/cpanel?' . $query);
-        $r = $res['cpanelresult'] ?? null;
-        $item = $r['data'][0] ?? null;
-        if (!is_array($r) || isset($r['error']) || !is_array($item) || empty($item['result'])) {
-            $err = $r['error'] ?? ($item['reason'] ?? 'resposta inesperada.');
+        $r = is_array($res['cpanelresult'] ?? null) ? $res['cpanelresult'] : null;
+        $item = is_array($r['data'][0] ?? null) ? $r['data'][0] : null;
+        // A API 2 indica sucesso de formas diferentes conforme a função:
+        //  fileop → data[0].result = 1 · mkdir → event.result = 1 (data traz só path/name).
+        $failed = $r === null
+            || !empty($r['error'])
+            || (int) ($r['event']['result'] ?? 1) === 0
+            || ($item !== null && array_key_exists('result', $item) && empty($item['result']));
+        $succeeded = $r !== null && ((int) ($r['event']['result'] ?? 0) === 1 || !empty($item['result']));
+        if ($failed || !$succeeded) {
+            $err = $r['error'] ?? ($item['reason'] ?? null)
+                ?? 'resposta inesperada: ' . substr((string) json_encode($res, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 0, 300);
             throw new \RuntimeException("cPanel ({$what}): {$err}");
         }
     }
@@ -94,6 +102,11 @@ final class CpanelClient
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_FOLLOWLOCATION => false,
         ]);
+        // PHP no Windows vem sem lista de certificados (curl.cainfo vazio): usa os certificados
+        // confiáveis do próprio sistema. A verificação continua ligada (nunca é desativada).
+        if (defined('CURLSSLOPT_NATIVE_CA') && !ini_get('curl.cainfo')) {
+            curl_setopt($ch, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+        }
         if ($post !== null) {
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $post);

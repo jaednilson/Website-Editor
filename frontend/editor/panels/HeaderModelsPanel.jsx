@@ -7,8 +7,21 @@ const isDarkHex = (hex) => {
   return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 150;
 };
 
-/** Modelos com arrumação própria (HeaderSchema::FIXED_LAYOUT_MODELS): ignoram a posição livre. */
-export const FIXED_LAYOUT_MODELS = ['navright', 'centered'];
+/** Modelos que ignoram a posição livre (HeaderSchema::FIXED_LAYOUT_MODELS): nenhum, todos aceitam arrastar. */
+export const FIXED_LAYOUT_MODELS = [];
+
+/** Modelo em que o logo fica fixo na linha de cima (não é arrastado). */
+export const LOGO_ON_TOP = 'centered';
+
+/**
+ * Arrumação inicial aplicada ao escolher o modelo (depois tudo pode ser arrastado).
+ * order = HeaderSchema::ITEMS · space = vãos antes, entre e depois dos itens (soma 100).
+ */
+const ORDER = ['logo', 'nav', 'search', 'phone', 'cta'];
+const PRESETS = {
+  navright: { order: ORDER, space: [0, 100, 0, 0, 0, 0] }, // logo à esquerda; menu e botões juntos à direita
+  centered: { order: ORDER, space: [0, 50, 0, 0, 0, 50] }, // linha de baixo centralizada
+};
 
 /**
  * Miniatura 240×76: página cinza-clara com o header na cor atual.
@@ -77,18 +90,17 @@ export default function HeaderModelsPanel({ draft, update }) {
       <div className="ed-models" role="radiogroup" aria-label="Modelo do header">
         {MODELS.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={model === m.id}
-            className={`ed-model${model === m.id ? ' is-active' : ''}`} onClick={() => update('model', m.id)}>
+            className={`ed-model${model === m.id ? ' is-active' : ''}`} onClick={() => { update('model', m.id); if (PRESETS[m.id]) update('layout', PRESETS[m.id]); }}>
             <span className="ed-model__preview ed-model__preview--wire">{m.wire(bg)}</span>
             <span className="ed-model__name">{m.name}</span>
             <span className="ed-model__desc">{m.desc}</span>
           </button>
         ))}
       </div>
-      {FIXED_LAYOUT_MODELS.includes(model) && (
-        <p className="ed-field__hint" role="status">
-          Neste modelo os elementos não são arrastados. Sua posição livre fica guardada e volta ao escolher Clássico, Flutuante, Compacto ou Faixa de destaque.
-        </p>
-      )}
+      <p className="ed-field__hint" role="status">
+        Em todos os modelos os elementos podem ser arrastados (selecione um elemento e use a alça ↔).
+        {model === LOGO_ON_TOP && ' Neste modelo o logo fica fixo no topo; os demais se movem na linha de baixo.'}
+      </p>
       <p className="ed-field__hint">No celular todos os modelos usam o menu ☰.</p>
     </>
   );

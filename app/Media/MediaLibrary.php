@@ -215,7 +215,14 @@ final class MediaLibrary
             $budget = (int) ceil($p['budget'] * ($tw * $th) / max(1, $this->area(end($targets))));
             $budget = max($budget, 6_000);
             $bytes = null;
-            for ($q = $p['quality']; $q >= ImagePresets::MIN_QUALITY; $q -= 8) {
+            $png = ($p['format'] ?? 'webp') === 'png'; // favicon: PNG sem perdas (compressão máxima)
+            if ($png) {
+                ob_start();
+                imagepng($dst, null, 9);
+                $data = (string) ob_get_clean();
+                $bytes = strlen($data) <= $budget ? $data : null;
+            }
+            for ($q = $p['quality']; !$png && $q >= ImagePresets::MIN_QUALITY; $q -= 8) {
                 ob_start();
                 imagewebp($dst, null, $q);
                 $data = (string) ob_get_clean();
@@ -228,7 +235,7 @@ final class MediaLibrary
             if ($bytes === null) {
                 continue; // não cabe no orçamento: este tamanho não é publicado
             }
-            $name = "{$id}-{$tw}.webp";
+            $name = "{$id}-{$tw}." . ($png ? 'png' : 'webp');
             file_put_contents($this->uploadsDir . '/' . $name, $bytes, LOCK_EX);
             $variants[] = ['w' => $tw, 'h' => $th, 'src' => '/uploads/' . $name, 'bytes' => strlen($bytes)];
         }

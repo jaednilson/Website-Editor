@@ -1,7 +1,7 @@
 /** Painéis específicos do bloco 3 — Sobre a empresa. */
 import { Button, Field, IconButton, ImageUpload, RangeField, Segmented, TextField } from '../../ui/index.js';
 
-/** Sobre › Bloco › Layout: lado da imagem. */
+/** Sobre › Estilo › Layout: lado da imagem. */
 export function AboutLayoutPanel({ draft, update }) {
   return (
     <Field label="Lado da imagem (desktop)" hint="No celular a imagem fica abaixo do texto.">

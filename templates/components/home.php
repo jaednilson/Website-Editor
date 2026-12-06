@@ -12,8 +12,8 @@ use App\Media\Img;
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $b = $data['banner'];
 $bg = $b['background'];
-$classes = 'home-block home-banner home-banner--' . $b['align'] . ' home-banner--v-' . $b['valign']
-    . (color_is_dark($bg['color']) ? ' home-banner--dark' : ' home-banner--light');
+$classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['valign']
+    . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light');
 $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px";
 ?>
@@ -24,22 +24,22 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner']) ?>>
     <style><?= HomeSchema::css($b) ?></style>
     <?php if ($bg['image']): ?>
-      <div class="home-banner__bg" aria-hidden="true">
+      <div class="site-banner__bg" aria-hidden="true">
         <?= Img::tag($bg['image'], [
-            'alt' => '', 'class' => 'home-banner__bg-img', 'sizes' => '100vw', 'priority' => true,
+            'alt' => '', 'class' => 'site-banner__bg-img', 'sizes' => '100vw', 'priority' => true,
             'width' => $bg['image']['width'], 'height' => $bg['image']['height'],
         ]) ?>
       </div>
     <?php endif; ?>
-    <div class="container home-banner__inner">
-      <div class="home-banner__content">
-        <h1 class="home-banner__title" id="banner-title"<?= $ed(['type' => 'banner-title', 'label' => 'Título', 'text' => 'banner.title']) ?>><?= e($b['title']) ?></h1>
+    <div class="container site-banner__inner">
+      <div class="site-banner__content">
+        <h1 class="site-banner__title" id="banner-title"<?= $ed(['type' => 'banner-title', 'label' => 'Título', 'text' => 'banner.title']) ?>><?= t($b['title']) ?></h1>
         <?php if ($b['subtitleVisible']): ?>
-          <p class="home-banner__subtitle"<?= $ed(['type' => 'banner-subtitle', 'label' => 'Subtítulo', 'text' => 'banner.subtitle']) ?>><?= e($b['subtitle']) ?></p>
+          <p class="site-banner__subtitle"<?= $ed(['type' => 'banner-subtitle', 'label' => 'Subtítulo', 'text' => 'banner.subtitle']) ?>><?= t($b['subtitle']) ?></p>
         <?php endif; ?>
         <?php if ($b['button']['visible']): ?>
-          <div class="home-banner__actions">
-            <a class="btn btn--accent home-banner__btn" href="<?= e($b['button']['href']) ?>"<?= $ed(['type' => 'banner-button', 'label' => 'Botão']) ?>>
+          <div class="site-banner__actions">
+            <a class="btn btn--accent site-banner__btn" href="<?= e($b['button']['href']) ?>"<?= $ed(['type' => 'banner-button', 'label' => 'Botão']) ?>>
               <span<?= $ed(['text' => 'banner.button.label']) ?>><?= e($b['button']['label']) ?></span>
             </a>
           </div>
@@ -56,7 +56,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   $sDark = color_is_dark($s['background']);
   $cardBg = $card['bg'] !== '' && $card['bg'] !== 'transparent' ? $card['bg'] : ($sDark ? '' : '#ffffff');
   $cardDark = $cardBg !== '' ? color_is_dark($cardBg) : $sDark;
-  $sClasses = 'home-block home-services home-services--head-' . $s['headAlign']
+  $sClasses = 'site-block home-services home-services--head-' . $s['headAlign']
       . ($sDark ? ' home-services--dark' : '')
       . ($cardDark ? ' home-services--card-dark' : '')
       . ($card['shadow'] ? ' home-services--shadow' : '');
@@ -67,9 +67,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::servicesCss($s) ?></style>
     <div class="container home-services__inner">
       <div class="home-services__head">
-        <h2 class="home-services__title" id="services-title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) ?>><?= e($s['title']) ?></h2>
+        <h2 class="home-services__title" id="services-title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) ?>><?= t($s['title']) ?></h2>
         <?php if ($s['subtitleVisible']): ?>
-          <p class="home-services__subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) ?>><?= e($s['subtitle']) ?></p>
+          <p class="home-services__subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) ?>><?= t($s['subtitle']) ?></p>
         <?php endif; ?>
       </div>
       <ul class="home-services__grid" role="list"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
@@ -78,9 +78,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
             <span class="home-services__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg>
             </span>
-            <h3 class="home-services__card-title"<?= $ed(['text' => "services.items.{$i}.title"]) ?>><?= e($item['title']) ?></h3>
+            <h3 class="home-services__card-title"<?= $ed(['text' => "services.items.{$i}.title"]) ?>><?= t($item['title']) ?></h3>
             <?php if ($item['text'] !== '' || $editable): ?>
-              <p class="home-services__card-text"<?= $ed(['text' => "services.items.{$i}.text"]) ?>><?= e($item['text']) ?></p>
+              <p class="home-services__card-text"<?= $ed(['text' => "services.items.{$i}.text"]) ?>><?= t($item['text']) ?></p>
             <?php endif; ?>
             <?php if ($item['href'] !== ''): ?>
               <?php // o texto escondido dá contexto ao link (Acessibilidade: "Learn more about ...") ?>
@@ -97,7 +97,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   // Bloco 3 — sobre a empresa (texto + números + botão, imagem ao lado)
   $a = $data['about'];
   $aImg = $a['imageVisible'] ? $a['image'] : null;
-  $aClasses = 'home-block home-about home-about--image-' . $a['imageSide']
+  $aClasses = 'site-block home-about home-about--image-' . $a['imageSide']
       . ($aImg ? ' home-about--has-image' : '')
       . (color_is_dark($a['background']) ? ' home-about--dark' : '');
   $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px";
@@ -106,8 +106,8 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::aboutCss($a) ?></style>
     <div class="container home-about__inner">
       <div class="home-about__content">
-        <h2 class="home-about__title" id="about-title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) ?>><?= e($a['title']) ?></h2>
-        <p class="home-about__text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) ?>><?= e($a['text']) ?></p>
+        <h2 class="home-about__title" id="about-title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) ?>><?= t($a['title']) ?></h2>
+        <p class="home-about__text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) ?>><?= t($a['text']) ?></p>
         <?php if ($a['statsVisible'] && $a['stats']): ?>
           <ul class="home-about__stats" role="list"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
             <?php foreach ($a['stats'] as $i => $st): ?>
@@ -143,7 +143,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   <?php
   // Bloco 4 — projetos (portfólio)
   $p = $data['projects'];
-  $pClasses = 'home-block home-projects home-projects--head-' . $p['headAlign'] . (color_is_dark($p['background']) ? ' home-projects--dark' : '');
+  $pClasses = 'site-block home-projects home-projects--head-' . $p['headAlign'] . (color_is_dark($p['background']) ? ' home-projects--dark' : '');
   $pStyle = "--projects-bg:{$p['background']};--projects-cols:{$p['columns']};--projects-title:{$p['titleSize']}px;--projects-radius:{$p['radius']}px";
   // largura real de cada foto conforme as colunas: o navegador baixa só o tamanho necessário
   $pSizes = '(min-width: 960px) ' . (int) ceil(1200 / $p['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
@@ -152,9 +152,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::projectsCss($p) ?></style>
     <div class="container home-projects__inner">
       <div class="home-projects__head">
-        <h2 class="home-projects__title" id="projects-title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) ?>><?= e($p['title']) ?></h2>
+        <h2 class="home-projects__title" id="projects-title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) ?>><?= t($p['title']) ?></h2>
         <?php if ($p['subtitleVisible']): ?>
-          <p class="home-projects__subtitle"<?= $ed(['type' => 'projects-subtitle', 'label' => 'Subtítulo', 'text' => 'projects.subtitle']) ?>><?= e($p['subtitle']) ?></p>
+          <p class="home-projects__subtitle"<?= $ed(['type' => 'projects-subtitle', 'label' => 'Subtítulo', 'text' => 'projects.subtitle']) ?>><?= t($p['subtitle']) ?></p>
         <?php endif; ?>
       </div>
       <ul class="home-projects__grid" role="list"<?= $ed(['type' => 'projects-items', 'label' => 'Projetos']) ?>>
@@ -175,7 +175,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
                 <?php endif; ?>
               </span>
               <span class="home-projects__info">
-                <span class="home-projects__name"<?= $ed(['text' => "projects.items.{$i}.title"]) ?>><?= e($item['title']) ?></span>
+                <span class="home-projects__name"<?= $ed(['text' => "projects.items.{$i}.title"]) ?>><?= t($item['title']) ?></span>
                 <?php if ($item['caption'] !== '' || $editable): ?>
                   <span class="home-projects__caption"<?= $ed(['text' => "projects.items.{$i}.caption"]) ?>><?= e($item['caption']) ?></span>
                 <?php endif; ?>
@@ -198,7 +198,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
   <?php
   // Bloco 5 — depoimentos
   $t = $data['testimonials'];
-  $tClasses = 'home-block home-testimonials home-testimonials--head-' . $t['headAlign'] . (color_is_dark($t['background']) ? ' home-testimonials--dark' : '');
+  $tClasses = 'site-block home-testimonials home-testimonials--head-' . $t['headAlign'] . (color_is_dark($t['background']) ? ' home-testimonials--dark' : '');
   $tStyle = "--testimonials-bg:{$t['background']};--testimonials-cols:{$t['columns']};--testimonials-title:{$t['titleSize']}px;--testimonials-radius:{$t['radius']}px";
   $star = 'M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
   ?>
@@ -206,9 +206,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::testimonialsCss($t) ?></style>
     <div class="container home-testimonials__inner">
       <div class="home-testimonials__head">
-        <h2 class="home-testimonials__title" id="testimonials-title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) ?>><?= e($t['title']) ?></h2>
+        <h2 class="home-testimonials__title" id="testimonials-title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) ?>><?= t($t['title']) ?></h2>
         <?php if ($t['subtitleVisible']): ?>
-          <p class="home-testimonials__subtitle"<?= $ed(['type' => 'testimonials-subtitle', 'label' => 'Subtítulo', 'text' => 'testimonials.subtitle']) ?>><?= e($t['subtitle']) ?></p>
+          <p class="home-testimonials__subtitle"<?= $ed(['type' => 'testimonials-subtitle', 'label' => 'Subtítulo', 'text' => 'testimonials.subtitle']) ?>><?= t($t['subtitle']) ?></p>
         <?php endif; ?>
       </div>
       <ul class="home-testimonials__grid" role="list"<?= $ed(['type' => 'testimonials-items', 'label' => 'Depoimentos']) ?>>
@@ -223,7 +223,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
                 </div>
               <?php endif; ?>
               <blockquote class="home-testimonials__quote">
-                <p<?= $ed(['text' => "testimonials.items.{$i}.quote"]) ?>><?= e($item['quote']) ?></p>
+                <p<?= $ed(['text' => "testimonials.items.{$i}.quote"]) ?>><?= t($item['quote']) ?></p>
               </blockquote>
               <figcaption class="home-testimonials__person">
                 <span class="home-testimonials__avatar" aria-hidden="true"><?= e(HomeSchema::initials($item['name'])) ?></span>

@@ -24,11 +24,10 @@ ob_start();
   .site-header__space--edge { flex-basis: 0; }
   /* Modelos */
   .site-header--m-compact { --header-h: max(56px, calc(var(--logo-h, 44px) + 12px)); box-shadow: none; }
-  .site-header--m-navright .site-header__inner, .site-header--m-centered .site-header__inner { gap: var(--space-5); }
-  .site-header--m-navright .site-nav__list { margin-left: auto; }
   .site-header--m-centered .site-header__inner { flex-wrap: wrap; justify-content: center; row-gap: 4px; padding-block: 8px; }
-  .site-header--m-centered .site-header__inner::after { content: ""; order: 99; height: 56px; margin-left: calc(-1 * var(--space-5)); }
-  .site-header--m-centered .site-header__brand { flex-basis: 100%; justify-content: center; }
+  .site-header--m-centered .site-header__inner::after { content: ""; order: 99; height: 56px; }
+  /* Logo no topo: o logo ocupa a linha de cima; os demais (posição livre) ficam na de baixo */
+  .site-header--m-centered .site-header__brand { order: -1; flex-basis: 100%; justify-content: center; }
 }
 @media (max-width: <?= $mobile ?>px) {
   :root { --site-header-h: <?= $hMob ?>px; }

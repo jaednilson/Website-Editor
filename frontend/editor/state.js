@@ -1,4 +1,4 @@
-import { dropErrors, setIn } from './lib/path.js';
+import { dropErrors, getIn, setIn } from './lib/path.js';
 import { initialView, regionOfError } from './panels/index.js';
 import { selKey } from './lib/headerDom.js';
 
@@ -13,7 +13,8 @@ const COALESCE_MS = 1000; // digitação contínua no mesmo campo = uma alteraç
  *  renderVersions: muda quando a alteração exige nova prévia do servidor
  *                  (texto editado direto na página não exige: o DOM já mostra o texto)
  *  selected/tab/child: onde a janela de edição está ("componente:tipo", aba mãe, aba filha)
- *  undo:           alterações anteriores (botão Desfazer / Ctrl+Z)
+ *  undo:           alterações anteriores (Ctrl+Z)
+ *  win:            o que a janela aberta alterou (botão Restaurar): { snap: { componente: rascunho ao abrir }, paths: [{ component, path }] }
  */
 export function initState(boot) {
   return {
@@ -24,6 +25,7 @@ export function initState(boot) {
     tab: null,
     child: null,
     undo: [],
+    win: null,
     versions: {},
     renderVersions: {},
     dirty: false,
@@ -33,7 +35,7 @@ export function initState(boot) {
   };
 }
 
-const CLOSED = { selected: null, tab: null, child: null, undo: [] };
+const CLOSED = { selected: null, tab: null, child: null, undo: [], win: null };
 const bump = (map, key) => ({ ...map, [key]: (map[key] ?? 0) + 1 });
 
 /** Componentes cujo rascunho difere do publicado. */
@@ -49,7 +51,8 @@ export function reducer(state, action) {
 
     case 'select':
       if (state.selected === action.selected) return state;
-      return { ...state, ...(action.selected ? initialView(action.selected, state.errors) : { selected: null, tab: null, child: null }) };
+      // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
+      return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors) : { selected: null, tab: null, child: null }) };
 
     case 'tab':
       return { ...state, tab: action.tab, child: action.child };
@@ -66,10 +69,20 @@ export function reducer(state, action) {
       const undo = sameEdit
         ? [...state.undo.slice(0, -1), { ...last, at }]
         : [...state.undo, { draft: state.draft, component, path, at }].slice(-UNDO_MAX);
+      // Restaurar: guarda como cada componente estava antes da 1ª alteração feita nesta janela.
+      let win = state.win;
+      if (state.selected) {
+        win = win ?? { snap: {}, paths: [] };
+        win = {
+          snap: win.snap[component] ? win.snap : { ...win.snap, [component]: state.draft[component] },
+          paths: win.paths.some((p) => p.component === component && p.path === path) ? win.paths : [...win.paths, { component, path }],
+        };
+      }
       return {
         ...state,
         draft: { ...state.draft, [component]: setIn(state.draft[component], path, value) },
         undo,
+        win,
         dirty: true,
         versions: bump(state.versions, component),
         renderVersions: rerender === false ? state.renderVersions : bump(state.renderVersions, component),
@@ -91,7 +104,26 @@ export function reducer(state, action) {
         // o servidor redesenha o componente (inclusive textos editados na página)
         renderVersions: bump(state.renderVersions, last.component),
         // Mostra o elemento que foi desfeito, se for outro.
-        ...(key && key !== state.selected ? initialView(key, state.errors) : {}),
+        ...(key && key !== state.selected ? { ...initialView(key, state.errors), win: null } : {}),
+      };
+    }
+
+    case 'restore': {
+      // Volta só as configurações alteradas nesta janela para como estavam quando ela abriu.
+      const { win } = state;
+      if (!win?.paths.length) return state;
+      const draft = { ...state.draft };
+      for (const { component, path } of win.paths) {
+        draft[component] = setIn(draft[component], path, getIn(win.snap[component], path));
+      }
+      const touched = Object.keys(win.snap);
+      const first = win.paths[0];
+      const next = { ...state, draft, win: null, undo: [...state.undo, { draft: state.draft, component: first.component, path: first.path, at: 0 }].slice(-UNDO_MAX) };
+      return {
+        ...next,
+        dirty: changedComponents(next).length > 0,
+        versions: touched.reduce((m, c) => bump(m, c), state.versions),
+        renderVersions: touched.reduce((m, c) => bump(m, c), state.renderVersions),
       };
     }
 

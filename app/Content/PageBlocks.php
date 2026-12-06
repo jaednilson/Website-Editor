@@ -7,14 +7,14 @@ namespace App\Content;
  * Blocos de uma página (home, about...): ordem e quais estão desativados.
  * Desativado = não existe no HTML do visitante; no editor vira uma "Faixa Fina"
  * no lugar dele (clique para abrir a janela e reativar).
- * Conteúdo: ['order' => [ids], 'hidden' => [ids]].
+ * Conteúdo: ['order' => [ids], 'hidden' => [ids], 'box' => [id => BlockBox]] (box: Bloco › Altura e Margem; só os personalizados).
  */
 final class PageBlocks
 {
     /** @param list<string> $ids blocos da página, na ordem padrão */
     public static function defaults(array $ids): array
     {
-        return ['order' => $ids, 'hidden' => []];
+        return ['order' => $ids, 'hidden' => [], 'box' => []];
     }
 
     /** Ordem: permutação dos blocos da página (blocos novos entram no fim). Desativados: subconjunto. */
@@ -28,7 +28,13 @@ final class PageBlocks
             }
         }
         $hidden = array_values(array_unique(array_filter((array) ($in['hidden'] ?? []), static fn ($id) => in_array($id, $ids, true))));
-        return ['order' => $order, 'hidden' => $hidden];
+        $box = [];
+        foreach ((is_array($in['box'] ?? null) ? $in['box'] : []) as $id => $b) {
+            if (in_array($id, $ids, true) && !BlockBox::isDefault($b = BlockBox::normalize($b))) {
+                $box[$id] = $b;
+            }
+        }
+        return ['order' => $order, 'hidden' => $hidden, 'box' => $box];
     }
 
     /**
@@ -42,12 +48,26 @@ final class PageBlocks
         $out = '';
         foreach ($blocks['order'] as $id) {
             if (!in_array($id, $blocks['hidden'], true)) {
-                $out .= $html[$id] ?? '';
+                $out .= self::withBox($id, $html[$id] ?? '', $blocks['box'][$id] ?? null);
             } elseif ($editable) {
                 $out .= self::faixaFina(['type' => $id, 'label' => $labels[$id] ?? $id], $labels[$id] ?? $id);
             }
         }
         return $out;
+    }
+
+    /**
+     * Bloco › Altura e Margem: marca o .site-block com data-block-id e aplica as medidas
+     * personalizadas (variáveis CSS lidas em home.css). Banners (sem .site-block) não mudam.
+     */
+    private static function withBox(string $id, string $html, ?array $box): string
+    {
+        $marked = preg_replace('/<(section|div)(\s[^>]*class="[^"]*\bsite-block\b)/', '<$1 data-block-id="' . e($id) . '"$2', $html, 1, $count);
+        if (!$count || $box === null) {
+            return $marked ?? $html;
+        }
+        $center = $box['height'] !== null ? 'align-items:center;' : ''; // bloco mais alto que o conteúdo: conteúdo no meio
+        return '<style>[data-block-id="' . e($id) . '"]{' . BlockBox::vars($box) . $center . '}</style>' . $marked;
     }
 
     /** Faixa Fina (só no editor): marca o lugar de um bloco desativado. */

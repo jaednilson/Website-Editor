@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button, Field, IconButton, Segmented, TextField } from '../../ui/index.js';
 
-/** Contato › Bloco › Layout: alinhamento do conteúdo. */
+/** Contato › Estilo › Layout: alinhamento do conteúdo. */
 export function ContactLayoutPanel({ draft, update }) {
   return (
     <Field label="Alinhamento do conteúdo"
@@ -24,10 +24,11 @@ const VALUE_FIELD = {
 const isExample = (it) => /example\.com|\(000\)/.test(`${it.label} ${it.value}`) || /^\+?1?0{7,}$/.test(it.value);
 
 /** Contato › Contatos: telefone, e-mail, área e horário (até 4). */
-export function ContactInfoPanel({ draft, update, errors, limits }) {
-  const items = draft.contact.info;
+export function ContactInfoPanel({ draft, update, errors, limits, path = 'contact.info', min = 1 }) {
+  // path: lista de contatos (footer: contact.info · página Contact: form.info)
+  const items = path.split('.').reduce((o, k) => o?.[k], draft) ?? [];
   const [open, setOpen] = useState(0);
-  const setItems = (next) => update('contact.info', next);
+  const setItems = (next) => update(path, next);
   const types = limits.infoTypes;
   const examples = items.filter(isExample).length;
 
@@ -50,10 +51,10 @@ export function ContactInfoPanel({ draft, update, errors, limits }) {
           ? `${examples} contato(s) ainda com dados de exemplo. Troque pelo telefone e e-mail reais antes de divulgar o site.`
           : 'Telefone e e-mail viram links: no celular, um toque liga ou abre o e-mail.'}
       </p>
-      {errors['contact.info'] && <p className="ed-field__error">{errors['contact.info']}</p>}
+      {errors[path] && <p className="ed-field__error">{errors[path]}</p>}
       <ol className="ed-list">
         {items.map((item, i) => {
-          const hasError = Object.keys(errors).some((k) => k.startsWith(`contact.info.${i}.`));
+          const hasError = Object.keys(errors).some((k) => k.startsWith(`${path}.${i}.`));
           const vf = VALUE_FIELD[item.type];
           return (
             <li key={i} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
@@ -67,7 +68,7 @@ export function ContactInfoPanel({ draft, update, errors, limits }) {
                 </button>
                 <IconButton icon="up" label="Mover para cima" disabled={i === 0} onClick={() => move(i, -1)} />
                 <IconButton icon="down" label="Mover para baixo" disabled={i === items.length - 1} onClick={() => move(i, 1)} />
-                <IconButton icon="trash" label="Remover contato" variant="danger" disabled={items.length <= 1}
+                <IconButton icon="trash" label="Remover contato" variant="danger" disabled={items.length <= min}
                   onClick={() => { setItems(items.filter((_, j) => j !== i)); setOpen(-1); }} />
               </div>
 
@@ -81,10 +82,10 @@ export function ContactInfoPanel({ draft, update, errors, limits }) {
                     )}
                   </Field>
                   <TextField label="Texto exibido" value={item.label} maxLength={limits.infoLabelMax}
-                    error={errors[`contact.info.${i}.label`]} onChange={(v) => update(`contact.info.${i}.label`, v)} />
+                    error={errors[`${path}.${i}.label`]} onChange={(v) => update(`${path}.${i}.label`, v)} />
                   {vf && (
                     <TextField label={vf.label} placeholder={vf.placeholder} hint={vf.hint} value={item.value}
-                      error={errors[`contact.info.${i}.value`]} onChange={(v) => update(`contact.info.${i}.value`, v.trim())} />
+                      error={errors[`${path}.${i}.value`]} onChange={(v) => update(`${path}.${i}.value`, v.trim())} />
                   )}
                 </div>
               )}

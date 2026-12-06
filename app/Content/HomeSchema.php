@@ -13,6 +13,8 @@ use App\Media\MediaLibrary;
 final class HomeSchema
 {
     public const LIMITS = [
+        'seoTitleMax'       => 70,
+        'seoDescriptionMax' => 170,
         'titleMax'        => 120,
         'subtitleMax'     => 240,
         'labelMax'        => 40,
@@ -134,10 +136,10 @@ final class HomeSchema
 
     /** CSS personalizado do banner: seletor de cada escopo. */
     public const SCOPES = [
-        'banner'   => '.home-banner',
-        'title'    => '.home-banner .home-banner__title',
-        'subtitle' => '.home-banner .home-banner__subtitle',
-        'button'   => '.home-banner .home-banner__btn',
+        'banner'   => '.site-banner',
+        'title'    => '.site-banner .site-banner__title',
+        'subtitle' => '.site-banner .site-banner__subtitle',
+        'button'   => '.site-banner .site-banner__btn',
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -148,6 +150,11 @@ final class HomeSchema
     {
         return [
             'blocks' => PageBlocks::defaults(self::BLOCKS),
+            // SEO da Home (Banner › SEO): título e descrição no Google e na aba do navegador
+            'seo' => [
+                'title'       => 'Advantage Construction Group',
+                'description' => 'Advantage Construction Group — construction services you can trust.',
+            ],
             'banner' => [
                 'background' => [
                     'color'   => '#0f2a44',
@@ -328,8 +335,21 @@ final class HomeSchema
         [$projects, $projectsErrors] = $this->normalizeProjects($in['projects'] ?? null);
         [$testimonials, $testimonialsErrors] = $this->normalizeTestimonials($in['testimonials'] ?? null);
 
+        // SEO (Banner › SEO)
+        $seoIn = is_array($in['seo'] ?? null) ? $in['seo'] : self::defaults()['seo'];
+        $seo = [
+            'title'       => clean_line($seoIn['title'] ?? '', $L['seoTitleMax']),
+            'description' => clean_line($seoIn['description'] ?? '', $L['seoDescriptionMax']),
+        ];
+        if ($seo['title'] === '') {
+            $errors['seo.title'] = 'O título da página é obrigatório (aparece no Google e na aba do navegador).';
+        }
+        if (mb_strlen($seo['description']) < 50) {
+            $errors['seo.description'] = 'Escreva uma descrição de 50 a 170 caracteres (aparece no Google).';
+        }
+
         return [
-            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS), 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
+            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS), 'seo' => $seo, 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
             $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors,
         ];
     }
@@ -726,7 +746,7 @@ final class HomeSchema
     /** CSS gerado do banner (botão + CSS personalizado), inline junto do bloco. */
     public static function css(array $banner): string
     {
-        $out = ButtonStyle::css('.home-banner .home-banner__btn', $banner['buttonStyle'], 'banner-button', 'btn-cmp');
+        $out = ButtonStyle::css('.site-banner .site-banner__btn', $banner['buttonStyle'], 'banner-button', 'btn-cmp');
         foreach (self::SCOPES as $key => $selector) {
             if (($banner['css'][$key] ?? '') !== '') {
                 $out .= $selector . '{' . $banner['css'][$key] . '}';

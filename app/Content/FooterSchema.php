@@ -17,6 +17,8 @@ final class FooterSchema
         'contactTextMax'     => 240,
         'contactTitleSizeMin' => 24,
         'contactTitleSizeMax' => 72,
+        'contactTextSizeMin' => 14,
+        'contactTextSizeMax' => 32,
         'infoMax'            => 4,
         'infoLabelMax'       => 60,
         'infoTypes'          => self::INFO_TYPES,
@@ -53,6 +55,10 @@ final class FooterSchema
                 'text'        => 'Tell us about your project and get a free, no-obligation estimate.',
                 'textVisible' => true,
                 'titleSize'   => 44,
+                'textSize'    => 19,
+                'titleColor'  => '', // '' = automático (segue o fundo)
+                'textColor'   => '',
+                'box'         => BlockBox::defaults(), // Bloco › Altura e Margem
                 'align'       => 'center',
                 'button'      => ['visible' => true, 'label' => 'Get a Free Estimate', 'href' => '/contact'],
                 'buttonStyle' => ButtonStyle::defaults(8),
@@ -99,6 +105,10 @@ final class FooterSchema
             'text'        => clean_text($c['text'] ?? $d['text'], $L['contactTextMax']),
             'textVisible' => (bool) ($c['textVisible'] ?? $d['textVisible']),
             'titleSize'   => $clamp($c['titleSize'] ?? null, $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], $d['titleSize']),
+            'titleColor'  => self::textColor($c['titleColor'] ?? '', 'contact.titleColor', $errors),
+            'textColor'   => self::textColor($c['textColor'] ?? '', 'contact.textColor', $errors),
+            'box'         => BlockBox::normalize($c['box'] ?? null),
+            'textSize'    => $clamp($c['textSize'] ?? null, $L['contactTextSizeMin'], $L['contactTextSizeMax'], $d['textSize']),
             'align'       => in_array($c['align'] ?? '', ['left', 'center'], true) ? $c['align'] : $d['align'],
             'model'       => in_array($c['model'] ?? '', self::CONTACT_MODELS, true) ? $c['model'] : $d['model'],
         ];
@@ -181,4 +191,17 @@ final class FooterSchema
         return $out;
     }
 
+    /** Cor de um texto: '' (automático, segue o fundo) ou #RRGGBB. */
+    private static function textColor(mixed $value, string $path, array &$errors): string
+    {
+        if ($value === '' || $value === null) {
+            return '';
+        }
+        $hex = hex_color($value);
+        if ($hex === null) {
+            $errors[$path] = 'Cor inválida. Use o formato #RRGGBB.';
+            return '';
+        }
+        return $hex;
+    }
 }

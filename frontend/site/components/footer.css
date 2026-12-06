@@ -3,8 +3,9 @@
    Modelos (site-footer--m-*): classic (original), split, band, card, tiles, phone.
    O modelo muda só o layout; título, texto, botão e contatos são os mesmos. */
 .site-footer {
-  min-height: calc(100vh - var(--site-header-h, 73px));
-  min-height: calc(100svh - var(--site-header-h, 73px));
+  /* Bloco › Altura (--block-h) e Margem (--block-pt/pb); sem eles: tela cheia e 48 px */
+  min-height: var(--block-h-vh, calc(100vh - var(--site-header-h, 73px)));
+  min-height: var(--block-h, calc(100svh - var(--site-header-h, 73px)));
   --contact-text: var(--color-text);
   --contact-muted: var(--color-muted);
   --contact-line: color-mix(in srgb, currentColor 20%, transparent);
@@ -14,7 +15,13 @@
 }
 .site-footer--dark { --contact-text: #ffffff; --contact-muted: rgba(255, 255, 255, 0.85); }
 
-.site-footer__inner { display: flex; flex: 1; flex-direction: column; justify-content: center; padding-block: var(--space-8); }
+.site-footer__inner {
+  display: flex; flex: 1; flex-direction: column; justify-content: center;
+  padding-top: var(--block-pt-vh, var(--space-8));
+  padding-top: var(--block-pt, var(--space-8));
+  padding-bottom: var(--block-pb-vh, var(--space-8));
+  padding-bottom: var(--block-pb, var(--space-8));
+}
 .site-footer__box { display: flex; flex-direction: column; gap: var(--space-6); }
 .site-footer__main { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
 .site-footer__copy { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -30,8 +37,9 @@
   line-height: 1.1;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  color: var(--contact-title-color, inherit); /* Título › Estilo › Cor (vazio = automático) */
 }
-.site-footer__text { margin: 0; max-width: 56ch; color: var(--contact-muted); font-size: 1.1875rem; line-height: 1.55; text-wrap: pretty; }
+.site-footer__text { margin: 0; max-width: 56ch; color: var(--contact-text-color, var(--contact-muted)); font-size: var(--contact-text-size, 1.1875rem); line-height: 1.55; text-wrap: pretty; }
 .site-footer__actions { margin-top: var(--space-1); }
 
 /* Lista de contatos (base = modelo clássico: faixa abaixo de uma linha) */

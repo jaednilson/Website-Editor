@@ -158,6 +158,7 @@
         "image": null,
         "overlay": 70
     },
+    "favicon": null,
     "logo": {
         "image": {
             "id": "logo-9ba092ab5829e32e",
@@ -195,16 +196,12 @@
             "href": "/"
         },
         {
-            "label": "About",
-            "href": "/about"
-        },
-        {
             "label": "Services",
             "href": "/services"
         },
         {
-            "label": "Projects",
-            "href": "/projects"
+            "label": "About",
+            "href": "/about"
         },
         {
             "label": "Contact",

@@ -26,6 +26,10 @@ export const PAGE_BLOCKS = {
     areas: { name: 'Áreas atendidas' },
     faq: { name: 'Perguntas frequentes' },
   },
+  contact: {
+    hero: { name: 'Topo da página', h1: true },
+    form: { name: 'Formulário de contato' },
+  },
 };
 
 /** Componente da página aberta (home, about...). */

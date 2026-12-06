@@ -12,13 +12,14 @@ const itemEl = (type) => getHeader()?.querySelector(`[data-ed-type="${type}"]`);
 const isDesktop = () => window.innerWidth >= Number(getHeader()?.dataset.edBp || 960);
 
 /** Mede blocos, limites da página e margem mínima no DOM atual. */
-function measure() {
+function measure(fixed = []) {
   const header = getHeader();
   const inner = header.querySelector('.site-header__inner');
   const cs = getComputedStyle(inner);
   const r = inner.getBoundingClientRect();
   const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-5')) || 24;
-  const blocks = MOVABLE.map((id) => {
+  // fixed: elementos fora da linha arrastável (ex.: logo no topo) — não entram no cálculo
+  const blocks = MOVABLE.filter((id) => !fixed.includes(id)).map((id) => {
     const el = itemEl(id);
     const b = el?.getBoundingClientRect();
     return el && el.offsetParent !== null ? { id, el, x: b.left, w: b.width } : null;
@@ -46,12 +47,12 @@ function applyLayoutNow(header, { order, space }) {
  * passar do meio de um vizinho troca os dois de lado; nada sai dos limites da página.
  * Teclado: ← → movem 8 px (Shift: 40 px).
  */
-export default function DragHandle({ selected, layout, onLayout }) {
+export default function DragHandle({ selected, layout, fixed = [], onLayout }) {
   const [rect, setRect] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [centerGuide, setCenterGuide] = useState(null);
   const drag = useRef(null);
-  const movable = MOVABLE.includes(selected);
+  const movable = MOVABLE.includes(selected) && !fixed.includes(selected);
 
   // Acompanha a posição do elemento (texto editado, prévia, rolagem, redimensionamento).
   useEffect(() => {
@@ -102,7 +103,7 @@ export default function DragHandle({ selected, layout, onLayout }) {
   function onPointerDown(e) {
     if (e.button !== 0) return;
     e.preventDefault();
-    const m = measure();
+    const m = measure(fixed);
     const self = m.blocks.find((b) => b.id === selected);
     if (!self) return;
     drag.current = { ...m, self, startX: e.clientX, placed: null };
@@ -141,7 +142,7 @@ export default function DragHandle({ selected, layout, onLayout }) {
     const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
     if (!dir) return;
     e.preventDefault();
-    const d = measure();
+    const d = measure(fixed);
     const self = d.blocks.find((b) => b.id === selected);
     if (!self) return;
     finish(d, solve(d.blocks, selected, self.x + dir * (e.shiftKey ? 40 : 8), d.box));

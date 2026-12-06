@@ -1,31 +1,30 @@
 /* Páginas internas (About, Services...) — topo + blocos de conteúdo.
-   Blocos com a mesma regra da home: ocupam a área visível abaixo do header (100vh),
-   crescendo se o conteúdo for maior. O topo é mais baixo: é uma página interna. */
-.page-block {
+   Blocos com a mesma regra da home (.site-block: altura do conteúdo + 20svh em cima e embaixo).
+   O topo é mais baixo: é uma página interna. */
+/* .site-block (altura da tela: home.css). Visual padrão dos blocos com prioridade zero (:where):
+   blocos com cor própria (ex.: os da Home) continuam mandando. */
+:where(.site-block) {
   --block-text: var(--color-text);
   --block-muted: var(--color-muted);
   --block-line: var(--color-border);
   --block-card: var(--color-bg);
-  position: relative;
   display: flex;
-  min-height: calc(100vh - var(--site-header-h, 73px));
-  min-height: calc(100svh - var(--site-header-h, 73px));
   background: var(--block-bg, var(--color-bg));
   color: var(--block-text);
 }
-.page-block.is-dark {
+.site-block.is-dark {
   --block-text: #ffffff;
   --block-muted: rgba(255, 255, 255, 0.82);
   --block-line: rgba(255, 255, 255, 0.18);
   --block-card: rgba(255, 255, 255, 0.06);
 }
-.page-block__inner {
+.site-block__inner {
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: center;
   gap: var(--space-8);
-  padding-block: var(--space-8);
+  /* o espaço em cima/embaixo é do próprio .site-block (home.css) */
 }
 
 /* Cabeçalho de seção (valores, processo, equipe) */
@@ -53,7 +52,7 @@
 .is-dark .page-eyebrow { color: inherit; opacity: 0.85; }
 
 /* Topo da página */
-.page-hero {
+.site-banner-small {
   --hero-text: var(--color-text);
   position: relative;
   isolation: isolate;
@@ -63,11 +62,11 @@
   background: var(--hero-bg, var(--color-primary));
   color: var(--hero-text);
 }
-.page-hero.is-dark { --hero-text: #ffffff; }
-.page-hero__bg { position: absolute; inset: 0; z-index: -1; }
-.page-hero__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-focus, center); }
-.page-hero__bg::after { content: ""; position: absolute; inset: 0; background: var(--hero-bg); opacity: var(--hero-overlay, 0.6); }
-.page-hero__inner {
+.site-banner-small.is-dark { --hero-text: #ffffff; }
+.site-banner-small__bg { position: absolute; inset: 0; z-index: -1; }
+.site-banner-small__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-focus, center); }
+.site-banner-small__bg::after { content: ""; position: absolute; inset: 0; background: var(--hero-bg); opacity: var(--hero-overlay, 0.6); }
+.site-banner-small__inner {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -76,8 +75,8 @@
   gap: var(--space-4);
   padding-block: var(--space-8);
 }
-.page-hero--center .page-hero__inner { align-items: center; text-align: center; }
-.page-hero__title {
+.site-banner-small--center .site-banner-small__inner { align-items: center; text-align: center; }
+.site-banner-small__title {
   margin: 0;
   max-width: 22ch;
   font-size: clamp(1.875rem, 1rem + 3.6vw, var(--hero-title, 52px));
@@ -86,11 +85,11 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.page-hero__subtitle { margin: 0; max-width: 62ch; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); line-height: 1.55; opacity: 0.92; text-wrap: pretty; }
-.page-hero__crumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); font-weight: 600; }
-.page-hero__crumbs li + li::before { content: "›"; margin-right: var(--space-2); opacity: 0.7; }
-.page-hero__crumbs a { color: inherit; opacity: 0.85; text-decoration: none; }
-.page-hero__crumbs a:hover { opacity: 1; text-decoration: underline; }
+.site-banner-small__subtitle { margin: 0; max-width: 62ch; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); line-height: 1.55; opacity: 0.92; text-wrap: pretty; }
+.site-banner-small__crumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); font-weight: 600; }
+.site-banner-small__crumbs li + li::before { content: "›"; margin-right: var(--space-2); opacity: 0.7; }
+.site-banner-small__crumbs a { color: inherit; opacity: 0.85; text-decoration: none; }
+.site-banner-small__crumbs a:hover { opacity: 1; text-decoration: underline; }
 
 /* Nossa história */
 .page-story__inner {
@@ -301,3 +300,64 @@
 .page-faq__item[open] .page-faq__q::after { content: "−"; }
 .is-dark .page-faq__q::after { color: inherit; }
 .page-faq__a { margin: 0; padding: 0 var(--space-5) var(--space-5); color: var(--block-muted); line-height: 1.65; }
+
+/* Contact: formulário + informações de contato ao lado */
+.page-contact__inner { display: grid; gap: var(--space-8); align-items: start; }
+.page-contact--has-info .page-contact__inner { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .page-contact--has-info .page-contact__inner { grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); }
+}
+.page-contact__main { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.page-contact__form { display: flex; flex-direction: column; gap: var(--space-5); }
+.page-contact__grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.page-contact__field { display: flex; flex-direction: column; gap: var(--space-2); }
+.page-contact__label { font-weight: 600; font-size: var(--fs-sm); }
+.page-contact__req { color: var(--color-accent); }
+.is-dark .page-contact__req { color: inherit; }
+.page-contact__opt { color: var(--block-muted); font-weight: 400; }
+.page-contact__input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--block-line);
+  border-radius: var(--radius);
+  background: var(--block-card);
+  color: inherit;
+  font: inherit;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.page-contact__input:focus { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+.page-contact__textarea { resize: vertical; min-height: 150px; line-height: 1.55; }
+.page-contact__select { appearance: auto; }
+.has-error .page-contact__input { border-color: #b91c1c; }
+.page-contact__error { margin: 0; color: #b91c1c; font-size: var(--fs-sm); font-weight: 600; }
+.is-dark .page-contact__error { color: #fecaca; }
+.is-dark .has-error .page-contact__input { border-color: #fecaca; }
+.page-contact__note { margin: 0; color: var(--block-muted); font-size: var(--fs-sm); }
+.page-contact__btn { align-self: flex-start; }
+.page-contact__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.page-contact__notice { margin: 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius); font-weight: 600; line-height: 1.5; }
+.page-contact__notice:focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.page-contact__notice--ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.page-contact__notice--error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.page-contact__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--block-line);
+  border-radius: 12px;
+  background: var(--block-card);
+}
+.page-contact__info-title { margin: 0; font-size: var(--fs-lg); font-weight: 700; }
+.page-contact__list,
+.page-contact__social { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.page-contact__item { display: flex; align-items: flex-start; gap: var(--space-3); line-height: 1.45; overflow-wrap: anywhere; }
+.page-contact__icon { display: inline-flex; flex-shrink: 0; color: var(--color-accent); }
+.is-dark .page-contact__icon { color: inherit; }
+.page-contact__item a,
+.page-contact__social a { color: inherit; font-weight: 600; text-decoration: none; }
+.page-contact__item a:hover,
+.page-contact__social a:hover { text-decoration: underline; }
+.page-contact__social { flex-direction: row; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--block-line); }
+.page-contact__social a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }

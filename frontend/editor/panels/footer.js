@@ -10,6 +10,7 @@ export const FOOTER_PANELS = {
   contact: blockWindow({
     title: 'Footer',
     block: 'contact',
+    box: 'footer',
     elements: [
       { id: 'contact-title', name: 'Título', desc: 'Chamada final (h2).', fixed: true, icon: I.title },
       { id: 'contact-text', name: 'Texto', desc: 'Frase curta abaixo do título.', path: 'contact.textVisible', icon: I.text },
@@ -26,10 +27,13 @@ export const FOOTER_PANELS = {
     title: 'Título', path: 'contact.title', maxKey: 'contactTitleMax', rows: 2, block: 'contact', cssScope: 'title',
     hint: 'Última chamada da página: convide o visitante a dar o próximo passo.',
     size: { path: 'contact.titleSize', minKey: 'contactTitleSizeMin', maxKey: 'contactTitleSizeMax' },
+    color: { path: 'contact.titleColor', bgPath: 'contact.background', noun: 'o título' },
   }),
   'contact-text': textWindow({
     title: 'Texto', path: 'contact.text', maxKey: 'contactTextMax', rows: 3, block: 'contact', cssScope: 'text',
     hint: 'Uma frase curta reforçando a vantagem (ex.: orçamento grátis, sem compromisso).',
+    size: { path: 'contact.textSize', minKey: 'contactTextSizeMin', maxKey: 'contactTextSizeMax' },
+    color: { path: 'contact.textColor', bgPath: 'contact.background', noun: 'o texto' },
   }),
   'contact-button': buttonWindow({ title: 'Botão (Contato)', block: 'contact', where: 'da chamada final' }),
   'contact-info': {
@@ -47,8 +51,8 @@ export function footerRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'contact') {
     if (field === 'css') return { title: 'contact-title', text: 'contact-text', button: 'contact-button', info: 'contact-info' }[sub] ?? 'contact';
-    if (field === 'title' || field === 'titleSize') return 'contact-title';
-    if (field === 'text') return 'contact-text';
+    if (field === 'title' || field === 'titleSize' || field === 'titleColor') return 'contact-title';
+    if (field === 'text' || field === 'textSize' || field === 'textColor') return 'contact-text';
     if (field === 'button' || field === 'buttonStyle') return 'contact-button';
     if (field === 'info') return 'contact-info';
     return 'contact';

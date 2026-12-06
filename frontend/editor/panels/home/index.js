@@ -1,7 +1,8 @@
 import CssPanel from '../CssPanel.jsx';
-import BlocksListPanel from '../BlocksListPanel.jsx';
+import BlockBoxPanel from '../BlockBoxPanel.jsx';
 import TextPanel from './TextPanel.jsx';
 import SizePanel from './SizePanel.jsx';
+import TextColorPanel from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
 import BannerLayoutPanel from './BannerLayoutPanel.jsx';
@@ -11,6 +12,7 @@ import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPa
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
+import { SeoPanel } from '../about/AboutPagePanels.jsx';
 
 // Ícones da lista de Elementos
 export const I = {
@@ -36,11 +38,17 @@ export const blockCss = (block, scope, scopeLabel) => ({
 });
 
 /**
- * Janela de um bloco: Elementos | Bloco (Modelos, Fundo, Layout) | [Estilos prontos] | Estilo (sempre por último).
- * Bloco › Modelos lista todos os blocos da página, com chave liga/desliga e ordem.
- * blockId: a janela tem o botão Ativo/Desativado ao lado de Desfazer.
+ * Janela de um bloco (padrão do footer): Elementos | Estilo (Fundo › Layout › CSS personalizado) | [abas extras: SEO, Envio...] | [Estilos prontos].
+ * Cada bloco mantém o seu Fundo e o seu Layout (blockChildren).
+ * box: 'page' (.site-block: Bloco › Altura e Margem em blocks.box.<id>) | 'footer' (contact.box) | null (banners: sem aba Bloco).
+ * A lista de blocos da página (Modelos: liga/desliga e ordem) fica só em Configurações do site › Blocos.
+ * blockId: a janela tem o botão Ativo/Desativado ao lado de Restaurar.
  */
-export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [] }) {
+export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [], box = 'page' }) {
+  const boxChild = (which, label) => ({
+    id: which, label, Component: BlockBoxPanel, props: { which, block, footer: box === 'footer' },
+    errorPrefixes: [box === 'footer' ? 'contact.box' : `blocks.box.${block}`],
+  });
   return {
     title,
     blockId: block,
@@ -51,26 +59,30 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
         label: 'Elementos',
         children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements }, errorPrefixes: [] }],
       },
+      ...(box ? [{ id: 'block', label: 'Bloco', children: [boxChild('height', 'Altura'), boxChild('margin', 'Margem')] }] : []),
       {
-        id: 'block',
-        label: 'Bloco',
+        id: 'style',
+        label: 'Estilo',
         children: [
-          { id: 'blocks', label: 'Modelos', Component: BlocksListPanel, errorPrefixes: [] },
           ...blockChildren.map((c) => (c.id === 'layout' ? { ...c, label: 'Layout' } : c)),
+          blockCss(block, block, 'no bloco inteiro'),
         ],
       },
-      ...(models ? [{ id: 'models', label: 'Estilos prontos', children: [models] }] : []),
       ...extraTabs,
-      { id: 'style', label: 'Estilo', children: [blockCss(block, block, 'no bloco inteiro')] },
+      ...(models ? [{ id: 'models', label: 'Estilos prontos', children: [models] }] : []),
     ],
   };
 }
 
 /** Janela de um texto de bloco (título, subtítulo, parágrafo): conteúdo | Estilo (tamanho opcional + CSS). */
-export function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope, paragraphs = false }) {
+export function textWindow({ title, path, maxKey, hint, rows, size, color, block, cssScope, paragraphs = false }) {
   const styleChildren = [];
   if (size) {
     styleChildren.push({ id: 'size', label: 'Tamanho', Component: SizePanel, props: { path: size.path, minKey: size.minKey, maxKey: size.maxKey }, errorPrefixes: [size.path] });
+  }
+  if (color) {
+    // color: { path, bgPath, noun } — cor do texto (Automático = segue o fundo do bloco)
+    styleChildren.push({ id: 'color', label: 'Cor', Component: TextColorPanel, props: color, errorPrefixes: [color.path] });
   }
   styleChildren.push(blockCss(block, cssScope, `no ${title.toLowerCase()}`));
   return {
@@ -120,6 +132,7 @@ export const HOME_PANELS = {
   banner: blockWindow({
     title: 'Banner',
     block: 'banner',
+    box: null, // .site-banner: altura própria (tela cheia)
     elements: [
       { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
@@ -129,6 +142,8 @@ export const HOME_PANELS = {
       { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, errorPrefixes: ['banner.background'] },
       { id: 'layout', label: 'Alinhamento', Component: BannerLayoutPanel, errorPrefixes: ['banner.align', 'banner.valign', 'banner.contentWidth'] },
     ],
+    // SEO da Home, igual ao topo das outras páginas
+    extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
   }),
   'banner-title': textWindow({
     title: 'Título', path: 'banner.title', maxKey: 'titleMax', rows: 2, block: 'banner', cssScope: 'title',
@@ -329,6 +344,7 @@ export const HOME_PANELS = {
 /** Em qual elemento da home um campo/erro pertence. */
 export function homeRegionOf(key) {
   const [block, field, sub] = key.split('.');
+  if (block === 'seo') return 'banner';
   if (block === 'banner') {
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
     if (field === 'title' || field === 'titleSize') return 'banner-title';

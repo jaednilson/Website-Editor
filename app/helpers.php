@@ -17,14 +17,30 @@ function ed_attrs(array $attrs): string
     return $out;
 }
 
-/** Texto puro de uma linha: remove controles/tags, colapsa espaços, limita tamanho. */
+/**
+ * Texto puro: remove controles/tags, colapsa espaços, limita tamanho.
+ * Mantém as quebras de linha ("enter" no editor): uma por vez, sem linhas vazias.
+ * No site elas aparecem como <br> (função t()).
+ */
 function clean_text(mixed $value, int $max): string
 {
-    $s = is_scalar($value) ? (string) $value : '';
+    $s = is_scalar($value) ? str_replace(["\r\n", "\r"], "\n", (string) $value) : '';
     $s = strip_tags($s);
-    $s = preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', ' ', $s) ?? '';
-    $s = trim(preg_replace('/\s+/u', ' ', $s) ?? '');
-    return mb_substr($s, 0, $max);
+    $s = preg_replace('/[\x00-\x09\x0B-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', ' ', $s) ?? '';
+    $lines = array_filter(array_map(static fn ($l) => trim(preg_replace('/[^\S\n]+/u', ' ', $l) ?? ''), explode("\n", $s)), 'strlen');
+    return rtrim(mb_substr(implode("\n", $lines), 0, $max));
+}
+
+/** Texto de uma linha só (campos de formulário, cabeçalhos de e-mail): quebras viram espaço. */
+function clean_line(mixed $value, int $max): string
+{
+    return clean_text(str_replace(["\r", "\n"], ' ', is_scalar($value) ? (string) $value : ''), $max);
+}
+
+/** Texto para o conteúdo de um elemento: escapado, com as quebras de linha como <br>. */
+function t(mixed $value): string
+{
+    return str_replace("\n", "<br>\n", e($value));
 }
 
 /** Cor hexadecimal #rrggbb normalizada, ou null. */

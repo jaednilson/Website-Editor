@@ -31,41 +31,41 @@ $hb = $h['background'];
 <div class="services-page"<?= $ed(['component' => 'services']) ?>>
   <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
   <?php $html = []; ob_start(); ?>
-  <section class="page-hero page-hero--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
+  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
     style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
     aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
     <?= $style('hero', $h) ?>
     <?php if ($hb['image']): ?>
-      <div class="page-hero__bg" aria-hidden="true">
+      <div class="site-banner-small__bg" aria-hidden="true">
         <?= Img::tag($hb['image'], [
-            'alt' => '', 'class' => 'page-hero__bg-img', 'sizes' => '100vw', 'priority' => true,
+            'alt' => '', 'class' => 'site-banner-small__bg-img', 'sizes' => '100vw', 'priority' => true,
             'width' => $hb['image']['width'], 'height' => $hb['image']['height'],
         ]) ?>
       </div>
     <?php endif; ?>
-    <div class="container page-hero__inner">
+    <div class="container site-banner-small__inner">
       <?php if ($h['breadcrumbVisible']): ?>
-        <nav class="page-hero__crumbs" aria-label="Breadcrumb">
+        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb">
           <ol>
             <li><a href="/">Home</a></li>
             <li aria-current="page">Services</li>
           </ol>
         </nav>
       <?php endif; ?>
-      <h1 class="page-hero__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= e($h['title']) ?></h1>
+      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= t($h['title']) ?></h1>
       <?php if ($h['subtitleVisible']): ?>
-        <p class="page-hero__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= e($h['subtitle']) ?></p>
+        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= t($h['subtitle']) ?></p>
       <?php endif; ?>
     </div>
   </section>
   <?php $html['hero'] = ob_get_clean(); ob_start(); ?>
 
   <?php $l = $data['list']; // Serviços em detalhe: linhas alternadas (foto de um lado, texto do outro) ?>
-  <section class="page-block page-services<?= $dark($l['background']) ?>"
+  <section class="site-block page-services<?= $dark($l['background']) ?>"
     style="<?= e("--block-bg:{$l['background']};--block-title:{$l['titleSize']}px;--services-radius:{$l['imageRadius']}px") ?>"
     aria-labelledby="list-title"<?= $ed(['type' => 'list', 'label' => 'Serviços em detalhe']) ?>>
     <?= $style('list', $l) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('list', $l) ?>
       <div class="page-services__items"<?= $ed(['type' => 'list-items', 'label' => 'Serviços']) ?>>
         <?php foreach ($l['items'] as $i => $it): ?>
@@ -83,9 +83,9 @@ $hb = $h['background'];
             </div>
             <div class="page-services__content">
               <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-              <h3 class="page-services__title" id="service-<?= $i ?>"<?= $ed(['text' => "list.items.{$i}.title"]) ?>><?= e($it['title']) ?></h3>
+              <h3 class="page-services__title" id="service-<?= $i ?>"<?= $ed(['text' => "list.items.{$i}.title"]) ?>><?= t($it['title']) ?></h3>
               <?php if ($it['text'] !== ''): ?>
-                <p class="page-services__text"<?= $ed(['text' => "list.items.{$i}.text"]) ?>><?= e($it['text']) ?></p>
+                <p class="page-services__text"<?= $ed(['text' => "list.items.{$i}.text"]) ?>><?= t($it['text']) ?></p>
               <?php endif; ?>
               <?php if ($it['features']): ?>
                 <ul class="page-services__features" role="list">
@@ -108,19 +108,19 @@ $hb = $h['background'];
   <?php $html['list'] = ob_get_clean(); ob_start(); ?>
 
   <?php $w = $data['why']; // Por que nos escolher ?>
-  <section class="page-block page-why<?= $dark($w['background']) ?>"
+  <section class="site-block page-why<?= $dark($w['background']) ?>"
     style="<?= e("--block-bg:{$w['background']};--block-title:{$w['titleSize']}px;--cols:{$w['columns']};--card-radius:{$w['radius']}px") ?>"
     aria-labelledby="why-title"<?= $ed(['type' => 'why', 'label' => 'Por que nos escolher']) ?>>
     <?= $style('why', $w) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('why', $w) ?>
       <ul class="page-values__grid" role="list"<?= $ed(['type' => 'why-items', 'label' => 'Cards']) ?>>
         <?php foreach ($w['items'] as $i => $it): ?>
           <li class="page-values__card">
             <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-            <h3 class="page-values__title"<?= $ed(['text' => "why.items.{$i}.title"]) ?>><?= e($it['title']) ?></h3>
+            <h3 class="page-values__title"<?= $ed(['text' => "why.items.{$i}.title"]) ?>><?= t($it['title']) ?></h3>
             <?php if ($it['text'] !== ''): ?>
-              <p class="page-values__text"<?= $ed(['text' => "why.items.{$i}.text"]) ?>><?= e($it['text']) ?></p>
+              <p class="page-values__text"<?= $ed(['text' => "why.items.{$i}.text"]) ?>><?= t($it['text']) ?></p>
             <?php endif; ?>
           </li>
         <?php endforeach; ?>
@@ -130,11 +130,11 @@ $hb = $h['background'];
   <?php $html['why'] = ob_get_clean(); ob_start(); ?>
 
   <?php $a = $data['areas']; // Áreas atendidas (SEO local) ?>
-  <section class="page-block page-areas<?= $dark($a['background']) ?>"
+  <section class="site-block page-areas<?= $dark($a['background']) ?>"
     style="<?= e("--block-bg:{$a['background']};--block-title:{$a['titleSize']}px") ?>"
     aria-labelledby="areas-title"<?= $ed(['type' => 'areas', 'label' => 'Áreas atendidas']) ?>>
     <?= $style('areas', $a) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('areas', $a) ?>
       <ul class="page-areas__list page-areas__list--<?= e($a['headAlign']) ?>" role="list"<?= $ed(['type' => 'areas-items', 'label' => 'Cidades']) ?>>
         <?php foreach ($a['items'] as $name): ?>
@@ -146,17 +146,17 @@ $hb = $h['background'];
   <?php $html['areas'] = ob_get_clean(); ob_start(); ?>
 
   <?php $q = $data['faq']; // Perguntas frequentes: <details> abre/fecha sem JavaScript ?>
-  <section class="page-block page-faq<?= $dark($q['background']) ?>"
+  <section class="site-block page-faq<?= $dark($q['background']) ?>"
     style="<?= e("--block-bg:{$q['background']};--block-title:{$q['titleSize']}px") ?>"
     aria-labelledby="faq-title"<?= $ed(['type' => 'faq', 'label' => 'Perguntas frequentes']) ?>>
     <?= $style('faq', $q) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('faq', $q) ?>
       <div class="page-faq__list"<?= $ed(['type' => 'faq-items', 'label' => 'Perguntas']) ?>>
         <?php foreach ($q['items'] as $i => $qa): ?>
           <details class="page-faq__item"<?= $i === 0 ? ' open' : '' ?>>
-            <summary class="page-faq__q"<?= $ed(['text' => "faq.items.{$i}.q"]) ?>><?= e($qa['q']) ?></summary>
-            <p class="page-faq__a"<?= $ed(['text' => "faq.items.{$i}.a"]) ?>><?= e($qa['a']) ?></p>
+            <summary class="page-faq__q"<?= $ed(['text' => "faq.items.{$i}.q"]) ?>><?= t($qa['q']) ?></summary>
+            <p class="page-faq__a"<?= $ed(['text' => "faq.items.{$i}.a"]) ?>><?= t($qa['a']) ?></p>
           </details>
         <?php endforeach; ?>
       </div>

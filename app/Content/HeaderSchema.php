@@ -43,8 +43,12 @@ final class HeaderSchema
 
     /** Modelos prontos do header (o primeiro é o original, com posição livre). Só mudam a arrumação e a moldura. */
     public const MODELS = ['classic', 'navright', 'centered', 'floating', 'compact', 'accent'];
-    /** Modelos com arrumação própria: ignoram a posição livre (que fica guardada). */
-    public const FIXED_LAYOUT_MODELS = ['navright', 'centered'];
+    /**
+     * Modelos que ignoram a posição livre: nenhum. Todos os modelos aceitam arrastar os elementos
+     * ("Menu à direita" e "Logo no topo" aplicam uma arrumação inicial ao serem escolhidos;
+     * no "Logo no topo" o logo fica fixo na linha de cima e os demais se movem na linha de baixo).
+     */
+    public const FIXED_LAYOUT_MODELS = [];
 
     public function __construct(private readonly MediaLibrary $media)
     {
@@ -80,6 +84,7 @@ final class HeaderSchema
                 'image'   => null,
                 'overlay' => 70,
             ],
+            'favicon' => null, // ícone da aba do navegador (preset favicon, PNG)
             'logo' => [
                 'image'         => null,
                 'imageMobile'   => null, // null = mesmo logo do desktop
@@ -209,6 +214,15 @@ final class HeaderSchema
             $out['background']['image'] = $this->media->find($bg['image'], 'header-bg');
             if ($out['background']['image'] === null) {
                 $errors['background.image'] = 'Imagem inválida ou inexistente.';
+            }
+        }
+
+        // Favicon
+        $out['favicon'] = null;
+        if (!empty($in['favicon'])) {
+            $out['favicon'] = $this->media->find($in['favicon'], 'favicon');
+            if ($out['favicon'] === null) {
+                $errors['favicon'] = 'Ícone inválido ou inexistente. Envie de novo.';
             }
         }
 

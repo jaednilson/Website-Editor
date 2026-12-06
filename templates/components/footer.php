@@ -20,7 +20,10 @@ if (in_array($currentPath, $data['hiddenOn'], true)) {
 // Chamada final + contatos (o modelo muda só o layout; o conteúdo é o mesmo)
 $c = $data['contact'];
 $cClasses = 'site-footer site-footer--' . $c['align'] . ' site-footer--m-' . $c['model'] . (color_is_dark($c['background']) ? ' site-footer--dark' : '');
-$cStyle = "--contact-bg:{$c['background']};--contact-title:{$c['titleSize']}px";
+$cStyle = "--contact-bg:{$c['background']};--contact-title:{$c['titleSize']}px;--contact-text-size:{$c['textSize']}px"
+    . ($c['titleColor'] !== '' ? ";--contact-title-color:{$c['titleColor']}" : '')
+    . ($c['textColor'] !== '' ? ";--contact-text-color:{$c['textColor']}" : '')
+    . ';' . \App\Content\BlockBox::vars($c['box']);
 $infoOn = $c['infoVisible'] && $c['info'];
 // Modelo "Destaque no telefone": o 1º telefone sai da lista e vira o número grande.
 $featured = null;
@@ -38,9 +41,9 @@ $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__ic
     <div class="site-footer__box">
       <div class="site-footer__main">
         <div class="site-footer__copy">
-          <h2 class="site-footer__title" id="contact-title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) ?>><?= e($c['title']) ?></h2>
+          <h2 class="site-footer__title" id="contact-title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) ?>><?= t($c['title']) ?></h2>
           <?php if ($c['textVisible']): ?>
-            <p class="site-footer__text"<?= $ed(['type' => 'contact-text', 'label' => 'Texto', 'text' => 'contact.text']) ?>><?= e($c['text']) ?></p>
+            <p class="site-footer__text"<?= $ed(['type' => 'contact-text', 'label' => 'Texto', 'text' => 'contact.text']) ?>><?= t($c['text']) ?></p>
           <?php endif; ?>
         </div>
         <?php if ($featured !== null): ?>

@@ -10,7 +10,7 @@ const FOCUS = [
 ];
 
 /**
- * Bloco › Fundo com imagem: cor, imagem (LCP otimizada), película e foco da imagem.
+ * Estilo › Fundo com imagem: cor, imagem (LCP otimizada), película e foco da imagem.
  * path = caminho do fundo (banner da home, topo da página About...).
  */
 export default function BannerBackgroundPanel({ draft, site, update, api, errors, limits, images, path = 'banner.background' }) {

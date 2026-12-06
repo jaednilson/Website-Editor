@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\BriefingController;
+use App\Controllers\ContactController;
 use App\Controllers\DeployController;
 use App\Controllers\EditorApiController;
 use App\Controllers\PageController;
@@ -26,11 +27,14 @@ $auth   = new AuthController($app);
 $editor = new EditorApiController($app);
 $briefing = new BriefingController($app);
 $deploy = new DeployController($app);
+$contact = new ContactController($app, $pages);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
 $router->get('/about', [$pages, 'about']);
 $router->get('/services', [$pages, 'services']);
+$router->get('/contact', [$pages, 'contact']);
+$router->post('/contact', [$contact, 'send']); // formulário de contato (público)
 $router->get('/briefing', [$briefing, 'show']);
 // bio_pageweb/ (só no computador local)
 $router->post('/api/briefing/version', [$briefing, 'version']);

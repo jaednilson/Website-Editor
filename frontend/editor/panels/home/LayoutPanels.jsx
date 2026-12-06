@@ -1,7 +1,7 @@
 import { Field, Segmented } from '../../ui/index.js';
 
 /**
- * Bloco › Layout de blocos em grade (serviços, projetos...): colunas no desktop e
+ * Estilo › Layout de blocos em grade (serviços, projetos...): colunas no desktop e
  * alinhamento do título. block = chave do bloco no conteúdo ('services', 'projects').
  */
 export function ColumnsLayoutPanel({ draft, update, limits, block, itemsName, columns = true }) {

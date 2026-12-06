@@ -12,6 +12,7 @@ import CtaStylePanel from './CtaStylePanel.jsx';
 import PhoneModelsPanel from './PhoneModelsPanel.jsx';
 import SearchPanel from './SearchPanel.jsx';
 import HeaderModelsPanel from './HeaderModelsPanel.jsx';
+import FaviconPanel from './FaviconPanel.jsx';
 
 /** Aba filha padrão de CSS personalizado de um componente (HeaderStyles::SCOPES no PHP). */
 const cssTab = (scope, scopeLabel, extra = {}) => ({
@@ -40,6 +41,13 @@ export const HEADER_PANELS = {
         label: 'Estilos prontos',
         children: [
           { id: 'pick', label: 'Escolher estilo', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
+        ],
+      },
+      {
+        id: 'favicon',
+        label: 'Favicon',
+        children: [
+          { id: 'upload', label: 'Ícone da aba', Component: FaviconPanel, errorPrefixes: ['favicon'] },
         ],
       },
       {
@@ -162,7 +170,7 @@ export function headerRegionOf(key) {
   if (head === 'ctaStyle') return 'cta';
   if (head === 'navCurrent') return 'nav';
   if (head === 'elements') return 'background';
-  if (head === 'model') return 'background';
+  if (head === 'model' || head === 'favicon') return 'background';
   if (head === 'css') {
     if (scope === 'header') return 'background';
     if (scope.startsWith('logo')) return 'logo';

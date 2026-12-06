@@ -56,7 +56,7 @@ final class ServicesPageSchema
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'  => ['hero' => '.page-hero', 'title' => '.page-hero .page-hero__title', 'subtitle' => '.page-hero .page-hero__subtitle'],
+        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle'],
         'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'button' => '.page-services .page-services__btn'],
         'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card'],
         'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item'],

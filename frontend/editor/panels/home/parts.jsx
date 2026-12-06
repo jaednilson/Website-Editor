@@ -45,7 +45,7 @@ export function BlockElementsPanel({ draft, update, select, items }) {
   );
 }
 
-/** Bloco › Fundo: cor de fundo de um bloco (path = caminho da cor). */
+/** Estilo › Fundo: cor de fundo de um bloco (path = caminho da cor). */
 export function BlockColorPanel({ draft, site, update, errors, path }) {
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps

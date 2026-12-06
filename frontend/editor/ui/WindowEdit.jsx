@@ -4,15 +4,16 @@ import { Icon } from './Icon.jsx';
 /**
  * Padrão da janela de edição de qualquer elemento do site.
  *
- *  .window_edit   janela (título do elemento + desfazer última alteração + fechar)
+ *  .window_edit   janela (título do elemento + restaurar o que foi alterado nela + fechar)
  *  .abas_mae      abas principais (ex.: Estilo | Conteúdo), alternam entre si
  *  .abas_filhos   abas filhas da aba mãe ativa (ex.: Estilo dos botões | CSS personalizado)
  *  corpo          conteúdo da aba filha ativa
  *
  * tabs: [{ id, label, hasError?, children: [{ id, label, hasError? }] }]
- * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Desfazer.
+ * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Restaurar.
+ * restoreLabel: o que foi alterado nesta janela (null = nada para restaurar).
  */
-export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, undoLabel, onUndo, onClose, blockActive = null, onToggleBlock = null, children }) {
+export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children }) {
   const id = useId();
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
@@ -23,11 +24,11 @@ export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, undoLa
       <div className="window_edit__head">
         <h2 className="window_edit__title">{title}</h2>
         <div className="window_edit__actions">
-          <button type="button" className="window_edit__btn window_edit__btn--undo" onClick={onUndo} disabled={!undoLabel}
-            title={undoLabel ? `Desfazer: ${undoLabel} (Ctrl+Z)` : 'Nada para desfazer'}
-            aria-label={undoLabel ? `Desfazer: ${undoLabel}` : 'Desfazer (nada para desfazer)'}>
+          <button type="button" className="window_edit__btn window_edit__btn--undo" onClick={onRestore} disabled={!restoreLabel}
+            title={restoreLabel ? `Restaurar como estava ao abrir a janela: ${restoreLabel}` : 'Nada alterado nesta janela'}
+            aria-label={restoreLabel ? `Restaurar: ${restoreLabel}` : 'Restaurar (nada alterado nesta janela)'}>
             <Icon name="undo" size={16} />
-            <span>Desfazer</span>
+            <span>Restaurar</span>
           </button>
           {onToggleBlock && (
             <button type="button" className={`window_edit__btn window_edit__btn--active${blockActive ? ' is-on' : ' is-off'}`}
@@ -44,7 +45,8 @@ export function WindowEdit({ title, tabs, tabId, childId, onTab, onChild, undoLa
         </div>
       </div>
 
-      <Abas className="abas_mae" label={`Seções de ${title}`} items={tabs} active={tab.id}
+      {/* Por enquanto: abas mães sempre em ordem alfabética (pedido do usuário, 2026-12-05) */}
+      <Abas className="abas_mae" label={`Seções de ${title}`} items={[...tabs].sort((a, b) => a.label.localeCompare(b.label, 'pt'))} active={tab.id}
         onSelect={onTab} controls={panelId} idBase={`${id}-mae`} />
 
       <Abas className="abas_filhos" label={`Opções de ${tab.label}`} items={tab.children} active={child.id}

@@ -47,7 +47,7 @@ export function ImageUpload({
 
       {largest && (
         <p className="ed-meta">
-          Publicada em {value.variants.length} tamanhos (WebP): de {kb(smallest.bytes)} no celular a {kb(largest.bytes)} na tela grande.
+          Publicada em {value.variants.length} tamanhos ({/\.png$/.test(largest.src) ? 'PNG' : 'WebP'}): de {kb(smallest.bytes)} no celular a {kb(largest.bytes)} na tela grande.
         </p>
       )}
 

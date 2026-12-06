@@ -20,7 +20,25 @@ $assets = $app->assets();
 <title><?= e($meta['title']) ?></title>
 <meta name="description" content="<?= e($meta['description']) ?>">
 <meta name="theme-color" content="#0f2a44">
+<?php if (!empty($favicon['variants'])): ?>
+<?php // Favicon (Header › Favicon): a menor variante na aba; 180 px no iPhone; 192 px no Android
+$fv = static function (int $w) use ($favicon): array {
+    $best = null;
+    foreach ($favicon['variants'] as $v) {
+        if ($best === null || abs($v['w'] - $w) < abs($best['w'] - $w)) {
+            $best = $v;
+        }
+    }
+    return $best;
+};
+$small = $fv(32); $apple = $fv(180); $large = $fv(192);
+?>
+<link rel="icon" type="image/png" sizes="<?= $small['w'] ?>x<?= $small['w'] ?>" href="<?= e($small['src']) ?>">
+<link rel="icon" type="image/png" sizes="<?= $large['w'] ?>x<?= $large['w'] ?>" href="<?= e($large['src']) ?>">
+<link rel="apple-touch-icon" sizes="<?= $apple['w'] ?>x<?= $apple['w'] ?>" href="<?= e($apple['src']) ?>">
+<?php else: ?>
 <link rel="icon" href="data:,">
+<?php endif; ?>
 <?= $preload ?? '' ?>
 <style><?= $assets->inlineCss('frontend/site/site.css') ?></style>
 <?php if ($editor): ?>

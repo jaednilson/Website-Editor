@@ -11,6 +11,7 @@ use App\Content\FooterSchema;
 use App\Content\SiteSchema;
 use App\Media\FontLibrary;
 use App\Content\ServicesPageSchema;
+use App\Content\ContactPageSchema;
 use App\Media\MediaLibrary;
 
 /** Container simples de serviços (instanciados sob demanda). */
@@ -55,6 +56,12 @@ final class App
         return $this->services[__FUNCTION__] ??= new RateLimiter($this->path('storage') . '/ratelimit');
     }
 
+    /** Token dos formulários públicos (sem sessão). */
+    public function formToken(): FormToken
+    {
+        return $this->services[__FUNCTION__] ??= new FormToken($this->path('storage') . '/app.key');
+    }
+
     public function view(): View
     {
         return $this->services[__FUNCTION__] ??= new View($this->path('templates'));
@@ -79,6 +86,7 @@ final class App
             new AboutPageSchema($this->media()),
             new FooterSchema(),
             new ServicesPageSchema($this->media()),
+            new ContactPageSchema($this->media()),
             new SiteSchema(new FontLibrary($this->store(), $this->path('uploads'))),
             $this->media(),
             $this->path('public'),

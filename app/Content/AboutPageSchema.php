@@ -59,7 +59,7 @@ final class AboutPageSchema
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'    => ['hero' => '.page-hero', 'title' => '.page-hero .page-hero__title', 'subtitle' => '.page-hero .page-hero__subtitle'],
+        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle'],
         'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .page-story__media'],
         'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card'],
         'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step'],

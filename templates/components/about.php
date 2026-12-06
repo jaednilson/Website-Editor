@@ -32,30 +32,30 @@ $hb = $h['background'];
   <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
   <?php $html = []; ob_start(); ?>
   <?php // Topo da página: h1, subtítulo e trilha (imagem opcional = LCP, pré-carregada no <head>) ?>
-  <section class="page-hero page-hero--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
+  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
     style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
     aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
     <?= $style('hero', $h) ?>
     <?php if ($hb['image']): ?>
-      <div class="page-hero__bg" aria-hidden="true">
+      <div class="site-banner-small__bg" aria-hidden="true">
         <?= Img::tag($hb['image'], [
-            'alt' => '', 'class' => 'page-hero__bg-img', 'sizes' => '100vw', 'priority' => true,
+            'alt' => '', 'class' => 'site-banner-small__bg-img', 'sizes' => '100vw', 'priority' => true,
             'width' => $hb['image']['width'], 'height' => $hb['image']['height'],
         ]) ?>
       </div>
     <?php endif; ?>
-    <div class="container page-hero__inner">
+    <div class="container site-banner-small__inner">
       <?php if ($h['breadcrumbVisible']): ?>
-        <nav class="page-hero__crumbs" aria-label="Breadcrumb">
+        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb">
           <ol>
             <li><a href="/">Home</a></li>
             <li aria-current="page">About</li>
           </ol>
         </nav>
       <?php endif; ?>
-      <h1 class="page-hero__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= e($h['title']) ?></h1>
+      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) ?>><?= t($h['title']) ?></h1>
       <?php if ($h['subtitleVisible']): ?>
-        <p class="page-hero__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= e($h['subtitle']) ?></p>
+        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) ?>><?= t($h['subtitle']) ?></p>
       <?php endif; ?>
     </div>
   </section>
@@ -66,19 +66,19 @@ $hb = $h['background'];
   $s = $data['story'];
   $sImg = $s['imageVisible'] ? $s['image'] : null;
   ?>
-  <section class="page-block page-story page-story--image-<?= e($s['imageSide']) ?><?= $sImg ? ' page-story--has-image' : '' ?><?= $dark($s['background']) ?>"
+  <section class="site-block page-story page-story--image-<?= e($s['imageSide']) ?><?= $sImg ? ' page-story--has-image' : '' ?><?= $dark($s['background']) ?>"
     style="<?= e("--block-bg:{$s['background']};--block-title:{$s['titleSize']}px;--story-radius:{$s['imageRadius']}px") ?>"
     aria-labelledby="story-title"<?= $ed(['type' => 'story', 'label' => 'Nossa história']) ?>>
     <?= $style('story', $s) ?>
     <div class="container page-story__inner">
       <div class="page-story__content">
         <?php if ($s['eyebrow'] !== ''): ?>
-          <p class="page-eyebrow"<?= $ed(['text' => 'story.eyebrow']) ?>><?= e($s['eyebrow']) ?></p>
+          <p class="page-eyebrow"<?= $ed(['text' => 'story.eyebrow']) ?>><?= t($s['eyebrow']) ?></p>
         <?php endif; ?>
-        <h2 class="page-story__title" id="story-title"<?= $ed(['type' => 'story-title', 'label' => 'Título', 'text' => 'story.title']) ?>><?= e($s['title']) ?></h2>
+        <h2 class="page-story__title" id="story-title"<?= $ed(['type' => 'story-title', 'label' => 'Título', 'text' => 'story.title']) ?>><?= t($s['title']) ?></h2>
         <div class="page-story__text"<?= $ed(['type' => 'story-text', 'label' => 'Texto']) ?>>
           <?php foreach (explode("\n\n", $s['text']) as $para): ?>
-            <p><?= e($para) ?></p>
+            <p><?= t($para) ?></p>
           <?php endforeach; ?>
         </div>
         <?php if ($s['statsVisible'] && $s['stats']): ?>
@@ -106,19 +106,19 @@ $hb = $h['background'];
   <?php $html['story'] = ob_get_clean(); ob_start(); ?>
 
   <?php $v = $data['values']; // Missão, visão e valores ?>
-  <section class="page-block page-values<?= $dark($v['background']) ?>"
+  <section class="site-block page-values<?= $dark($v['background']) ?>"
     style="<?= e("--block-bg:{$v['background']};--block-title:{$v['titleSize']}px;--cols:{$v['columns']};--card-radius:{$v['radius']}px") ?>"
     aria-labelledby="values-title"<?= $ed(['type' => 'values', 'label' => 'Missão, visão e valores']) ?>>
     <?= $style('values', $v) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('values', $v) ?>
       <ul class="page-values__grid" role="list"<?= $ed(['type' => 'values-items', 'label' => 'Cards']) ?>>
         <?php foreach ($v['items'] as $i => $it): ?>
           <li class="page-values__card">
             <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-            <h3 class="page-values__title"<?= $ed(['text' => "values.items.{$i}.title"]) ?>><?= e($it['title']) ?></h3>
+            <h3 class="page-values__title"<?= $ed(['text' => "values.items.{$i}.title"]) ?>><?= t($it['title']) ?></h3>
             <?php if ($it['text'] !== ''): ?>
-              <p class="page-values__text"<?= $ed(['text' => "values.items.{$i}.text"]) ?>><?= e($it['text']) ?></p>
+              <p class="page-values__text"<?= $ed(['text' => "values.items.{$i}.text"]) ?>><?= t($it['text']) ?></p>
             <?php endif; ?>
           </li>
         <?php endforeach; ?>
@@ -128,19 +128,19 @@ $hb = $h['background'];
   <?php $html['values'] = ob_get_clean(); ob_start(); ?>
 
   <?php $p = $data['process']; // Como trabalhamos ?>
-  <section class="page-block page-process<?= $dark($p['background']) ?>"
+  <section class="site-block page-process<?= $dark($p['background']) ?>"
     style="<?= e("--block-bg:{$p['background']};--block-title:{$p['titleSize']}px;--steps:" . count($p['steps'])) ?>"
     aria-labelledby="process-title"<?= $ed(['type' => 'process', 'label' => 'Como trabalhamos']) ?>>
     <?= $style('process', $p) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('process', $p) ?>
       <ol class="page-process__steps"<?= $ed(['type' => 'process-steps', 'label' => 'Etapas']) ?>>
         <?php foreach ($p['steps'] as $i => $st): ?>
           <li class="page-process__step">
             <span class="page-process__num" aria-hidden="true"><?= $i + 1 ?></span>
-            <h3 class="page-process__title"<?= $ed(['text' => "process.steps.{$i}.title"]) ?>><?= e($st['title']) ?></h3>
+            <h3 class="page-process__title"<?= $ed(['text' => "process.steps.{$i}.title"]) ?>><?= t($st['title']) ?></h3>
             <?php if ($st['text'] !== ''): ?>
-              <p class="page-process__text"<?= $ed(['text' => "process.steps.{$i}.text"]) ?>><?= e($st['text']) ?></p>
+              <p class="page-process__text"<?= $ed(['text' => "process.steps.{$i}.text"]) ?>><?= t($st['text']) ?></p>
             <?php endif; ?>
           </li>
         <?php endforeach; ?>
@@ -150,11 +150,11 @@ $hb = $h['background'];
   <?php $html['process'] = ob_get_clean(); ob_start(); ?>
 
   <?php $t = $data['team']; // Equipe ?>
-  <section class="page-block page-team<?= $dark($t['background']) ?>"
+  <section class="site-block page-team<?= $dark($t['background']) ?>"
     style="<?= e("--block-bg:{$t['background']};--block-title:{$t['titleSize']}px;--cols:{$t['columns']};--card-radius:{$t['radius']}px") ?>"
     aria-labelledby="team-title"<?= $ed(['type' => 'team', 'label' => 'Equipe']) ?>>
     <?= $style('team', $t) ?>
-    <div class="container page-block__inner">
+    <div class="container site-block__inner">
       <?= $head('team', $t) ?>
       <ul class="page-team__grid" role="list"<?= $ed(['type' => 'team-members', 'label' => 'Pessoas']) ?>>
         <?php foreach ($t['members'] as $i => $m): ?>

@@ -73,12 +73,13 @@ O modelo é fixo e sempre igual. **Não** é tudo concatenado numa frase, nem s�
 
 Cada pergunta tem um exemplo e uma dica curta, e as obrigatórias ficam marcadas. **Não há perguntas de estilo, cores ou imagens.**
 
-1. **Empresa:** nome, **fonte da logo** (a IA procura a mesma ou a mais parecida no Google Fonts e aplica aos títulos em Configurações do site; em branco, a IA escolhe), nome curto, slogan, ramo/segmento, ano de fundação, história curta, diferenciais, licenças/certificações.
+1. **Empresa:** **modo dos textos** (primeira pergunta: "Manter e melhorar", o padrão, também quando fica em branco: a IA lê os textos atuais em storage/content/*.json, mantém o que está bom e reescreve só o fraco, genérico, de exemplo ou em branco, listando o que mudou; ou "Criar do zero"), nome, nome curto, slogan, ramo/segmento, ano de fundação, história curta, diferenciais, licenças/certificações.
 2. **Local de atuação:** país, estado, cidade-sede, cidades/regiões atendidas, "idioma diferente?" (opcional).
-3. **Contato:** telefone, WhatsApp, e-mail, endereço, horário de atendimento, redes sociais, perfil no Google.
+3. **Contato:** telefone, WhatsApp, e-mail, endereço, horário de atendimento, **formulário de contato no site** (Sim = padrão: a IA cria a página Contact com formulário enviando para o e-mail informado — única exceção autorizada à regra de não criar páginas — e com as informações de contato), **e-mail que recebe as mensagens**, redes sociais, perfil no Google.
 4. **Público e objetivo:** cliente ideal, ação principal do site (pedir orçamento, ligar, WhatsApp…), tom de voz dos textos (formal, próximo, técnico…).
 5. **Conteúdo:** serviços (nome + o que inclui), números (anos, obras, clientes), depoimentos reais (texto + nome, com autorização), equipe (nome + cargo), processo de trabalho (etapas), perguntas frequentes e respostas.
 6. **SEO local:** palavras-chave, cidades-alvo, concorrentes.
+   - **Regras de SEO no prompt (2026-12-05):** SEO de todas as páginas ativas, inclusive a Home (`home.seo`, Banner › SEO). Título de 50 a 60 caracteres (palavra-chave + cidade/região + " | " + empresa; na Home, serviços principais + região + empresa, nunca só o nome). Descrição de 140 a 160 caracteres (nunca menos de 120 nem mais de 160): o que oferece, onde, um diferencial real e chamada para ação com telefone. A IA conta os caracteres, reescreve o SEO atual fora dos limites mesmo no modo Manter e melhorar e lista as contagens no fim.
 7. **Técnico (informativo):** domínio, e-mail que recebe os contatos.
 8. **Páginas (última, opcional):** o editor precisa servir a **qualquer segmento**, por isso, **em branco, a IA decide** as páginas, os blocos ativos e os nomes do menu, entre o que o sistema já tem. O botão "Escolher manualmente" liga e desliga cada página e cada bloco; "Deixar a IA decidir" volta ao padrão.
 
@@ -93,7 +94,7 @@ Só as informações básicas e objetivas. Os textos completos ficam para a IA e
 | Nome da empresa | Header (texto do logo, quando não houver imagem; texto alternativo do logo) |
 | Telefone | Header (telefone) e Footer (contato: telefone) |
 | E-mail | Footer (contato: e-mail) |
-| Cidades atendidas | Footer (contato: área de atendimento) e Services (Áreas atendidas) |
+| Cidades atendidas | Footer (área de atendimento) e Services (Áreas atendidas) — **só em site em português** (a resposta está em português; ex.: "Georgia, Estados Unidos" num site em inglês ficaria errado) |
 | Horário | Footer (contato: horário) |
 | Serviços (nome + frase) | Home (cards de serviços) e Services (Serviços em detalhe) |
 | Perguntas frequentes | Services (Perguntas frequentes) |

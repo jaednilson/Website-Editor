@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { WindowEdit } from '../ui/index.js';
 import { Icon } from '../ui/Icon.jsx';
 
@@ -21,6 +22,43 @@ const TABS = [
  * Janela "Subir projeto": conexão com o cPanel (token criptografado pela senha de upload,
  * salvo só nesta máquina) e envio. Nada aqui altera o conteúdo do editor.
  */
+/**
+ * Camada de bloqueio enquanto o projeto sobe (padrão Caseart Documents): fundo preto transparente,
+ * cliques e teclado bloqueados, mensagem profissional e tempo decorrido. Avisa se tentar fechar a aba.
+ */
+function UploadingOverlay({ domain }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    const block = (e) => { if (e.key === 'Escape' || e.key === 'Tab') e.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    window.addEventListener('keydown', block, true);
+    document.activeElement?.blur?.();
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('beforeunload', warn);
+      window.removeEventListener('keydown', block, true);
+    };
+  }, []);
+  const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  return createPortal(
+    <div className="ed-uploading" role="alertdialog" aria-modal="true" aria-labelledby="ed-uploading-title" aria-describedby="ed-uploading-text">
+      <div className="ed-uploading__card">
+        <span className="ed-uploading__spinner" aria-hidden="true" />
+        <h2 id="ed-uploading-title" className="ed-uploading__title">Publicando o site</h2>
+        <p className="ed-uploading__domain">{domain}</p>
+        <p id="ed-uploading-text" className="ed-uploading__text">
+          Estamos preparando os arquivos e enviando o projeto para o servidor de hospedagem.
+          Isso costuma levar menos de um minuto. Por favor, não feche nem recarregue esta página.
+        </p>
+        <span className="ed-uploading__time" aria-live="off">{time}</span>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /** Domínio respondido no Briefing (Técnico › Domínio), limpo: sem https://, www. nem caminho. */
 async function briefingDomain(api, slug) {
   const res = await api.briefingLatest(slug);
@@ -68,7 +106,7 @@ export function DeployWindow({ api, onClose, companyName = '' }) {
 
   if (!cfg) {
     return (
-      <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId="cpanel" onTab={setTab} onChild={() => {}} undoLabel={null} onUndo={() => {}} onClose={onClose}>
+      <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId="cpanel" onTab={setTab} onChild={() => {}} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
         <p className="ed-field__hint">{msg?.text ?? 'Carregando…'}</p>
       </WindowEdit>
     );
@@ -134,7 +172,7 @@ export function DeployWindow({ api, onClose, companyName = '' }) {
 
   return (
     <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'}
-      onTab={setTab} onChild={() => {}} undoLabel={null} onUndo={() => {}} onClose={onClose}>
+      onTab={setTab} onChild={() => {}} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
       {msg && <p className={msg.type === 'error' ? 'ed-field__error ed-deploy__msg' : 'ed-ok ed-deploy__msg'} role="status">{msg.text}</p>}
 
       {tab === 'connection' ? (
@@ -191,6 +229,7 @@ export function DeployWindow({ api, onClose, companyName = '' }) {
           <button type="button" className="ed-btn ed-btn--primary ed-deploy__go" onClick={run} disabled={!!busy || !cfg.tokenSaved || !password}>
             <Icon name="cloudUp" size={18} /> {busy === 'run' ? 'Subindo… (não feche esta página)' : 'Subir projeto'}
           </button>
+          {busy === 'run' && <UploadingOverlay domain={cfg.domain} />}
           {log.length > 0 && (
             <ol className="ed-deploy__log" aria-label="Etapas do envio">
               {log.map((l, i) => <li key={i}>{l}</li>)}

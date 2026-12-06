@@ -7,7 +7,7 @@ import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
  * Os painéis recebem o conteúdo só do componente deles (draft/update/errors/limits)
  * e o rascunho de todos os componentes em `site` (ex.: cores do logotipo).
  */
-export default function Inspector({ selected, tab: tabId, child: childId, undoLabel, onUndo, onTab, onChild, onClose, ...panelProps }) {
+export default function Inspector({ selected, tab: tabId, child: childId, restoreLabel, onRestore, onTab, onChild, onClose, ...panelProps }) {
   const def = panelOf(selected);
   if (!def) return null;
 
@@ -22,7 +22,7 @@ export default function Inspector({ selected, tab: tabId, child: childId, undoLa
     children: t.children.map((c) => ({ ...c, hasError: hasErrorIn(panelProps.errors, c.errorPrefixes) })),
   }));
 
-  // Janelas de bloco: botão Ativo/Desativado ao lado de Desfazer (o footer liga/desliga só nesta página).
+  // Janelas de bloco: botão Ativo/Desativado ao lado de Restaurar (o footer liga/desliga só nesta página).
   const { site, updateIn, pagePath } = panelProps;
   const page = pageOf(site);
   const blockId = def.blockId === 'contact' ? 'footer' : def.blockId;
@@ -38,8 +38,8 @@ export default function Inspector({ selected, tab: tabId, child: childId, undoLa
       childId={child.id}
       onTab={(id) => onTab(id, def.tabs.find((t) => t.id === id).children[0].id)}
       onChild={onChild}
-      undoLabel={undoLabel}
-      onUndo={onUndo}
+      restoreLabel={restoreLabel}
+      onRestore={onRestore}
       onClose={onClose}
     >
       <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} {...(child.props ?? {})} />

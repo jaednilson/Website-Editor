@@ -6,6 +6,9 @@ import { SECTIONS, VERSION, filled } from './questions.js';
 
 /** Resposta em branco: texto/decisão → a IA decide; fato → não existe (o bloco sai do site). */
 const missing = (field) => {
+  if (field.id === 'modo') return 'Manter e melhorar (padrão)';
+  if (field.id === 'formulario') return 'Sim (padrão)';
+  if (field.id === 'emailFormulario') return '(em branco — usar o e-mail de contato)';
   if (field.type === 'pages') return '(em branco — decida as páginas, os blocos ativos e os nomes do menu, só entre os que o sistema já tem)';
   if (!field.fact) return '(em branco — decida a melhor resposta)';
   return field.blocks
@@ -16,18 +19,54 @@ const JSON_MARK = '<!-- briefing-json -->';
 
 /** Instruções fixas para a IA (seção 2 do documento). */
 const INSTRUCTIONS = [
-  'Escreva o conteúdo (textos) de todas as páginas e seções do site a partir do projeto Website-Editor (https://github.com/jaednilson/Website-Editor).',
+  'Escreva o conteúdo (textos) de todas as páginas e seções do site a partir do projeto Website-Editor (https://github.com/jaednilson/Website-Editor), seguindo o MODO acima.',
   'NÃO altere o sistema do editor: nada de código, templates, componentes ou da forma como o editor está montado.',
   'NÃO crie páginas, blocos ou campos novos: use apenas os campos que o editor já tem. Se o cliente precisar de algo que o sistema não oferece, apenas avise.',
-  'NÃO defina estilos, cores nem imagens: isso é feito manualmente no editor. A única exceção é a fonte (próxima instrução).',
-  'Fonte da logo: procure no Google Fonts (fonts.google.com) a MESMA fonte informada; se não existir lá, a mais parecida (mesma classificação, proporções e peso). Aplique aos títulos em storage/content/site.json: "fonts": { "heading": "google", "headingFamily": "<nome exato no Google Fonts>" }. O texto corrido continua com a fonte do sistema, salvo se combinar melhor com outra do Google ("body": "google", "bodyFamily"). Informe qual fonte escolheu e por quê. Se o campo estiver em branco, escolha a melhor fonte do Google Fonts para o segmento ou mantenha a do sistema.',
+  'NÃO defina estilos, cores, fontes nem imagens: isso é feito manualmente no editor.',
   'Decida o idioma dos textos pelo local de atuação (ex.: Estados Unidos → inglês; Brasil → português), salvo se "Idioma diferente" estiver preenchido.',
   'Textos e decisões em branco (slogan, descrições, serviços, processo, perguntas frequentes, tom, ação principal, SEO, páginas e menu): decida a melhor resposta para o segmento, o local e o público.',
   'FATOS em branco (números, depoimentos, equipe, certificações, ano de fundação, contatos): não existem. Nunca invente; desative o bloco correspondente (ele vira Faixa Fina no editor) ou simplesmente não mencione.',
   'Páginas e menu: o sistema serve a qualquer segmento. Se "Páginas" estiver em branco, escolha as páginas, os blocos ativos, a ordem e os nomes do menu mais adequados ao segmento, usando apenas as páginas e os blocos existentes.',
-  'Escreva também o SEO de cada página (título até 60 caracteres e descrição de 120 a 160 caracteres), citando as cidades atendidas quando fizer sentido.',
+  [
+    'SEO de TODAS as páginas ativas, inclusive a Home — campos "seo.title" e "seo.description" de home.json (Banner › SEO), about.json, services.json e contact.json. Regras obrigatórias:',
+    '  · Título: de 50 a 60 caracteres (nunca mais de 60), único por página. Palavra-chave principal primeiro, depois a cidade/região, e o nome da empresa no fim após " | ". Ex. (52 caracteres): "Roofing & Siding Contractor in Atlanta, GA | Empresa".',
+    '  · Home: os serviços principais + a região + o nome da empresa (nunca só o nome da empresa).',
+    '  · Descrição: de 140 a 160 caracteres (nunca menos de 120 nem mais de 160), única por página. Diga o que a página oferece, onde (cidade/região), um diferencial real do questionário e termine com uma chamada para ação (com o telefone, se houver). Ex. (149 caracteres): "Roofing, siding, windows, doors and exterior painting across Georgia. Free, no-obligation estimates and quality materials. Call (404) 447-5196 today."',
+    '  · Use as palavras-chave e as cidades-alvo da seção SEO local (em branco: as do segmento e das cidades atendidas), de forma natural, sem repetir palavras. Não cite fatos que não estão no questionário.',
+    '  · CONTE os caracteres de cada título e descrição antes de entregar e ajuste até ficarem dentro dos limites. Mesmo no modo Manter e melhorar, reescreva o SEO atual que estiver fora desses limites ou genérico.',
+    '  · No fim da entrega, liste o SEO de cada página com a contagem de caracteres (ex.: "Home — título 58 · descrição 152").',
+  ].join('\n'),
   'Entregue o conteúdo no formato dos arquivos storage/content/<componente>.json do projeto (mesmos campos que o editor já tem).',
 ];
+
+/** Idioma: TUDO no idioma do site — inclusive o que veio das respostas (que são escritas em português). */
+function languageInstruction() {
+  return 'IDIOMA: o site inteiro fica num único idioma (o decidido pelo local de atuação; EUA → inglês americano). As respostas deste questionário estão em PORTUGUÊS: traduza e adapte TODAS antes de usar — cidades e país, horários, nomes de serviços, textos de contato, botões e SEO. Nunca copie uma resposta em português para um site em inglês (ex.: "Georgia, Estados Unidos" → "Serving all of Georgia"; "Seg–Sex 8h–18h" → "Mon–Fri · 8 AM – 6 PM"). Revise também os textos que já estão no site (storage/content/*.json) e corrija qualquer trecho em outro idioma.';
+}
+
+/** Contact com formulário (Contato › Formulário): única exceção autorizada à regra de não criar páginas. */
+function contactInstruction(answers) {
+  if (answers.contato?.formulario === 'Não') {
+    return ['Formulário de contato: NÃO criar. O menu "Contact" aponta para os contatos do footer.'];
+  }
+  const email = String(answers.contato?.emailFormulario || answers.tecnico?.emailContatos || answers.contato?.email || '').trim();
+  return [
+    'PÁGINA CONTACT COM FORMULÁRIO (única exceção autorizada à regra de não criar páginas, blocos ou campos): crie a página /contact seguindo exatamente os padrões do projeto:',
+    '  · Componente editável próprio (schema em app/Content, template em templates/components, CSS em frontend/site/components, janelas .window_edit no editor, blocos com liga/desliga e Faixa Fina) e a mesma estrutura de toda página: .site-header › .site-banner-small › .site-block › .site-footer.',
+    `  · Formulário (nome, e-mail, telefone, serviço de interesse e mensagem) que envia as mensagens para ${email ? `o e-mail ${email}` : 'o e-mail de contato do questionário'}; o e-mail de destino fica editável no editor (nunca fixo no código).`,
+    '  · Envio pelo servidor PHP com segurança: validação, token CSRF, campo-isca contra robôs (honeypot), limite de envios por IP, mensagens de sucesso/erro acessíveis e sem expor o e-mail de destino no HTML.',
+    '  · Ao lado do formulário, um bloco com as informações de contato do questionário (telefone com link tel:, e-mail com link mailto:, área atendida, horário, redes sociais), traduzidas para o idioma do site.',
+    '  · Atualize o menu ("Contact" → /contact) e os botões que hoje apontam para os contatos do footer, quando fizer sentido. SEO próprio para a página.',
+  ];
+}
+
+/** Modo dos textos (Empresa › Modo): em branco = Manter e melhorar. */
+function modeInstruction(answers) {
+  if (answers.empresa?.modo === 'Criar do zero') {
+    return 'MODO: CRIAR DO ZERO. Escreva todos os textos novos a partir deste questionário; não é preciso aproveitar os textos que estão hoje no site (dados reais das respostas continuam valendo).';
+  }
+  return 'MODO: MANTER E MELHORAR. Antes de escrever, leia os textos que já estão no site (storage/content/*.json). Mantenha o que está bom e correto; reescreva só o que estiver fraco, genérico, de exemplo (ex.: "Replace with a real client review", "Team member", (000) 000-0000), desatualizado em relação a este questionário ou em branco. Nunca apague dados reais que já existem no site. No fim, liste o que foi mantido e o que foi alterado, por página.';
+}
 
 const lines = (v) => String(v ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
 
@@ -76,13 +115,16 @@ export function buildPrompt(answers, versao = 1) {
     '',
     '## Instruções para a IA',
     '',
+    `- ${modeInstruction(answers)}`,
+    `- ${languageInstruction()}`,
+    ...contactInstruction(answers).map((t) => `- ${t}`),
     ...INSTRUCTIONS.map((t) => `- ${t}`),
     '',
     '### Páginas e blocos que o sistema tem hoje',
     '',
     ...PAGES.map((p) => `- ${p.name} (${p.path}): ${p.blocks.join(', ')}`),
     '- Footer (global, em todas as páginas): chamada final + contatos',
-    '- Configurações do site (global, storage/content/site.json): fontes dos títulos e do texto (do sistema ou do Google Fonts), cores, largura',
+    '- Configurações do site (global, storage/content/site.json): cores, fontes e largura — NÃO alterar (feito à mão no editor)',
     '',
   ];
   SECTIONS.forEach((s, i) => {

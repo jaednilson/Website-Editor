@@ -19,7 +19,6 @@ export function answersFromSite(cur, placeholders) {
 
   // Empresa
   a.empresa.nome = real(header.logo?.text) || real(header.logo?.alt);
-  if (cur.site?.fonts?.heading === 'google') a.empresa.fonteLogo = real(cur.site.fonts.headingFamily);
   a.empresa.historia = real(cur.about?.story?.text);
 
   // Contato

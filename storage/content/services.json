@@ -1,0 +1,273 @@
+{
+    "blocks": {
+        "order": [
+            "hero",
+            "list",
+            "why",
+            "areas",
+            "faq"
+        ],
+        "hidden": []
+    },
+    "seo": {
+        "title": "Roofing, Siding, Windows & Painting | Georgia",
+        "description": "Roofing, siding, windows, doors and exterior painting across Georgia. Free, no-obligation estimates. Call (404) 447-5196, every day 8 AM to 6 PM."
+    },
+    "hero": {
+        "background": {
+            "color": "#0f2a44",
+            "image": null,
+            "overlay": 60,
+            "focus": "center center"
+        },
+        "title": "Exterior Services in Georgia",
+        "subtitle": "Roofing, siding, windows, doors and exterior painting, with a free estimate and one team from start to finish.",
+        "subtitleVisible": true,
+        "breadcrumbVisible": true,
+        "titleSize": 52,
+        "align": "left",
+        "css": {
+            "hero": "",
+            "title": "",
+            "subtitle": ""
+        }
+    },
+    "list": {
+        "background": "#ffffff",
+        "title": "What we do",
+        "subtitle": "Every project starts with a free, no-obligation estimate and a clear timeline.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "imageRadius": 16,
+        "button": {
+            "visible": true,
+            "label": "Call for a free estimate",
+            "href": "tel:+14044475196"
+        },
+        "buttonStyle": {
+            "radius": 8,
+            "fontSize": 16,
+            "width": 0,
+            "transform": "none",
+            "normal": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            },
+            "hover": {
+                "bg": "",
+                "color": "",
+                "border": {
+                    "top": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "right": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "bottom": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    },
+                    "left": {
+                        "width": 0,
+                        "style": "solid",
+                        "color": ""
+                    }
+                }
+            }
+        },
+        "items": [
+            {
+                "icon": "roof",
+                "title": "Roofing",
+                "text": "Roof replacement and repairs that keep your home dry, safe and looking its best.",
+                "features": [
+                    "Roof replacement",
+                    "Roof repairs",
+                    "Leak and storm damage repair",
+                    "Gutters and flashing"
+                ],
+                "image": null,
+                "alt": ""
+            },
+            {
+                "icon": "shield",
+                "title": "Siding",
+                "text": "New siding and siding repairs that protect your home and refresh its curb appeal.",
+                "features": [
+                    "New siding installation",
+                    "Siding repair and replacement",
+                    "Trim and soffit",
+                    "Curb appeal upgrades"
+                ],
+                "image": null,
+                "alt": ""
+            },
+            {
+                "icon": "ruler",
+                "title": "Windows",
+                "text": "Window replacement that brings in more light, blocks drafts and helps lower energy bills.",
+                "features": [
+                    "Window replacement",
+                    "Energy-efficient options",
+                    "Custom sizes and styles",
+                    "Clean installation"
+                ],
+                "image": null,
+                "alt": ""
+            },
+            {
+                "icon": "home",
+                "title": "Doors",
+                "text": "Entry, patio and storm doors installed with care for security, comfort and style.",
+                "features": [
+                    "Entry doors",
+                    "Patio and sliding doors",
+                    "Storm doors",
+                    "Hardware and weatherproofing"
+                ],
+                "image": null,
+                "alt": ""
+            },
+            {
+                "icon": "paint",
+                "title": "Exterior Painting",
+                "text": "Professional exterior painting with careful prep and clean, long-lasting results.",
+                "features": [
+                    "Surface prep and repairs",
+                    "Siding and trim painting",
+                    "Doors and shutters",
+                    "Clean, careful job sites"
+                ],
+                "image": null,
+                "alt": ""
+            }
+        ],
+        "css": {
+            "list": "",
+            "title": "",
+            "subtitle": "",
+            "item": "",
+            "button": ""
+        }
+    },
+    "why": {
+        "background": "#f3f5f8",
+        "title": "Why choose Advantage",
+        "subtitle": "The difference is in how we work and how we treat you along the way.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "columns": 4,
+        "radius": 12,
+        "items": [
+            {
+                "icon": "ruler",
+                "title": "Free estimates",
+                "text": "Clear, no-obligation estimates so you know the scope and cost upfront."
+            },
+            {
+                "icon": "truck",
+                "title": "Open 7 days a week",
+                "text": "We answer every day from 8 AM to 6 PM, including weekends."
+            },
+            {
+                "icon": "hammer",
+                "title": "Quality materials",
+                "text": "Materials and methods chosen to last, installed with care."
+            },
+            {
+                "icon": "home",
+                "title": "Respect for your home",
+                "text": "Clean job sites and straightforward communication from start to finish."
+            }
+        ],
+        "css": {
+            "why": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    },
+    "areas": {
+        "background": "#ffffff",
+        "title": "Serving all of Georgia",
+        "subtitle": "Based in Atlanta, we help homeowners across the state, including:",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "items": [
+            "Atlanta, GA",
+            "Statewide across Georgia"
+        ],
+        "css": {
+            "areas": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    },
+    "faq": {
+        "background": "#f3f5f8",
+        "title": "Frequently asked questions",
+        "subtitle": "Quick answers about estimates, service areas and how we work.",
+        "subtitleVisible": true,
+        "titleSize": 40,
+        "headAlign": "center",
+        "items": [
+            {
+                "q": "Do you offer free estimates?",
+                "a": "Yes. Call us, tell us about your project and we will provide a clear, no-obligation estimate."
+            },
+            {
+                "q": "What areas do you serve?",
+                "a": "We are based in Atlanta and serve homeowners across Georgia."
+            },
+            {
+                "q": "What services do you offer?",
+                "a": "Roofing, siding, windows, doors and exterior painting, from repairs to full replacements."
+            },
+            {
+                "q": "When can I reach you?",
+                "a": "Every day, 8 AM to 6 PM, including weekends. Call (404) 447-5196 or email contact@advcgroup.com."
+            },
+            {
+                "q": "How long does a typical project take?",
+                "a": "It depends on the scope. Your estimate includes a clear timeline, and we keep you updated once work begins."
+            }
+        ],
+        "css": {
+            "faq": "",
+            "title": "",
+            "subtitle": "",
+            "item": ""
+        }
+    }
+}

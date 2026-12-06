@@ -7,22 +7,32 @@
             "projects",
             "testimonials"
         ],
-        "hidden": []
+        "hidden": [
+            "projects",
+            "testimonials"
+        ],
+        "box": {
+            "services": {
+                "height": 91,
+                "top": 10,
+                "bottom": 10
+            }
+        }
     },
     "banner": {
         "background": {
-            "color": "#0f2a44",
+            "color": "#650111",
             "image": null,
             "overlay": 55,
             "focus": "center center"
         },
-        "title": "Building with quality, safety and trust",
-        "subtitle": "Residential and commercial construction delivered on time and on budget.",
+        "title": "Roofing, Siding, Windows, Doors & Paint in Georgia",
+        "subtitle": "Exterior home improvement done right: free estimates, quality materials and a team that answers your call, 7 days a week.",
         "subtitleVisible": true,
         "button": {
             "visible": true,
-            "label": "Get a Free Estimate",
-            "href": "/contact"
+            "label": "Call (404) 447-5196",
+            "href": "tel:+14044475196"
         },
         "buttonStyle": {
             "radius": 8,
@@ -97,7 +107,7 @@
     "services": {
         "background": "#f3f5f8",
         "title": "Our Services",
-        "subtitle": "From new construction to remodeling, one team from planning to delivery.",
+        "subtitle": "Everything your home’s exterior needs, from one team you can call directly.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -105,22 +115,34 @@
         "linkLabel": "Learn more",
         "items": [
             {
+                "icon": "roof",
+                "title": "Roofing",
+                "text": "Roof replacement and repairs that keep your home dry, safe and looking its best.",
+                "href": "/services#roofing"
+            },
+            {
+                "icon": "shield",
+                "title": "Siding",
+                "text": "New siding and siding repairs that protect your home and refresh its curb appeal.",
+                "href": "/services#siding"
+            },
+            {
+                "icon": "ruler",
+                "title": "Windows",
+                "text": "Window replacement that brings in more light, blocks drafts and helps lower energy bills.",
+                "href": "/services#windows"
+            },
+            {
                 "icon": "home",
-                "title": "Residential Construction",
-                "text": "Custom homes and additions built with quality materials and clear timelines.",
-                "href": "/services"
+                "title": "Doors",
+                "text": "Entry, patio and storm doors installed with care for security, comfort and style.",
+                "href": "/services#doors"
             },
             {
-                "icon": "building",
-                "title": "Commercial Construction",
-                "text": "Offices, retail and light industrial projects delivered on schedule.",
-                "href": "/services"
-            },
-            {
-                "icon": "tools",
-                "title": "Remodeling & Renovation",
-                "text": "Kitchens, bathrooms and full renovations that add value to your property.",
-                "href": "/services"
+                "icon": "paint",
+                "title": "Exterior Painting",
+                "text": "Professional exterior painting with careful prep and clean, long-lasting results.",
+                "href": "/services#exterior-painting"
             }
         ],
         "card": {
@@ -137,10 +159,10 @@
     },
     "about": {
         "background": "#ffffff",
-        "title": "About Advantage Construction Group",
-        "text": "We are a full-service construction company focused on quality workmanship, clear communication and finishing every project on time. From the first estimate to the final walkthrough, one dedicated team takes care of your project.",
+        "title": "A Georgia team you can count on",
+        "text": "Advantage Construction Group was founded in Atlanta in 2025 with a simple idea: exterior work should be done right, on schedule and with clear communication from start to finish. One dedicated team handles your project, from the free estimate to the final walkthrough.",
         "titleSize": 40,
-        "statsVisible": true,
+        "statsVisible": false,
         "stats": [
             {
                 "value": "15+",

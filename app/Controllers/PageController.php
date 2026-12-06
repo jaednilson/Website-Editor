@@ -16,9 +16,10 @@ final class PageController
 
     public function home(): void
     {
-        $this->page('/', 'pages/home', ['home'], [
-            'title'       => 'Advantage Construction Group',
-            'description' => 'Advantage Construction Group — construction services you can trust.',
+        // Título e descrição vêm do próprio conteúdo (Banner › SEO).
+        $this->page('/', 'pages/home', ['home'], static fn (array $data): array => [
+            'title'       => $data['home']['seo']['title'],
+            'description' => $data['home']['seo']['description'],
         ]);
     }
 
@@ -39,6 +40,17 @@ final class PageController
         ]);
     }
 
+    /** @param array $form estado do formulário depois de um envio com erro (ContactController) */
+    public function contact(array $form = [], int $status = 200): void
+    {
+        $form += ['status' => ($_GET['sent'] ?? '') === '1' ? 'sent' : '', 'errors' => [], 'values' => []];
+        $form['token'] = $this->app->formToken()->make(ContactController::FORM);
+        $this->page('/contact', 'pages/contact', ['contact'], static fn (array $data): array => [
+            'title'       => $data['contact']['seo']['title'],
+            'description' => $data['contact']['seo']['description'],
+        ], $status, ['contact' => $form]);
+    }
+
     public function notFound(): void
     {
         $this->page(Http::path(), 'pages/not-found', [], [
@@ -50,8 +62,9 @@ final class PageController
     /**
      * @param string[] $components componentes da página, além do header e do footer (globais)
      * @param array|callable(array): array $meta título e descrição (ou função dos dados da página)
+     * @param array<string, array> $state estado da requisição por componente (ex.: formulário): vai em $data['_state']
      */
-    private function page(string $path, string $template, array $components, array|callable $meta, int $status = 200): void
+    private function page(string $path, string $template, array $components, array|callable $meta, int $status = 200, array $state = []): void
     {
         $this->app->session()->resume();
         $auth = $this->app->auth();
@@ -63,7 +76,8 @@ final class PageController
         $html = [];
         foreach ($names as $name) {
             $data[$name] = $content->get($name);
-            $html[$name] = $this->app->renderComponent($name, $data[$name], $canEdit, $path);
+            $render = isset($state[$name]) ? $data[$name] + ['_state' => $state[$name]] : $data[$name];
+            $html[$name] = $this->app->renderComponent($name, $render, $canEdit, $path);
         }
 
         if (is_callable($meta)) {
@@ -94,6 +108,7 @@ final class PageController
             'meta'    => $meta,
             'lang'    => $this->app->config['lang'],
             'preload' => $this->lcpPreload($data),
+            'favicon' => $data['header']['favicon'] ?? null,
             'header'  => $html['header'],
             'footer'  => $html['footer'],
             'site'    => $html['site'],
@@ -114,7 +129,8 @@ final class PageController
         $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);
         $image = ($on('home', 'banner') ? $data['home']['banner']['background']['image'] : null)
             ?? ($on('about', 'hero') ? $data['about']['hero']['background']['image'] : null)
-            ?? ($on('services', 'hero') ? $data['services']['hero']['background']['image'] : null);
+            ?? ($on('services', 'hero') ? $data['services']['hero']['background']['image'] : null)
+            ?? ($on('contact', 'hero') ? $data['contact']['hero']['background']['image'] : null);
         if (!$image) {
             return '';
         }

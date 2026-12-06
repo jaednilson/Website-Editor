@@ -48,6 +48,7 @@ export const ABOUT_PANELS = {
     ...blockWindow({
       title: 'Topo da página',
       block: 'hero',
+      box: null, // .site-banner-small: altura própria
       elements: [
         { id: 'hero-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
         { id: 'hero-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'hero.subtitleVisible', icon: I.subtitle },

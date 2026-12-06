@@ -6,16 +6,39 @@ import {
 
 const PREVIEW_DELAY = 180;
 
+function inspectionName(el) {
+  const classes = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean) : [];
+  // Estrutura padrão de toda página: .site-header › .site-banner | .site-banner-small › .site-block › .site-footer
+  const structural = ['site-header', 'site-banner-small', 'site-banner', 'site-block', 'site-footer'].find((c) => classes.includes(c));
+  if (structural) return `.${structural}`;
+  if (classes.length) return `.${classes[0]}`;
+  return el.id ? `#${el.id}` : el.tagName.toLowerCase();
+}
+
+function hasTextSelection(target) {
+  const selection = window.getSelection();
+  if (selection && !selection.isCollapsed && selection.toString()) return true;
+  const field = target?.closest?.('input, textarea') ?? document.activeElement?.closest?.('input, textarea');
+  if (!field) return false;
+  try {
+    return field.selectionStart !== field.selectionEnd;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Liga o modo edição aos componentes reais da página (header, home, ...):
  *  - destaca/seleciona áreas, bloqueia navegação dos links e envio de formulários
  *  - edição de texto direto na página (contenteditable)
  *  - prévia ao vivo: o PHP renderiza o rascunho do componente alterado
  */
-export function useEditing({ state, dispatch, api, path }) {
+export function useEditing({ state, dispatch, api, path, onInspectNode }) {
   const editing = state.mode === 'edit';
   const stateRef = useRef(state);
   stateRef.current = state;
+  const inspectedElementRef = useRef(null);
+  const copyValueRef = useRef('');
   const snapshotRef = useRef({});
   const renderedRef = useRef({});
   const [domVersion, setDomVersion] = useState(0);
@@ -46,9 +69,25 @@ export function useEditing({ state, dispatch, api, path }) {
       const el = e.target.closest?.('[data-ed-text]');
       const component = el && componentOf(el);
       if (!component) return;
-      dispatch({ type: 'update', component, path: el.dataset.edText, value: el.textContent, rerender: false, at: Date.now() });
+      dispatch({ type: 'update', component, path: el.dataset.edText, value: el.innerText.replace(/ /g, ' ').replace(/\n+$/, ''), rerender: false, at: Date.now() });
     };
     const onKeyDown = (e) => {
+      const inEditWindow = Boolean(
+        e.target.closest?.('.window_edit') || inspectedElementRef.current?.closest('.window_edit'),
+      );
+      const copyShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c';
+      if (copyShortcut) copyValueRef.current = '';
+      if (copyShortcut && !hasTextSelection(e.target)
+        && (inEditWindow || (!stateRef.current.selected && !e.target.closest?.('#ed-root')))) {
+        const activeEl = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
+        const el = inspectedElementRef.current?.isConnected ? inspectedElementRef.current : activeEl;
+        if (el) {
+          inspectedElementRef.current = el;
+          const name = inspectionName(el);
+          copyValueRef.current = name;
+          onInspectNode?.({ tag: el.tagName.toLowerCase(), className: typeof el.className === 'string' ? el.className : '', id: el.id || '', name });
+        }
+      }
       const inline = e.target.closest?.('[data-ed-text]');
       if (inline && e.key === 'Enter') {
         e.preventDefault();
@@ -64,6 +103,22 @@ export function useEditing({ state, dispatch, api, path }) {
           dispatch({ type: 'undo' });
         }
       }
+    };
+    const onContextMenu = (e) => {
+      e.preventDefault();
+      const inEditWindow = Boolean(e.target.closest?.('.window_edit'));
+      if (!inEditWindow && (e.target.closest?.('#ed-root') || stateRef.current.selected)) return;
+      const el = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
+      if (el) {
+        inspectedElementRef.current = el;
+        onInspectNode?.({ tag: el.tagName.toLowerCase(), className: typeof el.className === 'string' ? el.className : '', id: el.id || '', name: inspectionName(el) });
+      }
+    };
+    const onCopy = (e) => {
+      if (!copyValueRef.current) return;
+      e.clipboardData?.setData('text/plain', copyValueRef.current);
+      e.preventDefault();
+      copyValueRef.current = '';
     };
     const onPaste = (e) => {
       if (!e.target.closest?.('[data-ed-text]')) return;
@@ -85,6 +140,8 @@ export function useEditing({ state, dispatch, api, path }) {
     document.addEventListener('click', onClick, true);
     document.addEventListener('input', onInput);
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('copy', onCopy, true);
+    document.addEventListener('contextmenu', onContextMenu, true);
     document.addEventListener('paste', onPaste);
     document.addEventListener('submit', onSubmit, true);
     window.addEventListener('beforeunload', onBeforeUnload);
@@ -92,6 +149,8 @@ export function useEditing({ state, dispatch, api, path }) {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('input', onInput);
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('copy', onCopy, true);
+      document.removeEventListener('contextmenu', onContextMenu, true);
       document.removeEventListener('paste', onPaste);
       document.removeEventListener('submit', onSubmit, true);
       window.removeEventListener('beforeunload', onBeforeUnload);

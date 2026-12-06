@@ -7,7 +7,7 @@ import { DeployWindow } from './shell/DeployWindow.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import DragHandle from './shell/DragHandle.jsx';
-import { FIXED_LAYOUT_MODELS } from './panels/HeaderModelsPanel.jsx';
+import { FIXED_LAYOUT_MODELS, LOGO_ON_TOP } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
@@ -16,13 +16,17 @@ import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
 /** Janela das Configurações do site (engrenagem): componente global "site". */
 const SETTINGS = selKey('site', 'settings');
 
-const APPLY_NAMES = { header: 'Header', footer: 'Footer', home: 'Home', services: 'Services' };
-const APPLY_PATHS = { home: '/', services: '/services' };
+const APPLY_NAMES = { header: 'Header', footer: 'Footer', home: 'Home', services: 'Services', contact: 'Contact' };
+const APPLY_PATHS = { home: '/', services: '/services', contact: '/contact' };
 
 export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
-  const { applyHtml, restoreSnapshot } = useEditing({ state, dispatch, api, path: boot.path });
+  const [inspectedNode, setInspectedNode] = useState(null);
+  const { applyHtml, restoreSnapshot } = useEditing({ state, dispatch, api, path: boot.path, onInspectNode: setInspectedNode });
+  useEffect(() => {
+    if (state.mode === 'view') setInspectedNode(null);
+  }, [state.mode]);
 
   const { component, type } = parseSel(state.selected);
 
@@ -32,6 +36,12 @@ export default function EditorApp({ boot }) {
     dispatch({ type: 'select', selected: null });
     setDeployOpen((o) => !o);
   } : null;
+  // Janela de edição aberta: trava a rolagem da página (a janela rola por dentro).
+  const windowOpen = (state.mode === 'edit' && Boolean(state.selected)) || deployOpen;
+  useEffect(() => {
+    document.documentElement.classList.toggle('ed-scroll-lock', windowOpen);
+    return () => document.documentElement.classList.remove('ed-scroll-lock');
+  }, [windowOpen]);
   const deployWindow = deployOpen && <DeployWindow api={api} companyName={state.draft.header?.logo?.text} onClose={() => setDeployOpen(false)} />;
 
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
@@ -58,7 +68,7 @@ export default function EditorApp({ boot }) {
     if (rest.length) sessionStorage.setItem(APPLY_KEY, JSON.stringify({ ...data, pending: rest }));
     else sessionStorage.removeItem(APPLY_KEY);
     dispatch({ type: 'edit:start' });
-    // Um passo de Desfazer por campo (tempos afastados: não se juntam).
+    // Um passo de Ctrl+Z por campo (tempos afastados: não se juntam).
     updates.forEach((u, i) => dispatch({ type: 'update', component: u.component, path: u.path, value: u.value, at: (i + 1) * 5000 }));
     const left = rest.filter((c) => APPLY_PATHS[c]).map((c) => `${APPLY_NAMES[c]} (${APPLY_PATHS[c]})`);
     dispatch({
@@ -113,20 +123,31 @@ export default function EditorApp({ boot }) {
     );
   }
 
-  const lastUndo = state.undo[state.undo.length - 1];
+  // Restaurar: o que a janela aberta alterou (nomes para a dica do botão).
+  const restoreLabel = state.win?.paths.length
+    ? [...new Set(state.win.paths.map((p) => changeLabel(p.component, p.path)))].join(', ')
+    : null;
 
   return (
     <>
+      {inspectedNode && <div className="inspector_code-wrap">
+        <span className="inspector_code" title="Ctrl+C copia o seletor CSS">
+          {inspectedNode.name ?? (inspectedNode.className.trim()
+            ? `.${inspectedNode.className.trim().split(/\s+/)[0]}`
+            : inspectedNode.id ? `#${inspectedNode.id}` : inspectedNode.tag)}
+        </span>
+      </div>}
       <PageGuides />
       {/* Posição livre por arraste: elementos do header. */}
       <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
+        fixed={state.draft.header.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => updateIn('header')('layout', layout)} />
       <Inspector
         selected={state.selected}
         tab={state.tab}
         child={state.child}
-        undoLabel={lastUndo ? changeLabel(lastUndo.component, lastUndo.path) : null}
-        onUndo={() => dispatch({ type: 'undo' })}
+        restoreLabel={restoreLabel}
+        onRestore={() => dispatch({ type: 'restore' })}
         onTab={(tab, child) => dispatch({ type: 'tab', tab, child })}
         onChild={(child) => dispatch({ type: 'child', child })}
         onClose={() => dispatch({ type: 'select', selected: null })}

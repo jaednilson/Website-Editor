@@ -7,29 +7,40 @@ import { siteBrand } from '../lib/brandColors.js';
 
 const MIN_TEXT = 4.5;
 
-/** Configurações › Cores. */
-export function SiteColorsPanel({ draft, site, update, errors }) {
+/** Campo de cor das Configurações (sugestões: cores do logo + da marca). */
+function useColorField({ draft, site, update, errors }) {
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = draft.colors;
-  const brand = siteBrand(site);
-  const ratio = contrast(c.text, c.bg);
-  const field = (key, label, hint, specials) => (
+  return (key, label, hint, specials) => (
     <ColorField label={label} hint={hint} value={c[key]} groups={groups} error={errors[`colors.${key}`]}
       specials={specials} onChange={(v) => update(`colors.${key}`, v)} />
   );
+}
+
+const SITE_WIDE = 'Vale para o site inteiro. Blocos com cor própria continuam com a cor escolhida neles.';
+
+/** Configurações › Cores › Fundo. */
+export function SiteBgColorsPanel(props) {
+  const field = useColorField(props);
   return (
     <>
-      <p className="ed-field__hint">
-        Cores que valem para o site inteiro. Blocos com cor própria (ex.: fundo de um bloco) continuam com a cor escolhida neles.
-      </p>
-      {field('accent', 'Cor de destaque (botões "Automático", ícones, números)',
-        c.accent ? 'Escolhida à mão: vale mais que a cor do logo.' : `Automático: segue a cor do logo (${brand.main}).`,
-        [{ value: '', name: brand.fromLogo ? 'Automático (cor da logo)' : 'Automático' }])}
-      {field('primary', 'Cor principal da marca', 'Telefone do header, detalhes e botões secundários.')}
-      {field('text', 'Cor do texto')}
+      <p className="ed-field__hint">{SITE_WIDE}</p>
       {field('bg', 'Fundo das páginas')}
       {field('surface', 'Fundo alternativo', 'Seções e cartões cinza-claros.')}
+    </>
+  );
+}
+
+/** Configurações › Cores › Textos (com aviso de contraste sobre o fundo). */
+export function SiteTextColorsPanel(props) {
+  const field = useColorField(props);
+  const c = props.draft.colors;
+  const ratio = contrast(c.text, c.bg);
+  return (
+    <>
+      <p className="ed-field__hint">{SITE_WIDE}</p>
+      {field('text', 'Cor do texto')}
       <p className={ratio < MIN_TEXT ? 'ed-warning' : 'ed-ok'} role="status">
         Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
         {ratio < MIN_TEXT ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
@@ -38,10 +49,28 @@ export function SiteColorsPanel({ draft, site, update, errors }) {
   );
 }
 
-/** Configurações › Fontes: títulos, texto e tamanho base. */
-export function SiteFontsPanel({ draft, update, errors, limits }) {
+/** Configurações › Cores › Botões (destaque = botões "Automático"; principal = botões secundários). */
+export function SiteButtonColorsPanel(props) {
+  const field = useColorField(props);
+  const c = props.draft.colors;
+  const brand = siteBrand(props.site);
+  return (
+    <>
+      <p className="ed-field__hint">{SITE_WIDE}</p>
+      {field('accent', 'Cor dos botões (destaque: botões "Automático", ícones, números)',
+        c.accent ? 'Escolhida à mão: vale mais que a cor do logo.' : `Automático: segue a cor do logo (${brand.main}).`,
+        [{ value: '', name: brand.fromLogo ? 'Automático (cor da logo)' : 'Automático' }])}
+      {field('primary', 'Cor principal da marca', 'Botões secundários, telefone do header e detalhes.')}
+    </>
+  );
+}
+
+/** Configurações › Fontes: uma aba para títulos e outra para texto. */
+export function SiteFontsPanel({ draft, update, errors, limits, which }) {
   const f = draft.fonts;
-  const pick = (key, label) => (
+  const key = which === 'heading' ? 'heading' : 'body';
+  const label = key === 'heading' ? 'Fonte dos títulos' : 'Fonte do texto';
+  const pick = () => (
     <Field label={label}>
       {() => (
         <div className="ed-fonts" role="radiogroup" aria-label={label}>
@@ -61,13 +90,13 @@ export function SiteFontsPanel({ draft, update, errors, limits }) {
       <p className="ed-recommend" role="status">
         Fontes do sistema: nada é baixado. Fonte do Google Fonts: o servidor baixa uma vez e o próprio site entrega (o visitante não acessa o Google), com o texto aparecendo na hora.
       </p>
-      {pick('heading', 'Fonte dos títulos')}
-      <GoogleFont fonts={f} which="heading" update={update} errors={errors} />
-      {pick('body', 'Fonte do texto')}
-      <GoogleFont fonts={f} which="body" update={update} errors={errors} />
-      <RangeField label="Tamanho base do texto" unit="px" min={limits.baseSizeMin} max={limits.baseSizeMax}
-        value={f.baseSize} onChange={(v) => update('fonts.baseSize', v)} />
-      <p className="ed-field__hint">Tudo no site acompanha este tamanho, de forma proporcional. Recomendado: 16 px.</p>
+      {pick()}
+      <GoogleFont fonts={f} which={key} update={update} errors={errors} />
+      {key === 'body' && <>
+        <RangeField label="Tamanho base do texto" unit="px" min={limits.baseSizeMin} max={limits.baseSizeMax}
+          value={f.baseSize} onChange={(v) => update('fonts.baseSize', v)} />
+        <p className="ed-field__hint">Tudo no site acompanha este tamanho, de forma proporcional. Recomendado: 16 px.</p>
+      </>}
     </>
   );
 }

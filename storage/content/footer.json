@@ -2,16 +2,24 @@
     "hiddenOn": [],
     "contact": {
         "background": "#1b1f24",
-        "title": "Ready to start your project?",
-        "text": "Tell us about your project and get a free, no-obligation estimate.",
+        "title": "Ready to upgrade your home’s exterior?",
+        "text": "Call us for a free, no-obligation estimate. We answer every day, 8 AM to 6 PM.",
         "textVisible": true,
         "titleSize": 44,
+        "titleColor": "",
+        "textColor": "",
+        "box": {
+            "height": 50,
+            "top": null,
+            "bottom": null
+        },
+        "textSize": 19,
         "align": "center",
-        "model": "phone",
+        "model": "classic",
         "button": {
             "visible": true,
-            "label": "Get a Free Estimate",
-            "href": "/contact"
+            "label": "Call (404) 447-5196",
+            "href": "tel:+14044475196"
         },
         "buttonStyle": {
             "radius": 8,
@@ -85,12 +93,12 @@
             },
             {
                 "type": "area",
-                "label": "Georgia, Estados Unidos",
+                "label": "Serving all of Georgia",
                 "value": ""
             },
             {
                 "type": "hours",
-                "label": "Mon–Fri · 8am–6pm",
+                "label": "Every day · 8 AM – 6 PM",
                 "value": ""
             }
         ],

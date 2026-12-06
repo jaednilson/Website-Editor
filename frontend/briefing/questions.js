@@ -17,11 +17,11 @@ export const SECTIONS = [
     title: 'Empresa',
     hint: 'Quem é a empresa. A IA usa isto para escrever o "Sobre", o topo das páginas e o SEO.',
     fields: [
-      { id: 'nome', label: 'Nome da empresa', type: 'text', required: true, example: 'Advantage Construction Group LLC' },
       {
-        id: 'fonteLogo', label: 'Fonte da logo', type: 'text', example: 'Montserrat Bold',
-        hint: 'A IA procura essa fonte no Google Fonts (a mesma ou a mais parecida) e aplica aos títulos do site. Em branco: a IA escolhe a melhor para o segmento.',
+        id: 'modo', label: 'Modo dos textos', type: 'select', options: ['Manter e melhorar', 'Criar do zero'],
+        hint: 'Manter e melhorar (padrão, vale também em branco): a IA lê os textos que já estão no site, mantém o que está bom e reescreve só o que estiver fraco, genérico, de exemplo ou em branco. Criar do zero: todos os textos novos.',
       },
+      { id: 'nome', label: 'Nome da empresa', type: 'text', required: true, example: 'Advantage Construction Group LLC' },
       { id: 'nomeCurto', label: 'Nome curto (como o cliente chama)', type: 'text', example: 'Advantage' },
       { id: 'slogan', label: 'Slogan ou frase de efeito', type: 'text', example: 'Construindo com qualidade e confiança' },
       { id: 'ramo', label: 'Ramo / segmento', type: 'text', required: true, example: 'Construção residencial e comercial' },
@@ -54,6 +54,14 @@ export const SECTIONS = [
       { id: 'email', label: 'E-mail', type: 'text', required: true, example: 'contato@empresa.com', fact: true },
       { id: 'endereco', label: 'Endereço', type: 'text', example: '123 Main St, Houston, TX', fact: true },
       { id: 'horario', label: 'Horário de atendimento', type: 'text', example: 'Seg–Sex 8h–18h', fact: true },
+      {
+        id: 'formulario', label: 'Formulário de contato no site', type: 'select', options: ['Sim', 'Não'],
+        hint: 'Sim (padrão, vale também em branco): a IA cria a página Contact com formulário, que envia as mensagens para o e-mail abaixo, e com as informações de contato.',
+      },
+      {
+        id: 'emailFormulario', label: 'E-mail que recebe as mensagens do formulário', type: 'text', example: 'orcamentos@empresa.com',
+        hint: 'Em branco = usa o e-mail de contato acima.', showIf: (a) => a.contato?.formulario !== 'Não',
+      },
       { id: 'redes', label: 'Redes sociais (uma por linha)', type: 'lines', example: 'https://instagram.com/empresa\nhttps://facebook.com/empresa', fact: true },
       { id: 'google', label: 'Perfil no Google (link)', type: 'text', example: 'https://g.page/empresa', fact: true },
     ],

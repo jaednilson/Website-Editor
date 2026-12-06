@@ -1,6 +1,6 @@
 import { Field, RangeField, Segmented } from '../../ui/index.js';
 
-/** Banner › Bloco › Alinhamento: posição do conteúdo dentro do bloco de 100vh. */
+/** Banner › Estilo › Alinhamento: posição do conteúdo dentro do bloco de 100vh. */
 export default function BannerLayoutPanel({ draft, update, limits }) {
   const b = draft.banner;
   return (

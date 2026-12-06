@@ -84,6 +84,19 @@ final class ImagePresets
             'budget'    => 90_000,
             'recommend' => '800 × 800 px (quadrada), JPG. Mínimo 400 px. Rosto centralizado; fotos em outro formato são recortadas no centro.',
         ],
+        // Favicon (ícone da aba do navegador, atalho no celular): quadrado, em PNG (o iPhone não aceita
+        // WebP no ícone de atalho). 32 px = aba; 180 px = iPhone; 192/512 px = Android.
+        'favicon' => [
+            'mode'      => 'cover',
+            'minAspect' => 1,
+            'maxAspect' => 1,
+            'widths'    => [32, 180, 192, 512],
+            'minWidth'  => 180,
+            'format'    => 'png',
+            'quality'   => 100,
+            'budget'    => 400_000,
+            'recommend' => 'PNG quadrado com fundo transparente, 512 × 512 px (mínimo 180 px). Use um símbolo simples: ele aparece bem pequeno na aba do navegador.',
+        ],
     ];
 
     public static function get(string $name): array
