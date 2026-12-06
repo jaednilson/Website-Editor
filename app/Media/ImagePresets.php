@@ -14,6 +14,7 @@ namespace App\Media;
  * mode:
  *  - height: redimensiona pela altura (logos)
  *  - band:   recorta uma faixa com proporção fixa (fundos largos)
+ *  - fit:    sem recorte; reduz só se passar de maxWidth × maxHeight (resolução real)
  */
 final class ImagePresets
 {
@@ -50,6 +51,23 @@ final class ImagePresets
             'quality'   => 72,
             'budget'    => 280_000,
             'recommend' => '2560 × 1440 px (16:9), JPG. Mínimo 1600 px de largura. Fotos com um ponto de interesse claro funcionam melhor; ajuste o foco depois de enviar.',
+        ],
+        'page-banner-bg' => [
+            'mode' => 'band', 'aspect' => 5, 'widths' => [640, 960, 1280, 1600, 1920],
+            'minWidth' => 1000, 'quality' => 78, 'budget' => 160_000,
+            'recommend' => '1920 × 384 px (5:1), imagem panorâmica para o banner pequeno de páginas internas.',
+        ],
+        // Imagem do Banner (elemento "Imagem"): resolução real, sem recorte, até 1600 × 900 px.
+        // No site aparece no tamanho real e só encolhe quando não cabe no Banner.
+        'banner-image' => [
+            'mode'      => 'fit',
+            'maxWidth'  => 1600,
+            'maxHeight' => 900,
+            'widths'    => [480, 800, 1200], // tamanhos menores para telas pequenas (+ o tamanho real)
+            'minWidth'  => 120,
+            'quality'   => 80,
+            'budget'    => 350_000,
+            'recommend' => 'PNG (fundo transparente) ou JPG, até 1600 × 900 px: a imagem aparece no tamanho real. Maiores que isso são reduzidas, sem recorte.',
         ],
         // Imagem do bloco "Sobre": meia largura da página, abaixo da primeira tela (lazy).
         'about-img' => [

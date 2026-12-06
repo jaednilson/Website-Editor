@@ -15,9 +15,9 @@ $dark = static fn (string $color): string => color_is_dark($color) ? ' is-dark' 
 $style = static fn (string $block, array $b): string => '<style>' . ServicesPageSchema::servicesCss($block, $b) . '</style>';
 $head = static function (string $block, array $b) use ($ed): string {
     $html = '<div class="page-head page-head--' . e($b['headAlign']) . '">'
-        . '<h2 class="page-head__title" id="' . $block . '-title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . '>' . e($b['title']) . '</h2>';
+        . '<h2 class="page-head__title" id="' . $block . '-title" data-cel="title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . '>' . e($b['title']) . '</h2>';
     if ($b['subtitleVisible']) {
-        $html .= '<p class="page-head__subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . '>' . e($b['subtitle']) . '</p>';
+        $html .= '<p class="page-head__subtitle" data-cel="subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . '>' . e($b['subtitle']) . '</p>';
     }
     return $html . '</div>';
 };

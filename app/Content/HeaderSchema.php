@@ -20,8 +20,8 @@ final class HeaderSchema
         'logoHeightMax' => 96,
         'logoHeightMobileMin' => 24,
         'logoHeightMobileMax' => 56,
-        'overlayMin'    => 40, // película mínima sobre imagem: garante contraste do texto
-        'overlayMax'    => 95,
+        'overlayMin'    => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
+        'overlayMax'    => 100,
         'placeholderMax' => 40,
         // Botões (menu e botão de ação) — ver ButtonStyle
         'btnFontMin'    => ButtonStyle::FONT_MIN,

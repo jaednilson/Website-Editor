@@ -5,8 +5,9 @@
  * Tipos de campo:
  *  text | textarea | select (options) | lines (um item por linha) | list (itens com subcampos) | pages
  *  required: obrigatória · example: exemplo (placeholder) · hint: dica curta
- *  fact: é um FATO da empresa. Em branco = não existe: o bloco correspondente sai do site e nada
- *        é inventado. Os outros campos (textos e decisões) em branco = a IA decide a melhor resposta.
+ *  fact: é um FATO da empresa (nome, local, contatos, números...). Em branco = vale o dado real que já
+ *        está no site; se não houver, não existe: nada é inventado e o bloco correspondente sai do site.
+ *        Os outros campos (textos e decisões) em branco = a IA decide a melhor resposta.
  *  blocks: blocos do site que dependem do fato (desativados quando o fato fica em branco)
  */
 export const VERSION = 1;
@@ -21,7 +22,7 @@ export const SECTIONS = [
         id: 'modo', label: 'Modo dos textos', type: 'select', options: ['Manter e melhorar', 'Criar do zero'],
         hint: 'Manter e melhorar (padrão, vale também em branco): a IA lê os textos que já estão no site, mantém o que está bom e reescreve só o que estiver fraco, genérico, de exemplo ou em branco. Criar do zero: todos os textos novos.',
       },
-      { id: 'nome', label: 'Nome da empresa', type: 'text', required: true, example: 'Advantage Construction Group LLC' },
+      { id: 'nome', label: 'Nome da empresa', type: 'text', required: true, example: 'Advantage Construction Group LLC', fact: true },
       { id: 'nomeCurto', label: 'Nome curto (como o cliente chama)', type: 'text', example: 'Advantage' },
       { id: 'slogan', label: 'Slogan ou frase de efeito', type: 'text', example: 'Construindo com qualidade e confiança' },
       { id: 'ramo', label: 'Ramo / segmento', type: 'text', required: true, example: 'Construção residencial e comercial' },
@@ -36,11 +37,11 @@ export const SECTIONS = [
     title: 'Local de atuação',
     hint: 'Define o idioma dos textos (ex.: EUA → inglês) e as cidades citadas para o Google local.',
     fields: [
-      { id: 'pais', label: 'País', type: 'select', required: true, options: ['Estados Unidos', 'Brasil', 'Portugal', 'Canadá', 'Reino Unido', 'Outro'] },
+      { id: 'pais', label: 'País', type: 'select', required: true, fact: true, options: ['Estados Unidos', 'Brasil', 'Portugal', 'Canadá', 'Reino Unido', 'Outro'] },
       { id: 'paisOutro', label: 'Qual país? (se marcou "Outro")', type: 'text', showIf: (a) => a.local?.pais === 'Outro' },
-      { id: 'estado', label: 'Estado / região', type: 'text', example: 'Texas' },
-      { id: 'cidade', label: 'Cidade-sede', type: 'text', required: true, example: 'Houston' },
-      { id: 'cidades', label: 'Cidades / regiões atendidas (uma por linha)', type: 'lines', example: 'Houston\nKaty\nSugar Land' },
+      { id: 'estado', label: 'Estado / região', type: 'text', example: 'Texas', fact: true },
+      { id: 'cidade', label: 'Cidade-sede', type: 'text', required: true, example: 'Houston', fact: true },
+      { id: 'cidades', label: 'Cidades / regiões atendidas (uma por linha)', type: 'lines', example: 'Houston\nKaty\nSugar Land', fact: true },
       { id: 'idioma', label: 'Idioma diferente? (opcional)', type: 'text', example: 'Ex.: site em português para público brasileiro nos EUA', hint: 'Deixe vazio: a IA decide o idioma pelo país.' },
     ],
   },
@@ -148,8 +149,8 @@ export const SECTIONS = [
     title: 'Técnico',
     hint: 'Informativo: não muda o site.',
     fields: [
-      { id: 'dominio', label: 'Domínio', type: 'text', example: 'empresa.com' },
-      { id: 'emailContatos', label: 'E-mail que recebe os contatos', type: 'text', example: 'orcamentos@empresa.com' },
+      { id: 'dominio', label: 'Domínio', type: 'text', example: 'empresa.com', fact: true },
+      { id: 'emailContatos', label: 'E-mail que recebe os contatos', type: 'text', example: 'orcamentos@empresa.com', fact: true },
     ],
   },
   {

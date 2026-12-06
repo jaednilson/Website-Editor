@@ -9,7 +9,7 @@ use App\Media\FontLibrary;
  * Componente "site": configurações globais (engrenagem ao lado da barra do editor).
  *  colors  cor principal, texto, fundo das páginas, fundo alternativo e destaque
  *          (destaque '' = automático: cor do logo, ver BrandColors)
- *  fonts   fonte dos títulos e do texto + tamanho base
+ *  fonts   fonte dos títulos, do texto e do menu + tamanho base
  *  layout  largura máxima do conteúdo
  *  css     CSS personalizado global
  * Gera só variáveis CSS (:root): todo o site já usa os tokens de frontend/site/tokens.css.
@@ -28,7 +28,21 @@ final class SiteSchema
         'rounded'    => ['name' => 'Arredondada', 'stack' => 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif'],
         'transitional' => ['name' => 'Serifada moderna', 'stack' => 'Charter, "Bitstream Charter", "Sitka Text", Cambria, serif'],
         'oldstyle'   => ['name' => 'Serifada clássica', 'stack' => '"Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, serif'],
+        // +10 (2026-12-05)
+        'neogrotesque' => ['name' => 'Neo-grotesca', 'stack' => 'Inter, Roboto, "Helvetica Neue", "Arial Nova", "Nimbus Sans", Arial, sans-serif'],
+        'verdana'    => ['name' => 'Larga e legível', 'stack' => 'Verdana, "Verdana Pro", Geneva, "DejaVu Sans", Tahoma, sans-serif'],
+        'trebuchet'  => ['name' => 'Moderna amigável', 'stack' => '"Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", Tahoma, sans-serif'],
+        'impact'     => ['name' => 'Condensada forte', 'stack' => 'Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif'],
+        'slab'       => ['name' => 'Serifa grossa (slab)', 'stack' => 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif'],
+        'antique'    => ['name' => 'Antiga', 'stack' => 'Superclarendon, "Bookman Old Style", "URW Bookman", "URW Bookman L", "Georgia Pro", Georgia, serif'],
+        'didone'     => ['name' => 'Elegante (Didone)', 'stack' => 'Didot, "Bodoni MT", "Noto Serif Display", "URW Palladio L", P052, Sylfaen, serif'],
+        'georgia'    => ['name' => 'Serifada web', 'stack' => 'Georgia, Cambria, "Times New Roman", Times, serif'],
+        'handwritten' => ['name' => 'Manuscrita', 'stack' => '"Segoe Print", "Bradley Hand", Chilanka, TSCu_Comic, casual, cursive'],
+        'mono'       => ['name' => 'Monoespaçada', 'stack' => 'ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace'],
     ];
+
+    /** Fontes que cada parte do site pode usar ('same' no menu = igual à fonte do texto). */
+    public const FONT_TARGETS = ['heading', 'body', 'menu'];
 
     public const LIMITS = [
         'baseSizeMin'  => 14,
@@ -58,8 +72,10 @@ final class SiteSchema
             'fonts' => [
                 'heading'  => 'system', // id de FONTS ou 'google'
                 'body'     => 'system',
+                'menu'     => 'same',   // 'same' = igual à fonte do texto
                 'headingFamily' => '', // nome no Google Fonts (quando heading = 'google')
                 'bodyFamily'    => '',
+                'menuFamily'    => '',
                 'baseSize' => 16,
                 'faces'    => '', // @font-face das fontes do Google (gerado; servidas pelo próprio site)
             ],
@@ -99,8 +115,13 @@ final class SiteSchema
         $f = is_array($in['fonts'] ?? null) ? $in['fonts'] : $d['fonts'];
         $fonts = ['baseSize' => max($L['baseSizeMin'], min($L['baseSizeMax'], (int) ($f['baseSize'] ?? $d['fonts']['baseSize'])))];
         $faces = [];
-        foreach (['heading', 'body'] as $k) {
-            $id = (string) ($f[$k] ?? '');
+        foreach (self::FONT_TARGETS as $k) {
+            $id = (string) ($f[$k] ?? $d['fonts'][$k]);
+            if ($k === 'menu' && $id === 'same') {
+                $fonts['menu'] = 'same';
+                $fonts['menuFamily'] = '';
+                continue;
+            }
             $fonts[$k . 'Family'] = '';
             if ($id === 'google') {
                 $name = clean_text($f[$k . 'Family'] ?? '', 48);
@@ -143,6 +164,7 @@ final class SiteSchema
             '--color-surface'       => $c['surface'],
             '--font-sans'           => self::stack($s['fonts'], 'body'),
             '--font-heading'        => self::stack($s['fonts'], 'heading'),
+            '--font-menu'           => ($s['fonts']['menu'] ?? 'same') === 'same' ? 'var(--font-sans)' : self::stack($s['fonts'], 'menu'),
             '--container'           => $s['layout']['container'] . 'px',
         ];
         // Destaque escolhido à mão: vale mais que a cor do logo (botões "Automático" passam a usá-lo).

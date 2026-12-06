@@ -1,45 +1,141 @@
 /**
  * Painéis genéricos dos blocos da home (cada bloco só informa os caminhos no registro).
  */
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ColorField, TextField, Toggle } from '../../ui/index.js';
 import ButtonStylePanel from '../parts/ButtonStylePanel.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
 import { getIn } from '../../lib/path.js';
 import { siteBrand } from '../../lib/brandColors.js';
+import { useContainer } from '../ContainerPanels.jsx';
+
+const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
 
 /**
- * Elementos › Adicionar ou remover: lista dos elementos de um bloco.
- * items: [{ id, name, desc, icon, fixed? , path? (booleano liga/desliga), editable? }]
- *  - fixed: sempre presente (ex.: título h2)
- *  - path:  caminho do liga/desliga no conteúdo
- *  - desc pode ser função (draft) => texto
+ * Elementos › Adicionar ou remover: lista dos elementos de um bloco (uma linha compacta por elemento).
+ * items: [{ id, name, desc, icon, fixed? , path? (booleano liga/desliga), editableWhenOff? }]
+ *  - fixed: sempre presente (ex.: título h2) · path: liga/desliga no conteúdo · desc pode ser (draft) => texto
+ * cel: { block, eligible, elementMember } — primeira linha "Container" (.container-element).
+ *  Título, Subtítulo e Botão têm a alça ⠿ (antes do ícone):
+ *   - arrastar para dentro da área do Container = entra (aparece dentro, menor, como filho)
+ *   - arrastar para fora = sai
+ *   - arrastar entre os filhos = muda a ordem (de cima para baixo = ordem no site)
+ *  Teclado (na alça): Enter entra/sai do Container · ↑ ↓ mudam a ordem dentro dele.
  */
-export function BlockElementsPanel({ draft, update, select, items }) {
+export function BlockElementsPanel({ draft, update, select, items, cel = null }) {
+  const [container, saveContainer] = useContainer(draft, update, cel?.block ?? '');
+  const drag = useRef(null);             // membro sendo arrastado
+  const [over, setOver] = useState(null); // destaque: 'cel' | `${membro}:top|bottom`
+  const members = cel ? container.members.filter((m) => cel.eligible.includes(m)) : [];
+  const memberOf = (el) => cel?.elementMember[el.id] ?? null;
+  const byMember = Object.fromEntries(items.filter(memberOf).map((el) => [memberOf(el), el]));
+  const setMembers = (next) => saveContainer({ members: next });
+  const isOn = (el) => el.fixed || Boolean(getIn(draft, el.path));
+
+  // Soltar: dentro do Container (numa posição) ou fora dele
+  const dropAt = (index) => {
+    const m = drag.current;
+    if (!m) return;
+    const rest = members.filter((x) => x !== m);
+    const at = Math.max(0, Math.min(index ?? rest.length, rest.length));
+    setMembers([...rest.slice(0, at), m, ...rest.slice(at)]);
+  };
+  const dropOutside = () => {
+    const m = drag.current;
+    if (m && members.includes(m)) setMembers(members.filter((x) => x !== m));
+  };
+  const end = () => { drag.current = null; setOver(null); };
+
+  const row = (el, child = false) => {
+    const on = isOn(el);
+    const desc = typeof el.desc === 'function' ? el.desc(draft) : el.desc;
+    const m = memberOf(el);
+    const handle = m && on;
+    const i = members.indexOf(m);
+    const onKey = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setMembers(child ? members.filter((x) => x !== m) : [...members, m]);
+      } else if (child && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        const j = i + (e.key === 'ArrowUp' ? -1 : 1);
+        if (j < 0 || j >= members.length) return;
+        const next = members.slice();
+        [next[i], next[j]] = [next[j], next[i]];
+        setMembers(next);
+      }
+    };
+    return (
+      <li key={`${el.id}-${el.name}`}
+        className={`ed-elements__item${on ? ' is-on' : ''}${child ? ' ed-elements__item--child' : ''}${over === `${m}:top` ? ' is-drop-top' : ''}${over === `${m}:bottom` ? ' is-drop-bottom' : ''}`}
+        onDragOver={child ? (e) => {
+          if (!drag.current) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const r = e.currentTarget.getBoundingClientRect();
+          setOver(`${m}:${e.clientY < r.top + r.height / 2 ? 'top' : 'bottom'}`);
+        } : undefined}
+        onDrop={child ? (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const r = e.currentTarget.getBoundingClientRect();
+          const rest = members.filter((x) => x !== drag.current);
+          const base = rest.indexOf(m);
+          dropAt(e.clientY < r.top + r.height / 2 ? base : base + 1);
+          end();
+        } : undefined}>
+        {handle ? (
+          <span className="ed-elements__drag" role="button" tabIndex={0} draggable
+            aria-label={child ? `${el.name} no Container: arraste para fora para tirar ou para cima/baixo para ordenar (Enter tira, setas ordenam)` : `Arraste ${el.name} para o Container (Enter também põe)`}
+            title={child ? 'Arraste para ordenar ou para fora do Container' : 'Arraste para o Container'}
+            onDragStart={(e) => { drag.current = m; e.dataTransfer.setData('text/plain', m); e.dataTransfer.effectAllowed = 'move'; }}
+            onDragEnd={end} onKeyDown={onKey}>⠿</span>
+        ) : <span className="ed-elements__drag ed-elements__drag--none" aria-hidden="true" />}
+        <span className="ed-elements__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>
+        </span>
+        <span className="ed-elements__text"><strong>{el.name}</strong>{!child && <span>{desc}</span>}</span>
+        <button type="button" className="ed-chip ed-chip--sm" onClick={() => select(el.id)}
+          disabled={!on && !el.editableWhenOff} aria-label={`Editar ${el.name}`}>Editar</button>
+        {el.fixed ? (
+          <span className="ed-elements__fixed">Fixo</span>
+        ) : (
+          <Toggle label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}
+            checked={on} onChange={(v) => update(el.path, v)} />
+        )}
+      </li>
+    );
+  };
+
   return (
     <>
-      <p className="ed-field__hint">Ligue os elementos do bloco. Os textos também podem ser editados direto na página.</p>
-      <ul className="ed-elements">
-        {items.map((el) => {
-          const on = el.fixed || Boolean(getIn(draft, el.path));
-          const desc = typeof el.desc === 'function' ? el.desc(draft) : el.desc;
-          return (
-            <li key={`${el.id}-${el.name}`} className={`ed-elements__item${on ? ' is-on' : ''}`}>
+      <p className="ed-field__hint">
+        Ligue os elementos do bloco. Os textos também podem ser editados direto na página.
+        {cel && ' Arraste ⠿ Título, Subtítulo ou Botão para dentro do Container (e para fora, para tirar).'}
+      </p>
+      <ul className="ed-elements"
+        onDragOver={(e) => { if (drag.current) { e.preventDefault(); setOver(null); } }}
+        onDrop={(e) => { e.preventDefault(); dropOutside(); end(); }}>
+        {cel && (
+          <li className={`ed-elements__item ed-cel${members.length ? ' is-on' : ''}${over === 'cel' ? ' is-over' : ''}`}
+            onDragOver={(e) => { if (drag.current) { e.preventDefault(); e.stopPropagation(); if (over !== 'cel' && !String(over).includes(':')) setOver('cel'); } }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(null); }}
+            onDrop={(e) => { e.preventDefault(); e.stopPropagation(); dropAt(null); end(); }}>
+            <div className="ed-cel__head">
+              <span className="ed-elements__drag ed-elements__drag--none" aria-hidden="true" />
               <span className="ed-elements__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={CEL_ICON} /></svg>
               </span>
-              <span className="ed-elements__text"><strong>{el.name}</strong><span>{desc}</span></span>
-              <button type="button" className="ed-chip ed-chip--sm" onClick={() => select(el.id)}
-                disabled={!on && !el.editableWhenOff} aria-label={`Editar ${el.name}`}>Editar</button>
-              {el.fixed ? (
-                <span className="ed-elements__fixed">Fixo</span>
-              ) : (
-                <Toggle label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}
-                  checked={on} onChange={(v) => update(el.path, v)} />
-              )}
-            </li>
-          );
-        })}
+              <span className="ed-elements__text">
+                <strong>Container</strong>
+                <span>{members.length ? 'De cima para baixo = ordem no site.' : `Solte aqui: ${cel.eligible.map((x) => byMember[x]?.name).filter(Boolean).join(', ')}.`}</span>
+              </span>
+              <button type="button" className="ed-chip ed-chip--sm" onClick={() => select(`${cel.block}-container`)} aria-label="Editar Container">Editar</button>
+            </div>
+            {members.length > 0 && <ul className="ed-cel__kids">{members.map((m) => byMember[m] && row(byMember[m], true))}</ul>}
+          </li>
+        )}
+        {items.filter((el) => !members.includes(memberOf(el))).map((el) => row(el))}
       </ul>
     </>
   );

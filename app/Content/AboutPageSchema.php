@@ -30,8 +30,8 @@ final class AboutPageSchema
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
         'titleSizeMax'      => 64,
-        'overlayMin'        => 30,
-        'overlayMax'        => 95,
+        'overlayMin'        => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
+        'overlayMax'        => 100,
         'storyTextMax'      => 1600,
         'statsMax'          => 4,
         'statValueMax'      => 12,
@@ -161,7 +161,7 @@ final class AboutPageSchema
         $D = self::defaults();
         $L = self::LIMITS;
         $errors = [];
-        $out = ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS)];
+        $out = ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS, $errors)];
         $blk = static fn (string $k): array => is_array($in[$k] ?? null) ? $in[$k] : $D[$k];
 
         // SEO
@@ -184,7 +184,7 @@ final class AboutPageSchema
         $out['hero'] = [
             'background' => [
                 'color'   => $this->color($bg['color'] ?? '', 'hero.background.color', $d['background']['color'], $errors),
-                'image'   => $this->image($bg['image'] ?? null, 'banner-bg', 'hero.background.image', $errors),
+                'image'   => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
                 'overlay' => $this->clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
                 'focus'   => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
             ],

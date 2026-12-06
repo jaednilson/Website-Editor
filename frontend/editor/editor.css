@@ -118,6 +118,13 @@
 .ed-drag:hover { background: #1d4ed8; }
 .ed-drag:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 .ed-drag.is-dragging { cursor: grabbing; }
+.ed-banner-positions { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 54px; gap: 8px; }
+.ed-banner-positions--tall { grid-auto-rows: 116px; }
+.ed-banner-positions:has(> :nth-child(17)) { gap: 4px; } /* 8 x 8 e 10 x 10: células estreitas */ /* 1x1: uma linha só, mesma altura das grades de 2 linhas */
+.ed-banner-positions__cell { display: grid; place-items: center; border: 1px solid var(--ed-line); border-radius: 6px; background: #f9fafb; cursor: pointer; }
+.ed-banner-positions__cell span { width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; }
+.ed-banner-positions__cell.is-active { border-color: #fd6600; background: #fff3eb; }
+.ed-banner-positions__cell.is-active span { background: #fd6600; }
 
 .ed-editing .ed-dragging {
   z-index: 2;
@@ -125,6 +132,7 @@
   box-shadow: 0 10px 24px rgba(17, 24, 39, 0.25);
   cursor: grabbing;
 }
+.ed-editing .site-banner .site-banner__image-wrap[data-ed-type] { position: absolute; }
 .ed-editing .ed-shifting { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1); }
 
 /* ---------- Barras flutuantes ---------- */
@@ -503,32 +511,38 @@
 .ed-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Lista de elementos do header (Header › Elementos) */
-.ed-elements { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* Elementos: uma linha compacta por elemento — ⠿ alça · ícone · nome/descrição · Editar · chave */
+.ed-elements { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ed-elements__item {
   display: grid;
-  grid-template-columns: 36px 1fr auto auto;
+  grid-template-columns: 14px 28px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 7px 10px 7px 6px;
   border: 1px solid #e7e7e7;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fafafa;
   transition: border-color 0.15s, background-color 0.15s;
 }
+.ed-elements__drag { display: grid; place-items: center; width: 14px; height: 28px; color: #9ca3af; font-size: 16px; line-height: 1; cursor: grab; user-select: none; border-radius: 4px; }
+.ed-elements__drag:hover { color: #fd6600; }
+.ed-elements__drag:active { cursor: grabbing; }
+.ed-elements__drag:focus-visible { outline: 2px solid #fd6600; outline-offset: 1px; }
+.ed-elements__drag--none { cursor: default; }
 .ed-elements__item.is-on { border-color: #f6c7a6; background: #fff; }
 .ed-elements__icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: #eeeeee;
   color: #6b6b6b;
 }
 .ed-elements__item.is-on .ed-elements__icon { background: var(--ed-blue-soft); color: var(--ed-blue); }
-.ed-elements__text { display: grid; gap: 2px; min-width: 0; }
-.ed-elements__text strong { font-size: 14px; }
-.ed-elements__text span { color: var(--ed-muted); font-size: 12px; }
+.ed-elements__text { display: grid; gap: 1px; min-width: 0; }
+.ed-elements__text strong { font-size: 13px; }
+.ed-elements__text span { overflow: hidden; color: var(--ed-muted); font-size: 11.5px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .ed-elements__item .ed-toggle { gap: 0; }
 
 /* Modelos de elemento (ex.: Telefone › Modelos): cartões com miniatura */
@@ -820,3 +834,21 @@
 /* Janela de edição aberta: a página não rola (a .window_edit rola por dentro).
    scrollbar-gutter mantém o espaço da barra: o site não "pula" para o lado. */
 html.ed-scroll-lock { overflow: hidden; scrollbar-gutter: stable; }
+
+/* Contact › Captcha: prévia do quebra-cabeça e ícones das formas */
+.ed-captcha-preview { display: grid; gap: 8px; margin-block: 10px; }
+.ed-captcha-preview__stage { position: relative; width: 100%; max-width: 320px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 8px; border: 1px solid #e3e7ec; }
+.ed-captcha-preview__stage img { display: block; width: 100%; height: 100%; }
+.ed-captcha-preview__stage .ed-captcha-preview__piece { position: absolute; height: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }
+.ed-model__preview--captcha { display: grid; place-items: center; color: #c2410c; background: #f3f5f8; min-height: 64px; }
+
+/* Elementos › Container: área para soltar; os filhos ficam dentro, menores (ordem = de cima para baixo) */
+.ed-cel { display: block; padding: 7px 10px 8px 6px; border-style: dashed; }
+.ed-cel__head { display: grid; grid-template-columns: 14px 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.ed-cel.is-over { border-color: #fd6600; background: #fff3eb; }
+.ed-cel__kids { display: grid; gap: 4px; margin: 6px 0 0 22px; padding: 0; list-style: none; }
+.ed-elements__item--child { grid-template-columns: 14px 22px minmax(0, 1fr) auto auto; padding: 4px 8px 4px 4px; border-radius: 8px; }
+.ed-elements__item--child .ed-elements__icon { width: 22px; height: 22px; border-radius: 6px; }
+.ed-elements__item--child .ed-elements__text strong { font-size: 12.5px; }
+.ed-elements__item.is-drop-top { box-shadow: inset 0 2px 0 #fd6600; }
+.ed-elements__item.is-drop-bottom { box-shadow: inset 0 -2px 0 #fd6600; }

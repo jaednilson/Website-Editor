@@ -1,0 +1,32 @@
+{
+    "id": "banner-bg-bccb656e48760d44",
+    "preset": "banner-bg",
+    "width": 1600,
+    "height": 900,
+    "variants": [
+        {
+            "w": 640,
+            "h": 360,
+            "src": "/uploads/banner-bg-bccb656e48760d44-640.webp",
+            "bytes": 28456
+        },
+        {
+            "w": 960,
+            "h": 540,
+            "src": "/uploads/banner-bg-bccb656e48760d44-960.webp",
+            "bytes": 55556
+        },
+        {
+            "w": 1280,
+            "h": 720,
+            "src": "/uploads/banner-bg-bccb656e48760d44-1280.webp",
+            "bytes": 84634
+        },
+        {
+            "w": 1600,
+            "h": 900,
+            "src": "/uploads/banner-bg-bccb656e48760d44-1600.webp",
+            "bytes": 141312
+        }
+    ]
+}

@@ -12,3 +12,5 @@ storage/deploy/
 /bio_pageweb/
 storage/messages/
 storage/app.key
+# Desafios do captcha (temporários)
+storage/captcha-challenges/

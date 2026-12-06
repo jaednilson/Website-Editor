@@ -57,8 +57,11 @@ export default function BackgroundPanel({ draft, update, api, errors, limits, im
       />
 
       {bg.image && (
-        <RangeField label="Película de cor sobre a imagem" unit="%" min={limits.overlayMin} max={limits.overlayMax}
-          value={bg.overlay} onChange={(v) => update('background.overlay', v)} />
+        <>
+          <RangeField label="Película de cor sobre a imagem" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+            value={bg.overlay} onChange={(v) => update('background.overlay', v)} />
+          <p className="ed-field__hint">0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.</p>
+        </>
       )}
     </>
   );

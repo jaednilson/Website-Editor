@@ -37,10 +37,14 @@ function clean_line(mixed $value, int $max): string
     return clean_text(str_replace(["\r", "\n"], ' ', is_scalar($value) ? (string) $value : ''), $max);
 }
 
-/** Texto para o conteúdo de um elemento: escapado, com as quebras de linha como <br>. */
+/**
+ * Texto para o conteúdo de um elemento: escapado, com as quebras de linha como <br>.
+ * Só o <br>, sem "\n" depois: no modo edição o texto fica editável (white-space: pre-wrap)
+ * e um "\n" a mais apareceria como uma segunda linha.
+ */
 function t(mixed $value): string
 {
-    return str_replace("\n", "<br>\n", e($value));
+    return str_replace("\n", '<br>', e($value));
 }
 
 /** Cor hexadecimal #rrggbb normalizada, ou null. */

@@ -1,4 +1,23 @@
-# Nada aqui pode ser executado como script.
-<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh)$">
+# Pasta de imagens e fontes enviadas: nada aqui é executado.
+# Só tipos de mídia conhecidos são servidos; qualquer outro arquivo (ex.: .php, .html, .svg) é bloqueado.
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .sh
+<FilesMatch ".*">
   Require all denied
 </FilesMatch>
+<FilesMatch "\.(webp|png|jpe?g|gif|woff2?|css)$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'"
+</IfModule>

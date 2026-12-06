@@ -28,6 +28,18 @@ final class Http
         return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
     }
 
+    /** A requisição veio de uma página deste mesmo site (quando o navegador informa a origem). */
+    public static function sameOrigin(): bool
+    {
+        $origin = self::header('Origin') ?? self::header('Referer');
+        if ($origin === null || $origin === '' || $origin === 'null') {
+            return true; // alguns navegadores não enviam: os tokens continuam valendo
+        }
+        $host = strtolower((string) parse_url($origin, PHP_URL_HOST));
+        $self = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+        return $host !== '' && $host === $self;
+    }
+
     public static function header(string $name): ?string
     {
         $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));

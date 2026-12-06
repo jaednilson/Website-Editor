@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Content\AboutPageSchema;
+use App\Content\ContactPageSchema;
 use App\Content\HomeSchema;
 use App\Content\ServicesPageSchema;
 use App\Core\App;
@@ -36,8 +37,8 @@ final class BriefingController
             'local' => DeployController::available(),
             // Conteúdo publicado hoje: botão "Preencher com o site atual" (só completa campos vazios).
             'current' => array_combine(
-                ['header', 'footer', 'home', 'about', 'services', 'site'],
-                array_map([$content, 'get'], ['header', 'footer', 'home', 'about', 'services', 'site']),
+                ['header', 'footer', 'home', 'about', 'services', 'contact', 'site'],
+                array_map([$content, 'get'], ['header', 'footer', 'home', 'about', 'services', 'contact', 'site']),
             ),
             'placeholders' => [
                 'testimonial' => HomeSchema::TESTIMONIAL_PLACEHOLDER,
@@ -48,6 +49,7 @@ final class BriefingController
                 ['id' => 'home', 'name' => 'Home', 'path' => '/', 'blocks' => HomeSchema::BLOCKS],
                 ['id' => 'about', 'name' => 'About', 'path' => '/about', 'blocks' => AboutPageSchema::BLOCKS],
                 ['id' => 'services', 'name' => 'Services', 'path' => '/services', 'blocks' => ServicesPageSchema::BLOCKS],
+                ['id' => 'contact', 'name' => 'Contact', 'path' => '/contact', 'blocks' => ContactPageSchema::BLOCKS],
             ],
         ];
         $html = $this->app->view()->render('pages/briefing', [

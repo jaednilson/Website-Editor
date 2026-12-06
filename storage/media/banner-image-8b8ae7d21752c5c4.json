@@ -1,0 +1,20 @@
+{
+    "id": "banner-image-8b8ae7d21752c5c4",
+    "preset": "banner-image",
+    "width": 512,
+    "height": 512,
+    "variants": [
+        {
+            "w": 320,
+            "h": 320,
+            "src": "/uploads/banner-image-8b8ae7d21752c5c4-320.webp",
+            "bytes": 8672
+        },
+        {
+            "w": 512,
+            "h": 512,
+            "src": "/uploads/banner-image-8b8ae7d21752c5c4-512.webp",
+            "bytes": 14252
+        }
+    ]
+}

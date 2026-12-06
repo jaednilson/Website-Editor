@@ -7,18 +7,20 @@ namespace App\Content;
  * Blocos de uma página (home, about...): ordem e quais estão desativados.
  * Desativado = não existe no HTML do visitante; no editor vira uma "Faixa Fina"
  * no lugar dele (clique para abrir a janela e reativar).
- * Conteúdo: ['order' => [ids], 'hidden' => [ids], 'box' => [id => BlockBox]] (box: Bloco › Altura e Margem; só os personalizados).
+ * Conteúdo: ['order' => [ids], 'hidden' => [ids], 'box' => [id => BlockBox], 'container' => [id => ContainerElement]]
+ *  box: Bloco › Altura e Margem (só os personalizados) · container: .container-element do bloco (Título, Subtítulo, Botão).
  */
 final class PageBlocks
 {
     /** @param list<string> $ids blocos da página, na ordem padrão */
     public static function defaults(array $ids): array
     {
-        return ['order' => $ids, 'hidden' => [], 'box' => []];
+        return ['order' => $ids, 'hidden' => [], 'box' => [], 'container' => []];
     }
 
     /** Ordem: permutação dos blocos da página (blocos novos entram no fim). Desativados: subconjunto. */
-    public static function normalize(mixed $in, array $ids): array
+    /** @param array<string, string> $errors recebe erros de validação (ex.: CSS do container) */
+    public static function normalize(mixed $in, array $ids, array &$errors = []): array
     {
         $in = is_array($in) ? $in : [];
         $order = array_values(array_unique(array_filter((array) ($in['order'] ?? []), static fn ($id) => in_array($id, $ids, true))));
@@ -34,7 +36,14 @@ final class PageBlocks
                 $box[$id] = $b;
             }
         }
-        return ['order' => $order, 'hidden' => $hidden, 'box' => $box];
+        // .container-element: 1 por bloco (o topo .site-banner-small das páginas internas não tem)
+        $container = [];
+        foreach ((is_array($in['container'] ?? null) ? $in['container'] : []) as $id => $c) {
+            if (in_array($id, $ids, true) && $id !== 'hero' && ($c = ContainerElement::normalize($c, $errors, "blocks.container.{$id}")) !== null) {
+                $container[$id] = $c;
+            }
+        }
+        return ['order' => $order, 'hidden' => $hidden, 'box' => $box, 'container' => $container];
     }
 
     /**
@@ -48,7 +57,8 @@ final class PageBlocks
         $out = '';
         foreach ($blocks['order'] as $id) {
             if (!in_array($id, $blocks['hidden'], true)) {
-                $out .= self::withBox($id, $html[$id] ?? '', $blocks['box'][$id] ?? null);
+                $block = ContainerElement::apply($id, $html[$id] ?? '', $blocks['container'][$id] ?? null, $editable);
+                $out .= self::withBox($id, $block, $blocks['box'][$id] ?? null);
             } elseif ($editable) {
                 $out .= self::faixaFina(['type' => $id, 'label' => $labels[$id] ?? $id], $labels[$id] ?? $id);
             }

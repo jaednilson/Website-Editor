@@ -18,8 +18,8 @@ final class HomeSchema
         'titleMax'        => 120,
         'subtitleMax'     => 240,
         'labelMax'        => 40,
-        'overlayMin'      => 30, // película mínima sobre imagem: garante leitura do texto
-        'overlayMax'      => 95,
+        'overlayMin'      => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
+        'overlayMax'      => 100,
         'titleSizeMin'    => 28,
         'titleSizeMax'    => 88,
         'subtitleSizeMin' => 14,
@@ -162,6 +162,11 @@ final class HomeSchema
                     'overlay' => 55,
                     'focus'   => 'center center',
                 ],
+                'image' => null,
+                'imageVisible' => false,
+                'imageAlt' => '',
+                'imageMobile' => true, // Imagem › Mobile: exibir no celular
+                'imagePosition' => ['x' => 78, 'y' => 50],
                 'title'           => 'Building with quality, safety and trust',
                 'subtitle'        => 'Residential and commercial construction delivered on time and on budget.',
                 'subtitleVisible' => true,
@@ -275,7 +280,27 @@ final class HomeSchema
                 'overlay' => $clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
                 'focus'   => in_array($bg['focus'] ?? '', self::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
             ],
+            'image' => null,
+            'imageVisible' => (bool) ($b['imageVisible'] ?? false),
+            'imageAlt' => clean_text($b['imageAlt'] ?? '', $L['imageAltMax']),
+            'imageMobile' => (bool) ($b['imageMobile'] ?? true),
         ];
+        $image = $this->media->find($b['image'] ?? null, 'banner-image');
+        if (!empty($b['image']) && $image === null) $errors['banner.image'] = 'Imagem inválida ou inexistente.';
+        $out['image'] = $image;
+        $position = is_array($b['imagePosition'] ?? null) ? $b['imagePosition'] : [];
+        // x/y: ponto escolhido (% da área do conteúdo / do Banner). O CSS mantém as bordas da imagem dentro.
+        // ax/ay (opcionais): encaixe explícito — start/end = colada na borda, center = centralizada no ponto.
+        // Sem ax/ay (grades 1x1, 2x2, 4x4, 5x5), o encaixe é deduzido de x/y no template.
+        $out['imagePosition'] = [
+            'x' => $clamp($position['x'] ?? null, 0, 100, 78),
+            'y' => $clamp($position['y'] ?? null, 0, 100, 50),
+        ];
+        foreach (['ax', 'ay'] as $k) {
+            if (in_array($position[$k] ?? null, ['start', 'center', 'end'], true)) {
+                $out['imagePosition'][$k] = $position[$k];
+            }
+        }
         if (!empty($bg['image'])) {
             $out['background']['image'] = $this->media->find($bg['image'], 'banner-bg');
             if ($out['background']['image'] === null) {
@@ -349,7 +374,7 @@ final class HomeSchema
         }
 
         return [
-            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS), 'seo' => $seo, 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
+            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS, $errors), 'seo' => $seo, 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
             $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors,
         ];
     }

@@ -55,7 +55,7 @@ export const ABOUT_PANELS = {
         { id: 'hero', name: 'Trilha (Home › About)', desc: 'Mostra onde o visitante está e ajuda o Google a entender o site.', path: 'hero.breadcrumbVisible', icon: ICON.crumbs },
       ],
       blockChildren: [
-        { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, props: { path: 'hero.background' }, errorPrefixes: ['hero.background'] },
+        { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, props: { path: 'hero.background', preset: 'page-banner-bg' }, errorPrefixes: ['hero.background'] },
         { id: 'layout', label: 'Alinhamento', Component: HeroLayoutPanel, errorPrefixes: ['hero.align'] },
       ],
       // SEO antes de Estilo (Estilo é sempre a última aba)

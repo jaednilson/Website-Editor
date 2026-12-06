@@ -1,6 +1,15 @@
 # Produção (Apache): front controller + cache longo para assets com hash.
 Options -Indexes
 DirectoryIndex index.php
+ServerSignature Off
+
+# Arquivos ocultos (.user.ini, .env, .git...) e scripts que não são a entrada do site: bloqueados.
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(router\.php|.+\.(phar|phtml|php\d|sql|bak|log|ini|sh))$">
+  Require all denied
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On

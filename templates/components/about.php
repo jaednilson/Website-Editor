@@ -17,9 +17,9 @@ $style = static fn (string $block, array $b): string => '<style>' . AboutPageSch
 /** Cabeçalho de seção (h2 + subtítulo) dos blocos values/process/team. */
 $head = static function (string $block, array $b) use ($ed): string {
     $html = '<div class="page-head page-head--' . e($b['headAlign']) . '">'
-        . '<h2 class="page-head__title" id="' . $block . '-title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . '>' . e($b['title']) . '</h2>';
+        . '<h2 class="page-head__title" id="' . $block . '-title" data-cel="title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . '>' . e($b['title']) . '</h2>';
     if ($b['subtitleVisible']) {
-        $html .= '<p class="page-head__subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . '>' . e($b['subtitle']) . '</p>';
+        $html .= '<p class="page-head__subtitle" data-cel="subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . '>' . e($b['subtitle']) . '</p>';
     }
     return $html . '</div>';
 };
@@ -75,7 +75,7 @@ $hb = $h['background'];
         <?php if ($s['eyebrow'] !== ''): ?>
           <p class="page-eyebrow"<?= $ed(['text' => 'story.eyebrow']) ?>><?= t($s['eyebrow']) ?></p>
         <?php endif; ?>
-        <h2 class="page-story__title" id="story-title"<?= $ed(['type' => 'story-title', 'label' => 'Título', 'text' => 'story.title']) ?>><?= t($s['title']) ?></h2>
+        <h2 class="page-story__title" id="story-title" data-cel="title"<?= $ed(['type' => 'story-title', 'label' => 'Título', 'text' => 'story.title']) ?>><?= t($s['title']) ?></h2>
         <div class="page-story__text"<?= $ed(['type' => 'story-text', 'label' => 'Texto']) ?>>
           <?php foreach (explode("\n\n", $s['text']) as $para): ?>
             <p><?= t($para) ?></p>

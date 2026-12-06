@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 return [
-    'env'       => getenv('APP_ENV') ?: 'development',
+    // Produção por padrão (erros nunca aparecem para o visitante). Desenvolvimento só no servidor
+    // embutido do PHP (npm run dev) ou com APP_ENV=development.
+    'env'       => getenv('APP_ENV') ?: (PHP_SAPI === 'cli-server' ? 'development' : 'production'),
     'site_name' => 'Advantage Construction Group',
     'lang'      => 'en',
 

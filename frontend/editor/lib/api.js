@@ -35,6 +35,13 @@ export function createApi({ csrf, endpoints }) {
     deploy: (action, json = {}) => post(`/api/deploy/${action}`, { json }),
     /** Último Briefing salvo em bio_pageweb/ (só no computador local). */
     briefingLatest: (slug = '') => post('/api/briefing/latest', { json: { slug } }),
+    /** Captcha do formulário: envio da imagem (privada) e prévia com estilo/imagem do rascunho. */
+    captchaImage: (file) => {
+      const form = new FormData();
+      form.append('file', file);
+      return post('/api/captcha/image', { form });
+    },
+    captchaPreview: (style, image) => post('/api/captcha/preview', { json: { style, image } }),
     /** Publica vários componentes de uma vez (tudo ou nada). */
     save: (components, path) => post(endpoints.save, { json: { components, path } }),
     /** preset: política de imagem do servidor (logo, header-bg, banner-bg...). */

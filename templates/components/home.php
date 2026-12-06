@@ -31,14 +31,36 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
         ]) ?>
       </div>
     <?php endif; ?>
+    <?php if ($b['imageVisible'] && $b['image']): ?>
+      <?php
+      // Imagem do Banner: tamanho real (até 1600 × 900, ver preset banner-image); o CSS só a reduz
+      // quando não cabe e mantém as bordas dentro do Banner, seja qual for a posição escolhida.
+      $bi = $b['image'];
+      // Encaixe: posição de cima/baixo fica colada no topo/rodapé; coluna da ponta, na esquerda/direita;
+      // as do meio ficam centralizadas no ponto escolhido.
+      $biPos = $b['imagePosition'];
+      $biAx = $biPos['ax'] ?? ($biPos['x'] <= 30 ? 'start' : ($biPos['x'] >= 70 ? 'end' : 'center'));
+      $biAy = $biPos['ay'] ?? ($biPos['y'] <= 30 ? 'start' : ($biPos['y'] >= 70 ? 'end' : 'center'));
+      $biStyle = '--bi-x:' . (int) $b['imagePosition']['x'] . ';--bi-y:' . (int) $b['imagePosition']['y']
+          . ';--bi-w:' . (int) $bi['width'] . 'px;--bi-r:' . round($bi['width'] / max(1, $bi['height']), 4);
+      ?>
+      <div class="site-banner__image-layer">
+        <div class="site-banner__image-wrap site-banner__image-wrap--x-<?= $biAx ?> site-banner__image-wrap--y-<?= $biAy ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
+          <?= Img::tag($bi, [
+              'alt' => $b['imageAlt'], 'class' => 'site-banner__image', 'sizes' => '(max-width: ' . (int) $bi['width'] . 'px) 100vw, ' . (int) $bi['width'] . 'px',
+              'priority' => true, 'width' => $bi['width'], 'height' => $bi['height'],
+          ]) ?>
+        </div>
+      </div>
+    <?php endif; ?>
     <div class="container site-banner__inner">
       <div class="site-banner__content">
-        <h1 class="site-banner__title" id="banner-title"<?= $ed(['type' => 'banner-title', 'label' => 'Título', 'text' => 'banner.title']) ?>><?= t($b['title']) ?></h1>
+        <h1 class="site-banner__title" id="banner-title" data-cel="title"<?= $ed(['type' => 'banner-title', 'label' => 'Título', 'text' => 'banner.title']) ?>><?= t($b['title']) ?></h1>
         <?php if ($b['subtitleVisible']): ?>
-          <p class="site-banner__subtitle"<?= $ed(['type' => 'banner-subtitle', 'label' => 'Subtítulo', 'text' => 'banner.subtitle']) ?>><?= t($b['subtitle']) ?></p>
+          <p class="site-banner__subtitle" data-cel="subtitle"<?= $ed(['type' => 'banner-subtitle', 'label' => 'Subtítulo', 'text' => 'banner.subtitle']) ?>><?= t($b['subtitle']) ?></p>
         <?php endif; ?>
         <?php if ($b['button']['visible']): ?>
-          <div class="site-banner__actions">
+          <div class="site-banner__actions" data-cel="button">
             <a class="btn btn--accent site-banner__btn" href="<?= e($b['button']['href']) ?>"<?= $ed(['type' => 'banner-button', 'label' => 'Botão']) ?>>
               <span<?= $ed(['text' => 'banner.button.label']) ?>><?= e($b['button']['label']) ?></span>
             </a>
@@ -67,9 +89,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::servicesCss($s) ?></style>
     <div class="container home-services__inner">
       <div class="home-services__head">
-        <h2 class="home-services__title" id="services-title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) ?>><?= t($s['title']) ?></h2>
+        <h2 class="home-services__title" id="services-title" data-cel="title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) ?>><?= t($s['title']) ?></h2>
         <?php if ($s['subtitleVisible']): ?>
-          <p class="home-services__subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) ?>><?= t($s['subtitle']) ?></p>
+          <p class="home-services__subtitle" data-cel="subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) ?>><?= t($s['subtitle']) ?></p>
         <?php endif; ?>
       </div>
       <ul class="home-services__grid" role="list"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
@@ -106,7 +128,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::aboutCss($a) ?></style>
     <div class="container home-about__inner">
       <div class="home-about__content">
-        <h2 class="home-about__title" id="about-title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) ?>><?= t($a['title']) ?></h2>
+        <h2 class="home-about__title" id="about-title" data-cel="title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) ?>><?= t($a['title']) ?></h2>
         <p class="home-about__text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) ?>><?= t($a['text']) ?></p>
         <?php if ($a['statsVisible'] && $a['stats']): ?>
           <ul class="home-about__stats" role="list"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
@@ -119,7 +141,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
           </ul>
         <?php endif; ?>
         <?php if ($a['button']['visible']): ?>
-          <div class="home-about__actions">
+          <div class="home-about__actions" data-cel="button">
             <a class="btn btn--accent home-about__btn" href="<?= e($a['button']['href']) ?>"<?= $ed(['type' => 'about-button', 'label' => 'Botão']) ?>>
               <span<?= $ed(['text' => 'about.button.label']) ?>><?= e($a['button']['label']) ?></span>
             </a>
@@ -152,9 +174,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::projectsCss($p) ?></style>
     <div class="container home-projects__inner">
       <div class="home-projects__head">
-        <h2 class="home-projects__title" id="projects-title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) ?>><?= t($p['title']) ?></h2>
+        <h2 class="home-projects__title" id="projects-title" data-cel="title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) ?>><?= t($p['title']) ?></h2>
         <?php if ($p['subtitleVisible']): ?>
-          <p class="home-projects__subtitle"<?= $ed(['type' => 'projects-subtitle', 'label' => 'Subtítulo', 'text' => 'projects.subtitle']) ?>><?= t($p['subtitle']) ?></p>
+          <p class="home-projects__subtitle" data-cel="subtitle"<?= $ed(['type' => 'projects-subtitle', 'label' => 'Subtítulo', 'text' => 'projects.subtitle']) ?>><?= t($p['subtitle']) ?></p>
         <?php endif; ?>
       </div>
       <ul class="home-projects__grid" role="list"<?= $ed(['type' => 'projects-items', 'label' => 'Projetos']) ?>>
@@ -185,7 +207,7 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
         <?php endforeach; ?>
       </ul>
       <?php if ($p['button']['visible']): ?>
-        <div class="home-projects__actions">
+        <div class="home-projects__actions" data-cel="button">
           <a class="btn btn--accent home-projects__btn" href="<?= e($p['button']['href']) ?>"<?= $ed(['type' => 'projects-button', 'label' => 'Botão']) ?>>
             <span<?= $ed(['text' => 'projects.button.label']) ?>><?= e($p['button']['label']) ?></span>
           </a>
@@ -206,9 +228,9 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     <style><?= HomeSchema::testimonialsCss($t) ?></style>
     <div class="container home-testimonials__inner">
       <div class="home-testimonials__head">
-        <h2 class="home-testimonials__title" id="testimonials-title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) ?>><?= t($t['title']) ?></h2>
+        <h2 class="home-testimonials__title" id="testimonials-title" data-cel="title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) ?>><?= t($t['title']) ?></h2>
         <?php if ($t['subtitleVisible']): ?>
-          <p class="home-testimonials__subtitle"<?= $ed(['type' => 'testimonials-subtitle', 'label' => 'Subtítulo', 'text' => 'testimonials.subtitle']) ?>><?= t($t['subtitle']) ?></p>
+          <p class="home-testimonials__subtitle" data-cel="subtitle"<?= $ed(['type' => 'testimonials-subtitle', 'label' => 'Subtítulo', 'text' => 'testimonials.subtitle']) ?>><?= t($t['subtitle']) ?></p>
         <?php endif; ?>
       </div>
       <ul class="home-testimonials__grid" role="list"<?= $ed(['type' => 'testimonials-items', 'label' => 'Depoimentos']) ?>>

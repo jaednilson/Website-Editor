@@ -17,7 +17,26 @@
                 "top": 10,
                 "bottom": 10
             }
+        },
+        "container": {
+            "banner": {
+                "members": [
+                    "title",
+                    "subtitle",
+                    "button"
+                ],
+                "position": {
+                    "x": 25,
+                    "y": 25
+                },
+                "align": "left",
+                "css": ""
+            }
         }
+    },
+    "seo": {
+        "title": "Roofing & Siding in Georgia | Advantage Construction Group",
+        "description": "Upgrade your home’s exterior with roofing, siding, windows, doors and painting across Georgia. Free estimates, open 7 days. Call (404) 447-5196."
     },
     "banner": {
         "background": {
@@ -25,6 +44,35 @@
             "image": null,
             "overlay": 55,
             "focus": "center center"
+        },
+        "image": {
+            "id": "banner-image-fe735b740a0ad559",
+            "preset": "banner-image",
+            "width": 600,
+            "height": 705,
+            "variants": [
+                {
+                    "w": 480,
+                    "h": 564,
+                    "src": "/uploads/banner-image-fe735b740a0ad559-480.webp",
+                    "bytes": 26504
+                },
+                {
+                    "w": 600,
+                    "h": 705,
+                    "src": "/uploads/banner-image-fe735b740a0ad559-600.webp",
+                    "bytes": 35052
+                }
+            ]
+        },
+        "imageVisible": true,
+        "imageAlt": "",
+        "imageMobile": false,
+        "imagePosition": {
+            "x": 75,
+            "y": 75,
+            "ax": "center",
+            "ay": "end"
         },
         "title": "Roofing, Siding, Windows, Doors & Paint in Georgia",
         "subtitle": "Exterior home improvement done right: free estimates, quality materials and a team that answers your call, 7 days a week.",

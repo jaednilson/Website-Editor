@@ -23,7 +23,7 @@ export function FormSendPanel({ draft, update, errors, limits }) {
   );
 }
 
-const LABELS = { name: 'Nome', email: 'E-mail', phone: 'Telefone', service: 'Serviço de interesse', message: 'Mensagem' };
+const LABELS = { name: 'Nome', email: 'E-mail', phone: 'Telefone', service: 'Serviço de interesse', message: 'Mensagem', captcha: 'Captcha (instrução)', dialogTitle: 'Popup do captcha (título)', sentTitle: 'Popup de enviado (título)' };
 
 /** Campos › Rótulos: o texto de cada campo (no idioma do site). */
 export function FormLabelsPanel({ draft, update, limits }) {
@@ -31,7 +31,7 @@ export function FormLabelsPanel({ draft, update, limits }) {
     <>
       <p className="ed-field__hint">Nome, e-mail e mensagem são obrigatórios; telefone e serviço são opcionais.</p>
       {Object.entries(LABELS).map(([k, name]) => (
-        <TextField key={k} label={`Campo: ${name}`} value={draft.form.labels[k]} maxLength={limits.labelMax}
+        <TextField key={k} label={k in { captcha: 1, dialogTitle: 1, sentTitle: 1 } ? name : `Campo: ${name}`} value={draft.form.labels[k]} maxLength={limits.labelMax}
           onChange={(v) => update(`form.labels.${k}`, v)} />
       ))}
     </>

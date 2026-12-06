@@ -20,6 +20,7 @@ export const SITE_PANELS = {
       { id: 'fonts', label: 'Fontes', children: [
         { id: 'heading', label: 'Título', Component: SiteFontsPanel, props: { which: 'heading' }, errorPrefixes: ['fonts.heading'] },
         { id: 'body', label: 'Texto', Component: SiteFontsPanel, props: { which: 'body' }, errorPrefixes: ['fonts.body', 'fonts.baseSize'] },
+        { id: 'menu', label: 'Menu', Component: SiteFontsPanel, props: { which: 'menu' }, errorPrefixes: ['fonts.menu'] },
       ] },
       { id: 'layout', label: 'Layout', children: [{ id: 'width', label: 'Largura', Component: SiteLayoutPanel, errorPrefixes: ['layout'] }] },
       { id: 'blocks', label: 'Blocos', children: [{ id: 'models', label: 'Modelos', Component: BlocksListPanel, errorPrefixes: [] }] },

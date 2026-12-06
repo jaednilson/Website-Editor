@@ -131,14 +131,14 @@ final class Deployer
         foreach (['app', 'templates', 'bin'] as $dir) {
             $this->addTree($files, $this->root . '/' . $dir, $dir);
         }
-        foreach (['index.php', '.htaccess', '.user.ini'] as $f) {
+        foreach (['index.php', '.htaccess', '.user.ini', 'uploads/.htaccess'] as $f) { // uploads/.htaccess: proteção da pasta de imagens vai em todo envio
             if (is_file($this->root . '/public/' . $f)) {
                 $files['public/' . $f] = $this->root . '/public/' . $f;
             }
         }
         $this->addTree($files, $buildDir, 'public/build');
         if ($withContent) {
-            foreach (['content', 'media', 'fonts'] as $dir) {
+            foreach (['content', 'media', 'fonts', 'captcha'] as $dir) { // captcha: imagem privada do quebra-cabeça
                 $this->addTree($files, $this->storage . '/' . $dir, 'storage/' . $dir);
             }
             if (is_file($this->storage . '/users.json')) {
@@ -161,6 +161,7 @@ final class Deployer
                 '<IfModule mod_rewrite.c>',
                 '  RewriteEngine On',
                 '  RewriteRule ^\.well-known/ - [L]',
+                '  RewriteRule (^|/)\. - [F,L]', // arquivos ocultos (.env, .git, .user.ini...)
                 '  RewriteRule ^(app|templates|storage|bin)(/|$) - [F,L]',
                 '  RewriteCond %{REQUEST_URI} !^/public/',
                 '  RewriteRule ^(.*)$ public/$1 [L]',

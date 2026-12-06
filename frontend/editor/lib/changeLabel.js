@@ -5,6 +5,7 @@ const HOME_LABELS = [
   ['banner.background.image', 'Imagem do banner'],
   ['banner.background.focus', 'Foco da imagem do banner'],
   ['banner.background.overlay', 'Película do banner'],
+  ['banner.imageMobile', 'Imagem do banner no celular'],
   ['banner.background', 'Fundo do banner'],
   ['banner.titleSize', 'Tamanho do título'],
   ['banner.title', 'Título do banner'],
@@ -20,6 +21,7 @@ const HOME_LABELS = [
   ['banner.css', 'CSS personalizado do banner'],
   ['blocks.hidden', 'Blocos ativos/desativados'],
   ['blocks.box', 'Altura e margem do bloco'],
+  ['blocks.container', 'Container do bloco'],
   ['blocks.order', 'Ordem dos blocos'],
   ['banner', 'Banner'],
   ['services.items', 'Cards de serviço'],
@@ -124,12 +126,13 @@ const ABOUT_FIELDS = [
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
 ];
 /** Rótulos de uma página interna a partir dos nomes dos blocos. */
-const pageLabels = (blocks) => [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos'], ['blocks.box', 'Altura e margem do bloco']].concat(Object.entries(blocks).flatMap(([b, name]) => [
+const pageLabels = (blocks) => [['blocks.hidden', 'Blocos ativos/desativados'], ['blocks.order', 'Ordem dos blocos'], ['blocks.box', 'Altura e margem do bloco'], ['blocks.container', 'Container do bloco']].concat(Object.entries(blocks).flatMap(([b, name]) => [
   ...ABOUT_FIELDS.map(([f, label]) => [`${b}.${f}`, `${label} (${name})`]),
   [b, name],
 ]));
 const ABOUT_LABELS = pageLabels(ABOUT_BLOCKS);
 const CONTACT_LABELS = [
+  ['form.captcha.image', 'Imagem do captcha'], ['form.captcha.style', 'Forma da peça do captcha'],
   ['form.recipient', 'E-mail que recebe as mensagens'], ['form.labels.submit', 'Texto do botão de envio'], ['form.labels', 'Rótulos dos campos'],
   ['form.services', 'Serviços do formulário'], ['form.successMessage', 'Mensagem de sucesso'], ['form.errorMessage', 'Mensagem de erro'],
   ['form.infoVisible', 'Informações de contato (liga/desliga)'], ['form.infoTitle', 'Título das informações de contato'],
@@ -164,7 +167,8 @@ const FOOTER_LABELS = [
 const SITE_LABELS = [
   ['colors.accent', 'Cor de destaque'], ['colors.primary', 'Cor principal'], ['colors.text', 'Cor do texto'],
   ['colors.bg', 'Fundo das páginas'], ['colors.surface', 'Fundo alternativo'],
-  ['fonts.headingFamily', 'Fonte dos títulos (Google)'], ['fonts.bodyFamily', 'Fonte do texto (Google)'],
+  ['fonts.headingFamily', 'Fonte dos títulos (Google)'], ['fonts.bodyFamily', 'Fonte do texto (Google)'], ['fonts.menuFamily', 'Fonte do menu (Google)'],
+  ['fonts.menu', 'Fonte do menu'],
   ['fonts.heading', 'Fonte dos títulos'], ['fonts.body', 'Fonte do texto'], ['fonts.baseSize', 'Tamanho base do texto'],
   ['layout.container', 'Largura do conteúdo'], ['css', 'CSS global'],
 ];

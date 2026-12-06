@@ -17,6 +17,7 @@ export const SERVICES_PANELS = {
   list: blockWindow({
     title: 'Serviços em detalhe',
     block: 'list',
+    container: ['title', 'subtitle'], // o botão é de cada serviço (não entra no container)
     elements: [
       { id: 'list-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
       { id: 'list-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'list.subtitleVisible', icon: I.subtitle },

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\BriefingController;
+use App\Controllers\CaptchaController;
 use App\Controllers\ContactController;
 use App\Controllers\DeployController;
 use App\Controllers\EditorApiController;
@@ -18,9 +19,26 @@ if (!ini_get('zlib.output_compression') && extension_loaded('zlib')) {
     ob_start('ob_gzhandler');
 }
 
+// Cabeçalhos de segurança (todas as respostas):
+//  CSP: scripts, estilos, imagens e fontes só do próprio site (nada de terceiros); formulários só enviam
+//  para o próprio site; sem plugins; ninguém pode embutir o site em outro (clickjacking).
+//  'unsafe-inline' é necessário para os pequenos scripts/estilos inline (CSS crítico, menu ☰, captcha).
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    . "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; "
+    . "base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
+header('Cross-Origin-Opener-Policy: same-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+if (Http::isHttps()) {
+    header('Strict-Transport-Security: max-age=31536000'); // navegador passa a usar só HTTPS
+}
+header_remove('X-Powered-By'); // não revela a versão do PHP
+// Login, questionário e APIs nunca aparecem no Google.
+if (preg_match('#^/(login|logout|briefing|api)(/|$)#', Http::path())) {
+    header('X-Robots-Tag: noindex, nofollow');
+}
 
 $pages  = new PageController($app);
 $auth   = new AuthController($app);
@@ -28,6 +46,7 @@ $editor = new EditorApiController($app);
 $briefing = new BriefingController($app);
 $deploy = new DeployController($app);
 $contact = new ContactController($app, $pages);
+$captcha = new CaptchaController($app);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
@@ -35,6 +54,11 @@ $router->get('/about', [$pages, 'about']);
 $router->get('/services', [$pages, 'services']);
 $router->get('/contact', [$pages, 'contact']);
 $router->post('/contact', [$contact, 'send']); // formulário de contato (público)
+// Captcha: público (visitante) e editor (imagem e prévia)
+$router->post('/api/captcha/new', [$captcha, 'create']);
+$router->post('/api/captcha/verify', [$captcha, 'verify']);
+$router->post('/api/captcha/image', [$captcha, 'upload']);
+$router->post('/api/captcha/preview', [$captcha, 'preview']);
 $router->get('/briefing', [$briefing, 'show']);
 // bio_pageweb/ (só no computador local)
 $router->post('/api/briefing/version', [$briefing, 'version']);

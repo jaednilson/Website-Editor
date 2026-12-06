@@ -2,6 +2,7 @@
 import { I, blockCss, blockWindow } from '../home/index.js';
 import { BlockButtonStylePanel } from '../home/parts.jsx';
 import { ABOUT_PANELS, colorChild, headLayout, headTexts } from '../about/index.js';
+import { CaptchaImagePanel, CaptchaStylesPanel } from './CaptchaPanels.jsx';
 import { FormInfoPanel, FormLabelsPanel, FormSendPanel, FormServicesPanel, FormSocialPanel, FormSubmitPanel } from './ContactPagePanels.jsx';
 
 const FIELDS = 'M4 5h16v4H4zM4 12h16v7H4zM7 7h.01';
@@ -16,6 +17,7 @@ export const CONTACT_PANELS = {
   form: blockWindow({
     title: 'Formulário de contato',
     block: 'form',
+    container: ['title', 'subtitle'], // o botão de envio faz parte do formulário
     elements: [
       { id: 'form-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
       { id: 'form-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'form.subtitleVisible', icon: I.subtitle },
@@ -38,6 +40,15 @@ export const CONTACT_PANELS = {
         children: [
           { id: 'labels', label: 'Rótulos', Component: FormLabelsPanel, errorPrefixes: ['form.labels'] },
           { id: 'services', label: 'Serviços', Component: FormServicesPanel, errorPrefixes: ['form.services'] },
+        ],
+      },
+      {
+        // Captcha de quebra-cabeça (obrigatório para enviar o formulário)
+        id: 'captcha',
+        label: 'Captcha',
+        children: [
+          { id: 'image', label: 'Imagem', Component: CaptchaImagePanel, errorPrefixes: ['form.captcha.image'] },
+          { id: 'styles', label: 'Estilos prontos', Component: CaptchaStylesPanel, errorPrefixes: ['form.captcha.style'] },
         ],
       },
       { id: 'send', label: 'Envio', children: [{ id: 'mail', label: 'Destino e mensagens', Component: FormSendPanel, errorPrefixes: ['form.recipient', 'form.successMessage', 'form.errorMessage'] }] },
@@ -92,7 +103,7 @@ export function contactRegionOf(key) {
   if (field === 'subtitle') return `${block}-subtitle`;
   if (block === 'form') {
     if (field === 'buttonStyle' || (field === 'labels' && sub === 'submit')) return 'form-button';
-    if (field === 'labels' || field === 'services') return 'form-fields';
+    if (field === 'labels' || field === 'services' || field === 'captcha') return 'form-fields';
     if (field === 'info' || field === 'infoTitle' || field === 'social') return 'form-info';
   }
   return block;

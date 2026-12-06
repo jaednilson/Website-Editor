@@ -9,6 +9,7 @@ use App\Content\ContactPageSchema;
 use App\Content\FooterSchema;
 use App\Content\PageBlocks;
 use App\Media\Img;
+use App\Security\Captcha;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $dark = static fn (string $color): string => color_is_dark($color) ? ' is-dark' : '';
@@ -85,9 +86,9 @@ $hb = $h['background'];
     <div class="container site-block__inner page-contact__inner">
       <div class="page-contact__main">
         <div class="page-head page-head--<?= e($f['headAlign']) ?>">
-          <h2 class="page-head__title" id="form-title"<?= $ed(['type' => 'form-title', 'label' => 'Título', 'text' => 'form.title']) ?>><?= t($f['title']) ?></h2>
+          <h2 class="page-head__title" id="form-title" data-cel="title"<?= $ed(['type' => 'form-title', 'label' => 'Título', 'text' => 'form.title']) ?>><?= t($f['title']) ?></h2>
           <?php if ($f['subtitleVisible']): ?>
-            <p class="page-head__subtitle"<?= $ed(['type' => 'form-subtitle', 'label' => 'Subtítulo', 'text' => 'form.subtitle']) ?>><?= t($f['subtitle']) ?></p>
+            <p class="page-head__subtitle" data-cel="subtitle"<?= $ed(['type' => 'form-subtitle', 'label' => 'Subtítulo', 'text' => 'form.subtitle']) ?>><?= t($f['subtitle']) ?></p>
           <?php endif; ?>
         </div>
 
@@ -122,9 +123,68 @@ $hb = $h['background'];
             <?php endif; ?>
           </div>
           <?= $field('message', $L['message'], '<textarea class="page-contact__input page-contact__textarea" rows="6" maxlength="3000"' . $attrs('message', true) . '>' . $val('message') . '</textarea>', true) ?>
+          <?php $phoneInfo = array_values(array_filter($f['info'], static fn ($i) => $i['type'] === 'phone'))[0] ?? null; ?>
+          <?php // Captcha: aparece num popup depois de "Send message" (script em templates/pages/contact.php) ?>
+          <input type="hidden" name="captcha" value="">
+          <?php if (isset($errors['captcha'])): ?>
+            <p class="page-contact__error"><?= e($errors['captcha']) ?></p>
+          <?php endif; ?>
+          <noscript><p class="page-contact__error">To send this form, please enable JavaScript<?= $phoneInfo ? ' or call us at ' . e($phoneInfo['label']) : '' ?>.</p></noscript>
           <p class="page-contact__note">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
           <button type="submit" class="btn btn--accent page-contact__btn"<?= $ed(['type' => 'form-button', 'label' => 'Botão']) ?>><?= e($L['submit']) ?></button>
         </form>
+
+        <?php
+        // Popup (dialog nativo: foco preso, Esc fecha): 1) captcha  2) enviando  3) enviado  4) erro.
+        // O captcha vem do servidor (/api/captcha/new); a posição certa nunca chega ao navegador.
+        ?>
+        <dialog class="cdialog" aria-labelledby="cdialog-title" data-contact-dialog>
+          <button type="button" class="cdialog__close" data-dialog-close aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <div class="cdialog__view" data-view="captcha">
+            <h3 class="cdialog__title" id="cdialog-title"><?= e($L['dialogTitle']) ?></h3>
+            <div class="captcha" data-captcha>
+              <p class="captcha__label" id="captcha-label"><?= e($L['captcha']) ?></p>
+              <div class="captcha__stage" aria-hidden="true">
+                <img class="captcha__bg" alt="" width="<?= Captcha::W ?>" height="<?= Captcha::H ?>">
+                <img class="captcha__piece" alt="" width="<?= Captcha::PIECE ?>" height="<?= Captcha::PIECE ?>">
+                <span class="captcha__loading">Loading puzzle…</span>
+              </div>
+              <div class="captcha__bar">
+                <input class="captcha__slider" type="range" min="0" max="<?= Captcha::W - Captcha::PIECE ?>" step="1" value="0" disabled
+                  aria-labelledby="captcha-label" aria-describedby="captcha-msg">
+                <button type="button" class="captcha__reload" aria-label="New puzzle" title="New puzzle">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+                </button>
+              </div>
+              <p class="captcha__msg" id="captcha-msg" role="status" aria-live="polite"></p>
+            </div>
+            <?php if ($phoneInfo): ?>
+              <p class="cdialog__help">Trouble with the puzzle? Call us at <a href="tel:<?= e($phoneInfo['value']) ?>"><?= e($phoneInfo['label']) ?></a>.</p>
+            <?php endif; ?>
+          </div>
+          <div class="cdialog__view cdialog__view--center" data-view="sending" hidden>
+            <span class="cdialog__spinner" aria-hidden="true"></span>
+            <p class="cdialog__text" role="status">Sending your message…</p>
+          </div>
+          <div class="cdialog__view cdialog__view--center" data-view="done" hidden>
+            <span class="cdialog__icon cdialog__icon--ok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <h3 class="cdialog__title" data-done-title tabindex="-1"><?= e($L['sentTitle']) ?></h3>
+            <p class="cdialog__text" data-done-text><?= e($f['successMessage']) ?></p>
+            <button type="button" class="btn btn--accent" data-dialog-close>Close</button>
+          </div>
+          <div class="cdialog__view cdialog__view--center" data-view="fail" hidden>
+            <span class="cdialog__icon cdialog__icon--fail" aria-hidden="true">!</span>
+            <p class="cdialog__text" data-fail-text role="alert"><?= e($f['errorMessage']) ?></p>
+            <div class="cdialog__actions">
+              <button type="button" class="btn btn--accent" data-dialog-retry>Try again</button>
+              <button type="button" class="cdialog__link" data-dialog-close>Close</button>
+            </div>
+          </div>
+        </dialog>
       </div>
 
       <?php if ($infoOn): ?>

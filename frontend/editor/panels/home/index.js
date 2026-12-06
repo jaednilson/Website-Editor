@@ -6,6 +6,7 @@ import TextColorPanel from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
 import BannerLayoutPanel from './BannerLayoutPanel.jsx';
+import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
 import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
@@ -44,7 +45,13 @@ export const blockCss = (block, scope, scopeLabel) => ({
  * A lista de blocos da página (Modelos: liga/desliga e ordem) fica só em Configurações do site › Blocos.
  * blockId: a janela tem o botão Ativo/Desativado ao lado de Restaurar.
  */
-export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [], box = 'page' }) {
+export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [], box = 'page', container }) {
+  // .container-element: Título, Subtítulo e Botão do bloco (container: false desliga; ou a lista permitida)
+  const celMembers = container === false || box === 'footer' || block === 'hero' ? []
+    : (container ?? ['title', 'subtitle', 'button']).filter((m) => elements.some((e) => e.id === `${block}-${m}`));
+  const cel = celMembers.length
+    ? { block, eligible: celMembers, elementMember: Object.fromEntries(celMembers.map((m) => [`${block}-${m}`, m])) }
+    : null;
   const boxChild = (which, label) => ({
     id: which, label, Component: BlockBoxPanel, props: { which, block, footer: box === 'footer' },
     errorPrefixes: [box === 'footer' ? 'contact.box' : `blocks.box.${block}`],
@@ -52,12 +59,13 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
   return {
     title,
     blockId: block,
+    container: Boolean(cel), // tem .container-element (janela "<bloco>-container", ver panels/index.js)
     defaultTab: 'elements',
     tabs: [
       {
         id: 'elements',
         label: 'Elementos',
-        children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements }, errorPrefixes: [] }],
+        children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements, cel }, errorPrefixes: [`blocks.container.${block}`] }],
       },
       ...(box ? [{ id: 'block', label: 'Bloco', children: [boxChild('height', 'Altura'), boxChild('margin', 'Margem')] }] : []),
       {
@@ -137,6 +145,7 @@ export const HOME_PANELS = {
       { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
       { id: 'banner-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
+      { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', icon: I.image, editableWhenOff: true },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, errorPrefixes: ['banner.background'] },
@@ -145,6 +154,32 @@ export const HOME_PANELS = {
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
   }),
+  'banner-image': {
+    title: 'Imagem do Banner', defaultTab: 'image',
+    tabs: [
+      {
+        id: 'image',
+        label: 'Imagem',
+        children: [
+          { id: 'upload', label: 'Enviar imagem', Component: BannerImagePanel, errorPrefixes: ['banner.image', 'banner.imageAlt'] },
+          { id: 'mobile', label: 'Mobile', Component: BannerImageMobilePanel, errorPrefixes: ['banner.imageMobile'] },
+        ],
+      },
+      {
+        id: 'position',
+        label: 'Posição',
+        // Grades: o Banner dividido ao meio; cada uma com mais lugares que a anterior
+        children: [
+          { id: 'g1', label: '1x1', Component: BannerImagePositionPanel, props: { grid: '1x1' }, errorPrefixes: [] },
+          { id: 'g2', label: '2x2', Component: BannerImagePositionPanel, props: { grid: '2x2' }, errorPrefixes: [] },
+          { id: 'g4', label: '4 x 4', Component: BannerImagePositionPanel, props: { grid: '4x4' }, errorPrefixes: [] },
+          { id: 'g5', label: '5 x 5', Component: BannerImagePositionPanel, props: { grid: '5x5' }, errorPrefixes: [] },
+          { id: 'g8', label: '8 x 8', Component: BannerImagePositionPanel, props: { grid: '8x8' }, errorPrefixes: [] },
+          { id: 'g10', label: '10 x 10', Component: BannerImagePositionPanel, props: { grid: '10x10' }, errorPrefixes: [] },
+        ],
+      },
+    ],
+  },
   'banner-title': textWindow({
     title: 'Título', path: 'banner.title', maxKey: 'titleMax', rows: 2, block: 'banner', cssScope: 'title',
     hint: 'É o título principal da página (h1): o Google usa para entender do que o site trata.',
@@ -346,6 +381,7 @@ export function homeRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'banner';
   if (block === 'banner') {
+    if (field === 'image' || field === 'imageAlt' || field === 'imagePosition') return 'banner-image';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
     if (field === 'title' || field === 'titleSize') return 'banner-title';
     if (field === 'subtitle' || field === 'subtitleSize') return 'banner-subtitle';

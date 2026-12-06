@@ -84,6 +84,7 @@
 }
 
 .site-nav__link {
+  font-family: var(--font-menu, var(--font-sans)); /* Configurações do site › Fontes › Menu */
   /* --nav-cmp-*: compensação gerada pelo servidor quando normal e hover têm bordas
      diferentes; mantém o tamanho do botão constante. */
   --nav-py: var(--space-3);

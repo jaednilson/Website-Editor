@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Content;
 
 use App\Media\MediaLibrary;
+use App\Security\Captcha;
 
 /**
  * Componente "contact" (página /contact): topo + formulário de contato com as informações de contato ao lado.
@@ -27,8 +28,8 @@ final class ContactPageSchema
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
         'titleSizeMax'      => 64,
-        'overlayMin'        => 30,
-        'overlayMax'        => 95,
+        'overlayMin'        => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
+        'overlayMax'        => 100,
         'messageMax'        => 240,
         'servicesMax'       => 12,
         'serviceMax'        => 60,
@@ -36,6 +37,7 @@ final class ContactPageSchema
         'infoLabelMax'      => 60,
         'socialMax'         => 6,
         'infoTypes'         => FooterSchema::INFO_TYPES,
+        'captchaStyles'     => Captcha::STYLES,
     ];
 
     public const BLOCKS = ['hero', 'form'];
@@ -55,7 +57,8 @@ final class ContactPageSchema
         ],
     ];
 
-    public function __construct(private readonly MediaLibrary $media)
+    /** @param string $captchaDir pasta privada das imagens do captcha (storage/captcha) */
+    public function __construct(private readonly MediaLibrary $media, private readonly string $captchaDir = '')
     {
     }
 
@@ -89,9 +92,14 @@ final class ContactPageSchema
                 'labels'          => [
                     'name' => 'Full name', 'email' => 'Email', 'phone' => 'Phone', 'service' => 'Service of interest',
                     'message' => 'How can we help?', 'submit' => 'Send message',
+                    'captcha' => 'Slide the piece to complete the puzzle',
+                    'dialogTitle' => 'One last step',     // popup do captcha
+                    'sentTitle'   => 'Message sent!',     // popup: confirmação
                 ],
+                // Captcha de quebra-cabeça (obrigatório para enviar): imagem privada + forma (Estilos prontos)
+                'captcha'         => ['style' => 'puzzle', 'image' => null],
                 'services'        => [],     // opções do campo "serviço" (vazio = campo some)
-                'successMessage'  => 'Thank you! Your message has been sent. We will get back to you shortly.',
+                'successMessage'  => 'Thank you for reaching out! Your message is on its way, and our team will get back to you shortly. Need a faster answer? Give us a call.',
                 'errorMessage'    => 'Sorry, we could not send your message. Please try again or call us.',
                 'infoVisible'     => true,
                 'infoTitle'       => 'Contact information',
@@ -109,7 +117,7 @@ final class ContactPageSchema
         $D = self::defaults();
         $L = self::LIMITS;
         $errors = [];
-        $out = ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS)];
+        $out = ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS, $errors)];
         $blk = static fn (string $k): array => is_array($in[$k] ?? null) ? $in[$k] : $D[$k];
 
         $s = $blk('seo');
@@ -131,7 +139,7 @@ final class ContactPageSchema
         $out['hero'] = [
             'background' => [
                 'color'   => $this->color($bg['color'] ?? '', 'hero.background.color', $d['background']['color'], $errors),
-                'image'   => $this->image($bg['image'] ?? null, 'banner-bg', 'hero.background.image', $errors),
+                'image'   => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
                 'overlay' => $this->clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
                 'focus'   => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
             ],
@@ -166,6 +174,17 @@ final class ContactPageSchema
             $v = clean_text($labels[$k] ?? $default, $L['labelMax']);
             $out['form']['labels'][$k] = $v !== '' ? $v : $default;
         }
+        $cap = is_array($f['captcha'] ?? null) ? $f['captcha'] : [];
+        $img = is_array($cap['image'] ?? null) ? $cap['image'] : null;
+        $file = is_string($img['file'] ?? null) ? $img['file'] : '';
+        $okFile = preg_match('/^captcha-[a-f0-9]{16}\.webp$/', $file) && ($this->captchaDir === '' || is_file($this->captchaDir . '/' . $file));
+        if ($img !== null && !$okFile) {
+            $errors['form.captcha.image'] = 'Imagem do captcha inexistente. Envie de novo.';
+        }
+        $out['form']['captcha'] = [
+            'style' => in_array($cap['style'] ?? '', Captcha::STYLES, true) ? $cap['style'] : 'puzzle',
+            'image' => $okFile ? ['file' => $file, 'w' => 960, 'h' => 480] : null,
+        ];
         $services = is_array($f['services'] ?? null) ? array_values($f['services']) : [];
         $out['form']['services'] = array_slice(array_values(array_filter(array_map(static fn ($v) => clean_text($v, $L['serviceMax']), $services), 'strlen')), 0, $L['servicesMax']);
         foreach (['successMessage', 'errorMessage'] as $k) {

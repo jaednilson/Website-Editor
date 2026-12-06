@@ -6,6 +6,7 @@ import { SERVICES_PANELS, servicesRegionOf } from './services/index.js';
 import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
 import { parseSel } from '../lib/headerDom.js';
+import { ContainerAlignPanel, ContainerCssPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
 /**
  * Registro das janelas de edição (.window_edit), por componente da página:
@@ -29,6 +30,26 @@ export const PANELS = {
   site: SITE_PANELS,
   footer: FOOTER_PANELS,
 };
+
+/** Janela do .container-element de um bloco: Posição (grades) | Alinhamento | Estilo. */
+const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
+const containerWindow = (block, blockTitle) => {
+  const err = [`blocks.container.${block}`];
+  return {
+    title: `Container (${blockTitle})`,
+    defaultTab: 'position',
+    tabs: [
+      { id: 'position', label: 'Posição', children: GRIDS.map(([id, label, grid]) => ({ id, label, Component: ContainerPositionPanel, props: { block, grid }, errorPrefixes: [] })) },
+      { id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] },
+      { id: 'style', label: 'Estilo', children: [{ id: 'css', label: 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
+    ],
+  };
+};
+for (const comp of ['home', 'about', 'services', 'contact']) {
+  Object.entries(PANELS[comp]).forEach(([type, def]) => {
+    if (def?.container) PANELS[comp][`${type}-container`] = containerWindow(type, def.title);
+  });
+}
 
 const REGION_OF = {
   header: headerRegionOf,
@@ -67,5 +88,7 @@ export function initialView(selected, allErrors) {
 
 /** Em qual elemento (data-ed-type) de um componente um campo/erro pertence. */
 export function regionOfError(component, key) {
+  const cel = /^blocks\.container\.([a-z]+)/.exec(key);
+  if (cel) return `${cel[1]}-container`;
   return REGION_OF[component]?.(key) ?? null;
 }

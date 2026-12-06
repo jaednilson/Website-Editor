@@ -4,10 +4,11 @@
             "hero",
             "form"
         ],
-        "hidden": []
+        "hidden": [],
+        "box": []
     },
     "seo": {
-        "title": "Contact Us | Free Estimates in Georgia",
+        "title": "Contact & Free Estimates, GA | Advantage Construction Group",
         "description": "Request a free, no-obligation estimate for roofing, siding, windows, doors or exterior painting in Georgia. Call (404) 447-5196 or send us a message."
     },
     "hero": {
@@ -43,7 +44,14 @@
             "phone": "Phone",
             "service": "Service of interest",
             "message": "Tell us about your project",
-            "submit": "Send message"
+            "submit": "Send message",
+            "captcha": "Slide the piece to complete the puzzle",
+            "dialogTitle": "One last step",
+            "sentTitle": "Message sent!"
+        },
+        "captcha": {
+            "style": "puzzle",
+            "image": null
         },
         "services": [
             "Roofing",
@@ -53,7 +61,7 @@
             "Exterior Painting",
             "Other"
         ],
-        "successMessage": "Thank you! Your message has been sent. We will get back to you shortly.",
+        "successMessage": "Thank you for reaching out! Your message is on its way, and our team will get back to you shortly. Need a faster answer? Give us a call.",
         "errorMessage": "Sorry, we could not send your message. Please try again or call us at (404) 447-5196.",
         "infoVisible": true,
         "infoTitle": "Get in touch",

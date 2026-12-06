@@ -30,9 +30,12 @@ final class ContactController
         $content = $this->app->content()->get('contact');
         $form = $content['form'];
 
+        // Popup do site (JavaScript): responde em JSON; sem JavaScript, página inteira.
+        $json = str_contains((string) Http::header('Accept'), 'application/json');
+
         // Robôs: campo-isca preenchido → finge que deu certo e não envia nada.
         if (trim((string) ($_POST['website'] ?? '')) !== '') {
-            Http::redirect('/contact?sent=1#contact-form');
+            $this->done($json, $form);
             return;
         }
 
@@ -45,7 +48,7 @@ final class ContactController
         }
 
         $errors = [];
-        if (!$this->app->formToken()->verify(self::FORM, $_POST['_token'] ?? null) || !$this->sameOrigin()) {
+        if (!$this->app->formToken()->verify(self::FORM, $_POST['_token'] ?? null) || !Http::sameOrigin()) {
             $errors['_form'] = 'Your session expired. Please send the form again.';
         } elseif ($limiter->tooMany($key, self::RATE['max'], self::RATE['window'])) {
             $errors['_form'] = 'Too many messages were sent from this connection. Please try again later or give us a call.';
@@ -65,10 +68,18 @@ final class ContactController
         if (mb_strlen($values['message']) < 10) {
             $errors['message'] = 'Please tell us a little about your project (at least 10 characters).';
         }
+        // Captcha por último: só é gasto (uso único, mesmo IP) quando todo o resto está certo.
+        if (!$errors && !$this->app->captcha()->consume($_POST['captcha'] ?? null, Http::ip())) {
+            $errors['captcha'] = 'Please complete the puzzle before sending.';
+        }
 
         if ($errors) {
             if (!isset($errors['_form'])) {
                 $limiter->hit($key, self::RATE['window']);
+            }
+            if ($json) {
+                Http::sendJson(['ok' => false, 'errors' => $errors, 'message' => $errors['_form'] ?? $errors['captcha'] ?? 'Please check the highlighted fields.'], 422);
+                return;
             }
             $this->pages->contact(['status' => 'invalid', 'errors' => $errors, 'values' => $values], 422);
             return;
@@ -80,22 +91,24 @@ final class ContactController
         // No computador de desenvolvimento não há servidor de e-mail: a mensagem guardada basta para testar.
         if (!$sent && !($stored && DeployController::available())) {
             error_log('Contact form: mail() failed' . ($form['recipient'] === '' ? ' (no recipient set)' : ''));
+            if ($json) {
+                Http::sendJson(['ok' => false, 'message' => $form['errorMessage']], 500);
+                return;
+            }
             $this->pages->contact(['status' => 'failed', 'errors' => [], 'values' => $values], 500);
             return;
         }
-        Http::redirect('/contact?sent=1#contact-form');
+        $this->done($json, $form);
     }
 
-    /** O POST veio de uma página deste mesmo site (quando o navegador informa a origem). */
-    private function sameOrigin(): bool
+    /** Enviado: o popup mostra a confirmação (JSON); sem JavaScript, volta para a página com o aviso. */
+    private function done(bool $json, array $form): void
     {
-        $origin = Http::header('Origin') ?? Http::header('Referer');
-        if ($origin === null || $origin === '' || $origin === 'null') {
-            return true; // alguns navegadores/privacidade não enviam: o token continua valendo
+        if ($json) {
+            Http::sendJson(['ok' => true, 'title' => $form['labels']['sentTitle'], 'message' => $form['successMessage']]);
+            return;
         }
-        $host = strtolower((string) parse_url($origin, PHP_URL_HOST));
-        $self = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) ?? '');
-        return $host !== '' && $host === $self;
+        Http::redirect('/contact?sent=1#contact-form');
     }
 
     private function mail(string $to, array $v): bool

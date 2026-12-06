@@ -56,6 +56,12 @@ final class App
         return $this->services[__FUNCTION__] ??= new RateLimiter($this->path('storage') . '/ratelimit');
     }
 
+    /** Captcha de quebra-cabeça (imagem privada + desafios no servidor). */
+    public function captcha(): \App\Security\Captcha
+    {
+        return $this->services[__FUNCTION__] ??= new \App\Security\Captcha($this->path('storage') . '/captcha', $this->path('storage') . '/captcha-challenges');
+    }
+
     /** Token dos formulários públicos (sem sessão). */
     public function formToken(): FormToken
     {
@@ -86,7 +92,7 @@ final class App
             new AboutPageSchema($this->media()),
             new FooterSchema(),
             new ServicesPageSchema($this->media()),
-            new ContactPageSchema($this->media()),
+            new ContactPageSchema($this->media(), $this->path('storage') . '/captcha'),
             new SiteSchema(new FontLibrary($this->store(), $this->path('uploads'))),
             $this->media(),
             $this->path('public'),

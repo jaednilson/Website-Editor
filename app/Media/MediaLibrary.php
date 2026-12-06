@@ -26,7 +26,10 @@ final class MediaLibrary
             return null;
         }
         $media = $this->cache[$id] ??= $this->store->read('media/' . $id);
-        if (!is_array($media) || ($preset !== null && ($media['preset'] ?? null) !== $preset)) {
+        if (!is_array($media)) return null;
+        $storedPreset = $media['preset'] ?? null;
+        $legacyPageBanner = $preset === 'page-banner-bg' && $storedPreset === 'banner-bg';
+        if ($preset !== null && $storedPreset !== $preset && !$legacyPageBanner) {
             return null;
         }
         // Logos enviados antes da extração de paleta: calcula uma vez e grava.
@@ -171,6 +174,23 @@ final class MediaLibrary
                 $targets[] = [$cw, $ch]; // inclui a largura original quando fica entre dois degraus
             }
             return [[$x, $y, $cw, $ch], $targets];
+        }
+
+        if ($p['mode'] === 'fit') {
+            // Resolução real, sem recorte e sem ampliar: só reduz se passar do máximo.
+            $scale = min(1, $p['maxWidth'] / $w, $p['maxHeight'] / $h);
+            [$fw, $fh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
+            if ($fw < $p['minWidth']) {
+                throw new UploadException("Imagem pequena demais: {$fw} px de largura (mínimo {$p['minWidth']} px).");
+            }
+            $targets = [];
+            foreach ($p['widths'] as $tw) {
+                if ($tw < $fw) {
+                    $targets[] = [$tw, (int) round($tw * $fh / $fw)];
+                }
+            }
+            $targets[] = [$fw, $fh];
+            return [[0, 0, $w, $h], $targets];
         }
 
         // mode=height

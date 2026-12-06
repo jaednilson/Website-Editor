@@ -13,7 +13,7 @@ const FOCUS = [
  * Estilo › Fundo com imagem: cor, imagem (LCP otimizada), película e foco da imagem.
  * path = caminho do fundo (banner da home, topo da página About...).
  */
-export default function BannerBackgroundPanel({ draft, site, update, api, errors, limits, images, path = 'banner.background' }) {
+export default function BannerBackgroundPanel({ draft, site, update, api, errors, limits, images, path = 'banner.background', preset = 'banner-bg' }) {
   const bg = getIn(draft, path);
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -27,8 +27,8 @@ export default function BannerBackgroundPanel({ draft, site, update, api, errors
       <h3 className="ed-subtitle">Imagem de fundo (opcional)</h3>
       <ImageUpload
         api={api}
-        preset="banner-bg"
-        policy={images['banner-bg']}
+        preset={preset}
+        policy={images[preset]}
         value={bg.image}
         error={errors[`${path}.image`]}
         previewClass="ed-banner-preview"
@@ -40,6 +40,7 @@ export default function BannerBackgroundPanel({ draft, site, update, api, errors
           <p className="ed-ok">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
           <RangeField label="Película de cor sobre a imagem" unit="%" min={limits.overlayMin} max={limits.overlayMax}
             value={bg.overlay} onChange={(v) => update(`${path}.overlay`, v)} />
+          <p className="ed-field__hint">0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.</p>
           <Field label="Foco da imagem" hint="Qual parte da imagem fica sempre visível quando a tela corta as bordas (ex.: celular).">
             {() => (
               <div className="ed-focus-grid" role="radiogroup" aria-label="Foco da imagem">

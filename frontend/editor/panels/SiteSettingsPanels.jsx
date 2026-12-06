@@ -68,16 +68,21 @@ export function SiteButtonColorsPanel(props) {
 /** Configurações › Fontes: uma aba para títulos e outra para texto. */
 export function SiteFontsPanel({ draft, update, errors, limits, which }) {
   const f = draft.fonts;
-  const key = which === 'heading' ? 'heading' : 'body';
-  const label = key === 'heading' ? 'Fonte dos títulos' : 'Fonte do texto';
+  const key = ['heading', 'menu'].includes(which) ? which : 'body';
+  const label = { heading: 'Fonte dos títulos', body: 'Fonte do texto', menu: 'Fonte do menu' }[key];
+  const sample = { heading: 'Título Aa', body: 'Texto do site Aa', menu: 'Home · Services' }[key];
+  // Menu: primeira opção "Igual ao texto" (segue a fonte do texto, inclusive do Google)
+  const options = key === 'menu'
+    ? [['same', { name: 'Igual ao texto', stack: 'inherit' }], ...Object.entries(limits.fonts)]
+    : Object.entries(limits.fonts);
   const pick = () => (
     <Field label={label}>
       {() => (
         <div className="ed-fonts" role="radiogroup" aria-label={label}>
-          {Object.entries(limits.fonts).map(([id, font]) => (
+          {options.map(([id, font]) => (
             <button key={id} type="button" role="radio" aria-checked={f[key] === id}
               className={`ed-fonts__item${f[key] === id ? ' is-active' : ''}`} onClick={() => update(`fonts.${key}`, id)}>
-              <span className="ed-fonts__sample" style={{ fontFamily: font.stack }}>{key === 'heading' ? 'Título Aa' : 'Texto do site Aa'}</span>
+              <span className="ed-fonts__sample" style={{ fontFamily: font.stack }}>{sample}</span>
               <span className="ed-fonts__name">{font.name}</span>
             </button>
           ))}
