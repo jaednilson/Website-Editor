@@ -11,6 +11,7 @@ use App\Media\MediaLibrary;
  *  - header: global (todas as páginas)
  *  - footer: global (todas as páginas): chamada final + contatos
  *  - site:   global: configurações (cores, fontes, largura, CSS global)
+ *  - cookies: global: Cookie Consent Banner + link "Cookie Settings"
  *  - home:   página inicial (blocos de 100vh)
  *  - about:  página /about
  *  - services: página /services
@@ -30,15 +31,16 @@ final class ContentService
         private readonly ServicesPageSchema $services,
         private readonly ContactPageSchema $contact,
         private readonly SiteSchema $site,
+        private readonly CookiesSchema $cookies,
         private readonly MediaLibrary $media,
         private readonly string $publicDir,
     ) {
     }
 
-    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|ServicesPageSchema|ContactPageSchema|FooterSchema|SiteSchema> */
+    /** @return array<string, HeaderSchema|HomeSchema|AboutPageSchema|ServicesPageSchema|ContactPageSchema|FooterSchema|SiteSchema|CookiesSchema> */
     private function schemas(): array
     {
-        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer, 'services' => $this->services, 'contact' => $this->contact, 'site' => $this->site];
+        return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer, 'services' => $this->services, 'contact' => $this->contact, 'site' => $this->site, 'cookies' => $this->cookies];
     }
 
     public function has(string $name): bool

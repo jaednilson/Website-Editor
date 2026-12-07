@@ -7,6 +7,7 @@
  * @var string $themeColor cor da interface do navegador
  * @var string $header  HTML do componente header
  * @var string $footer  HTML do componente footer (global, como o header)
+ * @var string $cookies HTML do Cookie Consent Banner (global)
  * @var string $site    configurações globais (só variáveis CSS; depois do header para valer mais)
  * @var string $content HTML da página
  * @var array|null $editor dados de boot do editor (somente usuário master)
@@ -55,6 +56,7 @@ $small = $fv(32); $apple = $fv(180); $large = $fv(192);
 <?= $content ?>
 </main>
 <?= $footer ?>
+<?= $cookies ?? '' ?>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".site-header__toggle");if(!b)return;var h=b.closest(".site-header"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",o);h.classList.toggle("is-open",o)})</script>
 <?php if ($editor): ?>
 <script id="ed-boot" type="application/json"><?= json_encode($editor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>

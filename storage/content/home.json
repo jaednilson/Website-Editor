@@ -16,6 +16,11 @@
                 "height": 91,
                 "top": 10,
                 "bottom": 10
+            },
+            "about": {
+                "height": 60,
+                "top": null,
+                "bottom": null
             }
         },
         "container": {
@@ -113,6 +118,7 @@
         },
         "title": "Roofing, Siding, Windows, Doors & Paint in Georgia",
         "subtitle": "Exterior home improvement done right: free estimates, quality materials and a team that answers your call, 7 days a week.",
+        "textColors": [],
         "subtitleVisible": true,
         "button": {
             "visible": true,
@@ -198,7 +204,8 @@
                     "bg": "",
                     "color": "#f1f0f1"
                 }
-            }
+            },
+            "mobile": []
         },
         "titleSize": 56,
         "subtitleSize": 20,
@@ -215,6 +222,7 @@
     "services": {
         "background": "#f3f5f8",
         "title": "Our Services",
+        "textColors": [],
         "subtitle": "Everything your home’s exterior needs, from one team you can call directly.",
         "subtitleVisible": true,
         "titleSize": 40,
@@ -226,30 +234,35 @@
                 "icon": "roof",
                 "title": "Roofing",
                 "text": "Roof replacement and repairs that keep your home dry, safe and looking its best.",
+                "textColors": [],
                 "href": "/services#roofing"
             },
             {
                 "icon": "shield",
                 "title": "Siding",
                 "text": "New siding and siding repairs that protect your home and refresh its curb appeal.",
+                "textColors": [],
                 "href": "/services#siding"
             },
             {
                 "icon": "ruler",
                 "title": "Windows",
                 "text": "Window replacement that brings in more light, blocks drafts and helps lower energy bills.",
+                "textColors": [],
                 "href": "/services#windows"
             },
             {
                 "icon": "home",
                 "title": "Doors",
                 "text": "Entry, patio and storm doors installed with care for security, comfort and style.",
+                "textColors": [],
                 "href": "/services#doors"
             },
             {
                 "icon": "paint",
                 "title": "Exterior Painting",
                 "text": "Professional exterior painting with careful prep and clean, long-lasting results.",
+                "textColors": [],
                 "href": "/services#exterior-painting"
             }
         ],
@@ -269,20 +282,24 @@
         "background": "#ffffff",
         "title": "A Georgia team you can count on",
         "text": "Advantage Construction Group was founded in Atlanta in 2025 with a simple idea: exterior work should be done right, on schedule and with clear communication from start to finish. One dedicated team handles your project, from the free estimate to the final walkthrough.",
+        "textColors": [],
         "titleSize": 40,
         "statsVisible": false,
         "stats": [
             {
                 "value": "15+",
-                "label": "Years of experience"
+                "label": "Years of experience",
+                "textColors": []
             },
             {
                 "value": "300+",
-                "label": "Projects delivered"
+                "label": "Projects delivered",
+                "textColors": []
             },
             {
                 "value": "100%",
-                "label": "Licensed & insured"
+                "label": "Licensed & insured",
+                "textColors": []
             }
         ],
         "button": {
@@ -365,6 +382,7 @@
     "projects": {
         "background": "#f3f5f8",
         "title": "Recent Projects",
+        "textColors": [],
         "subtitle": "A selection of homes and commercial spaces we have built and renovated.",
         "subtitleVisible": true,
         "titleSize": 40,
@@ -376,6 +394,7 @@
                 "image": null,
                 "alt": "",
                 "title": "Modern Family Home",
+                "textColors": [],
                 "caption": "Residential · Houston, TX",
                 "href": ""
             },
@@ -383,6 +402,7 @@
                 "image": null,
                 "alt": "",
                 "title": "Downtown Office Fit-out",
+                "textColors": [],
                 "caption": "Commercial · Austin, TX",
                 "href": ""
             },
@@ -390,6 +410,7 @@
                 "image": null,
                 "alt": "",
                 "title": "Kitchen Remodel",
+                "textColors": [],
                 "caption": "Renovation · Dallas, TX",
                 "href": ""
             }
@@ -468,6 +489,7 @@
     "testimonials": {
         "background": "#ffffff",
         "title": "What Our Clients Say",
+        "textColors": [],
         "subtitle": "Real feedback from homeowners and businesses we have worked with.",
         "subtitleVisible": true,
         "titleSize": 40,
@@ -480,19 +502,22 @@
                 "quote": "Replace with a real client review (with the client's permission).",
                 "name": "Client name",
                 "role": "Homeowner · City, TX",
-                "rating": 5
+                "rating": 5,
+                "textColors": []
             },
             {
                 "quote": "Replace with a real client review (with the client's permission).",
                 "name": "Client name",
                 "role": "Business owner · City, TX",
-                "rating": 5
+                "rating": 5,
+                "textColors": []
             },
             {
                 "quote": "Replace with a real client review (with the client's permission).",
                 "name": "Client name",
                 "role": "Homeowner · City, TX",
-                "rating": 5
+                "rating": 5,
+                "textColors": []
             }
         ],
         "css": {

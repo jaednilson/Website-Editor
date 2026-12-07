@@ -35,7 +35,7 @@ $listed = array_filter($c['info'], static fn ($i) => $i !== $featured, ARRAY_FIL
 $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__icon"><svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e(FooterSchema::INFO_TYPES[$type]['icon']) . '"/></svg></span>';
 ?>
 <footer id="site-footer" class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>" aria-labelledby="contact-title"<?= $ed(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer']) ?>>
-  <style><?= FooterSchema::css($c) ?></style>
+  <style><?= FooterSchema::css($c) ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? '#ffffff' : 'var(--color-text)' ?>}</style>
   <div class="container site-footer__inner">
     <div class="site-footer__box">
       <div class="site-footer__main">

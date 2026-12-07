@@ -194,7 +194,16 @@ const SITE_LABELS = [
   ['layout.container', 'Largura do conteúdo'], ['css', 'CSS global'],
 ];
 
-const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, contact: CONTACT_LABELS, footer: FOOTER_LABELS, site: SITE_LABELS };
+/** Cookie Banner. */
+const COOKIES_LABELS = [
+  ['mode', 'Mostrar banner (cookies)'], ['style', 'Estilo do banner de cookies'], ['privacyUrl', 'Link da Política de Privacidade'],
+  ['texts.settingsLink', 'Link Cookie Settings'], ['texts.privacyLabel', 'Texto do link de privacidade'],
+  ['texts.prefsTitle', 'Título das preferências (cookies)'], ['texts.save', 'Botão salvar (cookies)'],
+  ['texts', 'Textos do banner de cookies'], ['categories', 'Categorias de cookies'],
+  ['tags.google', 'ID do Google'], ['tags.meta', 'ID do Meta Pixel'], ['colors', 'Cores do banner de cookies'], ['css', 'CSS do banner de cookies'],
+];
+
+const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, contact: CONTACT_LABELS, footer: FOOTER_LABELS, site: SITE_LABELS, cookies: COOKIES_LABELS };
 
 export function changeLabel(component, path) {
   const labels = BY_COMPONENT[component];

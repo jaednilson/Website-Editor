@@ -5,6 +5,7 @@ import { FOOTER_PANELS, footerRegionOf } from './footer.js';
 import { SERVICES_PANELS, servicesRegionOf } from './services/index.js';
 import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
+import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
 import { ContainerAlignPanel, ContainerCssPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
@@ -30,6 +31,7 @@ export const PANELS = {
   contact: CONTACT_PANELS,
   site: SITE_PANELS,
   footer: FOOTER_PANELS,
+  cookies: COOKIES_PANELS,
 };
 
 /** Janela do .container-element de um bloco: Posição (grades) | Alinhamento | Estilo. */
@@ -69,6 +71,7 @@ const REGION_OF = {
   contact: contactRegionOf,
   site: siteRegionOf,
   footer: footerRegionOf,
+  cookies: cookiesRegionOf,
 };
 
 export const hasErrorIn = (errors, prefixes = []) =>

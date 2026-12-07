@@ -103,6 +103,7 @@ final class App
             new ServicesPageSchema($this->media()),
             new ContactPageSchema($this->media(), $this->path('storage') . '/captcha'),
             new SiteSchema(new FontLibrary($this->store(), $this->path('uploads'))),
+            new \App\Content\CookiesSchema(),
             $this->media(),
             $this->path('public'),
         );

@@ -73,7 +73,7 @@ final class PageController
         $canEdit = $auth->canEdit();
         $content = $this->app->content();
 
-        $names = ['header', 'site', ...$components, 'footer'];
+        $names = ['header', 'site', ...$components, 'footer', 'cookies'];
         $data = [];
         $html = [];
         foreach ($names as $name) {
@@ -114,6 +114,7 @@ final class PageController
             'themeColor' => HeaderSchema::resolveThemeColor($data['header']),
             'header'  => $html['header'],
             'footer'  => $html['footer'],
+            'cookies' => $html['cookies'],
             'site'    => $html['site'],
             'content' => $this->app->view()->render($template, ['blocks' => $html]),
             'editor'  => $editor,
