@@ -88,6 +88,13 @@ export function panelOf(key) {
   return PANELS[component]?.[type] ?? null;
 }
 
+/** Seleção da janela "mãe" (def.parent: ex. Header › Logotipo volta para o Header), ou null. */
+export function parentKeyOf(key) {
+  const def = panelOf(key);
+  return def?.parent ? `${parseSel(key).component}:${def.parent}` : null;
+}
+export const parentOf = (key) => { const p = parentKeyOf(key); return p ? panelOf(p) : null; };
+
 /** Abas filhas compartilhadas ou próprias do dispositivo selecionado. */
 export function childrenForDevice(tab, device) {
   return tab.children.filter((child) => !child.device || child.device === device);

@@ -100,7 +100,7 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
         e.preventDefault();
         inline.blur();
       }
-      if (e.key === 'Escape') dispatch({ type: 'select', selected: null });
+      if (e.key === 'Escape') dispatch({ type: 'close' });
       // Ctrl+Z desfaz a última alteração — exceto dentro de campos de texto,
       // onde o navegador já desfaz a digitação daquele campo.
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {

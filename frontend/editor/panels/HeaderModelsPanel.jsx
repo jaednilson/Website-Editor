@@ -101,7 +101,7 @@ export default function HeaderModelsPanel({ draft, update }) {
         Em todos os modelos os elementos podem ser arrastados (selecione um elemento e use a alça ↔).
         {model === LOGO_ON_TOP && ' Neste modelo o logo fica fixo no topo; os demais se movem na linha de baixo.'}
       </p>
-      <p className="ed-field__hint">No celular todos os modelos usam o menu ☰.</p>
+      <p className="ed-field__hint">Para o celular, troque para Mobile (ícone do celular no topo da janela).</p>
     </>
   );
 }

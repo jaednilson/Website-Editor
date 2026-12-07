@@ -349,6 +349,10 @@
 }
 .abas_filhos__tab:hover { color: var(--cs-graphite); border-color: #cfcfcf; }
 .abas_filhos__tab[aria-selected="true"] { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
+/* Aba filha única (janelas com plainSingle): só o nome da propriedade, sem formato de botão */
+.abas_filhos--plain { align-items: center; margin: 0; min-height: 30px; font-size: 13px; font-weight: 700; color: var(--cs-graphite); }
+/* Janela aberta dentro de outra (Header › Logotipo): nome da janela mãe antes do título */
+.window_edit__parent { font-weight: 600; color: #6b6b6b; white-space: nowrap; }
 
 .abas_mae__tab:focus-visible,
 .abas_filhos__tab:focus-visible { outline: 2px solid var(--cs-orange); outline-offset: -2px; }
@@ -553,6 +557,7 @@
 .ed-elements__drag:hover { color: #fd6600; }
 .ed-elements__drag:active { cursor: grabbing; }
 .ed-elements__drag:focus-visible { outline: 2px solid #fd6600; outline-offset: 1px; }
+.ed-elements__slot { width: 36px; } /* no lugar do liga/desliga (Theme, Favicon): alinha o Editar */
 .ed-elements__item.is-on { border-color: #f6c7a6; background: #fff; }
 .ed-elements__icon {
   display: grid;
@@ -866,11 +871,21 @@
 @media (prefers-reduced-motion: reduce) { .ed-uploading__spinner { animation-duration: 2.5s; } .ed-uploading { animation: none; } }
 
 /* Header › Favicon: prévia na aba do navegador e no atalho do celular */
-.ed-favicon-preview { display: flex; align-items: center; gap: 16px; margin-block: 12px; }
+.ed-favicon-preview { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; }
+/* Mini navegador: faixa das abas + barra de endereço, com o título e o endereço reais da página */
+.ed-favicon-browser { flex: 1; min-width: 0; padding: 8px 8px 0; border: 1px solid #dfe3e8; border-radius: 10px; background: #e8ebef; overflow: hidden; }
 .ed-favicon-preview__tab {
-  display: inline-flex; align-items: center; gap: 8px; max-width: 220px; padding: 8px 14px;
-  border: 1px solid #e3e7ec; border-bottom: 0; border-radius: 10px 10px 0 0; background: #f3f5f8;
-  font-size: 12px; color: #1b1f24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 8px; max-width: 240px; padding: 8px 10px 8px 12px;
+  border-radius: 10px 10px 0 0; background: #fff;
+  font-size: 12px; color: #1b1f24; white-space: nowrap;
+}
+.ed-favicon-preview__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ed-favicon-preview__x { color: #6b7280; font-size: 14px; line-height: 1; }
+.ed-favicon-preview__none { display: block; flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; border: 1.5px dashed #6b7280; }
+.ed-favicon-preview__url {
+  display: flex; align-items: center; gap: 6px; margin: 0 -8px; padding: 8px 14px;
+  border-top: 1px solid #eef0f3; background: #fff; color: #4b5563; font-size: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ed-favicon-preview__app { border-radius: 12px; box-shadow: 0 2px 8px rgba(15, 42, 68, 0.2); background: #fff; }
 

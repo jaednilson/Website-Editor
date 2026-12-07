@@ -1,5 +1,5 @@
 import { dropErrors, getIn, setIn } from './lib/path.js';
-import { deviceChildId, initialView, panelOf, regionOfError } from './panels/index.js';
+import { deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
 import { selKey } from './lib/headerDom.js';
 
 const UNDO_MAX = 50;
@@ -55,6 +55,14 @@ export function reducer(state, action) {
       if (state.selected === action.selected) return state;
       // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
       return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors, state.device) : { selected: null, tab: null, child: null }) };
+
+    case 'close': {
+      if (!state.selected) return state;
+      // X / Esc: janela aberta dentro de outra (Header › Logotipo) volta para a mãe; senão, fecha.
+      const parent = parentKeyOf(state.selected);
+      if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device) };
+      return { ...state, win: null, selected: null, tab: null, child: null };
+    }
 
     case 'tab': {
       const tab = panelOf(state.selected)?.tabs.find((t) => t.id === action.tab);

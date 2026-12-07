@@ -18,23 +18,35 @@ const DEVICES = [
  * tabs: [{ id, label, hasError?, children: [{ id, label, hasError? }] }]
  * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Restaurar.
  * restoreLabel: o que foi alterado nesta janela (null = nada para restaurar).
+ * keepOrder: abas mães na ordem recebida (senão, ordem alfabética).
+ * plainSingle: aba filha única aparece como nome (texto), sem botão; aba mãe única não aparece
+ *              (ex.: Header › Theme mostra só "Cor do tema").
+ * parentTitle: janela aberta dentro de outra (ex.: Header › Logotipo): o X volta para ela.
  */
 export function WindowEdit({
   title, tabs, tabId, childId, onTab, onChild, device, onDevice, deviceErrors = [],
   restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children,
+  keepOrder = false, plainSingle = false, parentTitle = null,
 }) {
   const id = useId();
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
-  const showChildTabs = tab.children.length > 1 || !child.device;
+  const single = tab.children.length === 1;
+  const showChildTabs = !single || !child.device;
+  const plainChild = plainSingle && single && !child.device;
   const panelId = `${id}-panel`;
   const { detached, toggle: toggleDetach } = useDetach();
-  const labelId = showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
+  const hideMae = plainSingle && tabs.length === 1;
+  const plainId = `${id}-nome`;
+  const labelId = plainChild ? plainId : showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
 
   return (
     <aside className="window_edit" aria-label={`Editar ${title}`}>
       <div className="window_edit__head">
-        <h2 className="window_edit__title">{title}</h2>
+        <h2 className="window_edit__title">
+          {parentTitle && <span className="window_edit__parent">{parentTitle} ›</span>}
+          {title}
+        </h2>
         <div className="window_edit__actions">
           <button type="button" className="window_edit__btn window_edit__btn--undo" onClick={onRestore} disabled={!restoreLabel}
             title={restoreLabel ? `Restaurar como estava ao abrir a janela: ${restoreLabel}` : 'Nada alterado nesta janela'}
@@ -72,22 +84,33 @@ export function WindowEdit({
             </button>
           )}
           <button type="button" className="window_edit__btn window_edit__btn--close" onClick={onClose}
-            title="Fechar janela (Esc)" aria-label="Fechar janela">
+            title={parentTitle ? `Voltar para ${parentTitle} (Esc)` : 'Fechar janela (Esc)'}
+            aria-label={parentTitle ? `Voltar para ${parentTitle}` : 'Fechar janela'}>
             <Icon name="close" size={16} />
           </button>
         </div>
       </div>
 
-      {/* Por enquanto: abas mães sempre em ordem alfabética (pedido do usuário, 2026-12-05) */}
-      <Abas className="abas_mae" label={`Seções de ${title}`} items={[...tabs].sort((a, b) => a.label.localeCompare(b.label, 'pt'))} active={tab.id}
-        onSelect={onTab} controls={panelId} idBase={`${id}-mae`} />
+      {/* Abas mães em ordem alfabética (pedido do usuário, 2026-12-05), exceto nas janelas com
+          ordem própria (keepOrder: Header, pedido de 2026-12-07) */}
+      {!hideMae && (
+        <Abas className="abas_mae" label={`Seções de ${title}`} items={keepOrder ? tabs : [...tabs].sort((a, b) => a.label.localeCompare(b.label, 'pt'))} active={tab.id}
+          onSelect={onTab} controls={panelId} idBase={`${id}-mae`} />
+      )}
 
-      {showChildTabs && (
+      {plainChild && (
+        <p className="abas_filhos abas_filhos--plain" id={plainId}>
+          <span>{child.label}</span>
+          {child.hasError && <span className="window_edit__error" title="Há erros aqui" aria-label="(com erro)" />}
+        </p>
+      )}
+      {showChildTabs && !plainChild && (
         <Abas className="abas_filhos" label={`Opções de ${tab.label}`} items={tab.children} active={child.id}
           onSelect={onChild} controls={panelId} idBase={`${id}-filho`} />
       )}
 
-      <div className="window_edit__body" role="tabpanel" id={panelId} aria-labelledby={labelId}>
+      <div className="window_edit__body" role={hideMae ? 'region' : 'tabpanel'} id={panelId}
+        aria-labelledby={hideMae && !plainChild ? undefined : labelId} aria-label={hideMae && !plainChild ? title : undefined}>
         {children}
       </div>
     </aside>

@@ -24,6 +24,7 @@
         ]
     },
     "model": "classic",
+    "mobileModel": "centered",
     "navStyle": {
         "radius": 10,
         "fontSize": 14,
@@ -155,10 +156,44 @@
     },
     "background": {
         "color": "#fefdfd",
+        "colorMobile": "",
         "image": null,
+        "imageMobile": null,
         "overlay": 70
     },
-    "favicon": null,
+    "favicon": {
+        "id": "favicon-acc706b0c1c2444a",
+        "preset": "favicon",
+        "width": 512,
+        "height": 512,
+        "variants": [
+            {
+                "w": 32,
+                "h": 32,
+                "src": "/uploads/favicon-acc706b0c1c2444a-32.png",
+                "bytes": 1202
+            },
+            {
+                "w": 180,
+                "h": 180,
+                "src": "/uploads/favicon-acc706b0c1c2444a-180.png",
+                "bytes": 14868
+            },
+            {
+                "w": 192,
+                "h": 192,
+                "src": "/uploads/favicon-acc706b0c1c2444a-192.png",
+                "bytes": 16147
+            },
+            {
+                "w": 512,
+                "h": 512,
+                "src": "/uploads/favicon-acc706b0c1c2444a-512.png",
+                "bytes": 65825
+            }
+        ]
+    },
+    "themeColor": "#b7021e",
     "logo": {
         "image": {
             "id": "logo-9ba092ab5829e32e",
@@ -222,7 +257,7 @@
         },
         "alt": "Advantage Construction Group",
         "text": "Advantage Construction Group",
-        "displayHeight": 44,
+        "displayHeight": 51,
         "displayHeightMobile": 40
     },
     "nav": [

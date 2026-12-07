@@ -6,6 +6,11 @@
   --hdr-brand: var(--color-primary);
   --hdr-hover-bg: var(--color-surface);
   --hdr-border: var(--color-border);
+  --hdr-search-bg: var(--color-bg);
+  --hdr-search-fg: var(--color-text);
+  --hdr-search-ph: var(--color-muted);
+  --hdr-search-btn: var(--color-primary);
+  --hdr-search-hover: var(--color-surface);
   position: sticky;
   top: 0;
   z-index: var(--z-header);
@@ -19,7 +24,15 @@
   --hdr-brand: var(--text-on-dark);
   --hdr-hover-bg: color-mix(in srgb, var(--text-on-dark) 14%, transparent);
   --hdr-border: color-mix(in srgb, var(--text-on-dark) 16%, transparent);
+  --hdr-search-bg: color-mix(in srgb, var(--text-on-dark) 12%, transparent);
+  --hdr-search-fg: var(--text-on-dark);
+  --hdr-search-ph: var(--muted-on-dark);
+  --hdr-search-btn: var(--text-on-dark);
+  --hdr-search-hover: color-mix(in srgb, var(--text-on-dark) 14%, transparent);
+  --hdr-search-line: color-mix(in srgb, var(--text-on-dark) 35%, transparent);
 }
+/* Cor de fundo própria do celular com outro tom: o tema do celular é trocado em
+   templates/components/header-responsive.css.php (.site-header--mdark / --mlight). */
 
 /* Imagem de fundo: recortada pelo container, com película da cor escolhida por cima */
 .site-header__bg {
@@ -186,16 +199,16 @@
   width: 220px;
   height: 40px;
   padding: 0 44px 0 16px;
-  border: 1px solid var(--hdr-border);
+  border: 1px solid var(--hdr-search-line, var(--hdr-border));
   border-radius: 999px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--hdr-search-bg);
+  color: var(--hdr-search-fg);
   font: inherit;
   font-size: var(--fs-sm);
   -webkit-appearance: none;
   appearance: none;
 }
-.site-header__search-input::placeholder { color: var(--color-muted); opacity: 1; }
+.site-header__search-input::placeholder { color: var(--hdr-search-ph); opacity: 1; }
 .site-header__search-input::-webkit-search-cancel-button { display: none; }
 .site-header__search-input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 .site-header__search-btn {
@@ -209,14 +222,23 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--hdr-search-btn);
   cursor: pointer;
 }
-.site-header__search-btn:hover { background: var(--color-surface); }
-.site-header--dark .site-header__search-input { background: color-mix(in srgb, var(--text-on-dark) 12%, transparent); color: var(--text-on-dark); border-color: color-mix(in srgb, var(--text-on-dark) 35%, transparent); }
-.site-header--dark .site-header__search-input::placeholder { color: var(--muted-on-dark); }
-.site-header--dark .site-header__search-btn { color: var(--text-on-dark); }
-.site-header--dark .site-header__search-btn:hover { background: color-mix(in srgb, var(--text-on-dark) 14%, transparent); }
+.site-header__search-btn:hover { background: var(--hdr-search-hover); }
+
+/* Atalho de ligação na barra do celular (modelos Mobile "Ações rápidas" e "Logo no centro"). */
+.site-header__call {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hdr-border);
+  border-radius: 50%;
+  color: var(--hdr-brand);
+  text-decoration: none;
+}
+.site-header__call:hover { background: var(--hdr-hover-bg); }
 
 /* Botão do menu mobile */
 .site-header__toggle {

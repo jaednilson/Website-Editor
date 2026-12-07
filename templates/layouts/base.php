@@ -57,7 +57,7 @@ $small = $fv(32); $apple = $fv(180); $large = $fv(192);
 </main>
 <?= $footer ?>
 <?= $cookies ?? '' ?>
-<script>document.addEventListener("click",function(e){var b=e.target.closest(".site-header__toggle");if(!b)return;var h=b.closest(".site-header"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",o);h.classList.toggle("is-open",o)})</script>
+<script>document.addEventListener("click",function(e){var b=e.target.closest(".site-header__toggle");if(!b){var h=document.querySelector(".site-header.is-open");if(h&&!e.target.closest(".site-nav")){h.classList.remove("is-open");var t=h.querySelector(".site-header__toggle");t&&t.setAttribute("aria-expanded","false")}return}var h=b.closest(".site-header"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",o);h.classList.toggle("is-open",o)})</script>
 <?php if ($editor): ?>
 <script id="ed-boot" type="application/json"><?= json_encode($editor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endif; ?>

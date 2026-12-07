@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { childrenForDevice, errorDevicesFor, hasErrorIn, panelOf } from '../panels/index.js';
+import { childrenForDevice, errorDevicesFor, hasErrorIn, panelOf, parentOf } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
 import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
 
@@ -61,6 +61,9 @@ export default function Inspector({
       restoreLabel={restoreLabel}
       onRestore={onRestore}
       onClose={onClose}
+      keepOrder={def.keepOrder}
+      plainSingle={def.plainSingle}
+      parentTitle={parentOf(selected)?.title ?? null}
     >
       <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} {...(child.props ?? {})} />
     </WindowEdit>

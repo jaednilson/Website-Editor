@@ -68,6 +68,23 @@ final class BrandColors
     }
 
     /**
+     * Cor própria do fundo no celular: valor de --hdr-nav no celular quando muda em relação ao desktop
+     * (a cor do logo, ou 'initial' = volta à cor do texto). null = igual ao desktop.
+     */
+    public static function mobileNav(?array $brand, string $headerBg, ?string $headerBgMobile): ?string
+    {
+        if ($brand === null || $headerBgMobile === null) {
+            return null;
+        }
+        $desk = self::contrast($brand['main'], $headerBg) >= self::TEXT_CONTRAST;
+        $mob = self::contrast($brand['main'], $headerBgMobile) >= self::TEXT_CONTRAST;
+        if ($desk === $mob) {
+            return null;
+        }
+        return $mob ? $brand['main'] : 'initial';
+    }
+
+    /**
      * Conteúdo salvo antes deste sistema: cores de botão iguais a uma cor do logo
      * passam a "Automático" (o visual não muda; daqui em diante acompanham o logo).
      */

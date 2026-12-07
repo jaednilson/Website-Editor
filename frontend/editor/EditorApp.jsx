@@ -131,7 +131,7 @@ export default function EditorApp({ boot }) {
 
   return (
     <DetachProvider
-      onEscape={() => dispatch({ type: 'select', selected: null })}
+      onEscape={() => dispatch({ type: 'close' })}
       onUndo={() => dispatch({ type: 'undo' })}
       onBlocked={() => dispatch({ type: 'notice', notice: { type: 'error', text: 'O navegador bloqueou a janela destacada. Permita pop-ups deste site (ícone na barra de endereço) e clique em Destacar de novo.' } })}
     >
@@ -159,7 +159,7 @@ export default function EditorApp({ boot }) {
         onChild={(child) => dispatch({ type: 'child', child })}
         device={state.device}
         onDevice={onDevice}
-        onClose={() => dispatch({ type: 'select', selected: null })}
+        onClose={() => dispatch({ type: 'close' })}
         draft={component ? state.draft[component] : null}
         site={state.draft}
         update={update}

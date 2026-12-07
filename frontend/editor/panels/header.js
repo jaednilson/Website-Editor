@@ -5,7 +5,7 @@ import NavPanel from './NavPanel.jsx';
 import NavButtonsPanel from './NavButtonsPanel.jsx';
 import PhonePanel from './PhonePanel.jsx';
 import CtaPanel from './CtaPanel.jsx';
-import BackgroundPanel from './BackgroundPanel.jsx';
+import { BackgroundColorPanel, BackgroundImagePanel } from './BackgroundPanel.jsx';
 import ThemePanel from './ThemePanel.jsx';
 import CssPanel from './CssPanel.jsx';
 import ElementsPanel from './ElementsPanel.jsx';
@@ -13,12 +13,13 @@ import CtaStylePanel from './CtaStylePanel.jsx';
 import PhoneModelsPanel from './PhoneModelsPanel.jsx';
 import SearchPanel from './SearchPanel.jsx';
 import HeaderModelsPanel from './HeaderModelsPanel.jsx';
+import HeaderMobileModelsPanel from './HeaderMobileModelsPanel.jsx';
 import FaviconPanel from './FaviconPanel.jsx';
 
 /** Aba filha padrão de CSS personalizado de um componente (HeaderStyles::SCOPES no PHP). */
 const cssTab = (scope, scopeLabel, extra = {}) => ({
   id: 'css',
-  label: 'CSS personalizado',
+  label: 'CSS',
   Component: CssPanel,
   props: { scope, scopeLabel, ...extra },
   errorPrefixes: [`css.${scope}`],
@@ -34,32 +35,49 @@ export const HEADER_PANELS = {
         id: 'elements',
         label: 'Elementos',
         children: [
-          { id: 'list', label: 'Adicionar ou remover', Component: ElementsPanel, errorPrefixes: ['elements'] },
-        ],
-      },
-      {
-        id: 'models',
-        label: 'Estilos prontos',
-        children: [
-          { id: 'pick', label: 'Escolher estilo', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
-        ],
-      },
-      {
-        id: 'favicon',
-        label: 'Favicon',
-        children: [
-          { id: 'upload', label: 'Ícone da aba', Component: FaviconPanel, errorPrefixes: ['favicon'] },
+          { id: 'list', label: 'Elementos do header', Component: ElementsPanel, errorPrefixes: ['elements'] },
         ],
       },
       {
         id: 'style',
         label: 'Estilo',
         children: [
-          { id: 'fill', label: 'Cor e imagem', Component: BackgroundPanel, errorPrefixes: ['background'] },
-          { id: 'theme', label: 'Theme', Component: ThemePanel, errorPrefixes: ['themeColor'] },
+          {
+            id: 'image', label: 'Imagem de fundo', Component: BackgroundImagePanel,
+            errorPrefixes: ['background.overlay'], errorPrefixesByDevice: { desktop: ['background.image'], mobile: ['background.imageMobile'] },
+          },
+          {
+            id: 'color', label: 'Cor de fundo', Component: BackgroundColorPanel,
+            errorPrefixesByDevice: { desktop: ['background.color'], mobile: ['background.colorMobile'] },
+          },
           cssTab('header', 'no header inteiro'),
         ],
       },
+      {
+        id: 'models',
+        label: 'Modelos',
+        children: [
+          { id: 'desktop', label: 'Desktop', device: 'desktop', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
+          { id: 'mobile', label: 'Mobile', device: 'mobile', Component: HeaderMobileModelsPanel, errorPrefixes: ['mobileModel'] },
+        ],
+      },
+    ],
+  },
+  // Abertas pela lista de Elementos (o X volta para ela): não têm área própria no site.
+  theme: {
+    title: 'Theme',
+    parent: 'background',
+    defaultTab: 'content',
+    tabs: [
+      { id: 'content', label: 'Theme', children: [{ id: 'color', label: 'Cor do tema', Component: ThemePanel, errorPrefixes: ['themeColor'] }] },
+    ],
+  },
+  favicon: {
+    title: 'Favicon',
+    parent: 'background',
+    defaultTab: 'content',
+    tabs: [
+      { id: 'content', label: 'Favicon', children: [{ id: 'upload', label: 'Ícone da aba', Component: FaviconPanel, errorPrefixes: ['favicon'] }] },
     ],
   },
   logo: {
@@ -91,7 +109,7 @@ export const HEADER_PANELS = {
     ],
   },
   nav: {
-    title: 'Menu de navegação',
+    title: 'Menu',
     defaultTab: 'content',
     tabs: [
       {
@@ -135,16 +153,16 @@ export const HEADER_PANELS = {
         label: 'Telefone',
         children: [{ id: 'number', label: 'Número e texto', Component: PhonePanel, errorPrefixes: ['phone.label', 'phone.number'] }],
       },
+      { id: 'style', label: 'Estilo', children: [cssTab('phone', 'no telefone')] },
       {
         id: 'models',
         label: 'Modelos',
         children: [{ id: 'pick', label: 'Escolher modelo', Component: PhoneModelsPanel, errorPrefixes: ['phone.model', 'phone.caption'] }],
       },
-      { id: 'style', label: 'Estilo', children: [cssTab('phone', 'no telefone')] },
     ],
   },
   cta: {
-    title: 'Botão de ação',
+    title: 'Botão CTA',
     defaultTab: 'content',
     tabs: [
       {
@@ -165,6 +183,15 @@ export const HEADER_PANELS = {
   },
 };
 
+// Janela do Header (regras só do Header, por enquanto): abas mães na ordem definida aqui
+// (sem ordem alfabética) e aba filha única mostrada como nome, sem botão.
+// Cada elemento (Logotipo, Menu...) abre dentro da janela do Header: o X volta para a lista de Elementos.
+for (const [type, def] of Object.entries(HEADER_PANELS)) {
+  def.keepOrder = true;
+  def.plainSingle = true;
+  if (type !== 'background') def.parent = 'background';
+}
+
 /** Em qual elemento do header (janela) um campo/erro pertence. */
 export function headerRegionOf(key) {
   const [head, scope] = key.split('.');
@@ -172,7 +199,9 @@ export function headerRegionOf(key) {
   if (head === 'ctaStyle') return 'cta';
   if (head === 'navCurrent') return 'nav';
   if (head === 'elements') return 'background';
-  if (head === 'model' || head === 'favicon' || head === 'themeColor') return 'background';
+  if (head === 'model' || head === 'mobileModel') return 'background';
+  if (head === 'favicon') return 'favicon';
+  if (head === 'themeColor') return 'theme';
   if (head === 'css') {
     if (scope === 'header') return 'background';
     if (scope.startsWith('logo')) return 'logo';

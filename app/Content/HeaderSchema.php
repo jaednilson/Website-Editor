@@ -45,6 +45,14 @@ final class HeaderSchema
 
     /** Modelos prontos do header (o primeiro é o original, com posição livre). Só mudam a arrumação e a moldura. */
     public const MODELS = ['classic', 'navright', 'centered', 'floating', 'compact', 'accent'];
+
+    /**
+     * Modelos do header no celular (menu ☰). O primeiro é o original. Mudam a barra fechada
+     * (posição do logo, do ☰ e do atalho de ligação) e o jeito como o menu abre.
+     */
+    public const MOBILE_MODELS = ['original', 'left', 'drawer', 'fullscreen', 'quick', 'centered'];
+    /** Modelos Mobile com o atalho de ligação (ícone do telefone) na barra fechada. */
+    public const MOBILE_CALL_MODELS = ['quick', 'centered'];
     /**
      * Modelos que ignoram a posição livre: nenhum. Todos os modelos aceitam arrastar os elementos
      * ("Menu à direita" e "Logo no topo" aplicam uma arrumação inicial ao serem escolhidos;
@@ -74,6 +82,7 @@ final class HeaderSchema
                 'cta'    => true,
             ],
             'model' => 'classic', // ver self::MODELS
+            'mobileModel' => 'original', // ver self::MOBILE_MODELS
             'brandColors' => true, // botões "Automático" seguem as cores do logo (BrandColors)
             'layout' => [
                 'order' => self::ITEMS,
@@ -83,6 +92,7 @@ final class HeaderSchema
             ],
             'background' => [
                 'color'   => '#ffffff',
+                'colorMobile' => '', // '' = mesma cor do desktop
                 'image'   => null,
                 'imageMobile' => null,
                 'overlay' => 70,
@@ -190,6 +200,7 @@ final class HeaderSchema
         ];
 
         $out['model'] = in_array($in['model'] ?? '', self::MODELS, true) ? $in['model'] : $d['model'];
+        $out['mobileModel'] = in_array($in['mobileModel'] ?? '', self::MOBILE_MODELS, true) ? $in['mobileModel'] : $d['mobileModel'];
 
         // Estilo dos botões do menu e do botão de ação (mesmos parâmetros)
         $out['navStyle'] = ButtonStyle::normalize($in['navStyle'] ?? null, 'navStyle', 6, $errors);
@@ -216,8 +227,14 @@ final class HeaderSchema
         if ($color === null) {
             $errors['background.color'] = 'Cor inválida. Use o formato #RRGGBB.';
         }
+        // Cor do celular: '' = mesma do desktop.
+        $colorMobile = trim((string) ($bg['colorMobile'] ?? ''));
+        if ($colorMobile !== '' && hex_color($colorMobile) === null) {
+            $errors['background.colorMobile'] = 'Cor inválida. Use o formato #RRGGBB.';
+        }
         $out['background'] = [
             'color'   => $color ?? $d['background']['color'],
+            'colorMobile' => $colorMobile === '' ? '' : (hex_color($colorMobile) ?? ''),
             'image'   => null,
             'imageMobile' => null,
             'overlay' => max($L['overlayMin'], min($L['overlayMax'], (int) ($bg['overlay'] ?? $d['background']['overlay']))),

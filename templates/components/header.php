@@ -25,7 +25,14 @@ $logoWM = $logoSrcM ? (int) round($logoSrcM['width'] * $logoHM / $logoSrcM['heig
 $phone = $h['phone'];
 $cta = $h['cta'];
 $model = $h['model'];
-$classes = 'site-header site-header--m-' . $model . (color_is_dark($bg['color']) ? ' site-header--dark' : '') . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
+$mobileModel = $h['mobileModel'] ?? 'original';
+$dark = color_is_dark($bg['color']);
+// Cor de fundo própria do celular: só muda o tema (claro/escuro) no celular se o tom for outro.
+$colorM = ($bg['colorMobile'] ?? '') !== '' ? $bg['colorMobile'] : null;
+$darkM = $colorM !== null ? color_is_dark($colorM) : $dark;
+$classes = 'site-header site-header--m-' . $model . ' site-header--mm-' . $mobileModel . ($dark ? ' site-header--dark' : '')
+    . ($darkM !== $dark ? ($darkM ? ' site-header--mdark' : ' site-header--mlight') : '')
+    . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
 $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100);
 
 // Elementos ligados no header (aba "Elementos"). Desligado = não existe no HTML,
@@ -64,11 +71,14 @@ $bp = HeaderLayout::breakpoint($h, $rendered, $logoW);
 $heights = HeaderLayout::heights($model, $logoH, $logoHM); // mesmas fórmulas do CSS (--header-h)
 ?>
 <header class="<?= $classes ?>" style="<?= e($style) ?>"<?= $ed(['component' => 'header', 'type' => 'background', 'label' => 'Header', 'bp' => (string) $bp, 'fits' => HeaderLayout::fits($bp) ? '1' : '0']) ?>>
+  <?php $brand = BrandColors::fromPalette($logoImg['palette'] ?? null); ?>
   <style><?= $view->render('components/header-responsive.css', [
-      'bp'    => $bp,
-      'hDesk' => $heights[0],
-      'hMob'  => $heights[1],
-  ]) ?><?= BrandColors::css(BrandColors::fromPalette($logoImg['palette'] ?? null), $bg['color']) ?><?= HeaderStyles::css($h, $bp) ?></style>
+      'bp'     => $bp,
+      'hDesk'  => $heights[0],
+      'hMob'   => $heights[1],
+      'colorM' => $colorM,
+      'navM'   => BrandColors::mobileNav($brand, $bg['color'], $colorM),
+  ]) ?><?= BrandColors::css($brand, $bg['color']) ?><?= HeaderStyles::css($h, $bp) ?></style>
   <?= Img::background($bg, 'site-header__bg') ?>
   <div class="container site-header__inner">
     <?php if ($rendered['logo']): ?>
@@ -93,6 +103,13 @@ $heights = HeaderLayout::heights($model, $logoH, $logoHM); // mesmas fórmulas d
         <?php else: ?>
           <span class="site-header__wordmark"<?= $ed(['text' => 'logo.text']) ?>><?= e($logo['text']) ?></span>
         <?php endif; ?>
+      </a>
+    <?php endif; ?>
+
+    <?php if ($rendered['phone'] && in_array($mobileModel, HeaderSchema::MOBILE_CALL_MODELS, true)): ?>
+      <?php // Atalho de ligação na barra do celular (só nos modelos Mobile que o usam; some no desktop). ?>
+      <a class="site-header__call" href="tel:<?= e($phone['number']) ?>" aria-label="<?= e('Call ' . $phone['label']) ?>">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
       </a>
     <?php endif; ?>
 
