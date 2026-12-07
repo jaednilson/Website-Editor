@@ -14,6 +14,7 @@ import PhoneModelsPanel from './PhoneModelsPanel.jsx';
 import SearchPanel from './SearchPanel.jsx';
 import HeaderModelsPanel from './HeaderModelsPanel.jsx';
 import HeaderMobileModelsPanel from './HeaderMobileModelsPanel.jsx';
+import CtaModelsPanel from './CtaModelsPanel.jsx';
 import FaviconPanel from './FaviconPanel.jsx';
 
 /** Aba filha padrão de CSS personalizado de um componente (HeaderStyles::SCOPES no PHP). */
@@ -189,6 +190,11 @@ export const HEADER_PANELS = {
           },
           cssTab('cta', 'no botão de ação'),
         ],
+      },
+      {
+        id: 'models',
+        label: 'Modelos',
+        children: [{ id: 'pick', label: 'Escolher modelo', Component: CtaModelsPanel, errorPrefixes: [] }],
       },
     ],
   },

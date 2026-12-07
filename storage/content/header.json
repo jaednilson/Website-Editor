@@ -84,13 +84,13 @@
         }
     },
     "ctaStyle": {
-        "radius": 28,
+        "radius": 18,
         "fontSize": 16,
         "width": 40,
-        "transform": "none",
+        "transform": "capitalize",
         "normal": {
-            "bg": "#b7021e",
-            "color": "#ffffff",
+            "bg": "#f5dce0",
+            "color": "#b7021e",
             "border": {
                 "top": {
                     "width": 0,
@@ -115,8 +115,8 @@
             }
         },
         "hover": {
-            "bg": "#ffffff",
-            "color": "#b7021e",
+            "bg": "#b7021e",
+            "color": "#ffffff",
             "border": {
                 "top": {
                     "width": 0,

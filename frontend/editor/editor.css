@@ -478,6 +478,10 @@
 }
 .ed-color-wrap { display: grid; gap: 10px; }
 /* Normal e Hover lado a lado (botões, formato "pair"): bolinhas e campos menores */
+/* Botão CTA › Modelos: miniatura com o botão normal e com hover, sobre a cor do header */
+.ed-cta-preview { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 10px; border-radius: 8px; border: 1px solid #e3e7ec; }
+.ed-cta-sample { display: inline-block; padding: 7px 14px; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.ed-model__warn { color: var(--ed-danger); }
 .ed-color-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .ed-color-pair > .ed-field { min-width: 0; margin: 0; }
 .ed-color-pair .ed-color-wrap { gap: 8px; }
