@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, RangeField } from '../ui/index.js';
 import { colorGroups } from '../lib/colorGroups.js';
-import { contrast } from '../lib/color.js';
+import { contrast, isDark } from '../lib/color.js';
 import { siteBrand } from '../lib/brandColors.js';
 import { FONT_SAMPLE_CSS, GOOGLE_FONT_PRESETS } from '../lib/googleFontPresets.js';
 
@@ -42,16 +42,37 @@ export function SiteBgColorsPanel(props) {
 }
 
 /** Configurações › Cores › Textos (com aviso de contraste sobre o fundo). */
+/** Mostra o contraste de uma cor de texto sobre um fundo de exemplo. */
+function ContrastNote({ text, bg, label }) {
+  const ratio = contrast(text, bg);
+  return (
+    <p className={ratio < MIN_TEXT ? 'ed-warning' : 'ed-ok'} role="status">
+      <span className="ed-text-sample" style={{ color: text, background: bg }}>Aa</span>
+      {label}: {ratio.toFixed(1)}:1{' '}
+      {ratio < MIN_TEXT ? '— difícil de ler (mínimo 4.5:1).' : '— boa leitura.'}
+    </p>
+  );
+}
+
+/**
+ * Configurações › Cores › Textos: duas cores. Cada área do site (blocos, banner, header, footer, cartões,
+ * modelos prontos) usa sozinha a cor certa para o seu fundo: escuro → texto claro; claro → texto escuro.
+ */
 export function SiteTextColorsPanel(props) {
   const { field, color } = useSiteColors(props);
-  const ratio = contrast(color('text'), color('bg'));
+  const darkSample = isDark(color('primary')) ? color('primary') : '#1b1f24';
   return (
     <>
-      <p className="ed-field__hint">{SITE_WIDE}</p>
-      {field('text', 'Cor do texto')}
-      <p className={ratio < MIN_TEXT ? 'ed-warning' : 'ed-ok'} role="status">
-        Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
-        {ratio < MIN_TEXT ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
+      <p className="ed-recommend">
+        Cada bloco, modelo pronto, header e footer escolhe sozinho: <b>fundo claro → texto escuro</b>,
+        <b> fundo escuro → texto claro</b>. Não precisa ajustar cor de texto ao trocar de modelo ou de fundo.
+      </p>
+      {field('text', 'Texto sobre fundo claro', 'Use uma cor escura (ex.: quase preto, azul-marinho, marrom).')}
+      <ContrastNote text={color('text')} bg={isDark(color('bg')) ? '#ffffff' : color('bg')} label="Sobre fundo claro" />
+      {field('textDark', 'Texto sobre fundo escuro', 'Use uma cor clara (ex.: branco, creme, cinza-claro).')}
+      <ContrastNote text={color('textDark')} bg={darkSample} label={isDark(color('primary')) ? 'Sobre a cor principal' : 'Sobre fundo escuro'} />
+      <p className="ed-field__hint">
+        {SITE_WIDE} Se o fundo das páginas (Cores › Fundo) for escuro, o site inteiro usa o texto sobre fundo escuro.
       </p>
     </>
   );

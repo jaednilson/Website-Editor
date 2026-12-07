@@ -61,6 +61,23 @@ function hex_color(mixed $value): ?string
  * true se texto branco tem mais contraste que texto escuro sobre a cor (WCAG).
  * Usado para escolher automaticamente a cor do texto do header.
  */
+/**
+ * Tom de fundo para o texto: ' tone-mid' quando o fundo é de tom médio (nem o texto claro nem o escuro
+ * passam de 7:1). Aí o texto secundário (subtítulos, descrições) fica com a força do principal.
+ */
+function color_tone(string $hex): string
+{
+    $hex = hex_color($hex) ?? '#ffffff';
+    $lum = static function (string $hex): float {
+        $c = array_map(static fn ($h) => hexdec($h) / 255, str_split(ltrim($hex, '#'), 2));
+        $c = array_map(static fn ($x) => $x <= 0.04045 ? $x / 12.92 : (($x + 0.055) / 1.055) ** 2.4, $c);
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    $bg = $lum($hex);
+    $best = max(1.05 / ($bg + 0.05), ($bg + 0.05) / ($lum('#1b1f24') + 0.05));
+    return $best < 7 ? ' tone-mid' : '';
+}
+
 function color_is_dark(string $hex): bool
 {
     $lum = static function (string $hex): float {

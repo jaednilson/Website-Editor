@@ -182,7 +182,7 @@ const FOOTER_LABELS = [
 
 /** Configurações do site (engrenagem). */
 const SITE_LABELS = [
-  ['colors.accent', 'Cor de destaque'], ['colors.primary', 'Cor principal'], ['colors.text', 'Cor do texto'],
+  ['colors.accent', 'Cor de destaque'], ['colors.primary', 'Cor principal'], ['colors.textDark', 'Texto sobre fundo escuro'], ['colors.text', 'Texto sobre fundo claro'],
   ['colors.bg', 'Fundo das páginas'], ['colors.surface', 'Fundo alternativo'],
   ['fonts.headingFamily', 'Fonte dos títulos (Google)'], ['fonts.bodyFamily', 'Fonte do texto (Google)'], ['fonts.menuFamily', 'Fonte do menu (Google)'],
   ['fonts.menu', 'Fonte do menu'],

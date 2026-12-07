@@ -47,22 +47,60 @@ export function textColorChild(textPath, label, bgPath) {
   };
 }
 
+/**
+ * Cores de um texto em todos os itens de uma lista (cards, contatos...).
+ * Padrão: "Todos os itens" (a cor vale para a lista inteira, numa alteração só); dá para escolher um item.
+ */
 function ListTextColorPanel({ listPath, field, bgPath, label, ...props }) {
   const items = getIn(props.draft, listPath) ?? [];
-  const [selected, setSelected] = useState(0);
-  const index = Math.min(selected, items.length - 1);
-  if (index < 0) return <p className="ed-field__hint">Adicione um item à lista.</p>;
+  const [selected, setSelected] = useState('all');
+  if (!items.length) return <p className="ed-field__hint">Adicione um item à lista.</p>;
+  const index = selected === 'all' ? 'all' : Math.min(selected, items.length - 1);
+
+  let panel;
+  if (index === 'all') {
+    // Rascunho "virtual": mostra a cor comum a todos; ao mudar, grava em todos os itens de uma vez.
+    const common = {};
+    let mixed = false;
+    for (const device of ['desktop', 'mobile']) {
+      const values = items.map((it) => it.textColors?.[field]?.[device] ?? '');
+      common[device] = values.every((v) => v === values[0]) ? values[0] : '';
+      if (values.some((v) => v !== values[0])) mixed = true;
+    }
+    const draft = { ...props.draft, __all: { textColors: { [field]: common } } };
+    const update = (path, value) => {
+      if (!path.startsWith('__all.')) return props.update(path, value);
+      const device = path.split('.').pop();
+      props.update(listPath, items.map((it) => {
+        const colors = { ...(it.textColors ?? {}) };
+        const own = { ...(colors[field] ?? {}) };
+        if (value) own[device] = value; else delete own[device];
+        colors[field] = own;
+        return { ...it, textColors: colors };
+      }));
+    };
+    panel = (
+      <>
+        {mixed && <p className="ed-warning" role="status">Os itens estão com cores diferentes. Escolher uma cor aqui aplica a mesma em todos.</p>}
+        <TextColorPanel {...props} draft={draft} update={update} path={`__all.textColors.${field}`} label={label} bgPath={bgPath} />
+      </>
+    );
+  } else {
+    panel = <TextColorPanel {...props} path={`${listPath}.${index}.textColors.${field}`} label={label} bgPath={bgPath} />;
+  }
+
   return (
     <>
       <label className="ed-field">
         <span className="ed-field__label">Item</span>
-        <select className="ed-select" value={index} onChange={(event) => setSelected(Number(event.target.value))}>
+        <select className="ed-select" value={index} onChange={(event) => setSelected(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
+          <option value="all">Todos os itens ({items.length})</option>
           {items.map((item, i) => (
             <option value={i} key={i}>{item.title || item.name || item.label || item.q || item.value || `Item ${i + 1}`}</option>
           ))}
         </select>
       </label>
-      <TextColorPanel {...props} path={`${listPath}.${index}.textColors.${field}`} label={label} bgPath={bgPath} />
+      {panel}
     </>
   );
 }

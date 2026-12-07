@@ -12,7 +12,7 @@ use App\Content\TextColors;
 use App\Media\Img;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
-$dark = static fn (string $color): string => color_is_dark($color) ? ' is-dark' : '';
+$dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
 $style = static fn (string $block, array $b): string => '<style>' . AboutPageSchema::blockCss($block, $b) . '</style>';
 
 /** Cabeçalho de seção (h2 + subtítulo) dos blocos values/process/team. */

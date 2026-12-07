@@ -13,7 +13,7 @@ use App\Media\Img;
 use App\Security\Captcha;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
-$dark = static fn (string $color): string => color_is_dark($color) ? ' is-dark' : '';
+$dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
 $style = static fn (string $block, array $b): string => '<style>' . ContactPageSchema::contactCss($block, $b) . '</style>';
 $svg = static fn (string $d, int $size = 20): string => '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e($d) . '"/></svg>';
 $socialIcon = [

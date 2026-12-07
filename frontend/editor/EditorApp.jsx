@@ -4,6 +4,7 @@ import { changedComponents, initState, reducer } from './state.js';
 import { useEditing } from './useEditing.js';
 import AdminBar from './shell/AdminBar.jsx';
 import { DeployWindow } from './shell/DeployWindow.jsx';
+import { DetachProvider, WindowHost, useDetach } from './shell/DetachedWindow.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import DragHandle from './shell/DragHandle.jsx';
@@ -38,10 +39,7 @@ export default function EditorApp({ boot }) {
   } : null;
   // Janela de edição aberta: trava a rolagem da página (a janela rola por dentro).
   const windowOpen = (state.mode === 'edit' && Boolean(state.selected)) || deployOpen;
-  useEffect(() => {
-    document.documentElement.classList.toggle('ed-scroll-lock', windowOpen);
-    return () => document.documentElement.classList.remove('ed-scroll-lock');
-  }, [windowOpen]);
+  // (a trava fica em <ScrollLock>: com a janela destacada em outro monitor, o site continua rolando)
   const onDevice = (device) => dispatch({ type: 'device', device });
   const deployWindow = deployOpen && <DeployWindow api={api} companyName={state.draft.header?.logo?.text}
     device={state.device} onDevice={onDevice} onClose={() => setDeployOpen(false)} />;
@@ -116,6 +114,7 @@ export default function EditorApp({ boot }) {
   if (state.mode === 'view') {
     return (
       <>
+      <ScrollLock on={windowOpen} />
       {deployWindow}
       <AdminBar user={boot.user} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
         notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })}
@@ -131,7 +130,12 @@ export default function EditorApp({ boot }) {
     : null;
 
   return (
-    <>
+    <DetachProvider
+      onEscape={() => dispatch({ type: 'select', selected: null })}
+      onUndo={() => dispatch({ type: 'undo' })}
+      onBlocked={() => dispatch({ type: 'notice', notice: { type: 'error', text: 'O navegador bloqueou a janela destacada. Permita pop-ups deste site (ícone na barra de endereço) e clique em Destacar de novo.' } })}
+    >
+      <ScrollLock on={windowOpen} />
       {inspectedNode && <div className="inspector_code-wrap">
         <span className="inspector_code" title="Ctrl+C copia o seletor CSS">
           {inspectedNode.name ?? (inspectedNode.className.trim()
@@ -144,6 +148,7 @@ export default function EditorApp({ boot }) {
       <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
         fixed={state.draft.header.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => updateIn('header')('layout', layout)} />
+      <WindowHost active={windowOpen} editing>
       <Inspector
         selected={state.selected}
         tab={state.tab}
@@ -167,11 +172,23 @@ export default function EditorApp({ boot }) {
         updateIn={updateIn}
         pagePath={boot.path}
       />
+      {deployWindow}
+      </WindowHost>
       <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
         settingsOpen={state.selected === SETTINGS}
         onSettings={() => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); }}
         onDeploy={toggleDeploy} deployOpen={deployOpen} />
-      {deployWindow}
-    </>
+    </DetachProvider>
   );
+}
+
+/** Janela de edição aberta no site: trava a rolagem da página (a janela rola por dentro). Destacada: não trava. */
+function ScrollLock({ on }) {
+  const { detached } = useDetach();
+  const lock = on && !detached;
+  useEffect(() => {
+    document.documentElement.classList.toggle('ed-scroll-lock', lock);
+    return () => document.documentElement.classList.remove('ed-scroll-lock');
+  }, [lock]);
+  return null;
 }

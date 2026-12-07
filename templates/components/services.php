@@ -12,7 +12,7 @@ use App\Content\ServicesPageSchema;
 use App\Media\Img;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
-$dark = static fn (string $color): string => color_is_dark($color) ? ' is-dark' : '';
+$dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
 $style = static fn (string $block, array $b): string => '<style>' . ServicesPageSchema::servicesCss($block, $b) . '</style>';
 $head = static function (string $block, array $b) use ($ed): string {
     $html = '<div class="page-head page-head--' . e($b['headAlign']) . '">'

@@ -20,7 +20,7 @@ if (in_array($currentPath, $data['hiddenOn'], true)) {
 <?php
 // Chamada final + contatos (o modelo muda só o layout; o conteúdo é o mesmo)
 $c = $data['contact'];
-$cClasses = 'site-footer site-footer--' . $c['align'] . ' site-footer--m-' . $c['model'] . (color_is_dark($c['background']) ? ' site-footer--dark' : '');
+$cClasses = 'site-footer site-footer--' . $c['align'] . ' site-footer--m-' . $c['model'] . (color_is_dark($c['background']) ? ' site-footer--dark' : '') . color_tone($c['background']);
 $cStyle = "--contact-bg:{$c['background']};--contact-title:{$c['titleSize']}px;--contact-text-size:{$c['textSize']}px"
     . ';' . \App\Content\BlockBox::vars($c['box']);
 $infoOn = $c['infoVisible'] && $c['info'];
@@ -35,7 +35,7 @@ $listed = array_filter($c['info'], static fn ($i) => $i !== $featured, ARRAY_FIL
 $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__icon"><svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e(FooterSchema::INFO_TYPES[$type]['icon']) . '"/></svg></span>';
 ?>
 <footer id="site-footer" class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>" aria-labelledby="contact-title"<?= $ed(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer']) ?>>
-  <style><?= FooterSchema::css($c) ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? '#ffffff' : 'var(--color-text)' ?>}</style>
+  <style><?= FooterSchema::css($c) ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? 'var(--text-on-dark)' : 'var(--text-on-light)' ?>}</style>
   <div class="container site-footer__inner">
     <div class="site-footer__box">
       <div class="site-footer__main">

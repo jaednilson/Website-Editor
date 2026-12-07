@@ -21,7 +21,7 @@ $downProfiles = ['desktop' => $desktopDown, 'mobile' => $mobileDown];
 $downVariants = $desktopDown === $mobileDown ? ['all' => $desktopDown] : $downProfiles;
 $nextDownTarget = BannerDown::nextHref($data['blocks']);
 $classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['valign']
-    . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light');
+    . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light') . color_tone($bg['color']);
 $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px";
 foreach ($downProfiles as $device => $down) {
@@ -117,7 +117,7 @@ foreach ($downProfiles as $device => $down) {
   $cardBg = $card['bg'] !== '' && $card['bg'] !== 'transparent' ? $card['bg'] : ($sDark ? '' : '#ffffff');
   $cardDark = $cardBg !== '' ? color_is_dark($cardBg) : $sDark;
   $sClasses = 'site-block home-services home-services--head-' . $s['headAlign']
-      . ($sDark ? ' home-services--dark' : '')
+      . ($sDark ? ' home-services--dark' : '') . color_tone($s['background'])
       . ($cardDark ? ' home-services--card-dark' : '')
       . ($card['shadow'] ? ' home-services--shadow' : '');
   $sStyle = "--services-bg:{$s['background']};--services-cols:{$s['columns']};--services-title:{$s['titleSize']}px;--card-radius:{$card['radius']}px"
@@ -159,7 +159,7 @@ foreach ($downProfiles as $device => $down) {
   $aImg = $a['imageVisible'] ? $a['image'] : null;
   $aClasses = 'site-block home-about home-about--image-' . $a['imageSide']
       . ($aImg ? ' home-about--has-image' : '')
-      . (color_is_dark($a['background']) ? ' home-about--dark' : '');
+      . (color_is_dark($a['background']) ? ' home-about--dark' : '') . color_tone($a['background']);
   $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px";
   ?>
   <section id="about" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre']) ?>>
@@ -203,7 +203,7 @@ foreach ($downProfiles as $device => $down) {
   <?php
   // Bloco 4 — projetos (portfólio)
   $p = $data['projects'];
-  $pClasses = 'site-block home-projects home-projects--head-' . $p['headAlign'] . (color_is_dark($p['background']) ? ' home-projects--dark' : '');
+  $pClasses = 'site-block home-projects home-projects--head-' . $p['headAlign'] . (color_is_dark($p['background']) ? ' home-projects--dark' : '') . color_tone($p['background']);
   $pStyle = "--projects-bg:{$p['background']};--projects-cols:{$p['columns']};--projects-title:{$p['titleSize']}px;--projects-radius:{$p['radius']}px";
   // largura real de cada foto conforme as colunas: o navegador baixa só o tamanho necessário
   $pSizes = '(min-width: 960px) ' . (int) ceil(1200 / $p['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
@@ -258,7 +258,7 @@ foreach ($downProfiles as $device => $down) {
   <?php
   // Bloco 5 — depoimentos
   $t = $data['testimonials'];
-  $tClasses = 'site-block home-testimonials home-testimonials--head-' . $t['headAlign'] . (color_is_dark($t['background']) ? ' home-testimonials--dark' : '');
+  $tClasses = 'site-block home-testimonials home-testimonials--head-' . $t['headAlign'] . (color_is_dark($t['background']) ? ' home-testimonials--dark' : '') . color_tone($t['background']);
   $tStyle = "--testimonials-bg:{$t['background']};--testimonials-cols:{$t['columns']};--testimonials-title:{$t['titleSize']}px;--testimonials-radius:{$t['radius']}px";
   $star = 'M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
   ?>

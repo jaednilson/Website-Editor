@@ -2,7 +2,7 @@
 .site-header {
   --header-h: max(72px, calc(var(--logo-h, 44px) + 24px));
   /* Tema claro (padrão). O PHP adiciona .site-header--dark quando o fundo é escuro. */
-  --hdr-text: var(--color-text);
+  --hdr-text: var(--text-on-light);
   --hdr-brand: var(--color-primary);
   --hdr-hover-bg: var(--color-surface);
   --hdr-border: var(--color-border);
@@ -15,10 +15,10 @@
 }
 
 .site-header--dark {
-  --hdr-text: #ffffff;
-  --hdr-brand: #ffffff;
-  --hdr-hover-bg: rgba(255, 255, 255, 0.14);
-  --hdr-border: rgba(255, 255, 255, 0.16);
+  --hdr-text: var(--text-on-dark);
+  --hdr-brand: var(--text-on-dark);
+  --hdr-hover-bg: color-mix(in srgb, var(--text-on-dark) 14%, transparent);
+  --hdr-border: color-mix(in srgb, var(--text-on-dark) 16%, transparent);
 }
 
 /* Imagem de fundo: recortada pelo container, com película da cor escolhida por cima */
@@ -213,10 +213,10 @@
   cursor: pointer;
 }
 .site-header__search-btn:hover { background: var(--color-surface); }
-.site-header--dark .site-header__search-input { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
-.site-header--dark .site-header__search-input::placeholder { color: rgba(255, 255, 255, 0.8); }
-.site-header--dark .site-header__search-btn { color: #fff; }
-.site-header--dark .site-header__search-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.site-header--dark .site-header__search-input { background: color-mix(in srgb, var(--text-on-dark) 12%, transparent); color: var(--text-on-dark); border-color: color-mix(in srgb, var(--text-on-dark) 35%, transparent); }
+.site-header--dark .site-header__search-input::placeholder { color: var(--muted-on-dark); }
+.site-header--dark .site-header__search-btn { color: var(--text-on-dark); }
+.site-header--dark .site-header__search-btn:hover { background: color-mix(in srgb, var(--text-on-dark) 14%, transparent); }
 
 /* Botão do menu mobile */
 .site-header__toggle {

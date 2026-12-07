@@ -91,3 +91,9 @@ export function logoSuggestions(palette, { showContrast = true } = {}) {
     ],
   }));
 }
+
+/** Fundo escuro? Mesma regra do PHP (color_is_dark): branco contrasta mais que o grafite. */
+export function isDark(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return false;
+  return contrast(hex, '#ffffff') > contrast(hex, '#1b1f24');
+}

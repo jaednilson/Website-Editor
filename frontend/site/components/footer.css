@@ -6,14 +6,15 @@
   /* Bloco › Altura (--block-h) e Margem (--block-pt/pb); sem eles: tela cheia e 48 px */
   min-height: var(--block-h-vh, calc(100vh - var(--site-header-h, 73px)));
   min-height: var(--block-h, calc(100svh - var(--site-header-h, 73px)));
-  --contact-text: var(--color-text);
-  --contact-muted: var(--color-muted);
+  --contact-text: var(--text-on-light);
+  --contact-muted: var(--muted-on-light);
   --contact-line: color-mix(in srgb, currentColor 20%, transparent);
   display: flex;
   background: var(--contact-bg, var(--color-primary));
   color: var(--contact-text);
 }
-.site-footer--dark { --contact-text: #ffffff; --contact-muted: rgba(255, 255, 255, 0.85); }
+.site-footer--dark { --contact-text: var(--text-on-dark); --contact-muted: color-mix(in srgb, var(--text-on-dark) 85%, transparent); }
+.site-footer--dark.tone-mid { --contact-muted: var(--text-on-dark); }
 
 .site-footer__inner {
   display: flex; flex: 1; flex-direction: column; justify-content: center;
@@ -108,15 +109,15 @@ a.site-footer__item:hover .site-footer__label > span { text-decoration: underlin
 
 /* 4 · Cartão: conteúdo num cartão claro sobre a cor do bloco */
 .site-footer--m-card .site-footer__box {
-  --contact-text: var(--color-text);
-  --contact-muted: var(--color-muted);
-  --contact-line: var(--color-border);
+  --contact-text: var(--text-on-light);
+  --contact-muted: var(--muted-on-light);
+  --contact-line: var(--line-on-light);
   width: 100%;
   max-width: 960px;
   margin-inline: auto;
   padding: clamp(var(--space-5), 5vw, var(--space-8));
   border-radius: 16px;
-  background: var(--color-bg);
+  background: var(--card-on-light);
   color: var(--contact-text);
   box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.45);
 }

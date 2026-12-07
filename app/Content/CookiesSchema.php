@@ -194,14 +194,14 @@ final class CookiesSchema
         $vars = [];
         if ($d['colors']['bg'] !== '') {
             $vars[] = '--cc-bg:' . $d['colors']['bg'];
-            $vars[] = '--cc-fg:' . (color_is_dark($d['colors']['bg']) ? '#ffffff' : '#1b1f24');
+            $vars[] = '--cc-fg:' . (color_is_dark($d['colors']['bg']) ? 'var(--text-on-dark)' : 'var(--text-on-light)');
         }
         if ($d['colors']['text'] !== '') {
             $vars[] = '--cc-fg:' . $d['colors']['text'];
         }
         if ($d['colors']['button'] !== '') {
             $vars[] = '--cc-btn:' . $d['colors']['button'];
-            $vars[] = '--cc-btn-fg:' . (color_is_dark($d['colors']['button']) ? '#ffffff' : '#1b1f24');
+            $vars[] = '--cc-btn-fg:' . (color_is_dark($d['colors']['button']) ? 'var(--text-on-dark)' : 'var(--text-on-light)');
         }
         return implode(';', $vars);
     }

@@ -118,7 +118,7 @@ final class BannerDown
                 $vars[] = "{$prefix}bg:{$bg}";
                 if ($color === '') {
                     $color = $bg === 'transparent' ? 'var(--banner-text, #fff)'
-                        : (color_is_dark($bg) ? '#fff' : 'var(--color-text, #1b1f24)');
+                        : (color_is_dark($bg) ? 'var(--text-on-dark)' : 'var(--text-on-light)');
                 }
             }
             if ($color !== '') {

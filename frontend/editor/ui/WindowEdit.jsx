@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { Icon } from './Icon.jsx';
+import { useDetach } from '../shell/DetachedWindow.jsx';
 
 const DEVICES = [
   { id: 'desktop', label: 'Desktop' },
@@ -27,6 +28,7 @@ export function WindowEdit({
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
   const showChildTabs = tab.children.length > 1 || !child.device;
   const panelId = `${id}-panel`;
+  const { detached, toggle: toggleDetach } = useDetach();
   const labelId = showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
 
   return (
@@ -62,6 +64,13 @@ export function WindowEdit({
               );
             })}
           </div>
+          {toggleDetach && (
+            <button type="button" className="window_edit__btn window_edit__btn--detach" onClick={toggleDetach} aria-pressed={detached}
+              title={detached ? 'Encaixar no site (a janela volta para dentro do site)' : 'Destacar janela (abre numa janela própria para levar a outro monitor)'}
+              aria-label={detached ? 'Encaixar janela no site' : 'Destacar janela'}>
+              <Icon name="dock" size={16} />
+            </button>
+          )}
           <button type="button" className="window_edit__btn window_edit__btn--close" onClick={onClose}
             title="Fechar janela (Esc)" aria-label="Fechar janela">
             <Icon name="close" size={16} />

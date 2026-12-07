@@ -222,7 +222,11 @@
     "services": {
         "background": "#f3f5f8",
         "title": "Our Services",
-        "textColors": [],
+        "textColors": {
+            "title": {
+                "desktop": "#b7021e"
+            }
+        },
         "subtitle": "Everything your home’s exterior needs, from one team you can call directly.",
         "subtitleVisible": true,
         "titleSize": 40,
@@ -234,35 +238,70 @@
                 "icon": "roof",
                 "title": "Roofing",
                 "text": "Roof replacement and repairs that keep your home dry, safe and looking its best.",
-                "textColors": [],
+                "textColors": {
+                    "title": {
+                        "desktop": "#b7021e"
+                    },
+                    "text": {
+                        "desktop": "#1b1f24"
+                    }
+                },
                 "href": "/services#roofing"
             },
             {
                 "icon": "shield",
                 "title": "Siding",
                 "text": "New siding and siding repairs that protect your home and refresh its curb appeal.",
-                "textColors": [],
+                "textColors": {
+                    "title": {
+                        "desktop": "#b7021e"
+                    },
+                    "text": {
+                        "desktop": "#1b1f24"
+                    }
+                },
                 "href": "/services#siding"
             },
             {
                 "icon": "ruler",
                 "title": "Windows",
                 "text": "Window replacement that brings in more light, blocks drafts and helps lower energy bills.",
-                "textColors": [],
+                "textColors": {
+                    "title": {
+                        "desktop": "#b7021e"
+                    },
+                    "text": {
+                        "desktop": "#1b1f24"
+                    }
+                },
                 "href": "/services#windows"
             },
             {
                 "icon": "home",
                 "title": "Doors",
                 "text": "Entry, patio and storm doors installed with care for security, comfort and style.",
-                "textColors": [],
+                "textColors": {
+                    "title": {
+                        "desktop": "#b7021e"
+                    },
+                    "text": {
+                        "desktop": "#1b1f24"
+                    }
+                },
                 "href": "/services#doors"
             },
             {
                 "icon": "paint",
                 "title": "Exterior Painting",
                 "text": "Professional exterior painting with careful prep and clean, long-lasting results.",
-                "textColors": [],
+                "textColors": {
+                    "title": {
+                        "desktop": "#b7021e"
+                    },
+                    "text": {
+                        "desktop": "#1b1f24"
+                    }
+                },
                 "href": "/services#exterior-painting"
             }
         ],
@@ -282,7 +321,14 @@
         "background": "#ffffff",
         "title": "A Georgia team you can count on",
         "text": "Advantage Construction Group was founded in Atlanta in 2025 with a simple idea: exterior work should be done right, on schedule and with clear communication from start to finish. One dedicated team handles your project, from the free estimate to the final walkthrough.",
-        "textColors": [],
+        "textColors": {
+            "title": {
+                "desktop": "#b7021e"
+            },
+            "text": {
+                "desktop": "#1b1f24"
+            }
+        },
         "titleSize": 40,
         "statsVisible": false,
         "stats": [

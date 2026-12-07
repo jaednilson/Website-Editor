@@ -43,7 +43,7 @@ final class SiteSchema
 
     /** Fontes que cada parte do site pode usar ('same' no menu = igual à fonte do texto). */
     public const FONT_TARGETS = ['heading', 'body', 'menu'];
-    private const COLOR_KEYS = ['primary', 'text', 'bg', 'surface', 'accent'];
+    private const COLOR_KEYS = ['primary', 'text', 'textDark', 'bg', 'surface', 'accent'];
     private const MOBILE_DEFAULTS = [
         'heading' => 'desktop', 'body' => 'desktop', 'menu' => 'desktop',
         'headingFamily' => '', 'bodyFamily' => '', 'menuFamily' => '',
@@ -69,7 +69,8 @@ final class SiteSchema
         return [
             'colors' => [
                 'primary' => '#0f2a44', // marca: telefone do header, botões secundários, detalhes
-                'text'    => '#1b1f24',
+                'text'    => '#1b1f24', // texto sobre fundo claro
+                'textDark' => '#ffffff', // texto sobre fundo escuro
                 'bg'      => '#ffffff',
                 'surface' => '#f3f5f8', // fundo alternativo (seções cinza-claras, cartões)
                 'accent'  => '',        // '' = automático (cor do logo)
@@ -113,12 +114,9 @@ final class SiteSchema
         $mobileInput = is_array($c['mobile'] ?? null) ? $c['mobile'] : [];
         $mobileColors = self::normalizeMobileColors($mobileInput, $errors);
         $mobilePalette = array_replace($colors, $mobileColors);
-        if (BrandColors::contrast($colors['text'], $colors['bg']) < 4.5) {
-            $errors['colors.text'] = 'O texto ficaria difícil de ler sobre o fundo no Desktop (contraste mínimo 4.5:1).';
-        }
-        if (array_intersect_key($mobileColors, ['text' => true, 'bg' => true])
-            && BrandColors::contrast($mobilePalette['text'], $mobilePalette['bg']) < 4.5) {
-            $errors['colors.mobile.text'] = 'O texto ficaria difícil de ler sobre o fundo no Mobile (contraste mínimo 4.5:1).';
+        self::checkTextColors($colors, 'colors', 'Desktop', $errors);
+        if (array_intersect_key($mobileColors, ['text' => true, 'textDark' => true, 'bg' => true])) {
+            self::checkTextColors($mobilePalette, 'colors.mobile', 'Mobile', $errors);
         }
         $colors['mobile'] = $mobileColors;
 
@@ -224,13 +222,39 @@ final class SiteSchema
         return [
             '--color-primary'       => $colors['primary'],
             '--color-primary-hover' => self::shade($colors['primary']),
-            '--color-text'          => $colors['text'],
+            // Duas cores de texto: cada área usa a do seu fundo (claro/escuro)
+            '--text-on-light'       => $colors['text'],
+            '--text-on-dark'        => $colors['textDark'],
+            '--muted-on-light'      => $colors['text'] === self::defaults()['colors']['text'] ? '#5b6672' : 'color-mix(in srgb, var(--text-on-light) 74%, #ffffff)',
+            '--color-text'          => color_is_dark($colors['bg']) ? 'var(--text-on-dark)' : 'var(--text-on-light)',
+            '--color-muted'         => color_is_dark($colors['bg']) ? 'var(--muted-on-dark)' : 'var(--muted-on-light)',
+            '--color-border'        => color_is_dark($colors['bg']) ? 'color-mix(in srgb, var(--text-on-dark) 18%, transparent)' : '#e3e7ec',
+            '--card-on-light'       => color_is_dark($colors['bg']) ? '#ffffff' : $colors['bg'],
+            '--color-on-primary'    => color_is_dark($colors['primary']) ? 'var(--text-on-dark)' : 'var(--text-on-light)',
             '--color-bg'            => $colors['bg'],
             '--color-surface'       => $colors['surface'],
             '--color-accent'        => $brand['main'],
             '--color-accent-hover'  => $brand['hover'],
             '--color-on-accent'     => $brand['on'],
         ];
+    }
+
+    /**
+     * As duas cores de texto precisam funcionar no seu tipo de fundo, e o texto das páginas
+     * precisa de contraste com o fundo das páginas (mínimo 4.5:1).
+     */
+    private static function checkTextColors(array $c, string $path, string $device, array &$errors): void
+    {
+        if (BrandColors::contrast($c['text'], '#ffffff') < 4.5) {
+            $errors["{$path}.text"] = "O texto sobre fundo claro precisa ser uma cor escura (contraste mínimo 4.5:1 com o branco) no {$device}.";
+        }
+        if (BrandColors::contrast($c['textDark'], '#111111') < 4.5) {
+            $errors["{$path}.textDark"] = "O texto sobre fundo escuro precisa ser uma cor clara (contraste mínimo 4.5:1 com o preto) no {$device}.";
+        }
+        $pageText = color_is_dark($c['bg']) ? 'textDark' : 'text';
+        if (!isset($errors["{$path}.{$pageText}"]) && BrandColors::contrast($c[$pageText], $c['bg']) < 4.5) {
+            $errors["{$path}.{$pageText}"] = "O texto ficaria difícil de ler sobre o fundo das páginas no {$device} (contraste mínimo 4.5:1).";
+        }
     }
 
     private static function mobileCss(string $deviceAttribute, array $vars): string

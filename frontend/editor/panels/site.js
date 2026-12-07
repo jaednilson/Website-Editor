@@ -30,7 +30,7 @@ export const SITE_PANELS = {
         label: 'Cores',
         children: [
           colorOption('bg', 'Fundo', SiteBgColorsPanel, ['bg', 'surface']),
-          colorOption('text', 'Textos', SiteTextColorsPanel, ['text']),
+          colorOption('text', 'Textos', SiteTextColorsPanel, ['text', 'textDark']),
           colorOption('buttons', 'Botões', SiteButtonColorsPanel, ['accent', 'primary']),
         ],
       },

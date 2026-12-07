@@ -280,7 +280,10 @@
 .window_edit__btn--undo { padding: 0 14px 0 10px; white-space: nowrap; }
 .window_edit__btn--undo .ed-icon { color: var(--cs-orange); }
 .window_edit__btn--undo:hover:not(:disabled) { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
-.window_edit__btn--close { width: 34px; padding: 0; }
+.window_edit__btn--close, .window_edit__btn--detach { width: 34px; padding: 0; }
+/* Destacar / Encaixar: sempre no laranja do timbrado */
+.window_edit__btn--detach { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
+.window_edit__btn--detach:hover { background: var(--cs-orange); color: #fff; }
 .window_edit__btn--close:hover { border-color: var(--cs-graphite); background: var(--cs-graphite); color: #fff; }
 .window_edit__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .window_edit__btn:focus-visible { outline: 2px solid var(--cs-orange); outline-offset: 2px; }
@@ -901,3 +904,35 @@ html.ed-scroll-lock { overflow: hidden; scrollbar-gutter: stable; }
 .ed-models--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ed-ccwire { position: relative; display: block; width: 100%; height: 58px; overflow: hidden; border-radius: 6px; }
 .ed-ccwire i { display: block; flex-shrink: 0; }
+.ed-text-sample { display: inline-grid; place-items: center; width: 28px; height: 20px; margin-right: 8px; border-radius: 4px; font-weight: 800; font-size: 12px; vertical-align: middle; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+
+/* Janela destacada (outro monitor): a .window_edit ocupa a janela inteira */
+body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.ed-popup-root { min-height: 100vh; }
+.ed-popup .window_edit {
+  position: static; inset: auto; width: 100%; min-width: 0; max-width: none;
+  height: 100vh; max-height: none; border-radius: 0; box-shadow: none; animation: none;
+}
+.ed-popup-empty, .ed-popup-wait { display: grid; place-content: center; gap: 6px; min-height: 100vh; margin: 0; padding: 24px; text-align: center; color: #555; }
+.ed-popup-empty strong { color: #313131; font-size: 16px; }
+.ed-popup-empty p { margin: 0; }
+
+
+/* Modo edição, janela encaixada: coluna fixa à direita da página; o site encolhe para a esquerda e rola normalmente.
+   (telas estreitas: a janela flutua como antes) */
+@media (min-width: 900px) {
+  html.ed-sidebar { --ed-side: 400px; }
+  html.ed-sidebar body { margin-right: var(--ed-side); }
+  html.ed-sidebar.ed-scroll-lock { overflow: auto; scrollbar-gutter: auto; }
+  html.ed-sidebar .window_edit {
+    top: 0; right: 0; bottom: 0; left: auto;
+    width: var(--ed-side); min-width: 0; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+    border: 0; border-left: 1px solid #e2e2e2; border-radius: 0;
+    box-shadow: -6px 0 24px rgba(49, 49, 49, 0.08);
+    animation: none;
+  }
+  html.ed-sidebar .ed-guides { right: var(--ed-side); }
+  html.ed-sidebar .ed-dock { left: calc((100% - var(--ed-side)) / 2); max-width: calc(100vw - var(--ed-side) - 24px); }
+  html.ed-sidebar .ed-dock--right { left: auto; right: calc(var(--ed-side) + 20px); }
+}
+.window_edit--empty .ed-sidebar-empty { flex: 1; min-height: 0; }

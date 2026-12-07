@@ -4,19 +4,19 @@
 /* .site-block (altura da tela: home.css). Visual padrão dos blocos com prioridade zero (:where):
    blocos com cor própria (ex.: os da Home) continuam mandando. */
 :where(.site-block) {
-  --block-text: var(--color-text);
-  --block-muted: var(--color-muted);
-  --block-line: var(--color-border);
-  --block-card: var(--color-bg);
+  --block-text: var(--text-on-light);
+  --block-muted: var(--muted-on-light);
+  --block-line: var(--line-on-light);
+  --block-card: var(--card-on-light);
   display: flex;
   background: var(--block-bg, var(--color-bg));
   color: var(--block-text);
 }
 .site-block.is-dark {
-  --block-text: #ffffff;
-  --block-muted: rgba(255, 255, 255, 0.82);
-  --block-line: rgba(255, 255, 255, 0.18);
-  --block-card: rgba(255, 255, 255, 0.06);
+  --block-text: var(--text-on-dark);
+  --block-muted: var(--muted-on-dark);
+  --block-line: color-mix(in srgb, var(--text-on-dark) 18%, transparent);
+  --block-card: color-mix(in srgb, var(--text-on-dark) 6%, transparent);
 }
 .site-block__inner {
   display: flex;
@@ -50,10 +50,11 @@
   text-transform: uppercase;
 }
 .is-dark .page-eyebrow { color: inherit; opacity: 0.85; }
+.tone-mid .page-eyebrow, .tone-mid .page-contact__req { color: inherit; } /* cor de destaque some em fundo de tom médio */
 
 /* Topo da página */
 .site-banner-small {
-  --hero-text: var(--color-text);
+  --hero-text: var(--text-on-light);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -62,7 +63,7 @@
   background: var(--hero-bg, var(--color-primary));
   color: var(--hero-text);
 }
-.site-banner-small.is-dark { --hero-text: #ffffff; }
+.site-banner-small.is-dark { --hero-text: var(--text-on-dark); }
 .site-banner-small__bg { position: absolute; inset: 0; z-index: -1; }
 .site-banner-small__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-focus, center); }
 @media (max-width: 767.98px) {

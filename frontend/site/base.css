@@ -39,7 +39,7 @@ main:focus { outline: none; }
   z-index: 100;
   padding: var(--space-2) var(--space-4);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   border-radius: var(--radius);
 }
 .skip-link:focus { top: var(--space-2); }
