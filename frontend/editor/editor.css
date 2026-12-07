@@ -477,6 +477,17 @@
   border-left: 1px solid var(--ed-line);
 }
 .ed-color-wrap { display: grid; gap: 10px; }
+/* Normal e Hover lado a lado (botões, formato "pair"): bolinhas e campos menores */
+.ed-color-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.ed-color-pair > .ed-field { min-width: 0; margin: 0; }
+.ed-color-pair .ed-color-wrap { gap: 8px; }
+.ed-color-pair .ed-swatches { gap: 5px; }
+.ed-color-pair .ed-swatch { width: 18px; height: 18px; }
+.ed-color-pair .ed-swatch--original { margin-right: 8px; }
+.ed-color-pair .ed-chip { padding: 3px 8px; font-size: 11px; }
+.ed-color-pair .ed-color input[type="color"] { width: 32px; height: 30px; flex-shrink: 0; }
+.ed-color-pair .ed-color .ed-input { min-width: 0; height: 30px; font-size: 12px; }
+.ed-color-pair .ed-swatch-group__label { font-size: 11px; }
 
 .ed-chip {
   min-height: 28px;

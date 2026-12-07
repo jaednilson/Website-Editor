@@ -175,7 +175,7 @@ export const HEADER_PANELS = {
         label: 'Estilo',
         // Mesmos parâmetros dos botões do menu (componente ButtonStylePanel).
         children: [
-          { id: 'button', label: 'Estilo do botão', Component: CtaStylePanel, errorPrefixes: ['ctaStyle'] },
+          { id: 'button', label: 'Botão', Component: CtaStylePanel, errorPrefixes: ['ctaStyle'] },
           cssTab('cta', 'no botão de ação'),
         ],
       },

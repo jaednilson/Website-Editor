@@ -28,8 +28,11 @@ const TRANSFORMS = [
  *  css         { key, label } — CSS personalizado opcional dentro do painel
  *  extra       ({ groups }) => seções extras deste tipo de botão (opcional)
  *  fitCheck    botão do header: avisa quando o header não cabe em uma linha
+ *  pair        novo formato (teste no Botão CTA, 2026-12-07): sem o seletor Normal | Hover;
+ *              "Cor de fundo" com Normal e Hover lado a lado. O hover é conferido passando o mouse
+ *              no botão do site (o editor não força mais o hover). Cor da fonte e Bordas: só Normal, por enquanto.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false }) {
   const [state, setState] = useState('normal');
   const style = getIn(draft, path);
   const s = style[state];
@@ -50,21 +53,40 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   const ratio = contrast(eff.bg, eff.color);
   const brand = siteBrand(site);
   const auto = autoName(brand, state === 'hover');
-  const usesAuto = s.bg === '' || s.color === '';
+  const usesAuto = s.bg === '' || s.color === '' || (pair && style.hover.bg === '');
+  const colors = colorsFor(draft);
+  const ratioHover = contrast(colors.hover.bg, colors.hover.color);
   const fixedWidth = style.width > 0;
   const fits = useHeaderFits();
 
   return (
     <>
-      <Segmented label="Estado do botão" value={state} onChange={setState}
-        options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]} />
-      {state === 'hover' && (
-        <p className="ed-field__hint">{noun} no header está mostrando o estado hover para você ver o resultado.</p>
-      )}
+      {pair ? (
+        <div className="ed-field">
+          <span className="ed-field__label">Cor de fundo</span>
+          <div className="ed-color-pair">
+            {['normal', 'hover'].map((st) => (
+              <ColorField key={st} label={st === 'normal' ? 'Normal' : 'Hover'} value={style[st].bg} groups={groups}
+                error={errors[`${path}.${st}.bg`]}
+                specials={[{ value: '', name: autoName(brand, st === 'hover') }, { value: 'transparent', name: 'Transparente' }]}
+                onChange={(v) => update(`${path}.${st}.bg`, v)} />
+            ))}
+          </div>
+          <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>
+        </div>
+      ) : (
+        <>
+          <Segmented label="Estado do botão" value={state} onChange={setState}
+            options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]} />
+          {state === 'hover' && (
+            <p className="ed-field__hint">{noun} no header está mostrando o estado hover para você ver o resultado.</p>
+          )}
 
-      <ColorField label="Fundo" value={s.bg} groups={groups} error={errors[`${statePath}.bg`]}
-        specials={[{ value: '', name: auto }, { value: 'transparent', name: 'Transparente' }]}
-        onChange={(v) => update(`${statePath}.bg`, v)} />
+          <ColorField label="Fundo" value={s.bg} groups={groups} error={errors[`${statePath}.bg`]}
+            specials={[{ value: '', name: auto }, { value: 'transparent', name: 'Transparente' }]}
+            onChange={(v) => update(`${statePath}.bg`, v)} />
+        </>
+      )}
 
       <ColorField label="Cor da fonte" value={s.color} groups={groups} error={errors[`${statePath}.color`]}
         specials={[{ value: '', name: auto }]}
@@ -77,12 +99,19 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
         </p>
       )}
 
-      <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
-        Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
-        {ratio < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
-      </p>
+      {pair ? (
+        <p className={Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
+          Contraste texto/fundo: Normal {ratio.toFixed(1)}:1 · Hover {ratioHover.toFixed(1)}:1{' '}
+          {Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
+        </p>
+      ) : (
+        <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
+          Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
+          {ratio < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
+        </p>
+      )}
 
-      <h3 className="ed-subtitle">Bordas ({state === 'hover' ? 'hover' : 'normal'})</h3>
+      <h3 className="ed-subtitle">Bordas{pair ? '' : ` (${state === 'hover' ? 'hover' : 'normal'})`}</h3>
       <BorderEditor key={state} value={s.border} onChange={(b) => update(`${statePath}.border`, b)} />
       <p className="ed-field__hint">Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho.</p>
 

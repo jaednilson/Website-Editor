@@ -115,7 +115,7 @@
             }
         },
         "hover": {
-            "bg": "",
+            "bg": "#1b1f24",
             "color": "",
             "border": {
                 "top": {
