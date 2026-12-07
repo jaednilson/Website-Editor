@@ -37,6 +37,12 @@ final class FormToken
         return hash_equals($this->sign($form, $slot), $m[2]);
     }
 
+    /** Chave derivada da chave do site para outro uso (ex.: criptografar a senha do SMTP). 32 bytes. */
+    public function derive(string $purpose): string
+    {
+        return hash_hmac('sha256', 'derive|' . $purpose, $this->key(), true);
+    }
+
     private function sign(string $form, int $slot): string
     {
         return hash_hmac('sha256', $form . '|' . $slot, $this->key());

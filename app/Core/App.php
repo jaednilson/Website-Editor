@@ -68,6 +68,15 @@ final class App
         return $this->services[__FUNCTION__] ??= new FormToken($this->path('storage') . '/app.key');
     }
 
+    /** Envio por SMTP (engrenagem › E-mail): senha criptografada com chave própria deste servidor. */
+    public function mailSettings(): \App\Mail\MailSettings
+    {
+        return $this->services[__FUNCTION__] ??= new \App\Mail\MailSettings(
+            $this->path('storage') . '/mail/smtp.json',
+            fn (): string => $this->formToken()->derive('smtp-password'),
+        );
+    }
+
     public function view(): View
     {
         return $this->services[__FUNCTION__] ??= new View($this->path('templates'));

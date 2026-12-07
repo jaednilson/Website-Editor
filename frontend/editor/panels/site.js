@@ -1,6 +1,7 @@
 /** Janela das Configurações do site (engrenagem ao lado da barra do editor). Componente "site". */
 import CssPanel from './CssPanel.jsx';
 import BlocksListPanel from './BlocksListPanel.jsx';
+import MailPanel from './MailPanel.jsx';
 import { SiteBgColorsPanel, SiteButtonColorsPanel, SiteFontsPanel, SiteLayoutPanel, SiteTextColorsPanel } from './SiteSettingsPanels.jsx';
 
 const colorOption = (id, label, Component, keys) => ({
@@ -40,6 +41,7 @@ export const SITE_PANELS = {
       ] },
       { id: 'layout', label: 'Layout', children: [{ id: 'width', label: 'Largura', Component: SiteLayoutPanel, errorPrefixes: ['layout'] }] },
       { id: 'blocks', label: 'Blocos', children: [{ id: 'models', label: 'Modelos', Component: BlocksListPanel, errorPrefixes: [] }] },
+      { id: 'mail', label: 'E-mail', children: [{ id: 'smtp', label: 'SMTP', Component: MailPanel, errorPrefixes: [] }] },
       {
         id: 'style',
         label: 'Estilo',

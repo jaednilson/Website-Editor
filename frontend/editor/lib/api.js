@@ -33,6 +33,8 @@ export function createApi({ csrf, endpoints }) {
     preview: (component, data, path, signal) => post(endpoints.preview, { json: { component, data, path }, signal }),
     /** Subir projeto (só no computador local): status | save | test | run. */
     deploy: (action, json = {}) => post(`/api/deploy/${action}`, { json }),
+    /** Engrenagem › E-mail (SMTP): status | save | clear | test. */
+    mail: (action, json = {}) => post(`/api/mail/${action}`, { json }),
     /** Último Briefing salvo em bio_pageweb/ (só no computador local). */
     briefingLatest: (slug = '') => post('/api/briefing/latest', { json: { slug } }),
     /** Captcha do formulário: envio da imagem (privada) e prévia com estilo/imagem do rascunho. */

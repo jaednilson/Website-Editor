@@ -7,6 +7,7 @@ use App\Controllers\CaptchaController;
 use App\Controllers\ContactController;
 use App\Controllers\DeployController;
 use App\Controllers\EditorApiController;
+use App\Controllers\MailController;
 use App\Controllers\PageController;
 use App\Core\Http;
 use App\Core\Router;
@@ -47,6 +48,7 @@ $briefing = new BriefingController($app);
 $deploy = new DeployController($app);
 $contact = new ContactController($app, $pages);
 $captcha = new CaptchaController($app);
+$mail = new MailController($app);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
@@ -71,6 +73,11 @@ $router->post('/api/content/preview', [$editor, 'preview']);
 $router->post('/api/content/save', [$editor, 'save']);
 $router->post('/api/media', [$editor, 'uploadMedia']);
 // Subir projeto (só no computador de desenvolvimento)
+// E-mail (SMTP) da engrenagem: só usuário do editor
+$router->post('/api/mail/status', [$mail, 'status']);
+$router->post('/api/mail/save', [$mail, 'save']);
+$router->post('/api/mail/clear', [$mail, 'clear']);
+$router->post('/api/mail/test', [$mail, 'test']);
 $router->post('/api/deploy/status', [$deploy, 'status']);
 $router->post('/api/deploy/save', [$deploy, 'save']);
 $router->post('/api/deploy/test', [$deploy, 'test']);

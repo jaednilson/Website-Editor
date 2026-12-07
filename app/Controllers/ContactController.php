@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\App;
 use App\Core\Http;
+use App\Mail\SmtpMailer;
 
 /**
  * Envio do formulário da página /contact.
@@ -132,6 +133,17 @@ final class ContactController
             'Content-Transfer-Encoding' => '8bit',
             'X-Mailer'                  => 'advcgroup-site',
         ];
+        // SMTP configurado na engrenagem › E-mail: envio autenticado (chega melhor, não cai no spam).
+        try {
+            $smtp = $this->app->mailSettings()->credentials();
+            if ($smtp !== null) {
+                (new SmtpMailer($smtp))->send($to, 'New message from the website — ' . $v['name'], $body, $v['email']);
+                return true;
+            }
+        } catch (\RuntimeException $e) {
+            error_log('Contact form: SMTP failed — ' . $e->getMessage() . ' (trying mail())');
+        }
+        // Sem SMTP (ou se ele falhar): envio padrão do servidor.
         try {
             return @mail($to, $subject, $body, $headers, '-f no-reply@' . $host);
         } catch (\Throwable) {

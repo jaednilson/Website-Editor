@@ -14,3 +14,5 @@ storage/messages/
 storage/app.key
 # Desafios do captcha (temporários)
 storage/captcha-challenges/
+# Envio de e-mail (SMTP): senha criptografada com a chave deste servidor
+storage/mail/
