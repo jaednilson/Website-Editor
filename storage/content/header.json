@@ -26,39 +26,39 @@
     "model": "classic",
     "mobileModel": "centered",
     "navStyle": {
-        "radius": 10,
-        "fontSize": 14,
+        "radius": 0,
+        "fontSize": 16,
         "width": 40,
         "transform": "uppercase",
         "normal": {
             "bg": "transparent",
-            "color": "",
+            "color": "#b7021e",
             "border": {
                 "top": {
                     "width": 0,
-                    "style": "solid",
+                    "style": "double",
                     "color": ""
                 },
                 "right": {
                     "width": 0,
-                    "style": "solid",
+                    "style": "double",
                     "color": ""
                 },
                 "bottom": {
                     "width": 0,
-                    "style": "solid",
+                    "style": "double",
                     "color": ""
                 },
                 "left": {
                     "width": 0,
-                    "style": "solid",
+                    "style": "double",
                     "color": ""
                 }
             }
         },
         "hover": {
             "bg": "transparent",
-            "color": "",
+            "color": "#c2410c",
             "border": {
                 "top": {
                     "width": 0,

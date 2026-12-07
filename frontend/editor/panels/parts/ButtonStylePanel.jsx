@@ -183,7 +183,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   // Formato pair: uma seção por aba filha (Cores | Bordas | Largura e Texto).
   if (pair) {
-    if (section === 'borders') return <>{borderBlock}{cornersBlock}</>;
+    if (section === 'borders') return <>{borderBlock}{extra?.({ groups })}{cornersBlock}</>;
     if (section === 'size') return <>{fitWarning}{widthBlock}{textBlock}</>;
     return colorsSection;
   }

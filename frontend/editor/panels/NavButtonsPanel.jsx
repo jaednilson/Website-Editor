@@ -4,7 +4,7 @@ import { contrast, mix } from '../lib/color.js';
 import { brandFromPalette } from '../lib/brandColors.js';
 
 /** Cores reais dos botões do menu (considerando "automático" e o tema do header). */
-function navColors(draft) {
+export function navColors(draft) {
   const headerBg = draft.background.color;
   const dark = contrast(headerBg, '#ffffff') > contrast(headerBg, '#1b1f24');
   // Cor do logo no texto do menu quando tem contraste com o fundo (mesma regra de BrandColors::css).
@@ -54,11 +54,11 @@ function CurrentPage({ draft, update, errors, limits, groups }) {
   );
 }
 
-/** Menu de navegação › Estilo › Estilo dos botões. */
+/** Menu › Estilo › Cores | Bordas (com Página atual) | Largura e Texto (section). */
 export default function NavButtonsPanel(props) {
   return (
     <ButtonStylePanel {...props} path="navStyle" previewKey="nav" colorsFor={navColors}
-      noun="Os botões do menu" fitCheck
+      noun="Os botões do menu" fitCheck pair
       extra={({ groups }) => <CurrentPage {...props} groups={groups} />} />
   );
 }

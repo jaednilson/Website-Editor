@@ -45,6 +45,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% var(--hdr-bg-y, 50%); /* Posicionamento da imagem (Desktop) */
+}
+/* Celular: mesma largura em que entra a imagem Mobile (Img::MOBILE_BACKGROUND) */
+@media (max-width: 767.98px) {
+  .site-header__bg-img { object-position: 50% var(--hdr-bg-y-m, 50%); }
 }
 .site-header__bg::after {
   content: "";

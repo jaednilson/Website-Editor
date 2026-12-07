@@ -129,6 +129,8 @@ const HEADER_LABELS = [
   ['themeColor', 'Cor do tema'],
   ['background.imageMobile', 'Imagem de fundo do header (Mobile)'],
   ['background.colorMobile', 'Cor de fundo do header (Mobile)'],
+  ['background.posYMobile', 'Posição da imagem de fundo (Mobile)'],
+  ['background.posY', 'Posição da imagem de fundo'],
   ['background.color', 'Cor de fundo do header'],
   ['background', 'Fundo do header'],
   ['layout', 'Posição dos elementos'],

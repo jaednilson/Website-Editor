@@ -15,6 +15,7 @@ import SearchPanel from './SearchPanel.jsx';
 import HeaderModelsPanel from './HeaderModelsPanel.jsx';
 import HeaderMobileModelsPanel from './HeaderMobileModelsPanel.jsx';
 import CtaModelsPanel from './CtaModelsPanel.jsx';
+import NavModelsPanel from './NavModelsPanel.jsx';
 import FaviconPanel from './FaviconPanel.jsx';
 
 /** Aba filha padrão de CSS personalizado de um componente (HeaderStyles::SCOPES no PHP). */
@@ -124,12 +125,28 @@ export const HEADER_PANELS = {
         id: 'style',
         label: 'Estilo',
         children: [
-          { id: 'buttons', label: 'Estilo dos botões', Component: NavButtonsPanel, errorPrefixes: ['navStyle', 'navCurrent'] },
+          {
+            id: 'colors', label: 'Cores', Component: NavButtonsPanel, props: { section: 'colors' },
+            errorPrefixes: ['navStyle.normal.bg', 'navStyle.normal.color', 'navStyle.hover.bg', 'navStyle.hover.color'],
+          },
+          {
+            id: 'borders', label: 'Bordas', Component: NavButtonsPanel, props: { section: 'borders' },
+            errorPrefixes: ['navStyle.normal.border', 'navStyle.hover.border', 'navStyle.radius', 'navCurrent'],
+          },
+          {
+            id: 'size', label: 'Largura e Texto', Component: NavButtonsPanel, props: { section: 'size' },
+            errorPrefixes: ['navStyle.width', 'navStyle.fontSize', 'navStyle.transform'],
+          },
           cssTab('nav', 'no menu', {
             tip: 'Para estilizar os botões, escreva as regras dentro de & a { … } (e & a:hover { … } para o hover).',
             placeholder: 'gap: 8px;\n\n& a {\n  letter-spacing: .03em;\n}\n\n& a:hover {\n  opacity: .85;\n}',
           }),
         ],
+      },
+      {
+        id: 'models',
+        label: 'Modelos',
+        children: [{ id: 'pick', label: 'Escolher modelo', Component: NavModelsPanel, errorPrefixes: [] }],
       },
     ],
   },

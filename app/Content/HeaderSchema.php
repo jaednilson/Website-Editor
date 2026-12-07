@@ -96,6 +96,9 @@ final class HeaderSchema
                 'image'   => null,
                 'imageMobile' => null,
                 'overlay' => 70,
+                // Posicionamento vertical da imagem (object-position, %): 0 = topo, 50 = centro, 100 = base.
+                'posY'    => 50,
+                'posYMobile' => 50,
             ],
             'favicon' => null, // ícone da aba do navegador (preset favicon, PNG)
             'themeColor' => '', // automático: cor mais presente na paleta do logotipo
@@ -238,6 +241,8 @@ final class HeaderSchema
             'image'   => null,
             'imageMobile' => null,
             'overlay' => max($L['overlayMin'], min($L['overlayMax'], (int) ($bg['overlay'] ?? $d['background']['overlay']))),
+            'posY'    => max(0, min(100, (int) ($bg['posY'] ?? 50))),
+            'posYMobile' => max(0, min(100, (int) ($bg['posYMobile'] ?? 50))),
         ];
         foreach (['image' => 'header-bg', 'imageMobile' => 'header-bg-mobile'] as $field => $preset) {
             if (!empty($bg[$field])) {

@@ -33,7 +33,8 @@ $darkM = $colorM !== null ? color_is_dark($colorM) : $dark;
 $classes = 'site-header site-header--m-' . $model . ' site-header--mm-' . $mobileModel . ($dark ? ' site-header--dark' : '')
     . ($darkM !== $dark ? ($darkM ? ' site-header--mdark' : ' site-header--mlight') : '')
     . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
-$style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100);
+$style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100)
+    . ";--hdr-bg-y:" . (int) ($bg['posY'] ?? 50) . "%;--hdr-bg-y-m:" . (int) ($bg['posYMobile'] ?? 50) . "%";
 
 // Elementos ligados no header (aba "Elementos"). Desligado = não existe no HTML,
 // nem no editor (sem elemento fantasma): o editor mostra exatamente o que o visitante vê.

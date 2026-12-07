@@ -2,7 +2,7 @@ import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
 import { brandFromPalette } from '../lib/brandColors.js';
 
 /** Cores reais do botão de ação (automático = cor do logo, com texto de maior contraste). */
-function ctaColors(draft) {
+export function ctaColors(draft) {
   const brand = brandFromPalette(draft.logo.image?.palette);
   const headerBg = draft.background.color;
   const solid = (c, fallback) => (c === '' ? fallback : c === 'transparent' ? headerBg : c);

@@ -32,23 +32,25 @@ final class ImagePresets
             'budget'    => 40_000,
             'recommend' => 'PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px).',
         ],
+        // Fundo do header: faixa mais alta que o header (4:1 e 2:1) para sobrar imagem em cima e embaixo:
+        // o editor move a imagem para cima/baixo (Posicionamento da imagem: background.posY / posYMobile).
         'header-bg' => [
             'mode'      => 'band',
-            'aspect'    => 8,
+            'aspect'    => 4,
             'widths'    => [640, 1024, 1600, 1920, 2560],
             'minWidth'  => 1280,
-            'quality'   => 78,
-            'budget'    => 180_000,
-            'recommend' => '2560 × 320 px (proporção 8:1), JPG ou PNG. Mínimo 1280 px de largura. Imagens maiores são recortadas na faixa escolhida.',
+            'quality'   => 76,
+            'budget'    => 260_000,
+            'recommend' => '2560 × 640 px (proporção 4:1), JPG. Mínimo 1280 px de largura. Fotos mais altas são recortadas no centro. O header mostra só uma faixa: depois de enviar, use as setas para escolher a parte visível.',
         ],
         'header-bg-mobile' => [
             'mode'      => 'band',
-            'aspect'    => 5,
+            'aspect'    => 2,
             'widths'    => [480, 640, 960, 1200],
             'minWidth'  => 640,
-            'quality'   => 76,
-            'budget'    => 95_000,
-            'recommend' => '1200 × 240 px (5:1), JPG ou PNG. Mínimo 640 px de largura após o recorte. Coloque o assunto na faixa escolhida.',
+            'quality'   => 74,
+            'budget'    => 120_000,
+            'recommend' => '1200 × 600 px (proporção 2:1), JPG. Mínimo 640 px de largura. Fotos mais altas são recortadas no centro. Depois de enviar, use as setas para escolher a parte visível.',
         ],
         // Fundo do banner da home: maior imagem da página (LCP).
         'banner-bg' => [
