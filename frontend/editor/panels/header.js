@@ -175,7 +175,18 @@ export const HEADER_PANELS = {
         label: 'Estilo',
         // Mesmos parâmetros dos botões do menu (componente ButtonStylePanel).
         children: [
-          { id: 'button', label: 'Botão', Component: CtaStylePanel, errorPrefixes: ['ctaStyle'] },
+          {
+            id: 'colors', label: 'Cores', Component: CtaStylePanel, props: { section: 'colors' },
+            errorPrefixes: ['ctaStyle.normal.bg', 'ctaStyle.normal.color', 'ctaStyle.hover.bg', 'ctaStyle.hover.color'],
+          },
+          {
+            id: 'borders', label: 'Bordas', Component: CtaStylePanel, props: { section: 'borders' },
+            errorPrefixes: ['ctaStyle.normal.border', 'ctaStyle.hover.border', 'ctaStyle.radius'],
+          },
+          {
+            id: 'size', label: 'Largura e Texto', Component: CtaStylePanel, props: { section: 'size' },
+            errorPrefixes: ['ctaStyle.width', 'ctaStyle.fontSize', 'ctaStyle.transform'],
+          },
           cssTab('cta', 'no botão de ação'),
         ],
       },

@@ -29,10 +29,11 @@ const TRANSFORMS = [
  *  extra       ({ groups }) => seções extras deste tipo de botão (opcional)
  *  fitCheck    botão do header: avisa quando o header não cabe em uma linha
  *  pair        novo formato (teste no Botão CTA, 2026-12-07): sem o seletor Normal | Hover;
- *              "Cor de fundo" com Normal e Hover lado a lado. O hover é conferido passando o mouse
- *              no botão do site (o editor não força mais o hover). Cor da fonte e Bordas: só Normal, por enquanto.
+ *              cores com Normal e Hover lado a lado. O hover é conferido passando o mouse
+ *              no botão do site (o editor não força mais o hover). Cor de fundo e Cor da fonte com Normal | Hover;
+ *              Borda só Normal, por enquanto. section: 'colors' | 'borders' | 'size' (uma por aba filha).
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, section = 'colors' }) {
   const [state, setState] = useState('normal');
   const style = getIn(draft, path);
   const s = style[state];
@@ -59,67 +60,76 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   const fixedWidth = style.width > 0;
   const fits = useHeaderFits();
 
-  return (
+
+  const contrastNote = pair ? (
+    <p className={Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
+      Contraste texto/fundo: Normal {ratio.toFixed(1)}:1 · Hover {ratioHover.toFixed(1)}:1{' '}
+      {Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
+    </p>
+  ) : (
+    <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
+      Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
+      {ratio < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
+    </p>
+  );
+
+  // Normal e Hover lado a lado (formato pair).
+  const pairField = (label, key, specials) => (
+    <div className="ed-field">
+      <span className="ed-field__label">{label}</span>
+      <div className="ed-color-pair">
+        {['normal', 'hover'].map((st) => (
+          <ColorField key={st} label={st === 'normal' ? 'Normal' : 'Hover'} value={style[st][key]} groups={groups}
+            error={errors[`${path}.${st}.${key}`]} specials={specials(autoName(brand, st === 'hover'))}
+            onChange={(v) => update(`${path}.${st}.${key}`, v)} />
+        ))}
+      </div>
+    </div>
+  );
+
+  const brandHint = brand.fromLogo && usesAuto && (
+    <p className="ed-field__hint ed-brand-hint">
+      <span className="ed-brand-hint__dot" style={{ background: brand.main }} aria-hidden="true" />
+      “{auto}” segue as cores do logotipo ({brand.main}). Trocou a logo? Este botão acompanha sozinho.
+    </p>
+  );
+
+  const colorsSection = pair ? (
     <>
-      {pair ? (
-        <div className="ed-field">
-          <span className="ed-field__label">Cor de fundo</span>
-          <div className="ed-color-pair">
-            {['normal', 'hover'].map((st) => (
-              <ColorField key={st} label={st === 'normal' ? 'Normal' : 'Hover'} value={style[st].bg} groups={groups}
-                error={errors[`${path}.${st}.bg`]}
-                specials={[{ value: '', name: autoName(brand, st === 'hover') }, { value: 'transparent', name: 'Transparente' }]}
-                onChange={(v) => update(`${path}.${st}.bg`, v)} />
-            ))}
-          </div>
-          <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>
-        </div>
-      ) : (
-        <>
-          <Segmented label="Estado do botão" value={state} onChange={setState}
-            options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]} />
-          {state === 'hover' && (
-            <p className="ed-field__hint">{noun} no header está mostrando o estado hover para você ver o resultado.</p>
-          )}
-
-          <ColorField label="Fundo" value={s.bg} groups={groups} error={errors[`${statePath}.bg`]}
-            specials={[{ value: '', name: auto }, { value: 'transparent', name: 'Transparente' }]}
-            onChange={(v) => update(`${statePath}.bg`, v)} />
-        </>
+      {pairField('Cor de fundo', 'bg', (a) => [{ value: '', name: a }, { value: 'transparent', name: 'Transparente' }])}
+      {pairField('Cor da fonte', 'color', (a) => [{ value: '', name: a }])}
+      <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>
+      {brandHint}
+      {contrastNote}
+    </>
+  ) : (
+    <>
+      <Segmented label="Estado do botão" value={state} onChange={setState}
+        options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]} />
+      {state === 'hover' && (
+        <p className="ed-field__hint">{noun} no header está mostrando o estado hover para você ver o resultado.</p>
       )}
-
+      <ColorField label="Fundo" value={s.bg} groups={groups} error={errors[`${statePath}.bg`]}
+        specials={[{ value: '', name: auto }, { value: 'transparent', name: 'Transparente' }]}
+        onChange={(v) => update(`${statePath}.bg`, v)} />
       <ColorField label="Cor da fonte" value={s.color} groups={groups} error={errors[`${statePath}.color`]}
         specials={[{ value: '', name: auto }]}
         onChange={(v) => update(`${statePath}.color`, v)} />
+      {brandHint}
+      {contrastNote}
+    </>
+  );
 
-      {brand.fromLogo && usesAuto && (
-        <p className="ed-field__hint ed-brand-hint">
-          <span className="ed-brand-hint__dot" style={{ background: brand.main }} aria-hidden="true" />
-          “{auto}” segue as cores do logotipo ({brand.main}). Trocou a logo? Este botão acompanha sozinho.
-        </p>
-      )}
-
-      {pair ? (
-        <p className={Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
-          Contraste texto/fundo: Normal {ratio.toFixed(1)}:1 · Hover {ratioHover.toFixed(1)}:1{' '}
-          {Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
-        </p>
-      ) : (
-        <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
-          Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
-          {ratio < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
-        </p>
-      )}
-
-      <h3 className="ed-subtitle">Bordas{pair ? '' : ` (${state === 'hover' ? 'hover' : 'normal'})`}</h3>
+  const borderBlock = (
+    <>
+      <h3 className="ed-subtitle">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</h3>
       <BorderEditor key={state} value={s.border} onChange={(b) => update(`${statePath}.border`, b)} />
       <p className="ed-field__hint">Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho.</p>
+    </>
+  );
 
-      {/* Seções específicas de um tipo de botão (ex.: destaque da página atual no menu). */}
-      {extra?.({ groups })}
-
-      {fitCheck && !fits && <p className="ed-warning" role="status">{NOT_FITTING_TEXT}</p>}
-
+  const textBlock = (
+    <>
       <h3 className="ed-subtitle">Texto</h3>
       <RangeField label="Tamanho da fonte" unit="px" min={limits.btnFontMin} max={limits.btnFontMax}
         value={style.fontSize} onChange={(v) => update(`${path}.fontSize`, v)} />
@@ -139,7 +149,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
             : 'Muda só a aparência: o texto continua salvo como foi digitado.'}
         </p>
       </div>
+    </>
+  );
 
+  const widthBlock = (
+    <>
       <h3 className="ed-subtitle">Largura</h3>
       <Toggle label="Largura fixa" checked={fixedWidth}
         onChange={(on) => update(`${path}.width`, on ? Math.max(limits.btnWidthMin, 120) : 0)} />
@@ -154,10 +168,38 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
       ) : (
         <p className="ed-field__hint">Automática: a largura acompanha o texto.</p>
       )}
+    </>
+  );
 
+  const cornersBlock = (
+    <>
       <h3 className="ed-subtitle">Cantos</h3>
       <RangeField label="Arredondamento (border-radius)" unit="px" min={0} max={40}
         value={style.radius} onChange={(v) => update(`${path}.radius`, v)} />
+    </>
+  );
+
+  const fitWarning = fitCheck && !fits && <p className="ed-warning" role="status">{NOT_FITTING_TEXT}</p>;
+
+  // Formato pair: uma seção por aba filha (Cores | Bordas | Largura e Texto).
+  if (pair) {
+    if (section === 'borders') return <>{borderBlock}{cornersBlock}</>;
+    if (section === 'size') return <>{fitWarning}{widthBlock}{textBlock}</>;
+    return colorsSection;
+  }
+
+  return (
+    <>
+      {colorsSection}
+      {borderBlock}
+
+      {/* Seções específicas de um tipo de botão (ex.: destaque da página atual no menu). */}
+      {extra?.({ groups })}
+
+      {fitWarning}
+      {textBlock}
+      {widthBlock}
+      {cornersBlock}
 
       {css && (
         <>
