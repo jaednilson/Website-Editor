@@ -63,6 +63,22 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   });
 }
 
+// Banner da home (2026-12-07): mesmas regras do Header — abas na ordem definida, aba filha única como nome,
+// aba mãe única oculta; cada elemento abre dentro da janela do Banner e o X volta para a lista de Elementos.
+{
+  const banner = PANELS.home.banner;
+  const elements = banner.tabs.find((t) => t.id === 'elements');
+  elements.children = elements.children.map((c) => ({ ...c, label: 'Elementos do banner' }));
+  const style = banner.tabs.find((t) => t.id === 'style');
+  style.children = style.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c));
+  for (const [type, def] of Object.entries(PANELS.home)) {
+    if (type !== 'banner' && !type.startsWith('banner-')) continue;
+    def.keepOrder = true;
+    def.plainSingle = true;
+    if (type !== 'banner') def.parent = 'banner';
+  }
+}
+
 const REGION_OF = {
   header: headerRegionOf,
   home: homeRegionOf,

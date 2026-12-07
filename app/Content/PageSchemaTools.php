@@ -100,8 +100,8 @@ trait PageSchemaTools
             'image' => $this->image($bg['image'] ?? null, 'page-banner-bg', 'hero.background.image', $errors),
             'imageMobile' => $this->image($bg['imageMobile'] ?? null, 'page-banner-bg-mobile', 'hero.background.imageMobile', $errors),
             'overlay' => $this->clamp($bg['overlay'] ?? null, self::LIMITS['overlayMin'], self::LIMITS['overlayMax'], $defaults['overlay']),
-            'focus' => in_array($bg['focus'] ?? '', HomeSchema::FOCUS, true) ? $bg['focus'] : $defaults['focus'],
-            'focusMobile' => in_array($bg['focusMobile'] ?? '', HomeSchema::FOCUS, true) ? $bg['focusMobile'] : null,
+            'focus' => HomeSchema::focus($bg['focus'] ?? null) ?? $defaults['focus'],
+            'focusMobile' => HomeSchema::focus($bg['focusMobile'] ?? null),
         ];
     }
 

@@ -4,11 +4,10 @@ import TextPanel from './TextPanel.jsx';
 import SizePanel from './SizePanel.jsx';
 import { listTextColorsTab, textColorChild } from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
-import BannerBackgroundPanel from './BannerBackgroundPanel.jsx';
+import { BannerBgColorPanel, BannerBgImagePanel } from './BannerBgPanels.jsx';
 import {
   BannerDownAnimationPanel, BannerDownLinkPanel, BannerDownModelsPanel, BannerDownSizePanel, BannerDownStylePanel,
 } from './BannerDownPanels.jsx';
-import BannerLayoutPanel from './BannerLayoutPanel.jsx';
 import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
 import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
@@ -149,9 +148,16 @@ export const HOME_PANELS = {
       { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', icon: I.image, editableWhenOff: true },
       { id: 'banner-down', name: 'Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
     ],
+    // Estilo: Imagem de fundo | Cor de fundo | CSS (2026-12-07: o Layout saiu do editor; os valores salvos continuam)
     blockChildren: [
-      { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, errorPrefixes: ['banner.background'] },
-      { id: 'layout', label: 'Alinhamento', Component: BannerLayoutPanel, errorPrefixes: ['banner.align', 'banner.valign', 'banner.contentWidth'] },
+      {
+        id: 'image', label: 'Imagem de fundo', Component: BannerBgImagePanel,
+        errorPrefixesByDevice: {
+          desktop: ['banner.background.image', 'banner.background.focus'],
+          mobile: ['banner.background.imageMobile', 'banner.background.focusMobile'],
+        },
+      },
+      { id: 'color', label: 'Cor de fundo', Component: BannerBgColorPanel, errorPrefixes: ['banner.background.color', 'banner.background.overlay'] },
     ],
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],

@@ -138,6 +138,24 @@ final class HomeSchema
         'left bottom', 'center bottom', 'right bottom',
     ];
 
+    /**
+     * Foco válido: uma das palavras de self::FOCUS ou "X% Y%" (0–100, Posicionamento da imagem do editor).
+     * Devolve o valor normalizado ou null.
+     */
+    public static function focus(mixed $v): ?string
+    {
+        if (!is_string($v)) {
+            return null;
+        }
+        if (in_array($v, self::FOCUS, true)) {
+            return $v;
+        }
+        if (preg_match('/^(\d{1,3})% (\d{1,3})%$/', $v, $m) && (int) $m[1] <= 100 && (int) $m[2] <= 100) {
+            return (int) $m[1] . '% ' . (int) $m[2] . '%';
+        }
+        return null;
+    }
+
     /** CSS personalizado do banner: seletor de cada escopo. */
     public const SCOPES = [
         'banner'   => '.site-banner',
@@ -286,8 +304,8 @@ final class HomeSchema
                 'image'   => null,
                 'imageMobile' => null,
                 'overlay' => $clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
-                'focus'   => in_array($bg['focus'] ?? '', self::FOCUS, true) ? $bg['focus'] : $d['background']['focus'],
-                'focusMobile' => in_array($bg['focusMobile'] ?? '', self::FOCUS, true) ? $bg['focusMobile'] : null,
+                'focus'   => self::focus($bg['focus'] ?? null) ?? $d['background']['focus'],
+                'focusMobile' => self::focus($bg['focusMobile'] ?? null),
             ],
             'image' => null,
             'imageVisible' => (bool) ($b['imageVisible'] ?? false),
