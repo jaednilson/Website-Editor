@@ -422,7 +422,7 @@ export function homeRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'banner';
   if (block === 'banner') {
-    if (['image', 'imageAlt', 'imagePosition', 'imageScale', 'imageAspect'].includes(field)) return 'banner-image';
+    if (['image', 'imageAlt', 'imagePosition', 'imageScale', 'imageAspect', 'imagePositionMobile', 'imageScaleMobile', 'imageAspectMobile'].includes(field)) return 'banner-image';
     if (field === 'css' && sub === 'image') return 'banner-image';
     if (field === 'css' && sub === 'down') return 'banner-down';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
@@ -445,7 +445,7 @@ export function homeRegionOf(key) {
     if (['text', 'textSize', 'textWeight', 'textWidth'].includes(field)) return 'about-text';
     if (field === 'stats') return 'about-stats';
     if (field === 'button' || field === 'buttonStyle') return 'about-button';
-    if (['image', 'imageAlt', 'imageRadius', 'imageScale', 'imagePosition', 'imageMobile', 'imageAspect'].includes(field)) return 'about-image';
+    if (['image', 'imageAlt', 'imageRadius', 'imageScale', 'imagePosition', 'imageMobile', 'imageAspect', 'imagePositionMobile', 'imageScaleMobile', 'imageAspectMobile'].includes(field)) return 'about-image';
     if (field === 'bg') return 'about';
     return 'about';
   }

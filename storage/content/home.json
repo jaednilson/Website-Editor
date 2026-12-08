@@ -18,7 +18,7 @@
                 "bottom": 10
             },
             "about": {
-                "height": 60,
+                "height": 65,
                 "top": null,
                 "bottom": null
             }
@@ -49,8 +49,8 @@
                     "stats"
                 ],
                 "position": {
-                    "x": 0,
-                    "y": 25
+                    "x": 75,
+                    "y": 50
                 },
                 "align": "left",
                 "css": ""
@@ -130,6 +130,12 @@
             "x": 79,
             "y": 75
         },
+        "imagePositionMobile": {
+            "x": 78,
+            "y": 75
+        },
+        "imageScaleMobile": 75,
+        "imageAspectMobile": "",
         "title": "Roofing, Siding, Windows, Doors & Paint in Georgia",
         "subtitle": "Exterior home improvement done right: free estimates, quality materials and a team that answers your call, 7 days a week.",
         "textColors": [],
@@ -355,9 +361,9 @@
         "textWeight": 400,
         "textWidth": 50,
         "textSize": 17,
-        "imageScale": 32,
+        "imageScale": 28,
         "imageMobile": true,
-        "imageAspect": "4:3",
+        "imageAspect": "3:4",
         "textVisible": true,
         "statsVisible": true,
         "stats": [
@@ -443,9 +449,15 @@
         "image": null,
         "imageVisible": true,
         "imagePosition": {
-            "x": 78,
+            "x": 25,
             "y": 50
         },
+        "imagePositionMobile": {
+            "x": 25,
+            "y": 50
+        },
+        "imageScaleMobile": 28,
+        "imageAspectMobile": "3:4",
         "imageAlt": "",
         "imageSide": "right",
         "imageRadius": 16,

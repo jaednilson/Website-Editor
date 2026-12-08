@@ -148,6 +148,29 @@ final class HomeSchema
      * Foco válido: uma das palavras de self::FOCUS ou "X% Y%" (0–100, Posicionamento da imagem do editor).
      * Devolve o valor normalizado ou null.
      */
+    /**
+     * Imagem solta (Banner e Sobre): Posição, Tamanho e Aspecto do Mobile, independentes do Desktop.
+     * Sem valor salvo, começam iguais aos do Desktop (depois, cada dispositivo muda só o seu).
+     */
+    public static function imageMobile(array $in, array $out): array
+    {
+        $p = is_array($in['imagePositionMobile'] ?? null) ? $in['imagePositionMobile'] : null;
+        $pos = $out['imagePosition'];
+        if ($p !== null) {
+            $num = static fn ($v, int $def): int => is_numeric($v) ? max(0, min(100, (int) $v)) : $def;
+            $pos = ['x' => $num($p['x'] ?? null, $pos['x']), 'y' => $num($p['y'] ?? null, $pos['y'])];
+            foreach (['ax', 'ay'] as $k) {
+                if (in_array($p[$k] ?? null, ['start', 'center', 'end'], true)) {
+                    $pos[$k] = $p[$k];
+                }
+            }
+        }
+        $scale = is_numeric($in['imageScaleMobile'] ?? null) ? max(10, min(200, (int) $in['imageScaleMobile'])) : $out['imageScale'];
+        $aspect = array_key_exists('imageAspectMobile', $in) && array_key_exists((string) $in['imageAspectMobile'], self::ASPECTS)
+            ? (string) $in['imageAspectMobile'] : $out['imageAspect'];
+        return ['imagePositionMobile' => $pos, 'imageScaleMobile' => $scale, 'imageAspectMobile' => $aspect];
+    }
+
     public static function focus(mixed $v): ?string
     {
         if (!is_string($v)) {
@@ -360,6 +383,7 @@ final class HomeSchema
                 $out['imagePosition'][$k] = $position[$k];
             }
         }
+        $out += self::imageMobile($b, $out); // Mobile independente do Desktop
         foreach (['image' => 'banner-bg', 'imageMobile' => 'banner-bg-mobile'] as $field => $preset) {
             if (!empty($bg[$field])) {
                 $out['background'][$field] = $this->media->find($bg[$field], $preset);
@@ -741,6 +765,7 @@ final class HomeSchema
                 $out['imagePosition'][$k] = $aPos[$k];
             }
         }
+        $out += self::imageMobile($a, $out); // Mobile independente do Desktop
         $out['imageAlt'] = clean_text($a['imageAlt'] ?? '', $L['imageAltMax']);
         if ($out['image'] !== null && $out['imageVisible'] && $out['imageAlt'] === '') {
             $errors['about.imageAlt'] = 'Descreva a imagem (acessibilidade e SEO).';

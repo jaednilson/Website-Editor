@@ -68,16 +68,23 @@ final class Img
      * e a resolução escrita ("1600 × 900"), no estilo do placehold.co. Nenhuma imagem é gerada.
      * Estilo em .ed-ph (editor.css, carregado só para quem edita).
      */
-    public static function placeholder(string $preset, string $class, float $scale = 1.0, ?float $ratio = null): string
+    /** $mobile: [scale, ratio|null] do Mobile — escreve também a resolução do celular (aparece só no Mobile). */
+    public static function placeholder(string $preset, string $class, float $scale = 1.0, ?float $ratio = null, ?array $mobileOpt = null): string
     {
         [$w, $h] = ImagePresets::get($preset)['placeholder'] ?? [1200, 800];
+        $mobile = null;
+        if ($mobileOpt) {
+            $mw = max(1, (int) round($w * $mobileOpt[0]));
+            $mobile = [$mw, max(1, (int) round($mobileOpt[1] ? $mw / $mobileOpt[1] : $h * $mobileOpt[0]))];
+        }
         if ($ratio) {
             $h = $w / $ratio; // Aspecto escolhido (Banner/Sobre › Imagem)
         }
         // Personalizar tamanho: a resolução escrita acompanha o tamanho escolhido (ex.: 50% = 800 × 450)
         [$w, $h] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
         return '<div class="ed-ph ' . htmlspecialchars($class, ENT_QUOTES) . '" data-placeholder style="aspect-ratio:' . $w . ' / ' . $h . '">'
-            . '<span>' . $w . ' × ' . $h . '</span></div>';
+            . '<span class="ed-ph__d">' . $w . ' × ' . (int) round($h) . '</span>'
+            . ($mobile ? '<span class="ed-ph__m">' . $mobile[0] . ' × ' . $mobile[1] . '</span>' : '') . '</div>';
     }
 
     /** $lazy: blocos abaixo da primeira tela (ex.: Sobre) baixam a imagem só quando o visitante se aproxima. */

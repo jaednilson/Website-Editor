@@ -18,9 +18,15 @@ const scaled = (size, pct, ratio) => {
 const sizeAt = (size, pct, ratio) => { const s = scaled(size, pct, ratio); return s ? `${s.join(' × ')} px` : ''; };
 
 /** Imagem solta do Banner ou do Sobre (block): envio, texto alternativo e Personalizar tamanho. */
-export default function BannerImagePanel({ draft, update, api, errors, limits, images, block = 'banner', preset = 'banner-image' }) {
+export default function BannerImagePanel({ draft, update, api, errors, limits, images, device, block = 'banner', preset = 'banner-image' }) {
   const banner = draft[block];
-  const ratio = ASPECTS.find((a) => a.value === (banner.imageAspect ?? ''))?.ratio ?? null;
+  // Desktop e Mobile independentes: Tamanho e Aspecto do dispositivo selecionado
+  const mob = device === 'mobile';
+  const scaleKey = mob ? 'imageScaleMobile' : 'imageScale';
+  const aspectKey = mob ? 'imageAspectMobile' : 'imageAspect';
+  const scale = banner[scaleKey] ?? banner.imageScale ?? 100;
+  const aspect = banner[aspectKey] ?? banner.imageAspect ?? '';
+  const ratio = ASPECTS.find((a) => a.value === aspect)?.ratio ?? null;
   const setImage = (image) => {
     update(`${block}.image`, image);
     update(`${block}.imageVisible`, Boolean(image));
@@ -30,7 +36,7 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
       <ImageUpload api={api} preset={preset} policy={images[preset]} value={banner.image}
         error={errors[`${block}.image`]} removeLabel="Remover imagem" previewClass="ed-banner-preview"
         emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Envie uma imagem</span>}
-        placeholderScale={(banner.imageScale ?? 100) / 100} placeholderRatio={ratio}
+        placeholderScale={scale / 100} placeholderRatio={ratio}
         onChange={setImage} />
       {banner.image && <TextField label="Texto alternativo" hint="Descreva a imagem para leitores de tela."
         value={banner.imageAlt} maxLength={limits.imageAltMax} error={errors[`${block}.imageAlt`]}
@@ -39,19 +45,20 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
       {(
         <>
           <h3 className="ed-subtitle">Personalizar tamanho</h3>
-          <RangeField label="Tamanho" unit="%" min={10} max={200} value={banner.imageScale ?? 100}
-            onChange={(v) => update(`${block}.imageScale`, v)} />
+          <RangeField label={`Tamanho (${mob ? 'Mobile' : 'Desktop'})`} unit="%" min={10} max={200} value={scale}
+            onChange={(v) => update(`${block}.${scaleKey}`, v)} />
           <p className="ed-field__hint">
-            100% = tamanho real da imagem. No site: {sizeAt(banner.image ? [banner.image.width, banner.image.height] : images[preset]?.placeholder, banner.imageScale ?? 100, ratio)}. A imagem nunca passa das bordas do bloco: se não couber, para no limite.
-            {(banner.imageScale ?? 100) !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update(`${block}.imageScale`, 100)}>Voltar para 100%</button></>}
+            100% = tamanho real da imagem. No site: {sizeAt(banner.image ? [banner.image.width, banner.image.height] : images[preset]?.placeholder, scale, ratio)}. A imagem nunca passa das bordas do bloco: se não couber, para no limite.
+            {scale !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update(`${block}.${scaleKey}`, 100)}>Voltar para 100%</button></>}
           </p>
         </>
       )}
-      <h3 className="ed-subtitle">Aspecto</h3>
-      <Segmented label="Aspecto da imagem" value={banner.imageAspect ?? ''} options={ASPECTS}
-        onChange={(v) => update(`${block}.imageAspect`, v)} />
+      <h3 className="ed-subtitle">Aspecto ({mob ? 'Mobile' : 'Desktop'})</h3>
+      <Segmented label="Aspecto da imagem" value={aspect} options={ASPECTS}
+        onChange={(v) => update(`${block}.${aspectKey}`, v)} />
       <p className="ed-field__hint">
         Original = a proporção da própria foto. Nas outras, a foto é recortada no centro para caber na proporção escolhida.
+        Desktop e Mobile são independentes: o que muda aqui vale só para o {mob ? 'celular' : 'computador'}.
       </p>
     </>
   );
@@ -103,11 +110,13 @@ function edgeGrid(n) {
 }
 
 /** value/onPick: usar a grade para outra coisa (ex.: o .container-element); sem eles, a imagem do Banner. */
-export function BannerImagePositionPanel({ draft, update, grid = '4x4', value, onPick, noun = 'da imagem', block = 'banner' }) {
+export function BannerImagePositionPanel({ draft, update, device, grid = '4x4', value, onPick, noun = 'da imagem', block = 'banner' }) {
   const { cols, rows, cells } = GRIDS[grid] ?? GRIDS['4x4'];
-  const current = value ?? draft[block].imagePosition;
-  const pick = onPick ?? ((pos) => update(`${block}.imagePosition`, pos));
-  return <Field label={`Posição ${noun} (${{ '4x4': '4 x 4', '5x5': '5 x 5', '8x8': '8 x 8', '10x10': '10 x 10' }[grid] ?? grid})`}>{() => (
+  // Imagem: a posição do dispositivo selecionado (Desktop e Mobile independentes)
+  const posKey = device === 'mobile' ? 'imagePositionMobile' : 'imagePosition';
+  const current = value ?? draft[block][posKey] ?? draft[block].imagePosition;
+  const pick = onPick ?? ((pos) => update(`${block}.${posKey}`, pos));
+  return <Field label={`Posição ${noun} (${{ '4x4': '4 x 4', '5x5': '5 x 5', '8x8': '8 x 8', '10x10': '10 x 10' }[grid] ?? grid})${!value && device ? ` — ${device === 'mobile' ? 'Mobile' : 'Desktop'}` : ''}`}>{() => (
     <div className={`ed-banner-positions${rows === 1 ? ' ed-banner-positions--tall' : ''}`} role="radiogroup" aria-label="Posição da imagem no banner"
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
       {cells.map(([name, x, y, ax, ay]) => {

@@ -80,10 +80,41 @@
 .site-banner__image-wrap--y-end { bottom: 0; }
 .site-banner__image-wrap--y-center { top: clamp(0px, calc(var(--bi-y) * 1cqh - var(--dh) / 2), calc(100cqh - var(--dh))); }
 .site-banner__image { display: block; width: 100%; height: auto; opacity: 1; }
-/* Aspecto escolhido (Banner e Sobre › Imagem): a moldura tem a proporção pedida e a foto é recortada no centro */
-.site-banner__image-wrap--aspect { aspect-ratio: var(--bi-r); }
-.site-banner__image-wrap--aspect img,
-.site-banner__image-wrap--aspect > .ed-ph { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
+/* Aspecto (Banner e Sobre › Imagem): a moldura tem a proporção --bi-r (a da foto, no Original) e a foto é
+   recortada no centro quando a proporção é outra */
+.site-banner__image-wrap { aspect-ratio: var(--bi-r); }
+.site-banner__image-wrap img,
+.site-banner__image-wrap > .ed-ph { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
+.ed-ph__m { display: none; }
+/* Mobile (celular de verdade, ou o botão Mobile no editor): Posição, Tamanho e Aspecto próprios */
+:root[data-ed-device="mobile"] .site-banner__image-wrap {
+  --bi-x: var(--bi-x-m) !important; --bi-y: var(--bi-y-m) !important;
+  --bi-s: var(--bi-s-m) !important; --bi-r: var(--bi-r-m) !important;
+  left: auto; right: auto; top: auto; bottom: auto;
+}
+:root[data-ed-device="mobile"] .site-banner__image-wrap--mx-start { left: 0; }
+:root[data-ed-device="mobile"] .site-banner__image-wrap--mx-end { right: 0; }
+:root[data-ed-device="mobile"] .site-banner__image-wrap--mx-center { left: clamp(0px, calc(var(--bi-x) * 1cqw - var(--dw) / 2), calc(100cqw - var(--dw))); }
+:root[data-ed-device="mobile"] .site-banner__image-wrap--my-start { top: 0; }
+:root[data-ed-device="mobile"] .site-banner__image-wrap--my-end { bottom: 0; }
+:root[data-ed-device="mobile"] .site-banner__image-wrap--my-center { top: clamp(0px, calc(var(--bi-y) * 1cqh - var(--dh) / 2), calc(100cqh - var(--dh))); }
+:root[data-ed-device="mobile"] .ed-ph__d { display: none; }
+:root[data-ed-device="mobile"] .ed-ph__m { display: inline; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap {
+    --bi-x: var(--bi-x-m) !important; --bi-y: var(--bi-y-m) !important;
+    --bi-s: var(--bi-s-m) !important; --bi-r: var(--bi-r-m) !important;
+    left: auto; right: auto; top: auto; bottom: auto;
+  }
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap--mx-start { left: 0; }
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap--mx-end { right: 0; }
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap--mx-center { left: clamp(0px, calc(var(--bi-x) * 1cqw - var(--dw) / 2), calc(100cqw - var(--dw))); }
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap--my-start { top: 0; }
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap--my-end { bottom: 0; }
+  :root:not([data-ed-device="desktop"]) .site-banner__image-wrap--my-center { top: clamp(0px, calc(var(--bi-y) * 1cqh - var(--dh) / 2), calc(100cqh - var(--dh))); }
+  :root:not([data-ed-device="desktop"]) .ed-ph__d { display: none; }
+  :root:not([data-ed-device="desktop"]) .ed-ph__m { display: inline; }
+}
 /* Imagem › Mobile desligado: some no celular (até 767px) */
 @media (max-width: 767.98px) { .site-banner__image-wrap--no-mobile { display: none; } }
 .site-banner__content { position: relative; z-index: 2; }
@@ -389,6 +420,13 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner { --down-footer-visible: 
    na altura escolhida; a imagem solta usa a altura do bloco como área (posição pelas grades). */
 .home-about { flex-direction: column; justify-content: center; }
 .home-about .home-about__inner { flex: 0 0 auto; }
+/* Sobre › Container: margem em cima e embaixo de 30 px a 30% da tela (em vez de 20% da tela + folgas),
+   para a "Altura do bloco" poder ficar baixa. A área sem elementos (tudo no Container) não ocupa espaço. */
+/* nunca menos de 30 px em cima e embaixo, mesmo com a Altura do bloco reduzida */
+.home-about.site-block { padding-top: max(30px, var(--block-pt, 30px)); padding-bottom: max(30px, var(--block-pb, 30px)); gap: 20px; }
+.home-about .cel-row--before, .home-about .cel-row--after { margin-block: 0; }
+.home-about .home-about__inner { padding-block: 0; }
+.home-about .home-about__inner:not(:has(.home-about__content > *)) { display: none; }
 /* A linha do Container e a área do conteúdo ocupam a largura toda: deixam o clique passar para a imagem
    que está atrás; só os elementos (Título, Texto, Números, Botão) recebem o clique. */
 .home-about .cel-row, .home-about .cel-row > .container, .home-about__content { pointer-events: none; }

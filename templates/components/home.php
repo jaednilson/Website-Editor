@@ -11,6 +11,34 @@ use App\Content\PageBlocks;
 use App\Content\TextColors;
 use App\Media\Img;
 
+/**
+ * Imagem solta (Banner e Sobre): estilo e classes de encaixe do Desktop e do Mobile.
+ * O Mobile usa --bi-*-m e as classes --mx-/--my- (CSS em home.css), independentes do Desktop.
+ */
+$floatImage = static function (array $d, array $img): array {
+    $anchors = static function (array $pos): array {
+        return [
+            $pos['ax'] ?? ($pos['x'] <= 30 ? 'start' : ($pos['x'] >= 70 ? 'end' : 'center')),
+            $pos['ay'] ?? ($pos['y'] <= 30 ? 'start' : ($pos['y'] >= 70 ? 'end' : 'center')),
+        ];
+    };
+    $natural = $img['width'] / max(1, $img['height']);
+    $pos = $d['imagePosition'];
+    $posM = $d['imagePositionMobile'] ?? $pos;
+    $ratio = HomeSchema::ASPECTS[$d['imageAspect'] ?? ''] ?? null;
+    $ratioM = HomeSchema::ASPECTS[$d['imageAspectMobile'] ?? ($d['imageAspect'] ?? '')] ?? null;
+    $scale = ((int) ($d['imageScale'] ?? 100)) / 100;
+    $scaleM = ((int) ($d['imageScaleMobile'] ?? ($d['imageScale'] ?? 100))) / 100;
+    [$ax, $ay] = $anchors($pos);
+    [$mx, $my] = $anchors($posM);
+    $style = '--bi-x:' . (int) $pos['x'] . ';--bi-y:' . (int) $pos['y'] . ';--bi-w:' . (int) $img['width'] . 'px'
+        . ';--bi-r:' . round($ratio ?? $natural, 4) . ';--bi-s:' . round($scale, 2)
+        . ';--bi-x-m:' . (int) $posM['x'] . ';--bi-y-m:' . (int) $posM['y']
+        . ';--bi-r-m:' . round($ratioM ?? $natural, 4) . ';--bi-s-m:' . round($scaleM, 2);
+    $classes = "site-banner__image-wrap--x-{$ax} site-banner__image-wrap--y-{$ay} site-banner__image-wrap--mx-{$mx} site-banner__image-wrap--my-{$my}";
+    return [$style, $classes, [$scale, $ratio], [$scaleM, $ratioM]];
+};
+
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $b = $data['banner'];
 $bg = $b['background'];
@@ -58,18 +86,15 @@ foreach ($downProfiles as $device => $down) {
       $biPos = $b['imagePosition'];
       $biAx = $biPos['ax'] ?? ($biPos['x'] <= 30 ? 'start' : ($biPos['x'] >= 70 ? 'end' : 'center'));
       $biAy = $biPos['ay'] ?? ($biPos['y'] <= 30 ? 'start' : ($biPos['y'] >= 70 ? 'end' : 'center'));
-      // Aspecto (1:1, 4:3, 9:16, 16:9): a imagem é recortada no centro nessa proporção; '' = a da própria foto
-      $biRatio = HomeSchema::ASPECTS[$b['imageAspect'] ?? ''] ?? null;
-      $biStyle = '--bi-x:' . (int) $b['imagePosition']['x'] . ';--bi-y:' . (int) $b['imagePosition']['y']
-          . ';--bi-w:' . (int) $bi['width'] . 'px;--bi-r:' . round($biRatio ?? $bi['width'] / max(1, $bi['height']), 4)
-          . ((int) ($b['imageScale'] ?? 100) !== 100 ? ';--bi-s:' . round(((int) $b['imageScale']) / 100, 2) : '');
+      // Desktop e Mobile independentes: Posição, Tamanho e Aspecto (ver $floatImage)
+      [$biStyle, $biAnchors, $biDesk, $biMob] = $floatImage($b, $bi);
       ?>
       <div class="site-banner__image-layer">
-        <div class="site-banner__image-wrap<?= $biRatio ? ' site-banner__image-wrap--aspect' : '' ?> site-banner__image-wrap--x-<?= $biAx ?> site-banner__image-wrap--y-<?= $biAy ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
+        <div class="site-banner__image-wrap <?= $biAnchors ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
           <?= $b['image'] ? Img::tag($bi, [
               'alt' => $b['imageAlt'], 'class' => 'site-banner__image', 'sizes' => '(max-width: ' . (int) $bi['width'] . 'px) 100vw, ' . (int) $bi['width'] . 'px',
               'priority' => true, 'width' => $bi['width'], 'height' => $bi['height'],
-          ]) : Img::placeholder('banner-image', 'site-banner__image', ((int) ($b['imageScale'] ?? 100)) / 100, $biRatio) ?>
+          ]) : Img::placeholder('banner-image', 'site-banner__image', $biDesk[0], $biDesk[1], $biMob) ?>
         </div>
       </div>
     <?php endif; ?>
@@ -199,19 +224,16 @@ foreach ($downProfiles as $device => $down) {
       $aiPos = $a['imagePosition'] ?? ['x' => 78, 'y' => 50];
       $aiAx = $aiPos['ax'] ?? ($aiPos['x'] <= 30 ? 'start' : ($aiPos['x'] >= 70 ? 'end' : 'center'));
       $aiAy = $aiPos['ay'] ?? ($aiPos['y'] <= 30 ? 'start' : ($aiPos['y'] >= 70 ? 'end' : 'center'));
-      $aiRatio = HomeSchema::ASPECTS[$a['imageAspect'] ?? ''] ?? null; // Aspecto, como na Imagem do Banner
-      $aiStyle = '--bi-x:' . (int) $aiPos['x'] . ';--bi-y:' . (int) $aiPos['y']
-          . ';--bi-w:' . (int) $ai['width'] . 'px;--bi-r:' . round($aiRatio ?? $ai['width'] / max(1, $ai['height']), 4)
-          . ((int) ($a['imageScale'] ?? 100) !== 100 ? ';--bi-s:' . round(((int) $a['imageScale']) / 100, 2) : '');
+      [$aiStyle, $aiAnchors, $aiDesk, $aiMob] = $floatImage($a, $ai); // como na Imagem do Banner
       ?>
       <div class="home-about__image-layer">
-        <div class="site-banner__image-wrap home-about__media<?= $aiRatio ? ' site-banner__image-wrap--aspect' : '' ?> site-banner__image-wrap--x-<?= $aiAx ?> site-banner__image-wrap--y-<?= $aiAy ?><?= ($a['imageMobile'] ?? true) ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($aiStyle) ?>"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
+        <div class="site-banner__image-wrap home-about__media <?= $aiAnchors ?><?= ($a['imageMobile'] ?? true) ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($aiStyle) ?>"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
           <?php // abaixo da primeira tela: carregamento sob demanda (lazy) ?>
           <?= $aImg ? Img::tag($aImg, [
               'alt' => $a['imageAlt'], 'class' => 'home-about__img',
               'sizes' => '(max-width: ' . (int) $ai['width'] . 'px) 100vw, ' . (int) $ai['width'] . 'px',
               'width' => $aImg['width'], 'height' => $aImg['height'],
-          ]) : Img::placeholder('block-image', 'home-about__img', ((int) ($a['imageScale'] ?? 100)) / 100, $aiRatio) ?>
+          ]) : Img::placeholder('block-image', 'home-about__img', $aiDesk[0], $aiDesk[1], $aiMob) ?>
         </div>
       </div>
     <?php endif; ?>

@@ -11,7 +11,8 @@ const EMPTY = { height: null, top: null, bottom: null };
  * blocks.box.<id>; o footer em contact.box.
  *  which: 'height' | 'margin' · block: id do bloco · footer: é o .site-footer
  */
-export default function BlockBoxPanel({ draft, update, which, block, footer = false }) {
+/** maxMargin / defaultLabel / startAt: Sobre › Container (margem até 30% da tela; padrão 20 px). */
+export default function BlockBoxPanel({ draft, update, which, block, footer = false, maxMargin = LIMITS.marginMax, defaultLabel = null, startAt = null, minNote = null }) {
   const path = footer ? 'contact.box' : 'blocks.box';
   const raw = getIn(draft, path);
   const all = raw && !Array.isArray(raw) ? raw : {};
@@ -50,7 +51,7 @@ export default function BlockBoxPanel({ draft, update, which, block, footer = fa
   }
 
   const custom = box.top !== null || box.bottom !== null;
-  const base = footer ? 5 : 20; // ponto de partida ao personalizar (footer: 48 px ≈ 5% da tela)
+  const base = startAt ?? (footer ? 5 : 20); // ponto de partida ao personalizar (footer: 48 px ≈ 5% da tela)
   return (
     <>
       <Field label="Margem (espaço em cima e embaixo)">
@@ -58,21 +59,21 @@ export default function BlockBoxPanel({ draft, update, which, block, footer = fa
           <Segmented label="Margem" value={custom ? 'custom' : 'default'}
             onChange={(v) => set(v === 'custom' ? { top: base, bottom: base } : { top: null, bottom: null })}
             options={[
-              { value: 'default', label: footer ? 'Padrão (48 px)' : 'Padrão (20% da tela)' },
+              { value: 'default', label: defaultLabel ?? (footer ? 'Padrão (48 px)' : 'Padrão (20% da tela)') },
               { value: 'custom', label: 'Personalizada' },
             ]} />
         )}
       </Field>
       {custom && (
         <>
-          <RangeField label="Em cima" unit="% da tela" min={0} max={LIMITS.marginMax}
+          <RangeField label="Em cima" unit="% da tela" min={0} max={Math.min(maxMargin, LIMITS.marginMax)}
             value={box.top ?? base} onChange={(v) => set({ top: v, bottom: box.bottom ?? base })} />
-          <RangeField label="Embaixo" unit="% da tela" min={0} max={LIMITS.marginMax}
+          <RangeField label="Embaixo" unit="% da tela" min={0} max={Math.min(maxMargin, LIMITS.marginMax)}
             value={box.bottom ?? base} onChange={(v) => set({ bottom: v, top: box.top ?? base })} />
         </>
       )}
       <p className="ed-field__hint">
-        Espaço interno do bloco: o fundo continua de ponta a ponta, sem faixas entre os blocos.
+        Espaço interno do bloco: o fundo continua de ponta a ponta, sem faixas entre os blocos.{minNote && ` ${minNote}`}
       </p>
     </>
   );

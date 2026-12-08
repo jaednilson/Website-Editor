@@ -7,6 +7,7 @@
 import { CssField, Field, Segmented } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 import { BannerImagePositionPanel } from './home/BannerImagePanel.jsx';
+import BlockBoxPanel from './BlockBoxPanel.jsx';
 
 export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', text: 'Texto', stats: 'Números', button: 'Botão' };
 const EMPTY = { members: [], position: { x: 0, y: 25 }, align: 'left', css: '' };
@@ -44,6 +45,13 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
           : 'Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.'}
       </p>
       {withAlign && <TextAlign cel={cel} save={save} />}
+      {/* Sobre (2026-12-08): margem em cima e embaixo do Container, de 30 px (mínimo) até 30% da tela */}
+      {block === 'about' && (
+        <>
+          <h3 className="ed-subtitle">Margem do Container</h3>
+          <BlockBoxPanel draft={draft} update={update} which="margin" block="about" maxMargin={30} startAt={2} defaultLabel="Padrão (30 px)" minNote="Nunca fica menor que 30 px, mesmo com a Altura do bloco reduzida." />
+        </>
+      )}
     </>
   );
 }
