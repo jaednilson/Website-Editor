@@ -19,6 +19,10 @@ final class Deployer
     private const KEEP_BACKUPS = 5;
     /** @var list<string> */
     private array $log = [];
+    /** Avisado a cada etapa, na hora (popup do editor): fn(string $linha, int $etapa, ?int $total) */
+    private ?\Closure $onStep = null;
+    /** Total de etapas deste envio (conhecido depois de ver se é o primeiro envio). */
+    private ?int $total = null;
 
     public function __construct(
         private readonly string $root,     // raiz do projeto local (código)
@@ -38,6 +42,9 @@ final class Deployer
     private function say(string $line): void
     {
         $this->log[] = $line;
+        if ($this->onStep) {
+            ($this->onStep)($line, count($this->log), $this->total);
+        }
     }
 
     /** Conexão + onde o domínio aponta + se é o primeiro envio (só leitura). @throws \RuntimeException */
@@ -61,15 +68,19 @@ final class Deployer
     }
 
     /** Sobe o projeto. @throws \RuntimeException */
-    public function run(array $cfg, bool $replaceContent): array
+    public function run(array $cfg, bool $replaceContent, ?\Closure $onStep = null): array
     {
         $this->log = [];
+        $this->total = null;
+        $this->onStep = $onStep;
         $api = new CpanelClient($cfg['host'], $cfg['port'], $cfg['user'], $cfg['token']);
 
         $this->say('Conectando ao cPanel…');
         $where = $this->inspect($cfg);
         $this->say("Domínio aponta para {$where['docroot']}" . ($where['mode'] === 'root' ? ' (com proteção .htaccess para as pastas internas).' : ' (pasta public: o mais seguro).'));
         $withContent = $where['first'] || $replaceContent;
+        // etapas: conectar, domínio, tipo de envio, build, pacote, pacote pronto, [backup, backups mantidos], envio, descompactar, pronto
+        $this->total = $where['first'] ? 9 : 11;
         $this->say($where['first'] ? 'Primeiro envio deste domínio: vai código + conteúdo.' : ($replaceContent ? 'Substituindo também o conteúdo do servidor (a pedido).' : 'Envio só do código: o conteúdo editado no site é mantido.'));
 
         $stamp = date('Ymd-His');

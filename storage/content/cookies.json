@@ -1,0 +1,40 @@
+{
+    "mode": "always",
+    "style": "pill",
+    "texts": {
+        "title": "We value your privacy",
+        "message": "We use cookies to improve your experience, measure site traffic and show relevant ads. You can accept all, reject all or choose which cookies to allow.",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "preferences": "Preferences",
+        "prefsTitle": "Cookie preferences",
+        "save": "Save preferences",
+        "settingsLink": "Cookie Settings",
+        "privacyLabel": "Privacy Policy"
+    },
+    "privacyUrl": "",
+    "categories": {
+        "necessary": {
+            "name": "Necessary",
+            "desc": "Required for the website to work properly. They cannot be turned off."
+        },
+        "analytics": {
+            "name": "Statistics",
+            "desc": "Help us understand how visitors use the website, so we can improve it."
+        },
+        "marketing": {
+            "name": "Marketing",
+            "desc": "Used to show relevant ads and measure the results of our campaigns (Google Ads, Meta)."
+        }
+    },
+    "tags": {
+        "google": "",
+        "meta": ""
+    },
+    "colors": {
+        "bg": "",
+        "text": "",
+        "button": ""
+    },
+    "css": ""
+}

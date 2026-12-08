@@ -12,7 +12,7 @@ const WEIGHTS = [
 const get = (draft, path) => path.split('.').reduce((o, k) => o?.[k], draft);
 
 /**
- * Componente de texto (Título, Subtítulo/Texto) — o mesmo em todo bloco (ver textElement.js):
+ * Componente de texto (Título, Subtítulo, Texto) — o mesmo em todo bloco (ver textElement.js):
  * texto → Personalização de div (largura) → Espessura da letra → Tamanho da fonte.
  * cfg: { block, field, label, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight }
  */
@@ -26,7 +26,7 @@ export default function TextElementPanel(props) {
   const width = get(draft, widthPath) ?? 50;
   return (
     <>
-      <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint} />
+      <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint} singleLine />
 
       <h3 className="ed-subtitle">Personalização de div</h3>
       <RangeField label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}

@@ -33,6 +33,49 @@ export function createApi({ csrf, endpoints }) {
     preview: (component, data, path, signal) => post(endpoints.preview, { json: { component, data, path }, signal }),
     /** Subir projeto (só no computador local): status | save | test | run. */
     deploy: (action, json = {}) => post(`/api/deploy/${action}`, { json }),
+    /** Deploy com o andamento: onStep({ step, n, total }) a cada etapa; devolve o resultado final. */
+    deployRun: async (json, onStep) => {
+      const res = await fetch('/api/deploy/run', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-CSRF-Token': csrf, Accept: 'application/x-ndjson', 'Content-Type': 'application/json' },
+        body: JSON.stringify(json),
+      });
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => null);
+        const err = new Error(data?.message || `Erro ${res.status}`);
+        err.data = data;
+        throw err;
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      let last = null;
+      const handle = (line) => {
+        if (!line.trim()) return;
+        const ev = JSON.parse(line);
+        if (ev.step) onStep?.(ev);
+        else last = ev;
+      };
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          handle(buf.slice(0, i));
+          buf = buf.slice(i + 1);
+        }
+      }
+      handle(buf);
+      if (!last) throw new Error('O envio foi interrompido sem resposta do servidor. Confira o log e tente de novo.');
+      if (last.error) {
+        const err = new Error(last.error);
+        err.data = { log: last.log };
+        throw err;
+      }
+      return last;
+    },
     /** Engrenagem › E-mail (SMTP): status | save | clear | test. */
     mail: (action, json = {}) => post(`/api/mail/${action}`, { json }),
     /** Último Briefing salvo em bio_pageweb/ (só no computador local). */

@@ -17,7 +17,7 @@ import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
-import { textElementFields, textElementWindow } from './textElement.js';
+import { subtitleComponent, textComponent, textElementFields, titleComponent } from './textElement.js';
 import { ctaElementWindow } from './ctaElement.js';
 
 // Ícones da lista de Elementos
@@ -150,6 +150,8 @@ export const HOME_PANELS = {
       { id: 'banner-button', name: 'Botão CTA', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
       { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', mobilePath: 'banner.imageMobile', icon: I.image, editableWhenOff: true },
       { id: 'banner-down', name: 'Scrow Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
+      // Cookie Banner (2026-12-08): a janela do aviso de cookies (global, todas as páginas), sempre por último, sem arrastar
+      { id: 'cookies', name: 'Cookie Banner', desc: 'Aviso de consentimento de cookies (vale para todas as páginas).', icon: 'M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3zM8.5 11.5h.01M12 15.5h.01M15.5 13h.01', target: 'cookies:banner', eye: true },
     ],
     // Estilo: Imagem de fundo | Cor de fundo | CSS (2026-12-07: o Layout saiu do editor; os valores salvos continuam)
     blockChildren: [
@@ -194,16 +196,16 @@ export const HOME_PANELS = {
   },
   // Componente "Imagem" (imagem solta): o mesmo em todo bloco — ver floatImage.js
   'banner-image': floatImageWindow({ block: 'banner', title: 'Imagem do Banner', preset: 'banner-image', cssLabel: 'na imagem do banner' }),
-  // Componentes "Título", "Subtítulo" e "Botão CTA": os mesmos em todo bloco (textElement.js, ctaElement.js)
-  'banner-title': textElementWindow({
-    block: 'banner', field: 'title', title: 'Título', rows: 2, maxKey: 'titleMax', sizeMin: 'titleSizeMin', sizeMax: 'titleSizeMax',
+  // Componentes "Título", "Subtítulo", "Texto" e "Botão CTA": os mesmos em todo bloco (textElement.js, ctaElement.js)
+  'banner-title': titleComponent({
+    block: 'banner', maxKey: 'titleMax', sizeMin: 'titleSizeMin', sizeMax: 'titleSizeMax',
     hint: 'É o título principal da página (h1): o Google usa para entender do que o site trata.',
-    defWeight: 800, noun: 'título', others: 'subtítulo e botão', bgPath: 'banner.background.color', cssScope: 'title', cssLabel: 'no título',
+    others: 'subtítulo e botão', bgPath: 'banner.background.color',
   }),
-  'banner-subtitle': textElementWindow({
-    block: 'banner', field: 'subtitle', title: 'Subtítulo', rows: 3, maxKey: 'subtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
+  'banner-subtitle': subtitleComponent({
+    block: 'banner', maxKey: 'subtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
     hint: 'Frase de apoio abaixo do título.',
-    defWeight: 400, noun: 'subtítulo', others: 'título e botão', bgPath: 'banner.background.color', cssScope: 'subtitle', cssLabel: 'no subtítulo',
+    others: 'título e botão', bgPath: 'banner.background.color',
   }),
   'banner-button': ctaElementWindow({ block: 'banner', bgPath: 'banner.background.color', where: 'do banner' }),
   // ---------- Bloco 2 — serviços ----------
@@ -268,15 +270,15 @@ export const HOME_PANELS = {
       { id: 'layout', label: 'Layout', Component: AboutLayoutPanel, errorPrefixes: ['about.imageSide'] },
     ],
   }),
-  'about-title': textElementWindow({
-    block: 'about', field: 'title', title: 'Título', rows: 2, maxKey: 'aboutTitleMax', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax',
+  'about-title': titleComponent({
+    block: 'about', maxKey: 'aboutTitleMax', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax',
     hint: 'Título da seção (h2).',
-    defWeight: 800, noun: 'título', others: 'texto, números e botão', bgPath: 'about.background', cssScope: 'title', cssLabel: 'no título',
+    others: 'texto, números e botão', bgPath: 'about.background',
   }),
-  'about-text': textElementWindow({
-    block: 'about', field: 'text', title: 'Texto', rows: 7, maxKey: 'aboutTextMax', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
+  'about-text': textComponent({
+    block: 'about', maxKey: 'aboutTextMax', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
     hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
-    defWeight: 400, noun: 'texto', others: 'título, números e botão', bgPath: 'about.background', cssScope: 'text', cssLabel: 'no texto',
+    others: 'título, números e botão', bgPath: 'about.background',
   }),
   'about-stats': {
     title: 'Números',

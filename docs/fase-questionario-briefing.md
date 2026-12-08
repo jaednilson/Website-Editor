@@ -1,4 +1,4 @@
-# Fase: Questionário de briefing → prompt (sem IA)
+a# Fase: Questionário de briefing → prompt (sem IA)
 
 > Especificação combinada com o usuário em 2026-12-04, antes da implementação.
 > Objetivo: usar este projeto como base para criar sites de clientes mais rápido.

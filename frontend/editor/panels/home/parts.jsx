@@ -2,6 +2,20 @@
  * Painéis genéricos dos blocos da home (cada bloco só informa os caminhos no registro).
  */
 import { useMemo, useRef, useState } from 'react';
+import { useCookiePreview } from '../../lib/cookiePreview.js';
+import { Icon } from '../../ui/Icon.jsx';
+
+/** Olho do Cookie Banner: aceso = o aviso aparece no editor (página e celular); apagado = escondido. */
+function CookieEye({ name }) {
+  const [on, set] = useCookiePreview();
+  return (
+    <button type="button" className={`ed-elements__eye${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => set(!on)}
+      title={on ? `${name}: aparecendo no editor (clique para esconder)` : `${name}: escondido no editor (clique para mostrar)`}
+      aria-label={on ? `Esconder ${name} no editor` : `Mostrar ${name} no editor`}>
+      <Icon name={on ? 'eye' : 'eyeOff'} size={16} />
+    </button>
+  );
+}
 import { ColorField, TextField, Toggle } from '../../ui/index.js';
 import ButtonStylePanel from '../parts/ButtonStylePanel.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
@@ -13,7 +27,8 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
 
 /**
  * Elementos › Adicionar ou remover: lista dos elementos de um bloco (uma linha compacta por elemento).
- * items: [{ id, name, desc, icon, fixed?, path?, mobilePath?, editableWhenOff? }]
+ * items: [{ id, name, desc, icon, fixed?, path?, mobilePath?, editableWhenOff?, target? }]
+ *  target: "componente:tipo" de outra janela (ex.: "cookies:banner") — só Editar, sem alça e sem liga/desliga
  *  - fixed: sempre presente (ex.: título h2) · path: liga/desliga no conteúdo · desc pode ser (draft) => texto
  * cel: { block, eligible, elementMember } — primeira linha "Container" (.container-element).
  *  Título, Subtítulo e Botão têm a alça ⠿ (antes do ícone):
@@ -22,7 +37,7 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
  *   - arrastar entre os filhos = muda a ordem (de cima para baixo = ordem no site)
  *  Teclado (na alça): Enter entra/sai do Container · ↑ ↓ mudam a ordem dentro dele.
  */
-export function BlockElementsPanel({ draft, device, update, select, items, cel = null }) {
+export function BlockElementsPanel({ draft, device, update, select, selectIn, items, cel = null }) {
   const [container, saveContainer] = useContainer(draft, update, cel?.block ?? '');
   const drag = useRef(null);             // membro sendo arrastado
   const [over, setOver] = useState(null); // destaque: 'cel' | `${membro}:top|bottom`
@@ -31,7 +46,7 @@ export function BlockElementsPanel({ draft, device, update, select, items, cel =
   const byMember = Object.fromEntries(items.filter(memberOf).map((el) => [memberOf(el), el]));
   const setMembers = (next) => saveContainer({ members: next });
   const visibilityPath = (el) => device === 'mobile' && el.mobilePath ? el.mobilePath : el.path;
-  const isOn = (el) => el.fixed || Boolean(getIn(draft, visibilityPath(el)) ?? getIn(draft, el.path));
+  const isOn = (el) => el.fixed || Boolean(el.target) || Boolean(getIn(draft, visibilityPath(el)) ?? getIn(draft, el.path));
 
   // Soltar: dentro do Container (numa posição) ou fora dele
   const dropAt = (index) => {
@@ -96,9 +111,13 @@ export function BlockElementsPanel({ draft, device, update, select, items, cel =
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>
         </span>
         <span className="ed-elements__text"><strong>{el.name}</strong>{!child && <span>{desc}</span>}</span>
-        <button type="button" className="ed-chip ed-chip--sm" onClick={() => select(el.id)}
+        <button type="button" className="ed-chip ed-chip--sm" onClick={() => (el.target ? selectIn(...el.target.split(':')) : select(el.id))}
           disabled={!on && !el.editableWhenOff} aria-label={`Editar ${el.name}`}>Editar</button>
-        {el.fixed ? (
+        {el.eye ? (
+          <CookieEye name={el.name} />
+        ) : el.target ? (
+          <span className="ed-elements__slot" aria-hidden="true" />
+        ) : el.fixed ? (
           <span className="ed-elements__fixed">Fixo</span>
         ) : (
           <Toggle label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}

@@ -52,7 +52,8 @@ export function reducer(state, action) {
       return { ...state, ...CLOSED, mode: 'view', draft: state.saved, dirty: false, errors: {}, renderVersions: {} };
 
     case 'select':
-      if (state.selected === action.selected) return state;
+      // Mesmo elemento clicado de novo: só avisa (pick) — ex.: fecha o Deploy e mostra a janela dele
+      if (state.selected === action.selected) return action.selected ? { ...state, pick: (state.pick ?? 0) + 1 } : state;
       // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
       // A janela nova abre na mesma aba mãe/filha da anterior, quando existir (ex.: Estilo › Cor de fundo)
       return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors, state.device, state.selected ? { tab: state.tab, child: state.child } : null) : { selected: null, tab: null, child: null }) };
@@ -158,10 +159,11 @@ export function reducer(state, action) {
 
     case 'save:ok': {
       const saved = { ...state.saved, ...action.components };
+      // Salvar não sai do modo edição (2026-12-08): a janela e a aba abertas continuam, para seguir editando
       return {
         ...state,
-        ...CLOSED,
-        mode: 'view',
+        undo: [],
+        win: null,
         saved,
         draft: saved,
         dirty: false,

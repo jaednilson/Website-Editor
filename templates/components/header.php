@@ -34,6 +34,9 @@ $classes = 'site-header site-header--m-' . $model . ' site-header--mm-' . $mobil
     . ($darkM !== $dark ? ($darkM ? ' site-header--mdark' : ' site-header--mlight') : '')
     . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
 $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100)
+    // Estilo › Altura (Desktop / Mobile): nunca menor que o logo + 8 px
+    . (($h['height'] ?? null) !== null ? ";--hdr-h:max({$h['height']}px, calc(var(--logo-h) + 8px))" : '')
+    . (($h['heightMobile'] ?? null) !== null ? ";--hdr-h-m:max({$h['heightMobile']}px, calc(var(--logo-h-m) + 8px))" : '')
     . ";--hdr-bg-y:" . (int) ($bg['posY'] ?? 50) . "%;--hdr-bg-y-m:" . (int) ($bg['posYMobile'] ?? 50) . "%";
 
 // Elementos ligados no header (aba "Elementos"). Desligado = não existe no HTML,
@@ -69,7 +72,7 @@ $hasPanel = $rendered['nav'] || $rendered['search'] || $rendered['phone'] || $re
 
 // Largura mínima em que tudo cabe em uma linha; abaixo disso, menu ☰.
 $bp = HeaderLayout::breakpoint($h, $rendered, $logoW);
-$heights = HeaderLayout::heights($model, $logoH, $logoHM); // mesmas fórmulas do CSS (--header-h)
+$heights = HeaderLayout::heights($model, $logoH, $logoHM, $h['height'] ?? null, $h['heightMobile'] ?? null); // mesmas fórmulas do CSS (--header-h)
 ?>
 <header class="<?= $classes ?>" style="<?= e($style) ?>"<?= $ed(['component' => 'header', 'type' => 'background', 'label' => 'Header', 'bp' => (string) $bp, 'fits' => HeaderLayout::fits($bp) ? '1' : '0']) ?>>
   <?php $brand = BrandColors::fromPalette($logoImg['palette'] ?? null); ?>

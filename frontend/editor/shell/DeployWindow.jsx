@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { WindowEdit } from '../ui/index.js';
 import { Icon } from '../ui/Icon.jsx';
@@ -13,9 +13,11 @@ export function DeployButton({ onClick, active = false }) {
   );
 }
 
+// Projeto Update (2026-12-08): Deploy é a tela principal; Conexão vem depois
+const TITLE = 'Projeto Update';
 const TABS = [
+  { id: 'upload', label: 'Deploy', children: [{ id: 'send', label: 'Deploy' }] },
   { id: 'connection', label: 'Conexão', children: [{ id: 'cpanel', label: 'cPanel e pastas' }] },
-  { id: 'upload', label: 'Subir', children: [{ id: 'send', label: 'Subir projeto' }] },
 ];
 
 /**
@@ -26,9 +28,18 @@ const TABS = [
  * Camada de bloqueio enquanto o projeto sobe (padrão Caseart Documents): fundo preto transparente,
  * cliques e teclado bloqueados, mensagem profissional e tempo decorrido. Avisa se tentar fechar a aba.
  */
-function UploadingOverlay({ domain }) {
+function UploadingOverlay({ domain, done = null, step = null, onClose }) {
   const [seconds, setSeconds] = useState(0);
+  const closeRef = useRef(null);
   useEffect(() => {
+    if (!done) return undefined;
+    closeRef.current?.focus();
+    const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onClose(); } };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [done, onClose]);
+  useEffect(() => {
+    if (done) return undefined;
     const t = setInterval(() => setSeconds((s) => s + 1), 1000);
     const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
     const block = (e) => { if (e.key === 'Escape' || e.key === 'Tab') e.preventDefault(); };
@@ -40,8 +51,28 @@ function UploadingOverlay({ domain }) {
       window.removeEventListener('beforeunload', warn);
       window.removeEventListener('keydown', block, true);
     };
-  }, []);
+  }, [done]);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  if (done) {
+    // Concluído: confirmação e botão para fechar o popup
+    return createPortal(
+      <div className="ed-uploading ed-uploading--done" role="alertdialog" aria-modal="true" aria-labelledby="ed-uploading-title" aria-describedby="ed-uploading-text">
+        <div className="ed-uploading__card">
+          <span className="ed-uploading__ok" aria-hidden="true"><Icon name="check" size={28} /></span>
+          <h2 id="ed-uploading-title" className="ed-uploading__title">Deploy concluído: o site está no ar!</h2>
+          <a className="ed-uploading__domain" href={done.url} target="_blank" rel="noopener noreferrer">{domain}</a>
+          <p id="ed-uploading-text" className="ed-uploading__text">
+            {done.withContent
+              ? 'A nova versão foi publicada com o código e o conteúdo desta máquina.'
+              : 'A nova versão do código foi publicada. O conteúdo editado no site foi mantido e há um backup da versão anterior no servidor.'}
+          </p>
+          <span className="ed-uploading__time">Tempo: {time}</span>
+          <button ref={closeRef} type="button" className="ed-uploading__close" onClick={onClose}>Fechar</button>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
   return createPortal(
     <div className="ed-uploading" role="alertdialog" aria-modal="true" aria-labelledby="ed-uploading-title" aria-describedby="ed-uploading-text">
       <div className="ed-uploading__card">
@@ -51,6 +82,13 @@ function UploadingOverlay({ domain }) {
         <p id="ed-uploading-text" className="ed-uploading__text">
           Estamos preparando os arquivos e enviando o projeto para o servidor de hospedagem.
           Isso costuma levar menos de um minuto. Por favor, não feche nem recarregue esta página.
+        </p>
+        {/* Andamento: a etapa atual, trocando conforme o servidor avança */}
+        <p className="ed-uploading__step" role="status" aria-live="polite">
+          {step ? <>
+            <span className="ed-uploading__count">{step.total ? `Etapa ${step.n} de ${step.total}` : `Etapa ${step.n}`}</span>
+            <span className="ed-uploading__line">{step.step}</span>
+          </> : <span className="ed-uploading__line">Iniciando…</span>}
         </p>
         <span className="ed-uploading__time" aria-live="off">{time}</span>
       </div>
@@ -77,7 +115,7 @@ const slugOf = (name) => String(name ?? '').normalize('NFD').replace(/[̀-ͯ]/g,
 
 export function DeployWindow({ api, onClose, device, onDevice, companyName = '' }) {
   const companySlug = slugOf(companyName);
-  const [tab, setTab] = useState('connection');
+  const [tab, setTab] = useState('upload');
   const [cfg, setCfg] = useState(null);
   const [token, setToken] = useState('');
   const [password, setPassword] = useState('');
@@ -87,6 +125,9 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
   const [msg, setMsg] = useState(null);
   const [inspect, setInspect] = useState(null);
   const [log, setLog] = useState([]);
+  const [step, setStep] = useState(null); // etapa atual do deploy (popup)
+  const [done, setDone] = useState(null); // deploy concluído: popup de confirmação até clicar em Fechar
+  const closeDone = useCallback(() => setDone(null), []);
 
   const [fromBriefing, setFromBriefing] = useState(null);
   useEffect(() => {
@@ -106,8 +147,8 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
 
   if (!cfg) {
     return (
-      <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId="cpanel" onTab={setTab} onChild={() => {}}
-        device={device} onDevice={onDevice} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
+      <WindowEdit title={TITLE} keepOrder tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'} onTab={setTab} onChild={() => {}}
+        device={device} onDevice={onDevice} onClose={onClose}>
         <p className="ed-field__hint">{msg?.text ?? 'Carregando…'}</p>
       </WindowEdit>
     );
@@ -150,11 +191,24 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
   const run = () => {
     if (replace && !window.confirm('Substituir o conteúdo do SERVIDOR (textos, imagens, logins) pelo desta máquina? O que foi editado direto no site será perdido (fica só no backup).')) return;
     setLog([]);
-    call('run', 'run', { password, replaceContent: replace }, (r) => {
-      setLog(r.log);
+    setDone(null);
+    setStep(null);
+    const steps = [];
+    setBusy('run');
+    setMsg(null);
+    api.deployRun({ password, replaceContent: replace }, (ev) => {
+      steps.push(ev.step);
+      setStep(ev);
+    }).then((r) => {
+      setLog([]); // etapas do envio: só aparecem na aba Deploy quando há erro (2026-12-08)
       setReplace(false);
       setMsg({ type: 'ok', text: `Projeto no ar: ${r.url}` });
-    });
+      setDone({ url: r.url, withContent: r.withContent });
+    }).catch((e) => {
+      const last = steps[steps.length - 1];
+      setMsg({ type: 'error', text: last ? `Parou em "${last.replace(/…$/, '')}": ${e.message}` : e.message });
+      setLog(e.data?.log ?? steps);
+    }).finally(() => setBusy(''));
   };
 
   const field = (k, label, props = {}) => (
@@ -172,8 +226,8 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
   );
 
   return (
-    <WindowEdit title="Subir projeto" tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'}
-      onTab={setTab} onChild={() => {}} device={device} onDevice={onDevice} restoreLabel={null} onRestore={() => {}} onClose={onClose}>
+    <WindowEdit title={TITLE} keepOrder tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'}
+      onTab={setTab} onChild={() => {}} device={device} onDevice={onDevice} onClose={onClose}>
       {msg && <p className={msg.type === 'error' ? 'ed-field__error ed-deploy__msg' : 'ed-ok ed-deploy__msg'} role="status">{msg.text}</p>}
 
       {tab === 'connection' ? (
@@ -228,9 +282,9 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
           </label>
           {passwordField()}
           <button type="button" className="ed-btn ed-btn--primary ed-deploy__go" onClick={run} disabled={!!busy || !cfg.tokenSaved || !password}>
-            <Icon name="cloudUp" size={18} /> {busy === 'run' ? 'Subindo… (não feche esta página)' : 'Subir projeto'}
+            <Icon name="cloudUp" size={18} /> {busy === 'run' ? 'Enviando… (não feche esta página)' : 'Fazer deploy'}
           </button>
-          {busy === 'run' && <UploadingOverlay domain={cfg.domain} />}
+          {(busy === 'run' || done) && <UploadingOverlay domain={cfg.domain} done={done} step={step} onClose={closeDone} />}
           {log.length > 0 && (
             <ol className="ed-deploy__log" aria-label="Etapas do envio">
               {log.map((l, i) => <li key={i}>{l}</li>)}

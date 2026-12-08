@@ -18,7 +18,7 @@
                 "bottom": 10
             },
             "about": {
-                "height": 65,
+                "height": 79,
                 "top": null,
                 "bottom": null
             }
@@ -63,9 +63,9 @@
     },
     "banner": {
         "background": {
-            "color": "#650111",
+            "color": "#1b1f24",
             "image": {
-                "id": "banner-bg-3ecc88b4419ed96c",
+                "id": "banner-bg-45e3ccdb8a3d4976",
                 "preset": "banner-bg",
                 "width": 1600,
                 "height": 900,
@@ -73,33 +73,33 @@
                     {
                         "w": 640,
                         "h": 360,
-                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-640.webp",
-                        "bytes": 13010
+                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-640.webp",
+                        "bytes": 11676
                     },
                     {
                         "w": 960,
                         "h": 540,
-                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-960.webp",
-                        "bytes": 22116
+                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-960.webp",
+                        "bytes": 19202
                     },
                     {
                         "w": 1280,
                         "h": 720,
-                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-1280.webp",
-                        "bytes": 31464
+                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-1280.webp",
+                        "bytes": 26980
                     },
                     {
                         "w": 1600,
                         "h": 900,
-                        "src": "/uploads/banner-bg-3ecc88b4419ed96c-1600.webp",
-                        "bytes": 47172
+                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-1600.webp",
+                        "bytes": 40190
                     }
                 ]
             },
             "imageMobile": null,
             "overlay": 55,
             "focus": "center center",
-            "focusMobile": null
+            "focusMobile": "60% 40%"
         },
         "image": {
             "id": "banner-image-fe735b740a0ad559",
@@ -225,14 +225,20 @@
                     "color": "#f1f0f1"
                 }
             },
-            "mobile": []
+            "mobile": {
+                "style": {
+                    "hover": {
+                        "bg": "transparent"
+                    }
+                }
+            }
         },
         "titleSize": 56,
-        "subtitleWidth": 50,
-        "subtitleWeight": 400,
-        "titleWidth": 50,
         "titleWeight": 800,
+        "titleWidth": 55,
         "subtitleSize": 20,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
         "align": "left",
         "valign": "center",
         "contentWidth": 720,
@@ -251,6 +257,9 @@
         "textColors": {
             "title": {
                 "desktop": "#b7021e"
+            },
+            "subtitle": {
+                "desktop": "#1b1f24"
             }
         },
         "subtitle": "Everything your home’s exterior needs, from one team you can call directly.",
@@ -332,7 +341,7 @@
             }
         ],
         "card": {
-            "bg": "",
+            "bg": "#fefdfe",
             "radius": 12,
             "shadow": true
         },
@@ -357,10 +366,10 @@
         },
         "titleSize": 40,
         "titleWeight": 800,
-        "titleWidth": 50,
-        "textWeight": 400,
-        "textWidth": 50,
+        "titleWidth": 51,
         "textSize": 17,
+        "textWeight": 400,
+        "textWidth": 53,
         "textVisible": true,
         "statsVisible": true,
         "stats": [
@@ -445,7 +454,7 @@
         },
         "image": null,
         "imageVisible": true,
-        "imageMobile": true,
+        "imageMobile": false,
         "imageScale": 28,
         "imageAspect": "3:4",
         "imagePosition": {

@@ -30,13 +30,22 @@ export function regionEl(component, type) {
   return Array.from(elements).find((el) => el.getClientRects().length) ?? elements[0] ?? null;
 }
 
+/**
+ * Texto editável na página: o contenteditable só fica ligado ENQUANTO se digita (liga no clique, desliga ao sair).
+ * Motivo (2026-12-08): com o texto editável, o "text-wrap: balance" do Chrome reserva uma linha vazia embaixo
+ * (bug do Título); desligado, o texto quebra exatamente como o visitante vê.
+ */
+export function makeEditable(el) {
+  if (!el || el.isContentEditable) return;
+  try {
+    el.contentEditable = 'plaintext-only';
+  } catch {
+    el.contentEditable = 'true';
+  }
+}
+
 export function enableInline(root) {
   root?.querySelectorAll('[data-ed-text]').forEach((el) => {
-    try {
-      el.contentEditable = 'plaintext-only';
-    } catch {
-      el.contentEditable = 'true';
-    }
     el.spellcheck = true;
   });
 }
@@ -74,6 +83,7 @@ export function replaceComponent(name, html) {
 
 export function focusAtEnd(el) {
   if (!el) return;
+  makeEditable(el);
   el.focus();
   const range = document.createRange();
   range.selectNodeContents(el);

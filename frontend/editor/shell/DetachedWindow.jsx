@@ -12,6 +12,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { WindowTool } from './WindowTool.jsx';
 
 const PREF = 'ed-window-detached';
 const POS = 'ed-window-pos';
@@ -219,6 +220,7 @@ export function WindowHost({ active, editing = false, children }) {
           <strong>Janela de edição</strong>
           <p>Clique em qualquer parte do site para editar aqui.</p>
         </div>
+        <WindowTool />
       </aside>
     );
   }

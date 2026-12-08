@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { applyCookiePreview } from './lib/cookiePreview.js';
 import { createApi } from './lib/api.js';
+import { WindowToolCtx } from './shell/WindowTool.jsx';
 import { changedComponents, initState, reducer } from './state.js';
 import { useEditing } from './useEditing.js';
 import AdminBar from './shell/AdminBar.jsx';
@@ -24,19 +26,22 @@ export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
   const [inspectedNode, setInspectedNode] = useState(null);
-  const { applyHtml, restoreSnapshot } = useEditing({ state, dispatch, api, path: boot.path, onInspectNode: setInspectedNode });
+  const { applyHtml, restoreSnapshot, updateSnapshot } = useEditing({ state, dispatch, api, path: boot.path, onInspectNode: setInspectedNode });
   useEffect(() => {
     if (state.mode === 'view') setInspectedNode(null);
   }, [state.mode]);
 
   const { component, type } = parseSel(state.selected);
+  useEffect(() => { applyCookiePreview(); }, []); // olho do Cookie Banner (prévia só do editor)
 
   // Subir projeto (botão ao lado da engrenagem): só no computador local (boot.deploy).
   const [deployOpen, setDeployOpen] = useState(false);
-  const toggleDeploy = boot.deploy ? () => {
-    dispatch({ type: 'select', selected: null });
-    setDeployOpen((o) => !o);
-  } : null;
+  // Abrir o Deploy não apaga a seleção: ao fechá-lo, a janela que estava aberta volta (2026-12-08)
+  const toggleDeploy = boot.deploy ? () => setDeployOpen((o) => !o) : null;
+  // Clicou num elemento (no modo edição) com o Deploy aberto: o Deploy fecha e a janela do elemento aparece
+  useEffect(() => {
+    if (state.selected) setDeployOpen(false);
+  }, [state.selected, state.pick]);
   // Janela de edição aberta: trava a rolagem da página (a janela rola por dentro).
   const windowOpen = (state.mode === 'edit' && Boolean(state.selected)) || deployOpen;
   // (a trava fica em <ScrollLock>: com a janela destacada em outro monitor, o site continua rolando)
@@ -103,6 +108,7 @@ export default function EditorApp({ boot }) {
       const saved = {};
       Object.entries(res.components).forEach(([name, { data, html }]) => {
         applyHtml(name, html, false);
+        updateSnapshot(name, html);
         saved[name] = data;
       });
       dispatch({ type: 'save:ok', components: saved });
@@ -135,6 +141,13 @@ export default function EditorApp({ boot }) {
       onUndo={() => dispatch({ type: 'undo' })}
       onBlocked={() => dispatch({ type: 'notice', notice: { type: 'error', text: 'O navegador bloqueou a janela destacada. Permita pop-ups deste site (ícone na barra de endereço) e clique em Destacar de novo.' } })}
     >
+      {/* .window_tool (rodapé da janela de edição): Configurações, Deploy e Salvar */}
+      <WindowToolCtx.Provider value={{
+        onSettings: () => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); },
+        settingsOpen: state.selected === SETTINGS,
+        onDeploy: toggleDeploy, deployOpen,
+        onSave: save, dirty: state.dirty, saving: state.saving,
+      }}>
       <ScrollLock on={windowOpen} />
       {inspectedNode && <div className="inspector_code-wrap">
         <span className="inspector_code" title="Ctrl+C copia o seletor CSS">
@@ -149,7 +162,7 @@ export default function EditorApp({ boot }) {
         fixed={state.draft.header.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => updateIn('header')('layout', layout)} />
       <WindowHost active={windowOpen} editing>
-      <Inspector
+      {!deployOpen && <Inspector
         selected={state.selected}
         tab={state.tab}
         child={state.child}
@@ -171,13 +184,14 @@ export default function EditorApp({ boot }) {
         selectIn={(comp, t) => dispatch({ type: 'select', selected: selKey(comp, t) })}
         updateIn={updateIn}
         pagePath={boot.path}
-      />
+      />}
       {deployWindow}
       </WindowHost>
       <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
         settingsOpen={state.selected === SETTINGS}
         onSettings={() => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); }}
         onDeploy={toggleDeploy} deployOpen={deployOpen} />
+      </WindowToolCtx.Provider>
     </DetachProvider>
   );
 }

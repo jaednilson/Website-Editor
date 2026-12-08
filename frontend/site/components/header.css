@@ -1,6 +1,6 @@
 /* Componente Header — fixo no topo da tela. */
 .site-header {
-  --header-h: max(72px, calc(var(--logo-h, 44px) + 24px));
+  --header-h: var(--hdr-h, max(72px, calc(var(--logo-h, 44px) + 24px))); /* Estilo › Altura (--hdr-h) ou automática */
   /* Tema claro (padrão). O PHP adiciona .site-header--dark quando o fundo é escuro. */
   --hdr-text: var(--text-on-light);
   --hdr-brand: var(--color-primary);

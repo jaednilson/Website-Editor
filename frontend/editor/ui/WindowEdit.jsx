@@ -2,6 +2,7 @@ import { useId, useRef } from 'react';
 import { Icon } from './Icon.jsx';
 import { useDetach } from '../shell/DetachedWindow.jsx';
 import { openMobilePreview } from '../shell/MobilePreview.js';
+import { WindowTool } from '../shell/WindowTool.jsx';
 
 const DEVICES = [
   { id: 'desktop', label: 'Desktop' },
@@ -11,14 +12,15 @@ const DEVICES = [
 /**
  * Padrão da janela de edição de qualquer elemento do site.
  *
- *  .window_edit   janela (título, restaurar, dispositivo e fechar)
+ *  .window_edit   janela (título, dispositivo e fechar; Restaurar fica na .window_tool, ao lado do Salvar)
  *  .abas_mae      abas principais (ex.: Estilo | Conteúdo), alternam entre si
  *  .abas_filhos   abas filhas da aba mãe ativa (ex.: Estilo dos botões | CSS personalizado)
  *  corpo          conteúdo da aba filha ativa
  *
  * tabs: [{ id, label, hasError?, children: [{ id, label, hasError? }] }]
- * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Restaurar.
- * restoreLabel: o que foi alterado nesta janela (null = nada para restaurar).
+ * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado no cabeçalho.
+ * restoreLabel/onRestore: ícone Restaurar na .window_tool (restoreLabel = o que foi alterado nesta janela; null = nada).
+ *   Sem onRestore (ex.: Projeto Update) o ícone não aparece.
  * keepOrder: abas mães na ordem recebida (senão, ordem alfabética).
  * plainSingle: aba filha única não aparece (nem como nome); aba mãe única não aparece;
  *              nomes das propriedades em negrito, a 7 px do controle (janelas do Header e do Banner).
@@ -61,12 +63,6 @@ export function WindowEdit({
           <span aria-current="page">{title}</span>
         </h2>
         <div className="window_edit__actions">
-          <button type="button" className="window_edit__btn window_edit__btn--undo" onClick={onRestore} disabled={!restoreLabel}
-            title={restoreLabel ? `Restaurar como estava ao abrir a janela: ${restoreLabel}` : 'Nada alterado nesta janela'}
-            aria-label={restoreLabel ? `Restaurar: ${restoreLabel}` : 'Restaurar (nada alterado nesta janela)'}>
-            <Icon name="undo" size={16} />
-            <span>Restaurar</span>
-          </button>
           {onToggleBlock && (
             <button type="button" className={`window_edit__btn window_edit__btn--active${blockActive ? ' is-on' : ' is-off'}`}
               onClick={onToggleBlock} aria-pressed={blockActive}
@@ -122,6 +118,7 @@ export function WindowEdit({
         aria-labelledby={labelId ?? undefined} aria-label={labelId ? undefined : title}>
         {children}
       </div>
+      <WindowTool restoreLabel={restoreLabel} onRestore={onRestore} />
     </aside>
   );
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { handleCookieClick } from './lib/cookiePreview.js';
 import { automaticThemeColor } from './lib/themeColor.js';
 import {
-  ROOT_SELECTOR, allRoots, componentOf, disableInline, enableInline, focusAtEnd, getRoot, markSelected,
+  ROOT_SELECTOR, allRoots, componentOf, disableInline, enableInline, focusAtEnd, makeEditable, getRoot, markSelected,
   replaceComponent, selKey,
 } from './lib/headerDom.js';
 
@@ -62,6 +63,8 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
     const onClick = (e) => {
       // Cliques no próprio editor (janela, coluna, popup do celular) não desfazem a seleção
       if (e.target.closest('#ed-root, .ed-phone')) return;
+      // Botões do aviso de cookies (Accept all, Reject all, Salvar, Preferences): só a prévia do editor
+      if (handleCookieClick(e, document)) return;
       const component = componentOf(e.target);
       if (!component) {
         dispatch({ type: 'select', selected: null });
@@ -145,6 +148,16 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
       }
     };
 
+    // Texto na página: editável só enquanto se digita (ver makeEditable)
+    const onPointerDown = (e) => {
+      if (e.button === 0) makeEditable(e.target.closest?.('[data-ed-text]'));
+    };
+    const onFocusOut = (e) => {
+      const el = e.target.closest?.('[data-ed-text][contenteditable]');
+      if (el) el.removeAttribute('contenteditable');
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('focusout', onFocusOut);
     document.addEventListener('click', onClick, true);
     document.addEventListener('input', onInput);
     document.addEventListener('keydown', onKeyDown);
@@ -154,6 +167,8 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
     document.addEventListener('submit', onSubmit, true);
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('input', onInput);
       document.removeEventListener('keydown', onKeyDown);
@@ -234,5 +249,10 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
     });
   }
 
-  return { applyHtml, restoreSnapshot, domVersion };
+  /** Salvou sem sair do modo edição: o Cancelar passa a voltar para o que acabou de ser publicado. */
+  function updateSnapshot(component, html) {
+    snapshotRef.current[component] = html;
+  }
+
+  return { applyHtml, restoreSnapshot, updateSnapshot, domVersion };
 }

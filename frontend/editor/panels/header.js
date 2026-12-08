@@ -17,6 +17,7 @@ import HeaderMobileModelsPanel from './HeaderMobileModelsPanel.jsx';
 import CtaModelsPanel from './CtaModelsPanel.jsx';
 import NavModelsPanel from './NavModelsPanel.jsx';
 import FaviconPanel from './FaviconPanel.jsx';
+import HeaderHeightPanel from './HeaderHeightPanel.jsx';
 
 /** Aba filha padrão de CSS personalizado de um componente (HeaderStyles::SCOPES no PHP). */
 const cssTab = (scope, scopeLabel, extra = {}) => ({
@@ -51,6 +52,11 @@ export const HEADER_PANELS = {
           {
             id: 'color', label: 'Cor de fundo', Component: BackgroundColorPanel,
             errorPrefixesByDevice: { desktop: ['background.color'], mobile: ['background.colorMobile'] },
+          },
+          // Estilo › Altura (2026-12-08): altura da barra, Desktop e Mobile
+          {
+            id: 'height', label: 'Altura', Component: HeaderHeightPanel,
+            errorPrefixesByDevice: { desktop: ['height'], mobile: ['heightMobile'] },
           },
           cssTab('header', 'no header inteiro'),
         ],
@@ -233,7 +239,7 @@ export function headerRegionOf(key) {
   if (head === 'ctaStyle') return 'cta';
   if (head === 'navCurrent') return 'nav';
   if (head === 'elements') return 'background';
-  if (head === 'model' || head === 'mobileModel') return 'background';
+  if (head === 'model' || head === 'mobileModel' || head === 'height' || head === 'heightMobile') return 'background';
   if (head === 'favicon') return 'favicon';
   if (head === 'themeColor') return 'theme';
   if (head === 'css') {

@@ -28,6 +28,11 @@
   cursor: pointer;
   transition: outline-color 0.12s, box-shadow 0.12s;
 }
+/* Bug do Título (Chrome): num texto editável com "text-wrap: balance", a etiqueta do elemento (::after) conta como
+   conteúdo e cria uma linha vazia embaixo. Por isso o texto só fica editável enquanto se digita (makeEditable) e,
+   enquanto se digita, a etiqueta some — as quebras de linha continuam exatamente as do visitante. */
+.ed-editing [data-ed-type][contenteditable]::after { display: none !important; }
+
 .ed-editing [data-ed-type]:hover,
 .ed-editing [data-ed-type].ed-is-selected {
   outline: 2px solid #2563eb;
@@ -372,6 +377,24 @@
 .window_edit .ed-btn--primary:hover:not(:disabled) { background: #a34100; }
 
 .window_edit__body { display: grid; gap: 14px; padding: 18px; overflow-y: auto; }
+/* .window_tool: faixa fixa no rodapé da janela (Configurações, Deploy, Salvar); o corpo rola por cima dela */
+.window_tool {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-top: auto;
+  padding: 10px 14px; border-top: 1px solid #eeeeee; background: var(--cs-gray);
+}
+.window_tool__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 10px;
+  border: 1px solid #e2e2e2; border-radius: 10px; background: #fff; color: var(--cs-graphite);
+  font: 600 13px/1 inherit; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s;
+}
+.window_tool__btn:hover:not(:disabled) { border-color: var(--cs-orange); color: var(--cs-orange-ink); }
+.window_tool__btn.is-active { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
+.window_tool__btn:focus-visible { outline: 2px solid var(--cs-orange); outline-offset: 1px; }
+.window_tool__btn:disabled { opacity: .45; cursor: default; }
+.window_tool__btn--restore { margin-left: auto; }
+.window_tool__btn--restore + .window_tool__btn--save { margin-left: 0; }
+.window_tool__btn--save { margin-left: auto; padding: 0 16px; border-color: #1d4ed8; background: #2563eb; color: #fff; }
+.window_tool__btn--save:hover:not(:disabled) { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
 
 /* ---------- Botões ---------- */
 .ed-btn {
@@ -607,7 +630,10 @@
 .ed-elements__drag:hover { color: #fd6600; }
 .ed-elements__drag:active { cursor: grabbing; }
 .ed-elements__drag:focus-visible { outline: 2px solid #fd6600; outline-offset: 1px; }
-.ed-elements__slot { width: 36px; } /* no lugar do liga/desliga (Theme, Favicon): alinha o Editar */
+.ed-elements__slot { width: 36px; }
+.ed-elements__eye { display: grid; place-items: center; width: 36px; height: 28px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #9ca3af; cursor: pointer; }
+.ed-elements__eye.is-on { border-color: #fd6600; background: #fff3eb; color: #c2410c; }
+.ed-elements__eye:focus-visible { outline: 2px solid #fd6600; outline-offset: 1px; } /* no lugar do liga/desliga (Theme, Favicon): alinha o Editar */
 .ed-elements__item.is-on { border-color: #f6c7a6; background: #fff; }
 .ed-elements__icon {
   display: grid;
@@ -852,8 +878,9 @@ html.ed-sidebar .ed-phone { right: calc(var(--ed-side, 400px) + 20px); }
 .ed-phone__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 44px; padding: 0 4px 0 10px; color: #e5e7eb; cursor: grab; user-select: none; touch-action: none; }
 .ed-phone.is-dragging .ed-phone__bar { cursor: grabbing; }
 .ed-phone__title { font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-.ed-phone__close { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
-.ed-phone__close:hover { background: #fd6600; }
+.ed-phone__actions { display: flex; gap: 6px; }
+.ed-phone__btn { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
+.ed-phone__btn:hover { background: #fd6600; }
 .ed-phone__screen { flex: 1; min-height: 0; overflow: hidden; border-radius: 18px; background: #fff; }
 .ed-phone__frame { display: block; width: var(--ed-phone-w, 390px); height: 100%; border: 0; }
 
@@ -981,6 +1008,20 @@ html.ed-sidebar .ed-phone { right: calc(var(--ed-side, 400px) + 20px); }
 .ed-uploading__text { margin: 4px 0 0; color: #5b6672; }
 .ed-uploading__time { margin-top: 4px; color: #9ca3af; font: 600 12px/1 ui-monospace, Consolas, monospace; }
 @keyframes ed-spin { to { transform: rotate(360deg); } }
+.ed-uploading__step { display: grid; gap: 2px; width: 100%; margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: #f6f7f9; min-height: 58px; align-content: center; }
+.ed-uploading__count { color: #c2410c; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+.ed-uploading__line { color: #313131; font-weight: 600; overflow-wrap: anywhere; }
+.ed-uploading--done { cursor: default; }
+.ed-uploading--done .ed-uploading__card { border-top-color: #16a34a; }
+.ed-uploading__ok { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 4px; border-radius: 50%; background: #dcfce7; color: #15803d; }
+a.ed-uploading__domain { text-decoration: none; }
+a.ed-uploading__domain:hover { text-decoration: underline; }
+.ed-uploading__close {
+  margin-top: 10px; min-width: 140px; height: 42px; padding: 0 22px; border: 0; border-radius: 10px;
+  background: #fd6600; color: #fff; font: 700 15px/1 var(--ed-font, system-ui, sans-serif); cursor: pointer;
+}
+.ed-uploading__close:hover { background: #e55a00; }
+.ed-uploading__close:focus-visible { outline: 3px solid #ffd2b0; outline-offset: 2px; }
 @keyframes ed-uploading-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ed-uploading__spinner { animation-duration: 2.5s; } .ed-uploading { animation: none; } }
 
@@ -1026,7 +1067,11 @@ html.ed-scroll-lock { overflow: hidden; scrollbar-gutter: stable; }
 .ed-elements__item.is-drop-bottom { box-shadow: inset 0 -2px 0 #fd6600; }
 
 /* Cookie Banner: no editor ele fica no fim da página (não cobre o site nem a barra do editor) */
-.ed-editing .cc { position: relative; z-index: auto; padding-bottom: calc(var(--cc-gap) + 96px); pointer-events: auto; }
+/* Cookie Banner no editor: na posição real (fixo embaixo da tela, como o visitante vê); o olho mostra/esconde */
+.ed-editing .cc { pointer-events: auto; }
+.ed-editing #cc[data-ed-type] { position: fixed; } /* a regra geral dos editáveis (relative) não vale aqui */
+html.ed-sidebar #cc { right: var(--ed-side); } /* com a coluna de edição aberta, o aviso termina antes dela (como o site) */
+html.ed-cc-hidden #cc { display: none !important; }
 .ed-editing .cc__box { max-height: none; }
 .ed-editing .cc-root--off .cc__box > :not(.cc__off) { opacity: 0.55; }
 .cc__off { padding: 8px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; font: 600 13px/1.4 system-ui, sans-serif; }

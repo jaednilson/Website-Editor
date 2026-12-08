@@ -426,11 +426,12 @@ final class HomeSchema
         }
 
         // Textos
-        $out['title'] = clean_text($b['title'] ?? $d['title'], $L['titleMax']);
+        // Componentes Título/Subtítulo/Texto: só o texto, sem quebras (a quebra no site é automática, pela largura)
+        $out['title'] = clean_line($b['title'] ?? $d['title'], $L['titleMax']);
         if ($out['title'] === '') {
             $errors['banner.title'] = 'O título é obrigatório (é o h1 da página, importante para o Google).';
         }
-        $out['subtitle'] = clean_text($b['subtitle'] ?? $d['subtitle'], $L['subtitleMax']);
+        $out['subtitle'] = clean_line($b['subtitle'] ?? $d['subtitle'], $L['subtitleMax']);
         $out['textColors'] = TextColors::normalize($b, ['title', 'subtitle'], 'banner', $errors);
         $out['subtitleVisible'] = (bool) ($b['subtitleVisible'] ?? $d['subtitleVisible']);
         if ($out['subtitleVisible'] && $out['subtitle'] === '') {
@@ -716,8 +717,8 @@ final class HomeSchema
         }
         $out = [
             'background'   => $bg ?? $d['background'],
-            'title'        => clean_text($a['title'] ?? $d['title'], $L['aboutTitleMax']),
-            'text'         => clean_text($a['text'] ?? $d['text'], $L['aboutTextMax']),
+            'title'        => clean_line($a['title'] ?? $d['title'], $L['aboutTitleMax']), // componentes Título e Texto: sem quebras
+            'text'         => clean_line($a['text'] ?? $d['text'], $L['aboutTextMax']),
             'textColors'   => TextColors::normalize($a, ['title', 'text'], 'about', $errors),
         ] + self::textElement($a, 'title', $d, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'])
           + self::textElement($a, 'text', $d, $L['aboutTextSizeMin'], $L['aboutTextSizeMax']) + [ // componentes "Título" e "Texto" (os mesmos do Banner)

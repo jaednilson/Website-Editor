@@ -66,11 +66,44 @@ final class DeployController
         $b = Http::json() ?? [];
         set_time_limit(900);
         $deployer = $this->deployer();
+        if (str_contains(Http::header('Accept') ?? '', 'application/x-ndjson')) {
+            $this->runStream($deployer, $b);
+            return;
+        }
         try {
             $cfg = $this->config()->unlock((string) ($b['password'] ?? ''));
             Http::sendJson($deployer->run($cfg, (bool) ($b['replaceContent'] ?? false)));
         } catch (\RuntimeException $e) {
             Http::sendJson(['message' => $e->getMessage(), 'log' => $deployer->log()], 422);
+        }
+    }
+
+    /**
+     * Popup do editor (2026-12-08): cada etapa sai na hora, uma linha JSON por vez ({"step","n","total"}), e por fim
+     * {"done":true,...} ou {"error":"...","log":[...]}. É o mesmo pedido (o servidor local atende um por vez).
+     */
+    private function runStream(Deployer $deployer, array $b): void
+    {
+        // sem gzip nesta resposta (public/index.php liga o ob_gzhandler): cada linha precisa sair na hora
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header_remove('Content-Encoding');
+        http_response_code(200);
+        header('Content-Type: application/x-ndjson; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('X-Accel-Buffering: no');
+        $send = static function (array $event): void {
+            echo json_encode($event, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
+            flush();
+        };
+        try {
+            $cfg = $this->config()->unlock((string) ($b['password'] ?? ''));
+            $result = $deployer->run($cfg, (bool) ($b['replaceContent'] ?? false),
+                static fn (string $line, int $n, ?int $total) => $send(['step' => $line, 'n' => $n, 'total' => $total]));
+            $send(['done' => true] + $result);
+        } catch (\RuntimeException $e) {
+            $send(['error' => $e->getMessage(), 'log' => $deployer->log()]);
         }
     }
 

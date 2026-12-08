@@ -153,8 +153,9 @@ export function panelOf(key) {
 export function parentKeyOf(key, site = null) {
   const def = panelOf(key);
   const { component } = parseSel(key);
-  const parent = typeof def?.parent === 'function' ? def.parent(site?.[component] ?? null) : def?.parent;
-  return parent ? `${component}:${parent}` : null;
+  const parent = typeof def?.parent === 'function' ? def.parent(site?.[component] ?? null, site) : def?.parent;
+  if (!parent) return null;
+  return parent.includes(':') ? parent : `${component}:${parent}`; // "home:banner" = janela de outro componente
 }
 export const parentOf = (key, site = null) => { const p = parentKeyOf(key, site); return p ? panelOf(p) : null; };
 /** Caminho de navegação até a janela: [{ key, title }] (ex.: Banner, Container), ou null. */

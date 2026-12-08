@@ -12,6 +12,10 @@ const texts = (keys) => keys.map((k) => `texts.${k}`);
 export const COOKIES_PANELS = {
   banner: {
     title: 'Cookie Banner',
+    // Banner › Elementos › Cookie Banner (2026-12-08): na Home, a janela abre dentro do Banner (X volta para ele)
+    parent: (_cookies, site) => (site?.home ? 'home:banner' : null),
+    keepOrder: true,
+    plainSingle: true,
     defaultTab: 'texts',
     tabs: [
       {

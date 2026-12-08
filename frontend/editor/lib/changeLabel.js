@@ -156,6 +156,8 @@ const HEADER_LABELS = [
   ['background.posYMobile', 'Posição da imagem de fundo (Mobile)'],
   ['background.posY', 'Posição da imagem de fundo'],
   ['background.color', 'Cor de fundo do header'],
+  ['heightMobile', 'Altura do header (Mobile)'],
+  ['height', 'Altura do header'],
   ['background', 'Fundo do header'],
   ['layout', 'Posição dos elementos'],
   ['css', 'CSS personalizado'],

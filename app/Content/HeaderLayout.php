@@ -32,12 +32,13 @@ final class HeaderLayout
      * Vai para --site-header-h: cada bloco de 100vh desconta o header fixo.
      * @return array{0: int, 1: int} [desktop, celular]
      */
-    public static function heights(string $model, int $logoH, int $logoHM): array
+    public static function heights(string $model, int $logoH, int $logoHM, ?int $custom = null, ?int $customM = null): array
     {
-        $desk = max(72, $logoH + 24);
-        $mob = max(64, $logoHM + 16);
+        // Estilo › Altura: a escolhida, nunca menor que o logo + 8 px (mesma regra do CSS)
+        $desk = $custom !== null ? max($custom, $logoH + 8) : max(72, $logoH + 24);
+        $mob = $customM !== null ? max($customM, $logoHM + 8) : max(64, $logoHM + 16);
         return match ($model) {
-            'compact'  => [max(56, $logoH + 12) + 1, $mob + 1],
+            'compact'  => [($custom !== null ? $desk : max(56, $logoH + 12)) + 1, $mob + 1],
             'centered' => [8 + $logoH + 4 + 56 + 8 + 1, $mob + 1], // logo + linha dos botões (56px, ver ::after no CSS)
             'floating' => [self::FLOAT_INSET + $desk + 2, 8 + $mob + 2], // afastamento + bordas (sem borda inferior extra)
             'accent'   => [4 + $desk + 1, 4 + $mob + 1],             // faixa de 4px no topo

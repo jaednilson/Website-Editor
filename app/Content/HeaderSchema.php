@@ -53,6 +53,9 @@ final class HeaderSchema
     public const MOBILE_MODELS = ['original', 'left', 'drawer', 'fullscreen', 'quick', 'centered'];
     /** Modelos Mobile com o atalho de ligação (ícone do telefone) na barra fechada. */
     public const MOBILE_CALL_MODELS = ['quick', 'centered'];
+    /** Estilo › Altura: limites do range (px). */
+    public const HEIGHT_MIN = 40;
+    public const HEIGHT_MAX = 200;
     /**
      * Modelos que ignoram a posição livre: nenhum. Todos os modelos aceitam arrastar os elementos
      * ("Menu à direita" e "Logo no topo" aplicam uma arrumação inicial ao serem escolhidos;
@@ -102,6 +105,9 @@ final class HeaderSchema
             ],
             'favicon' => null, // ícone da aba do navegador (preset favicon, PNG)
             'themeColor' => '', // automático: cor mais presente na paleta do logotipo
+            // Estilo › Altura (px da barra): null = automática (pelo logo); nunca menor que o logo + 8 px
+            'height'       => null,
+            'heightMobile' => null,
             'logo' => [
                 'image'         => null,
                 'imageMobile'   => null, // null = mesmo logo do desktop
@@ -254,6 +260,12 @@ final class HeaderSchema
         }
 
         // Favicon
+        // Altura do header (Desktop / Mobile): null = automática
+        foreach (['height', 'heightMobile'] as $k) {
+            $v = $in[$k] ?? null;
+            $out[$k] = is_numeric($v) ? max(self::HEIGHT_MIN, min(self::HEIGHT_MAX, (int) $v)) : null;
+        }
+
         $out['favicon'] = null;
         if (!empty($in['favicon'])) {
             $out['favicon'] = $this->media->find($in['favicon'], 'favicon');
