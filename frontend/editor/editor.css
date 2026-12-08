@@ -136,7 +136,7 @@
   cursor: grabbing;
 }
 .ed-editing .site-banner .site-banner__image-wrap[data-ed-type] { position: absolute; }
-/* Scrow Down (2026-12-07): no editor, na posição exata do site (centralizado, a 25 px da base do Banner) */
+/* Scrow Down (2026-12-07): no editor, na posição exata do site (centralizado, a 30 px da base do Banner) */
 .ed-editing .site-banner > [data-ed-type="banner-down"] { position: absolute; }
 .ed-editing .ed-shifting { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1); }
 

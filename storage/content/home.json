@@ -185,7 +185,7 @@
         "down": {
             "visible": true,
             "href": "",
-            "size": 60,
+            "size": 80,
             "shadow": {
                 "visible": true,
                 "intensity": 0
@@ -220,7 +220,8 @@
             "title": "",
             "subtitle": "",
             "button": "",
-            "image": ""
+            "image": "",
+            "down": ""
         }
     },
     "services": {

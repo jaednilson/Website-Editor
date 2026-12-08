@@ -165,6 +165,7 @@ final class HomeSchema
         'subtitle' => '.site-banner .site-banner__subtitle',
         'button'   => '.site-banner .site-banner__btn',
         'image'    => '.site-banner .site-banner__image-wrap', // Imagem do Banner › Estilo › CSS
+        'down'     => '.site-banner .site-banner__down',       // Scrow Down › Estilo › CSS
     ];
 
     public function __construct(private readonly MediaLibrary $media)

@@ -6,7 +6,7 @@ import { listTextColorsTab, textColorChild } from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import { BannerBgColorPanel, BannerBgImagePanel } from './BannerBgPanels.jsx';
 import {
-  BannerDownAnimationPanel, BannerDownLinkPanel, BannerDownModelsPanel, BannerDownStylePanel,
+  BannerDownColorsPanel, BannerDownIconPanel, BannerDownLinkPanel, BannerDownModelsPanel,
 } from './BannerDownPanels.jsx';
 import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
@@ -162,7 +162,7 @@ export const HOME_PANELS = {
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
   }),
-  // Scrow Down (2026-12-07): Link | Estilo (Fundo e ícone | Animação) | Modelos
+  // Scrow Down (2026-12-07): Link | Estilo (Icone SVG | Cores | CSS) | Modelos
   'banner-down': {
     title: 'Scrow Down',
     defaultTab: 'link',
@@ -176,10 +176,14 @@ export const HOME_PANELS = {
         label: 'Estilo',
         children: [
           {
-            id: 'appearance', label: 'Fundo e ícone', Component: BannerDownStylePanel,
-            errorPrefixesByDevice: { desktop: ['banner.down.style', 'banner.down.size'], mobile: ['banner.down.mobile.style', 'banner.down.mobile.size'] },
+            id: 'icon', label: 'Icone SVG', Component: BannerDownIconPanel,
+            errorPrefixesByDevice: { desktop: ['banner.down.size', 'banner.down.model'], mobile: ['banner.down.mobile.size', 'banner.down.mobile.model'] },
           },
-          { id: 'animation', label: 'Animação', Component: BannerDownAnimationPanel },
+          {
+            id: 'colors', label: 'Cores', Component: BannerDownColorsPanel,
+            errorPrefixesByDevice: { desktop: ['banner.down.style'], mobile: ['banner.down.mobile.style'] },
+          },
+          { ...blockCss('banner', 'down', 'no Scrow Down'), label: 'CSS' },
         ],
       },
       { id: 'models', label: 'Modelos', children: [{ id: 'icons', label: 'Modelos SVG', Component: BannerDownModelsPanel }] },
@@ -418,6 +422,7 @@ export function homeRegionOf(key) {
   if (block === 'banner') {
     if (['image', 'imageAlt', 'imagePosition', 'imageScale'].includes(field)) return 'banner-image';
     if (field === 'css' && sub === 'image') return 'banner-image';
+    if (field === 'css' && sub === 'down') return 'banner-down';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
     if (['title', 'titleSize', 'titleWeight', 'titleWidth'].includes(field)) return 'banner-title';
     if (['subtitle', 'subtitleSize', 'subtitleWeight', 'subtitleWidth'].includes(field)) return 'banner-subtitle';
