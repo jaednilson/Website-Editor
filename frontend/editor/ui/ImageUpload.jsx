@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from './Button.jsx';
 import { Icon } from './Icon.jsx';
+import { Placeholder } from '../lib/Placeholder.jsx';
 
 const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 1024)} KB`);
 
@@ -46,7 +47,10 @@ export function ImageUpload({
     <div className="ed-upload">
       {previewTitle && <span className="ed-field__label ed-upload__title">{previewTitle}</span>}
       <div className={`ed-logo-preview ${previewClass}`} style={previewStyle}>
-        {preview ? <img src={preview.src} alt="" /> : emptyPreview}
+        {preview ? <img src={preview.src} alt="" />
+          // Sem imagem: retângulo com a resolução ideal (presets com placeholder: Header, Banner, Sobre)
+          : policy?.placeholder ? <Placeholder size={policy.placeholder} className="ed-upload__placeholder" />
+            : emptyPreview}
       </div>
 
       {largest && (

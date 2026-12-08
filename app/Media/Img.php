@@ -63,6 +63,18 @@ final class Img
     }
 
     /** Fundo decorativo com imagem própria no celular e imagem desktop como fallback. */
+    /**
+     * Onde falta uma imagem (só no modo edição): uma div cinza com a proporção da resolução ideal
+     * e a resolução escrita ("1600 × 900"), no estilo do placehold.co. Nenhuma imagem é gerada.
+     * Estilo em .ed-ph (editor.css, carregado só para quem edita).
+     */
+    public static function placeholder(string $preset, string $class): string
+    {
+        [$w, $h] = ImagePresets::get($preset)['placeholder'] ?? [1200, 800];
+        return '<div class="ed-ph ' . htmlspecialchars($class, ENT_QUOTES) . '" data-placeholder style="aspect-ratio:' . $w . ' / ' . $h . '">'
+            . '<span>' . $w . ' × ' . $h . '</span></div>';
+    }
+
     /** $lazy: blocos abaixo da primeira tela (ex.: Sobre) baixam a imagem só quando o visitante se aproxima. */
     public static function background(array $bg, string $class, bool $priority = false, bool $lazy = false): string
     {

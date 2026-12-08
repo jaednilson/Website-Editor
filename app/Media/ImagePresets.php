@@ -24,6 +24,7 @@ final class ImagePresets
 
     public const PRESETS = [
         'logo' => [
+            'placeholder' => [400, 192], // retângulo "400 × 192" onde ainda falta a imagem
             'mode'      => 'height',
             'heights'   => [48, 88, 144, 192],
             'minHeight' => 88, // 2x a altura padrão de exibição (44 px)
@@ -35,6 +36,7 @@ final class ImagePresets
         // Fundo do header: faixa mais alta que o header (4:1 e 2:1) para sobrar imagem em cima e embaixo:
         // o editor move a imagem para cima/baixo (Posicionamento da imagem: background.posY / posYMobile).
         'header-bg' => [
+            'placeholder' => [2560, 640], // retângulo "2560 × 640" onde ainda falta a imagem
             'mode'      => 'band',
             'aspect'    => 4,
             'widths'    => [640, 1024, 1600, 1920, 2560],
@@ -44,6 +46,7 @@ final class ImagePresets
             'recommend' => '2560 × 640 px (proporção 4:1), JPG. Mínimo 1280 px de largura. Fotos mais altas são recortadas no centro. O header mostra só uma faixa: depois de enviar, use as setas para escolher a parte visível.',
         ],
         'header-bg-mobile' => [
+            'placeholder' => [1200, 600], // retângulo "1200 × 600" onde ainda falta a imagem
             'mode'      => 'band',
             'aspect'    => 2,
             'widths'    => [480, 640, 960, 1200],
@@ -54,6 +57,7 @@ final class ImagePresets
         ],
         // Fundo do banner da home: maior imagem da página (LCP).
         'banner-bg' => [
+            'placeholder' => [2560, 1707], // retângulo "2560 × 1707" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 4 / 3,
             'maxAspect' => 2.4,
@@ -64,6 +68,7 @@ final class ImagePresets
             'recommend' => '2560 × 1707 px (proporção 3:2, a de uma foto comum de câmera), JPG. Mínimo 1600 px de largura. O banner ocupa a tela, que é mais larga que a foto: sobra imagem em cima e embaixo para as setas de Posicionamento. Fotos panorâmicas (mais largas que 2,4:1) são recortadas.',
         ],
         'banner-bg-mobile' => [
+            'placeholder' => [1080, 1350], // retângulo "1080 × 1350" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 9 / 16,
             'maxAspect' => 4 / 5,
@@ -76,6 +81,7 @@ final class ImagePresets
         // Imagem de fundo de um bloco abaixo da primeira tela (ex.: Sobre): mesma orientação do Banner,
         // carregada sob demanda (lazy).
         'block-bg' => [
+            'placeholder' => [2560, 1707], // retângulo "2560 × 1707" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 4 / 3,
             'maxAspect' => 2.4,
@@ -86,6 +92,7 @@ final class ImagePresets
             'recommend' => '2560 × 1707 px (proporção 3:2, a de uma foto comum de câmera), JPG. Mínimo 1600 px de largura. O bloco é mais largo que a foto: sobra imagem em cima e embaixo para as setas de Posicionamento.',
         ],
         'block-bg-mobile' => [
+            'placeholder' => [1080, 1350], // retângulo "1080 × 1350" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 9 / 16,
             'maxAspect' => 4 / 5,
@@ -113,6 +120,7 @@ final class ImagePresets
         // Imagem do Banner (elemento "Imagem"): resolução real, sem recorte, até 1600 × 900 px.
         // No site aparece no tamanho real e só encolhe quando não cabe no Banner.
         'banner-image' => [
+            'placeholder' => [1600, 900], // retângulo "1600 × 900" onde ainda falta a imagem
             'mode'      => 'fit',
             'maxWidth'  => 1600,
             'maxHeight' => 900,
@@ -124,6 +132,7 @@ final class ImagePresets
         ],
         // Imagem do bloco "Sobre": meia largura da página, abaixo da primeira tela (lazy).
         'about-img' => [
+            'placeholder' => [1280, 1280], // retângulo "1280 × 1280" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 3 / 4,
             'maxAspect' => 3 / 2,
@@ -158,6 +167,7 @@ final class ImagePresets
         // Favicon (ícone da aba do navegador, atalho no celular): quadrado, em PNG (o iPhone não aceita
         // WebP no ícone de atalho). 32 px = aba; 180 px = iPhone; 192/512 px = Android.
         'favicon' => [
+            'placeholder' => [512, 512], // retângulo "512 × 512" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 1,
             'maxAspect' => 1,
@@ -183,7 +193,7 @@ final class ImagePresets
     {
         $out = [];
         foreach (self::PRESETS as $name => $p) {
-            $out[$name] = ['recommend' => $p['recommend'], 'maxBytes' => self::MAX_INPUT_BYTES];
+            $out[$name] = ['recommend' => $p['recommend'], 'maxBytes' => self::MAX_INPUT_BYTES, 'placeholder' => $p['placeholder'] ?? null];
         }
         return $out;
     }

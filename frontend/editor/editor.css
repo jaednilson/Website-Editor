@@ -466,6 +466,14 @@
 .ed-subtitle { margin: 6px 0 -4px; padding-top: 12px; border-top: 1px solid var(--ed-line); font-size: 13px; font-weight: 700; }
 .ed-recommend { margin: 0; padding: 8px 10px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; font-size: 12px; }
 .ed-recommend strong { display: block; margin-bottom: 2px; }
+/* Falta imagem (Header, Banner, Sobre): div cinza com a resolução escrita, no estilo do placehold.co */
+.ed-ph {
+  display: grid; place-items: center; width: 100%; height: auto; overflow: hidden;
+  container-type: inline-size; background: #cccccc; color: #969696; user-select: none;
+}
+.ed-ph > span { font: 600 clamp(11px, 9cqw, 72px) / 1 Arial, sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
+/* na prévia da janela: no máximo 150 px de altura, mantendo a proporção (--ph-r = largura / altura) */
+.ed-logo-preview .ed-ph { width: min(100%, calc(150px * var(--ph-r, 1))); }
 /* Títulos dentro do envio de imagem (Logo atual, Carregar Logo, Adicionar Favicon...) */
 .ed-upload__title { display: block; }
 .ed-upload__title + .ed-row, .ed-upload__title + .ed-logo-preview { margin-top: -1px; } /* 7 px do controle (o envio tem 8 px entre os itens) */

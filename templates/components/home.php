@@ -47,11 +47,12 @@ foreach ($downProfiles as $device => $down) {
   <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner']) ?>>
     <style><?= HomeSchema::css($b) ?></style>
     <?= Img::background($bg, 'site-banner__bg', priority: true) ?>
-    <?php if ($b['imageVisible'] && $b['image']): ?>
+    <?php if ($b['imageVisible'] && ($b['image'] || $editable)): ?>
       <?php
       // Imagem do Banner: tamanho real (até 1600 × 900, ver preset banner-image); o CSS só a reduz
       // quando não cabe e mantém as bordas dentro do Banner, seja qual for a posição escolhida.
-      $bi = $b['image'];
+      // Sem foto (só no editor): retângulo com a resolução ideal, para o elemento aparecer e ser clicável
+      $bi = $b['image'] ?? ['width' => 1600, 'height' => 900];
       // Encaixe: posição de cima/baixo fica colada no topo/rodapé; coluna da ponta, na esquerda/direita;
       // as do meio ficam centralizadas no ponto escolhido.
       $biPos = $b['imagePosition'];
@@ -63,10 +64,10 @@ foreach ($downProfiles as $device => $down) {
       ?>
       <div class="site-banner__image-layer">
         <div class="site-banner__image-wrap site-banner__image-wrap--x-<?= $biAx ?> site-banner__image-wrap--y-<?= $biAy ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
-          <?= Img::tag($bi, [
+          <?= $b['image'] ? Img::tag($bi, [
               'alt' => $b['imageAlt'], 'class' => 'site-banner__image', 'sizes' => '(max-width: ' . (int) $bi['width'] . 'px) 100vw, ' . (int) $bi['width'] . 'px',
               'priority' => true, 'width' => $bi['width'], 'height' => $bi['height'],
-          ]) ?>
+          ]) : Img::placeholder('banner-image', 'site-banner__image') ?>
         </div>
       </div>
     <?php endif; ?>
@@ -164,8 +165,9 @@ foreach ($downProfiles as $device => $down) {
   // Bloco 3 — sobre a empresa (texto + números + botão, imagem ao lado)
   $a = $data['about'];
   $aImg = $a['imageVisible'] ? $a['image'] : null;
+  $aPlaceholder = !$aImg && $a['imageVisible'] && $editable; // sem foto: retângulo no editor
   $aClasses = 'site-block home-about home-about--image-' . $a['imageSide']
-      . ($aImg ? ' home-about--has-image' : '')
+      . ($aImg || $aPlaceholder ? ' home-about--has-image' : '')
       . (color_is_dark($a['background']) ? ' home-about--dark' : '') . color_tone($a['background']);
   $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px"
       . ";--about-title-weight:" . (int) ($a['titleWeight'] ?? 800) . ";--about-text-weight:" . (int) ($a['textWeight'] ?? 400)
@@ -212,7 +214,11 @@ foreach ($downProfiles as $device => $down) {
           </div>
         <?php endif; ?>
       </div>
-      <?php if ($aImg): ?>
+      <?php if ($aPlaceholder): ?>
+        <div class="home-about__media"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
+          <?= Img::placeholder('about-img', 'home-about__img') ?>
+        </div>
+      <?php elseif ($aImg): ?>
         <div class="home-about__media"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
           <?php // abaixo da primeira tela: carregamento sob demanda (lazy), meia largura da página ?>
           <?= Img::tag($aImg, [
