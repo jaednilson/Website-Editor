@@ -190,8 +190,8 @@
                 "visible": true,
                 "intensity": 0
             },
-            "model": "square",
-            "hoverModel": "",
+            "model": "mouse",
+            "hoverModel": "mouse",
             "normal": "pulse",
             "hover": "bounce",
             "style": {

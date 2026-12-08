@@ -104,7 +104,7 @@ foreach ($downProfiles as $device => $down) {
         <?= $device === 'all' ? '' : 'data-down-device="' . e($device) . '"' ?>
         style="<?= e($downStyle) ?>"<?= isset($downModels['hover']) ? ' data-down-swap-icon' : '' ?>
         <?= $down['shadow']['visible'] ? '' : 'data-down-shadow-off' ?>
-        data-down-normal="<?= e($down['normal']) ?>" data-down-hover="<?= e($down['hover']) ?>"<?= $ed(['type' => 'banner-down', 'label' => 'Down']) ?>>
+        data-down-normal="<?= e($down['normal']) ?>" data-down-hover="<?= e($down['hover']) ?>"<?= $ed(['type' => 'banner-down', 'label' => 'Scrow Down']) ?>>
         <?php foreach ($downModels as $state => $model): ?>
           <svg class="site-banner__down-icon site-banner__down-icon--<?= e($state) ?>" viewBox="0 0 24 24" width="28" height="28"
             fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

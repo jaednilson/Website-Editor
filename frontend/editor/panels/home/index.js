@@ -6,7 +6,7 @@ import { listTextColorsTab, textColorChild } from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import { BannerBgColorPanel, BannerBgImagePanel } from './BannerBgPanels.jsx';
 import {
-  BannerDownAnimationPanel, BannerDownLinkPanel, BannerDownModelsPanel, BannerDownSizePanel, BannerDownStylePanel,
+  BannerDownAnimationPanel, BannerDownLinkPanel, BannerDownModelsPanel, BannerDownStylePanel,
 } from './BannerDownPanels.jsx';
 import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
@@ -146,7 +146,7 @@ export const HOME_PANELS = {
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
       { id: 'banner-button', name: 'Botão CTA', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
       { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', icon: I.image, editableWhenOff: true },
-      { id: 'banner-down', name: 'Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
+      { id: 'banner-down', name: 'Scrow Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
     ],
     // Estilo: Imagem de fundo | Cor de fundo | CSS (2026-12-07: o Layout saiu do editor; os valores salvos continuam)
     blockChildren: [
@@ -162,27 +162,27 @@ export const HOME_PANELS = {
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
   }),
+  // Scrow Down (2026-12-07): Link | Estilo (Fundo e ícone | Animação) | Modelos
   'banner-down': {
-    title: 'Down',
+    title: 'Scrow Down',
     defaultTab: 'link',
     tabs: [
       { id: 'link', label: 'Link', children: [{
         id: 'destination', label: 'Destino', Component: BannerDownLinkPanel,
         errorPrefixesByDevice: { desktop: ['banner.down.href'], mobile: ['banner.down.mobile.href'] },
       }] },
-      { id: 'models', label: 'Estilos prontos', children: [{ id: 'icons', label: 'Modelos SVG', Component: BannerDownModelsPanel }] },
       {
         id: 'style',
         label: 'Estilo',
         children: [
           {
             id: 'appearance', label: 'Fundo e ícone', Component: BannerDownStylePanel,
-            errorPrefixesByDevice: { desktop: ['banner.down.style'], mobile: ['banner.down.mobile.style'] },
+            errorPrefixesByDevice: { desktop: ['banner.down.style', 'banner.down.size'], mobile: ['banner.down.mobile.style', 'banner.down.mobile.size'] },
           },
-          { id: 'size', label: 'Tamanho e sombra', Component: BannerDownSizePanel },
+          { id: 'animation', label: 'Animação', Component: BannerDownAnimationPanel },
         ],
       },
-      { id: 'animation', label: 'Animação', children: [{ id: 'effects', label: 'Normal e Hover', Component: BannerDownAnimationPanel }] },
+      { id: 'models', label: 'Modelos', children: [{ id: 'icons', label: 'Modelos SVG', Component: BannerDownModelsPanel }] },
     ],
   },
   'banner-image': {
