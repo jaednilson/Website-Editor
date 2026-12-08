@@ -19,8 +19,8 @@ const DEVICES = [
  * blockActive/onToggleBlock: janelas de bloco têm o botão Ativo/Desativado ao lado de Restaurar.
  * restoreLabel: o que foi alterado nesta janela (null = nada para restaurar).
  * keepOrder: abas mães na ordem recebida (senão, ordem alfabética).
- * plainSingle: aba filha única aparece como nome (texto), sem botão; aba mãe única não aparece
- *              (ex.: Header › Theme mostra só "Cor do tema").
+ * plainSingle: aba filha única não aparece (nem como nome); aba mãe única não aparece;
+ *              nomes das propriedades em negrito, a 7 px do controle (janelas do Header e do Banner).
  * trail: janelas mães ([{ key, title }], ex.: Banner › Container): navegação clicável; o X volta para a última.
  * onNavigate(key): abre uma janela do caminho.
  */
@@ -39,11 +39,11 @@ export function WindowEdit({
   const panelId = `${id}-panel`;
   const { detached, toggle: toggleDetach } = useDetach();
   const hideMae = plainSingle && tabs.length === 1;
-  const plainId = `${id}-nome`;
-  const labelId = plainChild ? plainId : showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
+  // Aba filha única (plainSingle): sem nome nenhum, o painel começa direto nos controles.
+  const labelId = plainChild ? (hideMae ? null : `${id}-mae-${tab.id}`) : showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
 
   return (
-    <aside className="window_edit" aria-label={`Editar ${title}`}>
+    <aside className={`window_edit${plainSingle ? ' window_edit--std' : ''}`} aria-label={`Editar ${title}`}>
       <div className="window_edit__head">
         <h2 className="window_edit__title">
           {trail?.length > 0 && (
@@ -110,19 +110,13 @@ export function WindowEdit({
           onSelect={onTab} controls={panelId} idBase={`${id}-mae`} />
       )}
 
-      {plainChild && (
-        <p className="abas_filhos abas_filhos--plain" id={plainId}>
-          <span>{child.label}</span>
-          {child.hasError && <span className="window_edit__error" title="Há erros aqui" aria-label="(com erro)" />}
-        </p>
-      )}
       {showChildTabs && !plainChild && (
         <Abas className="abas_filhos" label={`Opções de ${tab.label}`} items={tab.children} active={child.id}
           onSelect={onChild} controls={panelId} idBase={`${id}-filho`} />
       )}
 
-      <div className="window_edit__body" role={hideMae ? 'region' : 'tabpanel'} id={panelId}
-        aria-labelledby={hideMae && !plainChild ? undefined : labelId} aria-label={hideMae && !plainChild ? title : undefined}>
+      <div className="window_edit__body" role={labelId && !hideMae ? 'tabpanel' : 'region'} id={panelId}
+        aria-labelledby={labelId ?? undefined} aria-label={labelId ? undefined : title}>
         {children}
       </div>
     </aside>

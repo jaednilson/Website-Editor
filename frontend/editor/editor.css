@@ -406,6 +406,9 @@
 /* ---------- Campos ---------- */
 .ed-field { display: grid; gap: 4px; }
 .ed-field__label { font-weight: 600; font-size: 13px; }
+/* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
+.window_edit--std .ed-field { gap: 7px; }
+.window_edit--std .ed-field__label { font-weight: 700; }
 .ed-field__hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
 .ed-field__error { margin: 0; color: var(--ed-danger); font-size: 12px; font-weight: 600; }
 .ed-input {
