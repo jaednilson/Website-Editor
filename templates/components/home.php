@@ -25,8 +25,11 @@ $classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['
 $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-title-w:" . (int) ($b['titleWeight'] ?? 800) . ";--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px"
     // Largura própria do título (só fora do padrão 50%: em 50% nada muda)
-    . ((int) ($b['titleWidth'] ?? 50) !== 50 ? ';--banner-title-f:' . round(((int) $b['titleWidth']) / 50, 2) : '');
-$classes .= (int) ($b['titleWidth'] ?? 50) !== 50 ? ' site-banner--title-w' : '';
+    . ";--banner-sub-weight:" . (int) ($b['subtitleWeight'] ?? 400)
+    . ((int) ($b['titleWidth'] ?? 50) !== 50 ? ';--banner-title-f:' . round(((int) $b['titleWidth']) / 50, 2) : '')
+    . ((int) ($b['subtitleWidth'] ?? 50) !== 50 ? ';--banner-sub-f:' . round(((int) $b['subtitleWidth']) / 50, 2) : '');
+$classes .= ((int) ($b['titleWidth'] ?? 50) !== 50 ? ' site-banner--title-w' : '')
+    . ((int) ($b['subtitleWidth'] ?? 50) !== 50 ? ' site-banner--sub-w' : '');
 foreach ($downProfiles as $device => $down) {
     if ($down['visible']) {
         $space = ($down['size'] + 12) . 'px';

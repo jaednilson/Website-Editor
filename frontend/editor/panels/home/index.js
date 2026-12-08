@@ -418,8 +418,8 @@ export function homeRegionOf(key) {
   if (block === 'banner') {
     if (field === 'image' || field === 'imageAlt' || field === 'imagePosition') return 'banner-image';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
-    if (field === 'title' || field === 'titleSize') return 'banner-title';
-    if (field === 'subtitle' || field === 'subtitleSize') return 'banner-subtitle';
+    if (['title', 'titleSize', 'titleWeight', 'titleWidth'].includes(field)) return 'banner-title';
+    if (['subtitle', 'subtitleSize', 'subtitleWeight', 'subtitleWidth'].includes(field)) return 'banner-subtitle';
     if (field === 'button' || field === 'buttonStyle') return 'banner-button';
     if (field === 'down') return 'banner-down';
     return 'banner';

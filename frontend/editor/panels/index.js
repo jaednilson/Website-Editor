@@ -77,12 +77,23 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   style.children = style.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c));
   // Título (2026-12-07): Texto + Espessura da letra + Tamanho da fonte numa aba só; Cores no padrão;
   // Estilo só com CSS (o Tamanho saiu de lá: estava duplicado). Dentro do Container: Banner › Container › Título.
+  // Subtítulo (2026-12-07): a mesma ideia do Título.
+  const textTabs = (def, which, field) => {
+    def.tabs = def.tabs.map((t) => {
+      if (t.id === 'content') {
+        return { ...t, children: [{
+          id: 'text', label: 'Texto', Component: BannerTitlePanel, props: { which },
+          errorPrefixes: [`banner.${field}`, `banner.${field}Weight`, `banner.${field}Size`, `banner.${field}Width`],
+        }] };
+      }
+      if (t.id === 'style') return { ...t, children: t.children.filter((c) => c.id !== 'size').map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) };
+      return t;
+    });
+  };
   const title = PANELS.home['banner-title'];
-  title.tabs = title.tabs.map((t) => {
-    if (t.id === 'content') return { ...t, children: [{ id: 'text', label: 'Texto', Component: BannerTitlePanel, errorPrefixes: ['banner.title', 'banner.titleWeight', 'banner.titleSize', 'banner.titleWidth'] }] };
-    if (t.id === 'style') return { ...t, children: t.children.filter((c) => c.id !== 'size').map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) };
-    return t;
-  });
+  const subtitle = PANELS.home['banner-subtitle'];
+  textTabs(title, 'title', 'title');
+  textTabs(subtitle, 'subtitle', 'subtitle');
   for (const [type, def] of Object.entries(PANELS.home)) {
     if (type !== 'banner' && !type.startsWith('banner-')) continue;
     def.keepOrder = true;
@@ -91,6 +102,7 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   }
   const inContainer = (member) => (home) => (home?.blocks?.container?.banner?.members ?? []).includes(member) ? 'banner-container' : 'banner';
   title.parent = inContainer('title');
+  subtitle.parent = inContainer('subtitle');
 }
 
 const REGION_OF = {
