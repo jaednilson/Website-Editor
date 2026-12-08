@@ -54,7 +54,8 @@ export function reducer(state, action) {
     case 'select':
       if (state.selected === action.selected) return state;
       // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
-      return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors, state.device) : { selected: null, tab: null, child: null }) };
+      // A janela nova abre na mesma aba mãe/filha da anterior, quando existir (ex.: Estilo › Cor de fundo)
+      return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors, state.device, state.selected ? { tab: state.tab, child: state.child } : null) : { selected: null, tab: null, child: null }) };
 
     case 'close': {
       if (!state.selected) return state;

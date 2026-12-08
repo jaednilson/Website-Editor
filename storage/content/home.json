@@ -361,9 +361,6 @@
         "textWeight": 400,
         "textWidth": 50,
         "textSize": 17,
-        "imageScale": 28,
-        "imageMobile": true,
-        "imageAspect": "3:4",
         "textVisible": true,
         "statsVisible": true,
         "stats": [
@@ -448,6 +445,9 @@
         },
         "image": null,
         "imageVisible": true,
+        "imageMobile": true,
+        "imageScale": 28,
+        "imageAspect": "3:4",
         "imagePosition": {
             "x": 25,
             "y": 50

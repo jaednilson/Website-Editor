@@ -60,7 +60,8 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
     allRoots().forEach(enableInline);
 
     const onClick = (e) => {
-      if (e.target.closest('#ed-root')) return;
+      // Cliques no próprio editor (janela, coluna, popup do celular) não desfazem a seleção
+      if (e.target.closest('#ed-root, .ed-phone')) return;
       const component = componentOf(e.target);
       if (!component) {
         dispatch({ type: 'select', selected: null });

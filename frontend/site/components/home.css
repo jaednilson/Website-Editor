@@ -117,6 +117,8 @@
 }
 /* Imagem › Mobile desligado: some no celular (até 767px) */
 @media (max-width: 767.98px) { .site-banner__image-wrap--no-mobile { display: none; } }
+/* Desligada no computador (Elementos › Imagem com Desktop selecionado): some a partir de 768 px */
+@media (min-width: 768px) { .site-banner__image-wrap--no-desktop { display: none; } }
 .site-banner__content { position: relative; z-index: 2; }
 .site-banner__bg::after {
   content: "";

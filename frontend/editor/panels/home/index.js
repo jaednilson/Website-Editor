@@ -16,6 +16,9 @@ import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
+import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
+import { textElementFields, textElementWindow } from './textElement.js';
+import { ctaElementWindow } from './ctaElement.js';
 
 // Ícones da lista de Elementos
 export const I = {
@@ -145,7 +148,7 @@ export const HOME_PANELS = {
       { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
       { id: 'banner-button', name: 'Botão CTA', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
-      { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', icon: I.image, editableWhenOff: true },
+      { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', mobilePath: 'banner.imageMobile', icon: I.image, editableWhenOff: true },
       { id: 'banner-down', name: 'Scrow Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
     ],
     // Estilo: Imagem de fundo | Cor de fundo | CSS (2026-12-07: o Layout saiu do editor; os valores salvos continuam)
@@ -189,44 +192,20 @@ export const HOME_PANELS = {
       { id: 'models', label: 'Modelos', children: [{ id: 'icons', label: 'Modelos SVG', Component: BannerDownModelsPanel }] },
     ],
   },
-  'banner-image': {
-    title: 'Imagem do Banner', defaultTab: 'image',
-    tabs: [
-      {
-        id: 'image',
-        label: 'Imagem',
-        children: [
-          { id: 'upload', label: 'Enviar imagem', Component: BannerImagePanel, errorPrefixes: ['banner.image', 'banner.imageAlt'] },
-          { id: 'mobile', label: 'Visibilidade no celular', device: 'mobile', Component: BannerImageMobilePanel, errorPrefixes: ['banner.imageMobile'] },
-        ],
-      },
-      {
-        id: 'position',
-        label: 'Posição',
-        // Grades: o Banner dividido ao meio; cada uma com mais lugares que a anterior
-        children: [
-          { id: 'g1', label: '1x1', Component: BannerImagePositionPanel, props: { grid: '1x1' }, errorPrefixes: [] },
-          { id: 'g2', label: '2x2', Component: BannerImagePositionPanel, props: { grid: '2x2' }, errorPrefixes: [] },
-          { id: 'g4', label: '4 x 4', Component: BannerImagePositionPanel, props: { grid: '4x4' }, errorPrefixes: [] },
-          { id: 'g5', label: '5 x 5', Component: BannerImagePositionPanel, props: { grid: '5x5' }, errorPrefixes: [] },
-          { id: 'g8', label: '8 x 8', Component: BannerImagePositionPanel, props: { grid: '8x8' }, errorPrefixes: [] },
-          { id: 'g10', label: '10 x 10', Component: BannerImagePositionPanel, props: { grid: '10x10' }, errorPrefixes: [] },
-        ],
-      },
-    ],
-  },
-  'banner-title': textWindow({
-    title: 'Título', path: 'banner.title', maxKey: 'titleMax', rows: 2, block: 'banner', cssScope: 'title',
+  // Componente "Imagem" (imagem solta): o mesmo em todo bloco — ver floatImage.js
+  'banner-image': floatImageWindow({ block: 'banner', title: 'Imagem do Banner', preset: 'banner-image', cssLabel: 'na imagem do banner' }),
+  // Componentes "Título", "Subtítulo" e "Botão CTA": os mesmos em todo bloco (textElement.js, ctaElement.js)
+  'banner-title': textElementWindow({
+    block: 'banner', field: 'title', title: 'Título', rows: 2, maxKey: 'titleMax', sizeMin: 'titleSizeMin', sizeMax: 'titleSizeMax',
     hint: 'É o título principal da página (h1): o Google usa para entender do que o site trata.',
-    size: { path: 'banner.titleSize', minKey: 'titleSizeMin', maxKey: 'titleSizeMax' },
+    defWeight: 800, noun: 'título', others: 'subtítulo e botão', bgPath: 'banner.background.color', cssScope: 'title', cssLabel: 'no título',
   }),
-  'banner-subtitle': textWindow({
-    title: 'Subtítulo', path: 'banner.subtitle', maxKey: 'subtitleMax', rows: 3, block: 'banner', cssScope: 'subtitle',
+  'banner-subtitle': textElementWindow({
+    block: 'banner', field: 'subtitle', title: 'Subtítulo', rows: 3, maxKey: 'subtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
     hint: 'Frase de apoio abaixo do título.',
-    size: { path: 'banner.subtitleSize', minKey: 'subtitleSizeMin', maxKey: 'subtitleSizeMax' },
+    defWeight: 400, noun: 'subtítulo', others: 'título e botão', bgPath: 'banner.background.color', cssScope: 'subtitle', cssLabel: 'no subtítulo',
   }),
-  'banner-button': buttonWindow({ title: 'Botão do banner', block: 'banner', where: 'do banner' }),
-
+  'banner-button': ctaElementWindow({ block: 'banner', bgPath: 'banner.background.color', where: 'do banner' }),
   // ---------- Bloco 2 — serviços ----------
   services: blockWindow({
     title: 'Serviços',
@@ -282,21 +261,22 @@ export const HOME_PANELS = {
       { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', path: 'about.textVisible', icon: I.text },
       { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
       { id: 'about-button', name: 'Botão CTA', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
-      { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Imagem independente, posicionável no bloco.' : 'Envie uma imagem para adicionar ao bloco.'), path: 'about.imageVisible', icon: I.image },
+      { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Imagem independente, posicionável no bloco.' : 'Envie uma imagem para adicionar ao bloco.'), path: 'about.imageVisible', mobilePath: 'about.imageMobile', icon: I.image, editableWhenOff: true },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'about.background' }, errorPrefixes: ['about.background'] },
       { id: 'layout', label: 'Layout', Component: AboutLayoutPanel, errorPrefixes: ['about.imageSide'] },
     ],
   }),
-  'about-title': textWindow({
-    title: 'Título', path: 'about.title', maxKey: 'aboutTitleMax', rows: 2, block: 'about', cssScope: 'title',
+  'about-title': textElementWindow({
+    block: 'about', field: 'title', title: 'Título', rows: 2, maxKey: 'aboutTitleMax', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax',
     hint: 'Título da seção (h2).',
-    size: { path: 'about.titleSize', minKey: 'aboutTitleSizeMin', maxKey: 'aboutTitleSizeMax' },
+    defWeight: 800, noun: 'título', others: 'texto, números e botão', bgPath: 'about.background', cssScope: 'title', cssLabel: 'no título',
   }),
-  'about-text': textWindow({
-    title: 'Texto', path: 'about.text', maxKey: 'aboutTextMax', rows: 7, block: 'about', cssScope: 'text',
+  'about-text': textElementWindow({
+    block: 'about', field: 'text', title: 'Texto', rows: 7, maxKey: 'aboutTextMax', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
     hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
+    defWeight: 400, noun: 'texto', others: 'título, números e botão', bgPath: 'about.background', cssScope: 'text', cssLabel: 'no texto',
   }),
   'about-stats': {
     title: 'Números',
@@ -307,22 +287,8 @@ export const HOME_PANELS = {
       { id: 'style', label: 'Estilo', children: [blockCss('about', 'stats', 'nos números')] },
     ],
   },
-  'about-button': buttonWindow({ title: 'Botão (Sobre)', block: 'about', where: 'do bloco Sobre' }),
-  'about-image': {
-    title: 'Imagem (Sobre)',
-    defaultTab: 'content',
-    tabs: [
-      { id: 'content', label: 'Imagem', children: [{ id: 'upload', label: 'Enviar e descrever', Component: AboutImagePanel, errorPrefixes: ['about.image', 'about.imageAlt'] }] },
-      {
-        id: 'style',
-        label: 'Estilo',
-        children: [
-          { id: 'look', label: 'Aparência', Component: AboutImageStylePanel, errorPrefixes: ['about.imageRadius'] },
-          blockCss('about', 'image', 'na imagem'),
-        ],
-      },
-    ],
-  },
+  'about-button': ctaElementWindow({ block: 'about', bgPath: 'about.background', where: 'do bloco Sobre' }),
+  'about-image': floatImageWindow({ block: 'about', title: 'Imagem do Sobre', preset: 'block-image', cssLabel: 'na imagem do Sobre' }),
 
   // ---------- Bloco 4 — projetos (portfólio) ----------
   projects: blockWindow({
@@ -422,12 +388,12 @@ export function homeRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'banner';
   if (block === 'banner') {
-    if (['image', 'imageAlt', 'imagePosition', 'imageScale', 'imageAspect', 'imagePositionMobile', 'imageScaleMobile', 'imageAspectMobile'].includes(field)) return 'banner-image';
+    if (FLOAT_IMAGE_FIELDS.includes(field)) return 'banner-image';
     if (field === 'css' && sub === 'image') return 'banner-image';
     if (field === 'css' && sub === 'down') return 'banner-down';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
-    if (['title', 'titleSize', 'titleWeight', 'titleWidth'].includes(field)) return 'banner-title';
-    if (['subtitle', 'subtitleSize', 'subtitleWeight', 'subtitleWidth'].includes(field)) return 'banner-subtitle';
+    if (textElementFields('title').includes(field)) return 'banner-title';
+    if (textElementFields('subtitle').includes(field)) return 'banner-subtitle';
     if (field === 'button' || field === 'buttonStyle') return 'banner-button';
     if (field === 'down') return 'banner-down';
     return 'banner';
@@ -441,11 +407,11 @@ export function homeRegionOf(key) {
   }
   if (block === 'about') {
     if (field === 'css') return { title: 'about-title', text: 'about-text', stats: 'about-stats', button: 'about-button', image: 'about-image' }[sub] ?? 'about';
-    if (['title', 'titleSize', 'titleWeight', 'titleWidth'].includes(field)) return 'about-title';
-    if (['text', 'textSize', 'textWeight', 'textWidth'].includes(field)) return 'about-text';
+    if (textElementFields('title').includes(field)) return 'about-title';
+    if (textElementFields('text').includes(field)) return 'about-text';
     if (field === 'stats') return 'about-stats';
     if (field === 'button' || field === 'buttonStyle') return 'about-button';
-    if (['image', 'imageAlt', 'imageRadius', 'imageScale', 'imagePosition', 'imageMobile', 'imageAspect', 'imagePositionMobile', 'imageScaleMobile', 'imageAspectMobile'].includes(field)) return 'about-image';
+    if (FLOAT_IMAGE_FIELDS.includes(field) || field === 'imageRadius') return 'about-image';
     if (field === 'bg') return 'about';
     return 'about';
   }

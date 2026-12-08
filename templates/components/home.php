@@ -75,7 +75,7 @@ foreach ($downProfiles as $device => $down) {
   <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner']) ?>>
     <style><?= HomeSchema::css($b) ?></style>
     <?= Img::background($bg, 'site-banner__bg', priority: true) ?>
-    <?php if ($b['imageVisible'] && ($b['image'] || $editable)): ?>
+    <?php if (($b['imageVisible'] || $b['imageMobile']) && ($b['image'] || $editable)): ?>
       <?php
       // Imagem do Banner: tamanho real (até 1600 × 900, ver preset banner-image); o CSS só a reduz
       // quando não cabe e mantém as bordas dentro do Banner, seja qual for a posição escolhida.
@@ -90,7 +90,7 @@ foreach ($downProfiles as $device => $down) {
       [$biStyle, $biAnchors, $biDesk, $biMob] = $floatImage($b, $bi);
       ?>
       <div class="site-banner__image-layer">
-        <div class="site-banner__image-wrap <?= $biAnchors ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
+        <div class="site-banner__image-wrap <?= $biAnchors ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?><?= $b['imageVisible'] ? '' : ' site-banner__image-wrap--no-desktop' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
           <?= $b['image'] ? Img::tag($bi, [
               'alt' => $b['imageAlt'], 'class' => 'site-banner__image', 'sizes' => '(max-width: ' . (int) $bi['width'] . 'px) 100vw, ' . (int) $bi['width'] . 'px',
               'priority' => true, 'width' => $bi['width'], 'height' => $bi['height'],
@@ -191,8 +191,10 @@ foreach ($downProfiles as $device => $down) {
   <?php
   // Bloco 3 — sobre a empresa (texto + números + botão, imagem ao lado)
   $a = $data['about'];
-  $aImg = $a['imageVisible'] ? $a['image'] : null;
-  $aPlaceholder = !$aImg && $a['imageVisible'] && $editable; // sem foto: retângulo no editor
+  // Imagem: ligada no computador (imageVisible) e/ou no celular (imageMobile) — independentes
+  $aOn = $a['imageVisible'] || ($a['imageMobile'] ?? true);
+  $aImg = $aOn ? $a['image'] : null;
+  $aPlaceholder = !$aImg && $aOn && $editable; // sem foto: retângulo no editor
   $aClasses = 'site-block home-about home-about--image-' . $a['imageSide']
       . ($aImg || $aPlaceholder ? ' home-about--float-image' : '')
       . (color_is_dark($a['background']) ? ' home-about--dark' : '') . color_tone($a['background']);
@@ -227,7 +229,7 @@ foreach ($downProfiles as $device => $down) {
       [$aiStyle, $aiAnchors, $aiDesk, $aiMob] = $floatImage($a, $ai); // como na Imagem do Banner
       ?>
       <div class="home-about__image-layer">
-        <div class="site-banner__image-wrap home-about__media <?= $aiAnchors ?><?= ($a['imageMobile'] ?? true) ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($aiStyle) ?>"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
+        <div class="site-banner__image-wrap home-about__media <?= $aiAnchors ?><?= ($a['imageMobile'] ?? true) ? '' : ' site-banner__image-wrap--no-mobile' ?><?= $a['imageVisible'] ? '' : ' site-banner__image-wrap--no-desktop' ?>" style="<?= e($aiStyle) ?>"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
           <?php // abaixo da primeira tela: carregamento sob demanda (lazy) ?>
           <?= $aImg ? Img::tag($aImg, [
               'alt' => $a['imageAlt'], 'class' => 'home-about__img',

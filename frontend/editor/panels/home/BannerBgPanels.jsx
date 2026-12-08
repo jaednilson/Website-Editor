@@ -9,7 +9,7 @@ import ImagePosition, { parsePosition } from '../parts/ImagePosition.jsx';
  *  imgPath   objeto da imagem (image, imageMobile, focus, focusMobile)
  *  colorPath cor de fundo · overlayPath película · area seletor da área no site · presets [desktop, mobile]
  */
-const BANNER = { imgPath: 'banner.background', colorPath: 'banner.background.color', overlayPath: 'banner.background.overlay', area: '.site-banner', presets: ['banner-bg', 'banner-bg-mobile'], where: 'no banner', lcp: true };
+export const BANNER_BG = { imgPath: 'banner.background', colorPath: 'banner.background.color', overlayPath: 'banner.background.overlay', area: '.site-banner', presets: ['banner-bg', 'banner-bg-mobile'], where: 'no banner', lcp: true };
 const MOBILE_BANNER = 390 / 780; // celular típico: 390 px de largura, banner com a tela menos o header
 
 /** Proporção da área no site (Desktop: a tela atual; Mobile: celular típico). */
@@ -30,7 +30,7 @@ function useBannerAspect(mobile, area = '.site-banner') {
 /** Estilo › Imagem de fundo (Desktop | Mobile) + Posicionamento da imagem (todas as direções). */
 export const ABOUT_BG = { imgPath: 'about.bg', colorPath: 'about.background', overlayPath: 'about.bg.overlay', area: '.home-about', presets: ['block-bg', 'block-bg-mobile'], where: 'no bloco', lcp: false };
 
-export function BannerBgImagePanel({ draft, update, api, errors, images, device, cfg = BANNER }) {
+export function BannerBgImagePanel({ draft, update, api, errors, images, device, cfg = BANNER_BG }) {
   const PATH = cfg.imgPath;
   const bg = getIn(draft, PATH);
   const mobile = device === 'mobile';
@@ -74,7 +74,7 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device,
 }
 
 /** Estilo › Cor de fundo + Película de cor. */
-export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = BANNER }) {
+export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = BANNER_BG }) {
   const img = getIn(draft, cfg.imgPath) ?? {};
   const color = getIn(draft, cfg.colorPath);
   const overlay = getIn(draft, cfg.overlayPath);

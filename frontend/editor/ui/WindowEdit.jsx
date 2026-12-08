@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import { Icon } from './Icon.jsx';
 import { useDetach } from '../shell/DetachedWindow.jsx';
+import { openMobilePreview } from '../shell/MobilePreview.js';
 
 const DEVICES = [
   { id: 'desktop', label: 'Desktop' },
@@ -79,7 +80,9 @@ export function WindowEdit({
               const hasError = deviceErrors.includes(id);
               return (
                 <button key={id} type="button" className="window_edit__btn window_edit__btn--device"
-                  aria-label={label} aria-pressed={device === id} onClick={() => onDevice(id)}
+                  aria-label={label} aria-pressed={device === id}
+                  // Mobile: abre também a janela de celular (390 × 844); a página aberta continua no formato do computador
+                  onClick={() => { onDevice(id); if (id === 'mobile') openMobilePreview(); }}
                   title={hasError ? `${label} (há erros nas configurações)` : label}
                   aria-description={hasError ? 'Há erros nas configurações' : undefined}>
                   <Icon name={id} />

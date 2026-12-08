@@ -1,0 +1,45 @@
+import CssPanel from '../CssPanel.jsx';
+import { BlockButtonPanel, BlockButtonStylePanel } from './parts.jsx';
+import BannerCtaModelsPanel from './BannerCtaModelsPanel.jsx';
+
+/**
+ * Componente "Botão CTA" de bloco — o mesmo para todo bloco que tiver um (hoje: Banner e Sobre),
+ * igual ao Botão CTA do header. Toda mudança aqui vale para todos (regra do usuário, 2026-12-08).
+ *
+ *  Botão de ação  Texto do botão e Link (o liga/desliga fica em Elementos)
+ *  Estilo         Cores (fundo e fonte, Normal | Hover) | Bordas (Borda e Cantos) | Largura e Texto | CSS
+ *  Modelos        os 10 modelos do Botão CTA (preenchem o Estilo com as cores da logo)
+ *
+ * Campos no conteúdo do bloco: <block>.button { visible, label, href } e <block>.buttonStyle (App\Content\ButtonStyle).
+ */
+export function ctaElementWindow({ block, bgPath, where }) {
+  const s = `${block}.buttonStyle`;
+  const style = { path: s, bgPath, previewKey: `${block}-button`, noun: `O botão ${where}`, pair: true };
+  return {
+    title: 'Botão CTA',
+    defaultTab: 'content',
+    tabs: [
+      {
+        id: 'content', label: 'Botão de ação',
+        children: [{
+          id: 'link', label: 'Texto e link', Component: BlockButtonPanel,
+          props: { path: `${block}.button`, where, hideToggle: true }, errorPrefixes: [`${block}.button`],
+        }],
+      },
+      {
+        id: 'style', label: 'Estilo',
+        children: [
+          { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...style, section: 'colors' },
+            errorPrefixes: [`${s}.normal.bg`, `${s}.normal.color`, `${s}.hover.bg`, `${s}.hover.color`] },
+          { id: 'borders', label: 'Bordas', Component: BlockButtonStylePanel, props: { ...style, section: 'borders' },
+            errorPrefixes: [`${s}.normal.border`, `${s}.hover.border`, `${s}.radius`] },
+          { id: 'size', label: 'Largura e Texto', Component: BlockButtonStylePanel, props: { ...style, section: 'size' },
+            errorPrefixes: [`${s}.width`, `${s}.fontSize`, `${s}.transform`] },
+          { id: 'css', label: 'CSS', Component: CssPanel,
+            props: { scope: 'button', scopeLabel: `no botão ${where}`, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.button`] },
+        ],
+      },
+      { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath }, errorPrefixes: [] }] },
+    ],
+  };
+}

@@ -16,7 +16,8 @@ export default function Inspector({
   useEffect(() => {
     if (!preview) return;
     const { dataset } = document.documentElement;
-    dataset.edDevice = device;
+    // A página do editor fica sempre no formato do computador; o Mobile aparece na janela de celular (MobilePreview)
+    dataset.edDevice = 'desktop';
     return () => { delete dataset.edDevice; };
   }, [device, preview]);
   if (!def) return null;

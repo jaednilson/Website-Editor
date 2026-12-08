@@ -149,6 +149,53 @@ final class HomeSchema
      * Devolve o valor normalizado ou null.
      */
     /**
+     * Componente "Título" / "Subtítulo" (texto de bloco) — o mesmo para todo bloco que tiver um
+     * (hoje: Banner › Título e Subtítulo; Sobre › Título e Texto; regra do usuário, 2026-12-08).
+     * Normaliza <field>Size (limites do bloco), <field>Weight (self::WEIGHTS) e <field>Width (10–100, 50 = como é).
+     * O próprio texto (<field>) fica com cada bloco (limite de caracteres e obrigatoriedade próprios).
+     * Editor: frontend/editor/panels/home/textElement.js.
+     */
+    public static function textElement(array $in, string $field, array $d, int $sizeMin, int $sizeMax): array
+    {
+        $num = static fn ($v, int $min, int $max, int $def): int => is_numeric($v) ? max($min, min($max, (int) $v)) : $def;
+        $weight = (int) ($in["{$field}Weight"] ?? 0);
+        return [
+            "{$field}Size"   => $num($in["{$field}Size"] ?? null, $sizeMin, $sizeMax, $d["{$field}Size"]),
+            "{$field}Weight" => in_array($weight, self::WEIGHTS, true) ? $weight : $d["{$field}Weight"],
+            "{$field}Width"  => $num($in["{$field}Width"] ?? null, 10, 100, $d["{$field}Width"] ?? 50),
+        ];
+    }
+
+    /**
+     * Componente "Imagem" (imagem SOLTA, posicionada pelas grades) — o mesmo para todo bloco que tiver uma
+     * (hoje: Banner e Sobre; regra do usuário, 2026-12-08). Normaliza os ajustes comuns:
+     * Visibilidade no celular, Tamanho, Aspecto e Posição (x/y em % e encaixe ax/ay opcional), mais os do Mobile.
+     * O arquivo (image), o texto alternativo e o liga/desliga (imageVisible) ficam com cada bloco (preset próprio).
+     * Editor: frontend/editor/panels/home/floatImage.js · site: $floatImage em templates/components/home.php.
+     * @param array{imagePosition: array{x:int,y:int}, imageMobile?: bool} $d padrões do bloco
+     */
+    public static function floatImage(array $in, array $d): array
+    {
+        $num = static fn ($v, int $min, int $max, int $def): int => is_numeric($v) ? max($min, min($max, (int) $v)) : $def;
+        $p = is_array($in['imagePosition'] ?? null) ? $in['imagePosition'] : [];
+        $out = [
+            'imageMobile' => (bool) ($in['imageMobile'] ?? ($d['imageMobile'] ?? true)),
+            'imageScale'  => $num($in['imageScale'] ?? null, 10, 200, 100),
+            'imageAspect' => array_key_exists((string) ($in['imageAspect'] ?? ''), self::ASPECTS) ? (string) ($in['imageAspect'] ?? '') : '',
+            'imagePosition' => [
+                'x' => $num($p['x'] ?? null, 0, 100, $d['imagePosition']['x']),
+                'y' => $num($p['y'] ?? null, 0, 100, $d['imagePosition']['y']),
+            ],
+        ];
+        foreach (['ax', 'ay'] as $k) {
+            if (in_array($p[$k] ?? null, ['start', 'center', 'end'], true)) {
+                $out['imagePosition'][$k] = $p[$k];
+            }
+        }
+        return $out + self::imageMobile($in, $out); // Mobile independente do Desktop
+    }
+
+    /**
      * Imagem solta (Banner e Sobre): Posição, Tamanho e Aspecto do Mobile, independentes do Desktop.
      * Sem valor salvo, começam iguais aos do Desktop (depois, cada dispositivo muda só o seu).
      */
@@ -363,27 +410,12 @@ final class HomeSchema
             'image' => null,
             'imageVisible' => (bool) ($b['imageVisible'] ?? false),
             'imageAlt' => clean_text($b['imageAlt'] ?? '', $L['imageAltMax']),
-            'imageMobile' => (bool) ($b['imageMobile'] ?? true),
         ];
         $image = $this->media->find($b['image'] ?? null, 'banner-image');
         if (!empty($b['image']) && $image === null) $errors['banner.image'] = 'Imagem inválida ou inexistente.';
         $out['image'] = $image;
-        $position = is_array($b['imagePosition'] ?? null) ? $b['imagePosition'] : [];
-        // x/y: ponto escolhido (% da área do conteúdo / do Banner). O CSS mantém as bordas da imagem dentro.
-        // ax/ay (opcionais): encaixe explícito — start/end = colada na borda, center = centralizada no ponto.
-        // Sem ax/ay (grades 1x1, 2x2, 4x4, 5x5), o encaixe é deduzido de x/y no template.
-        $out['imageScale'] = max(10, min(200, is_numeric($b['imageScale'] ?? null) ? (int) $b['imageScale'] : 100));
-        $out['imageAspect'] = array_key_exists((string) ($b['imageAspect'] ?? ''), self::ASPECTS) ? (string) ($b['imageAspect'] ?? '') : '';
-        $out['imagePosition'] = [
-            'x' => $clamp($position['x'] ?? null, 0, 100, 78),
-            'y' => $clamp($position['y'] ?? null, 0, 100, 50),
-        ];
-        foreach (['ax', 'ay'] as $k) {
-            if (in_array($position[$k] ?? null, ['start', 'center', 'end'], true)) {
-                $out['imagePosition'][$k] = $position[$k];
-            }
-        }
-        $out += self::imageMobile($b, $out); // Mobile independente do Desktop
+        // Componente "Imagem" (o mesmo do Sobre): Tamanho, Aspecto, Posição e Mobile
+        $out += self::floatImage($b, ['imagePosition' => ['x' => 78, 'y' => 50], 'imageMobile' => true]);
         foreach (['image' => 'banner-bg', 'imageMobile' => 'banner-bg-mobile'] as $field => $preset) {
             if (!empty($bg[$field])) {
                 $out['background'][$field] = $this->media->find($bg[$field], $preset);
@@ -425,12 +457,9 @@ final class HomeSchema
         $out['down'] = BannerDown::normalize($b['down'] ?? null, $errors);
 
         // Tamanhos e alinhamento
-        $out['titleSize'] = $clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']);
-        $out['subtitleWidth'] = $clamp($b['subtitleWidth'] ?? null, 10, 100, $d['subtitleWidth']);
-        $out['subtitleWeight'] = in_array((int) ($b['subtitleWeight'] ?? 0), self::WEIGHTS, true) ? (int) $b['subtitleWeight'] : $d['subtitleWeight'];
-        $out['titleWidth'] = $clamp($b['titleWidth'] ?? null, 10, 100, $d['titleWidth']);
-        $out['titleWeight'] = in_array((int) ($b['titleWeight'] ?? 0), self::WEIGHTS, true) ? (int) $b['titleWeight'] : $d['titleWeight'];
-        $out['subtitleSize'] = $clamp($b['subtitleSize'] ?? null, $L['subtitleSizeMin'], $L['subtitleSizeMax'], $d['subtitleSize']);
+        // Componentes "Título" e "Subtítulo" (os mesmos do Sobre): tamanho, espessura e largura
+        $out += self::textElement($b, 'title', $d, $L['titleSizeMin'], $L['titleSizeMax']);
+        $out += self::textElement($b, 'subtitle', $d, $L['subtitleSizeMin'], $L['subtitleSizeMax']);
         $out['align'] = in_array($b['align'] ?? '', self::ALIGN, true) ? $b['align'] : $d['align'];
         $out['valign'] = in_array($b['valign'] ?? '', self::VALIGN, true) ? $b['valign'] : $d['valign'];
         $out['contentWidth'] = $clamp($b['contentWidth'] ?? null, $L['contentWidthMin'], $L['contentWidthMax'], $d['contentWidth']);
@@ -690,15 +719,8 @@ final class HomeSchema
             'title'        => clean_text($a['title'] ?? $d['title'], $L['aboutTitleMax']),
             'text'         => clean_text($a['text'] ?? $d['text'], $L['aboutTextMax']),
             'textColors'   => TextColors::normalize($a, ['title', 'text'], 'about', $errors),
-            'titleSize'    => $clamp($a['titleSize'] ?? null, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'], $d['titleSize']),
-            'titleWeight'  => in_array((int) ($a['titleWeight'] ?? 0), self::WEIGHTS, true) ? (int) $a['titleWeight'] : $d['titleWeight'],
-            'titleWidth'   => $clamp($a['titleWidth'] ?? null, 10, 100, $d['titleWidth']),
-            'textWeight'   => in_array((int) ($a['textWeight'] ?? 0), self::WEIGHTS, true) ? (int) $a['textWeight'] : $d['textWeight'],
-            'textWidth'    => $clamp($a['textWidth'] ?? null, 10, 100, $d['textWidth']),
-            'textSize'     => $clamp($a['textSize'] ?? null, $L['aboutTextSizeMin'], $L['aboutTextSizeMax'], $d['textSize']),
-            'imageScale'   => $clamp($a['imageScale'] ?? null, 10, 200, $d['imageScale']),
-            'imageMobile'  => (bool) ($a['imageMobile'] ?? $d['imageMobile']),
-            'imageAspect'  => array_key_exists((string) ($a['imageAspect'] ?? ''), self::ASPECTS) ? (string) ($a['imageAspect'] ?? '') : '',
+        ] + self::textElement($a, 'title', $d, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'])
+          + self::textElement($a, 'text', $d, $L['aboutTextSizeMin'], $L['aboutTextSizeMax']) + [ // componentes "Título" e "Texto" (os mesmos do Banner)
             'textVisible'  => (bool) ($a['textVisible'] ?? $d['textVisible']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
@@ -754,18 +776,8 @@ final class HomeSchema
             }
         }
         $out['imageVisible'] = (bool) ($a['imageVisible'] ?? $d['imageVisible']);
-        // Posição da imagem solta (mesmas regras da Imagem do Banner: x/y em % e encaixe ax/ay opcional)
-        $aPos = is_array($a['imagePosition'] ?? null) ? $a['imagePosition'] : [];
-        $out['imagePosition'] = [
-            'x' => $clamp($aPos['x'] ?? null, 0, 100, $d['imagePosition']['x']),
-            'y' => $clamp($aPos['y'] ?? null, 0, 100, $d['imagePosition']['y']),
-        ];
-        foreach (['ax', 'ay'] as $k) {
-            if (in_array($aPos[$k] ?? null, ['start', 'center', 'end'], true)) {
-                $out['imagePosition'][$k] = $aPos[$k];
-            }
-        }
-        $out += self::imageMobile($a, $out); // Mobile independente do Desktop
+        // Componente "Imagem" (o mesmo do Banner): Tamanho, Aspecto, Posição e Mobile
+        $out += self::floatImage($a, $d);
         $out['imageAlt'] = clean_text($a['imageAlt'] ?? '', $L['imageAltMax']);
         if ($out['image'] !== null && $out['imageVisible'] && $out['imageAlt'] === '') {
             $errors['about.imageAlt'] = 'Descreva a imagem (acessibilidade e SEO).';

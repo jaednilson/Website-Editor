@@ -1,0 +1,32 @@
+{
+    "id": "block-bg-6f06de50435eae4a",
+    "preset": "block-bg",
+    "width": 1600,
+    "height": 900,
+    "variants": [
+        {
+            "w": 640,
+            "h": 360,
+            "src": "/uploads/block-bg-6f06de50435eae4a-640.webp",
+            "bytes": 12702
+        },
+        {
+            "w": 960,
+            "h": 540,
+            "src": "/uploads/block-bg-6f06de50435eae4a-960.webp",
+            "bytes": 21278
+        },
+        {
+            "w": 1280,
+            "h": 720,
+            "src": "/uploads/block-bg-6f06de50435eae4a-1280.webp",
+            "bytes": 30376
+        },
+        {
+            "w": 1600,
+            "h": 900,
+            "src": "/uploads/block-bg-6f06de50435eae4a-1600.webp",
+            "bytes": 46556
+        }
+    ]
+}

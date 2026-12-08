@@ -1,0 +1,32 @@
+{
+    "id": "about-img-40d424474fa44c23",
+    "preset": "about-img",
+    "width": 1280,
+    "height": 853,
+    "variants": [
+        {
+            "w": 480,
+            "h": 320,
+            "src": "/uploads/about-img-40d424474fa44c23-480.webp",
+            "bytes": 9988
+        },
+        {
+            "w": 720,
+            "h": 480,
+            "src": "/uploads/about-img-40d424474fa44c23-720.webp",
+            "bytes": 16596
+        },
+        {
+            "w": 960,
+            "h": 640,
+            "src": "/uploads/about-img-40d424474fa44c23-960.webp",
+            "bytes": 23984
+        },
+        {
+            "w": 1280,
+            "h": 853,
+            "src": "/uploads/about-img-40d424474fa44c23-1280.webp",
+            "bytes": 34482
+        }
+    ]
+}

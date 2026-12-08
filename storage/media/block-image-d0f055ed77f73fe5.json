@@ -1,0 +1,20 @@
+{
+    "id": "block-image-d0f055ed77f73fe5",
+    "preset": "block-image",
+    "width": 510,
+    "height": 600,
+    "variants": [
+        {
+            "w": 480,
+            "h": 565,
+            "src": "/uploads/block-image-d0f055ed77f73fe5-480.webp",
+            "bytes": 28100
+        },
+        {
+            "w": 510,
+            "h": 600,
+            "src": "/uploads/block-image-d0f055ed77f73fe5-510.webp",
+            "bytes": 30588
+        }
+    ]
+}

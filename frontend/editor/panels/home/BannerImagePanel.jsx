@@ -30,6 +30,7 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
   const setImage = (image) => {
     update(`${block}.image`, image);
     update(`${block}.imageVisible`, Boolean(image));
+    update(`${block}.imageMobile`, Boolean(image));
   };
   return (
     <>

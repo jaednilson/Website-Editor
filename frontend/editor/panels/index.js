@@ -7,9 +7,9 @@ import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
-import BannerTitlePanel from './home/BannerTitlePanel.jsx';
 import BlockBoxPanel from './BlockBoxPanel.jsx';
-import { ABOUT_BG, BannerBgColorPanel, BannerBgImagePanel } from './home/BannerBgPanels.jsx';
+import { ABOUT_BG } from './home/BannerBgPanels.jsx';
+import { BANNER_BG, blockStyleTab } from './home/blockStyle.js';
 import BannerCtaModelsPanel from './home/BannerCtaModelsPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel } from './home/parts.jsx';
 import { blockCss } from './home/index.js';
@@ -80,27 +80,10 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   const banner = PANELS.home.banner;
   const elements = banner.tabs.find((t) => t.id === 'elements');
   elements.children = elements.children.map((c) => ({ ...c, label: 'Elementos do banner' }));
-  const style = banner.tabs.find((t) => t.id === 'style');
-  style.children = style.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c));
-  // Título (2026-12-07): Texto + Espessura da letra + Tamanho da fonte numa aba só; Cores no padrão;
-  // Estilo só com CSS (o Tamanho saiu de lá: estava duplicado). Dentro do Container: Banner › Container › Título.
-  // Subtítulo (2026-12-07): a mesma ideia do Título.
-  const textTabs = (def, which, field, block = 'banner') => {
-    def.tabs = def.tabs.map((t) => {
-      if (t.id === 'content') {
-        return { ...t, children: [{
-          id: 'text', label: 'Texto', Component: BannerTitlePanel, props: { which },
-          errorPrefixes: [`${block}.${field}`, `${block}.${field}Weight`, `${block}.${field}Size`, `${block}.${field}Width`],
-        }] };
-      }
-      if (t.id === 'style') return { ...t, children: t.children.filter((c) => c.id !== 'size').map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) };
-      return t;
-    });
-  };
+  // Estilo: componente "Estilo" de bloco (o mesmo do Sobre)
+  banner.tabs = banner.tabs.map((t) => (t.id !== 'style' ? t : blockStyleTab({ block: 'banner', bg: BANNER_BG, css: { scope: 'banner', label: 'no bloco inteiro' } })));
   const title = PANELS.home['banner-title'];
   const subtitle = PANELS.home['banner-subtitle'];
-  textTabs(title, 'title', 'title');
-  textTabs(subtitle, 'subtitle', 'subtitle');
   for (const [type, def] of Object.entries(PANELS.home)) {
     if (type !== 'banner' && !type.startsWith('banner-')) continue;
     def.keepOrder = true;
@@ -108,66 +91,21 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
     if (type !== 'banner') def.parent = 'banner';
   }
   const inContainer = (member) => (home) => (home?.blocks?.container?.banner?.members ?? []).includes(member) ? 'banner-container' : 'banner';
-  // Botão CTA do banner (2026-12-07): igual ao Botão CTA do header — Botão de ação | Estilo (Cores | Bordas |
-  // Largura e Texto | CSS) | Modelos (os mesmos 10 modelos).
-  const ctaWindow = (def, block, bgPath, where) => {
-    const btnStyle = { path: `${block}.buttonStyle`, bgPath, previewKey: `${block}-button`, noun: `O botão ${where}`, pair: true };
-    const css = def.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css');
-    const s = `${block}.buttonStyle`;
-    def.title = 'Botão CTA';
-    def.tabs = [
-      {
-        id: 'content', label: 'Botão de ação',
-        children: [{ id: 'link', label: 'Texto e link', Component: BlockButtonPanel, props: { path: `${block}.button`, where, hideToggle: true }, errorPrefixes: [`${block}.button`] }],
-      },
-      {
-        id: 'style', label: 'Estilo',
-        children: [
-          { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'colors' },
-            errorPrefixes: [`${s}.normal.bg`, `${s}.normal.color`, `${s}.hover.bg`, `${s}.hover.color`] },
-          { id: 'borders', label: 'Bordas', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'borders' },
-            errorPrefixes: [`${s}.normal.border`, `${s}.hover.border`, `${s}.radius`] },
-          { id: 'size', label: 'Largura e Texto', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'size' },
-            errorPrefixes: [`${s}.width`, `${s}.fontSize`, `${s}.transform`] },
-          { ...css, label: 'CSS' },
-        ],
-      },
-      { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath }, errorPrefixes: [] }] },
-    ];
-  };
   const btn = PANELS.home['banner-button'];
-  ctaWindow(btn, 'banner', 'banner.background.color', 'do banner');
   btn.parent = inContainer('button');
 
-  // Imagem do Banner (2026-12-07): sem a grade 8 x 8; Estilo › CSS (escopo image em HomeSchema::SCOPES)
-  const img = PANELS.home['banner-image'];
-  img.tabs = [
-    ...img.tabs.map((t) => (t.id === 'position' ? { ...t, children: t.children.filter((c) => c.id !== 'g8') } : t)),
-    { id: 'style', label: 'Estilo', children: [{ ...blockCss('banner', 'image', 'na imagem do banner'), label: 'CSS' }] },
-  ];
-  const imgUpload = img.tabs[0].children.find((c) => c.id === 'upload');
-  imgUpload.errorPrefixes = [...imgUpload.errorPrefixes, 'banner.imageScale'];
   title.parent = inContainer('title');
   subtitle.parent = inContainer('subtitle');
 
   // ---------- Sobre (2026-12-07): o mesmo padrão do Banner ----------
-  // Elementos | Estilo (2026-12-07): o Estilo é uma cópia do Banner — Imagem de fundo | Cor de fundo | CSS.
+  // Elementos | Estilo: componente "Estilo" de bloco (blockStyle.js), com a Altura do bloco só do Sobre.
   // A aba Bloco e o Layout saíram do editor (os valores salvos continuam no site).
   const about = PANELS.home.about;
-  const aboutCss = about.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css');
-  about.tabs = about.tabs.filter((t) => t.id !== 'block').map((t) => (t.id !== 'style' ? t : {
-    ...t,
-    children: [
-      {
-        id: 'image', label: 'Imagem de fundo', Component: BannerBgImagePanel, props: { cfg: ABOUT_BG },
-        errorPrefixesByDevice: { desktop: ['about.bg.image', 'about.bg.focus'], mobile: ['about.bg.imageMobile', 'about.bg.focusMobile'] },
-      },
-      // Altura do bloco (2026-12-08): altura mínima em % da tela (vh); o conteúdo e a imagem acompanham
-      { id: 'height', label: 'Altura do bloco', Component: BlockBoxPanel, props: { which: 'height', block: 'about' }, errorPrefixes: ['blocks.box.about'] },
-      { id: 'color', label: 'Cor de fundo', Component: BannerBgColorPanel, props: { cfg: ABOUT_BG }, errorPrefixes: ['about.background', 'about.bg.overlay'] },
-      { ...aboutCss, label: 'CSS' },
-    ],
-  }));
+  about.tabs = about.tabs.filter((t) => t.id !== 'block').map((t) => (t.id !== 'style' ? t : blockStyleTab({
+    block: 'about', bg: ABOUT_BG, css: { scope: 'about', label: 'no bloco inteiro' },
+    // Altura do bloco (2026-12-08): altura mínima em % da tela (vh); o conteúdo e a imagem acompanham
+    extras: [{ id: 'height', label: 'Altura do bloco', Component: BlockBoxPanel, props: { which: 'height', block: 'about' }, errorPrefixes: ['blocks.box.about'] }],
+  })));
   const aboutEls = about.tabs.find((t) => t.id === 'elements');
   aboutEls.children = aboutEls.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
   for (const [type, def] of Object.entries(PANELS.home)) {
@@ -177,31 +115,10 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
     if (type !== 'about') def.parent = 'about';
   }
   const inAbout = (member) => (home) => (home?.blocks?.container?.about?.members ?? []).includes(member) ? 'about-container' : 'about';
-  textTabs(PANELS.home['about-title'], 'aboutTitle', 'title', 'about');
-  textTabs(PANELS.home['about-text'], 'aboutText', 'text', 'about');
   PANELS.home['about-title'].parent = inAbout('title');
   PANELS.home['about-text'].parent = inAbout('text');
   PANELS.home['about-stats'].parent = inAbout('stats');
-  ctaWindow(PANELS.home['about-button'], 'about', 'about.background', 'do bloco Sobre');
   PANELS.home['about-button'].parent = inAbout('button');
-  // Imagem (2026-12-08): clone da Imagem do Banner — Imagem | Posição | Estilo (imagem solta no bloco)
-  const aImg = PANELS.home['about-image'];
-  const aboutImgCss = aImg.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css');
-  const bannerImg = PANELS.home['banner-image'];
-  const withAbout = (c) => ({ ...c, props: { ...(c.props ?? {}), block: 'about' } });
-  aImg.tabs = [
-    {
-      id: 'image', label: 'Imagem',
-      children: [
-        { ...withAbout(bannerImg.tabs[0].children.find((c) => c.id === 'upload')), props: { block: 'about', preset: 'block-image' }, errorPrefixes: ['about.image', 'about.imageAlt', 'about.imageScale'] },
-        { ...withAbout(bannerImg.tabs[0].children.find((c) => c.id === 'mobile')), errorPrefixes: ['about.imageMobile'] },
-      ],
-    },
-    { id: 'position', label: 'Posição', children: bannerImg.tabs.find((t) => t.id === 'position').children.map(withAbout) },
-    { id: 'style', label: 'Estilo', children: [{ ...aboutImgCss, label: 'CSS', props: { ...aboutImgCss.props, scopeLabel: 'na imagem do Sobre' } }] },
-  ];
-  aImg.defaultTab = 'image';
-  aImg.title = 'Imagem do Sobre';
   const aStats = PANELS.home['about-stats'];
   aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
 }
@@ -263,7 +180,8 @@ export function deviceChildId(tab, device, currentId) {
  * Onde a janela abre ao selecionar um elemento: na primeira aba com erro;
  * senão na aba padrão do elemento para o dispositivo atual.
  */
-export function initialView(selected, allErrors, device) {
+/** prefer: { tab, child } da janela anterior — se a nova tiver a mesma aba mãe (e filha), abre nela (2026-12-08). */
+export function initialView(selected, allErrors, device, prefer = null) {
   const def = panelOf(selected);
   if (!def) return { selected, tab: null, child: null };
   const errors = allErrors[parseSel(selected).component] ?? {};
@@ -275,6 +193,13 @@ export function initialView(selected, allErrors, device) {
         return { selected, tab: tab.id, child: child.id, device: child.device ?? errorDevice ?? device };
       }
     }
+  }
+  // Mesma aba mãe da janela anterior (ex.: Estilo do Sobre → Estilo do Banner), e a mesma aba filha se existir
+  const same = prefer?.tab ? def.tabs.find((t) => t.id === prefer.tab) : null;
+  if (same) {
+    const kids = childrenForDevice(same, device);
+    const child = kids.find((c) => c.id === prefer.child) ?? null;
+    return { selected, tab: same.id, child: child ? child.id : deviceChildId(same, device) };
   }
   const tab = def.tabs.find((t) => t.id === def.defaultTab) ?? def.tabs[0];
   return { selected, tab: tab.id, child: deviceChildId(tab, device) };
