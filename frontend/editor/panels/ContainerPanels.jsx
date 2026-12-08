@@ -8,7 +8,7 @@ import { CssField, Field, Segmented } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 import { BannerImagePositionPanel } from './home/BannerImagePanel.jsx';
 
-export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', button: 'Botão' };
+export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', text: 'Texto', stats: 'Números', button: 'Botão' };
 const EMPTY = { members: [], position: { x: 0, y: 25 }, align: 'left', css: '' };
 
 /** Container do bloco (sempre um objeto completo) + gravador. */

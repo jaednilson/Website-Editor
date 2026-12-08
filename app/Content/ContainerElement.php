@@ -24,7 +24,8 @@ namespace App\Content;
  */
 final class ContainerElement
 {
-    public const MEMBERS = ['title', 'subtitle', 'button'];
+    /** text e stats: Texto e Números do bloco Sobre (2026-12-07). */
+    public const MEMBERS = ['title', 'subtitle', 'text', 'stats', 'button'];
     public const ALIGN = ['left', 'center', 'right'];
     private const MOBILE_X = ['left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end'];
     private const MOBILE_Y = ['top' => 'flex-start', 'middle' => 'center', 'bottom' => 'flex-end'];

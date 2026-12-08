@@ -186,9 +186,9 @@ foreach ($downProfiles as $device => $down) {
     <div class="container home-about__inner">
       <div class="home-about__content">
         <h2 class="home-about__title" id="about-title" data-cel="title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) . TextColors::attrs($a, 'title') ?>><?= t($a['title']) ?></h2>
-        <p class="home-about__text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
+        <p class="home-about__text" data-cel="text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
         <?php if ($a['statsVisible'] && $a['stats']): ?>
-          <ul class="home-about__stats" role="list"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
+          <ul class="home-about__stats" role="list" data-cel="stats"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
             <?php foreach ($a['stats'] as $i => $st): ?>
               <li class="home-about__stat">
                 <strong class="home-about__stat-value"<?= $ed(['text' => "about.stats.{$i}.value"]) . TextColors::attrs($st, 'value') ?>><?= e($st['value']) ?></strong>

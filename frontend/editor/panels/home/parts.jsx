@@ -112,7 +112,7 @@ export function BlockElementsPanel({ draft, device, update, select, items, cel =
     <>
       <p className="ed-field__hint">
         Ligue os elementos do bloco. Os textos também podem ser editados direto na página.
-        {cel && ' Arraste ⠿ Título, Subtítulo ou Botão para dentro do Container (e para fora, para tirar).'}
+        {cel && ` Arraste ⠿ ${cel.eligible.map((x) => byMember[x]?.name).filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ou $1')} para dentro do Container (e para fora, para tirar).`}
       </p>
       <ul className="ed-elements"
         onDragOver={(e) => { if (drag.current) { e.preventDefault(); setOver(null); } }}

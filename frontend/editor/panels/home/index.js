@@ -275,6 +275,8 @@ export const HOME_PANELS = {
   about: blockWindow({
     title: 'Sobre',
     block: 'about',
+    // Container (2026-12-07): Título, Texto, Números e Botão podem entrar
+    container: ['title', 'text', 'stats', 'button'],
     elements: [
       { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
       { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', fixed: true, icon: I.text },

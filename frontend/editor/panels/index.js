@@ -149,10 +149,9 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   subtitle.parent = inContainer('subtitle');
 
   // ---------- Sobre (2026-12-07): o mesmo padrão do Banner ----------
-  // Estilo: Cor de fundo | Layout | CSS (o Layout fica: define o lado da imagem)
+  // Só Elementos (2026-12-07): as abas Estilo e Bloco saíram do editor (os valores salvos continuam no site)
   const about = PANELS.home.about;
-  const aboutStyle = about.tabs.find((t) => t.id === 'style');
-  aboutStyle.children = aboutStyle.children.map((c) => (c.id === 'background' ? { ...c, label: 'Cor de fundo' } : c.id === 'css' ? { ...c, label: 'CSS' } : c));
+  about.tabs = about.tabs.filter((t) => t.id !== 'style' && t.id !== 'block');
   const aboutEls = about.tabs.find((t) => t.id === 'elements');
   aboutEls.children = aboutEls.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
   for (const [type, def] of Object.entries(PANELS.home)) {
@@ -165,6 +164,8 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   textTabs(PANELS.home['about-title'], 'aboutTitle', 'title', 'about');
   textTabs(PANELS.home['about-text'], 'aboutText', 'text', 'about');
   PANELS.home['about-title'].parent = inAbout('title');
+  PANELS.home['about-text'].parent = inAbout('text');
+  PANELS.home['about-stats'].parent = inAbout('stats');
   ctaWindow(PANELS.home['about-button'], 'about', 'about.background', 'do bloco Sobre');
   PANELS.home['about-button'].parent = inAbout('button');
   const aImg = PANELS.home['about-image'];
