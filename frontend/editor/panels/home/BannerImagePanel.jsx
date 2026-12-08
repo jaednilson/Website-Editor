@@ -1,31 +1,58 @@
-import { Field, ImageUpload, RangeField, TextField, Toggle } from '../../ui/index.js';
+import { Field, ImageUpload, RangeField, Segmented, TextField, Toggle } from '../../ui/index.js';
 
-export default function BannerImagePanel({ draft, update, api, errors, limits, images }) {
-  const banner = draft.banner;
+// Mesmos valores de HomeSchema::ASPECTS ('' = original: a proporção da própria foto)
+const ASPECTS = [
+  { value: '', label: 'Original', ratio: null },
+  { value: '1:1', label: '1:1', ratio: 1 },
+  { value: '3:4', label: '3:4', ratio: 3 / 4 },
+  { value: '9:16', label: '9:16', ratio: 9 / 16 },
+  { value: '16:9', label: '16:9', ratio: 16 / 9 },
+];
+
+/** "1600 × 900" no tamanho escolhido (Personalizar tamanho, %). */
+const scaled = (size, pct, ratio) => {
+  if (!size) return null;
+  const w = Math.max(1, Math.round((size[0] * pct) / 100));
+  return [w, ratio ? Math.max(1, Math.round(w / ratio)) : Math.max(1, Math.round((size[1] * pct) / 100))];
+};
+const sizeAt = (size, pct, ratio) => { const s = scaled(size, pct, ratio); return s ? `${s.join(' × ')} px` : ''; };
+
+/** Imagem solta do Banner ou do Sobre (block): envio, texto alternativo e Personalizar tamanho. */
+export default function BannerImagePanel({ draft, update, api, errors, limits, images, block = 'banner', preset = 'banner-image' }) {
+  const banner = draft[block];
+  const ratio = ASPECTS.find((a) => a.value === (banner.imageAspect ?? ''))?.ratio ?? null;
   const setImage = (image) => {
-    update('banner.image', image);
-    update('banner.imageVisible', Boolean(image));
+    update(`${block}.image`, image);
+    update(`${block}.imageVisible`, Boolean(image));
   };
   return (
     <>
-      <ImageUpload api={api} preset="banner-image" policy={images['banner-image']} value={banner.image}
-        error={errors['banner.image']} removeLabel="Remover imagem" previewClass="ed-banner-preview"
-        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Envie uma imagem para o Banner</span>}
+      <ImageUpload api={api} preset={preset} policy={images[preset]} value={banner.image}
+        error={errors[`${block}.image`]} removeLabel="Remover imagem" previewClass="ed-banner-preview"
+        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Envie uma imagem</span>}
+        placeholderScale={(banner.imageScale ?? 100) / 100} placeholderRatio={ratio}
         onChange={setImage} />
       {banner.image && <TextField label="Texto alternativo" hint="Descreva a imagem para leitores de tela."
-        value={banner.imageAlt} maxLength={limits.imageAltMax} error={errors['banner.imageAlt']}
-        onChange={(value) => update('banner.imageAlt', value)} />}
-      {banner.image && (
+        value={banner.imageAlt} maxLength={limits.imageAltMax} error={errors[`${block}.imageAlt`]}
+        onChange={(value) => update(`${block}.imageAlt`, value)} />}
+      {/* Sempre visível: sem foto, o tamanho vale para o retângulo "falta imagem" (e depois para a foto) */}
+      {(
         <>
           <h3 className="ed-subtitle">Personalizar tamanho</h3>
           <RangeField label="Tamanho" unit="%" min={10} max={200} value={banner.imageScale ?? 100}
-            onChange={(v) => update('banner.imageScale', v)} />
+            onChange={(v) => update(`${block}.imageScale`, v)} />
           <p className="ed-field__hint">
-            100% = tamanho real da imagem. A imagem nunca passa das bordas do Banner: se não couber, para no limite.
-            {(banner.imageScale ?? 100) !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update('banner.imageScale', 100)}>Voltar para 100%</button></>}
+            100% = tamanho real da imagem. No site: {sizeAt(banner.image ? [banner.image.width, banner.image.height] : images[preset]?.placeholder, banner.imageScale ?? 100, ratio)}. A imagem nunca passa das bordas do bloco: se não couber, para no limite.
+            {(banner.imageScale ?? 100) !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update(`${block}.imageScale`, 100)}>Voltar para 100%</button></>}
           </p>
         </>
       )}
+      <h3 className="ed-subtitle">Aspecto</h3>
+      <Segmented label="Aspecto da imagem" value={banner.imageAspect ?? ''} options={ASPECTS}
+        onChange={(v) => update(`${block}.imageAspect`, v)} />
+      <p className="ed-field__hint">
+        Original = a proporção da própria foto. Nas outras, a foto é recortada no centro para caber na proporção escolhida.
+      </p>
     </>
   );
 }
@@ -76,10 +103,10 @@ function edgeGrid(n) {
 }
 
 /** value/onPick: usar a grade para outra coisa (ex.: o .container-element); sem eles, a imagem do Banner. */
-export function BannerImagePositionPanel({ draft, update, grid = '4x4', value, onPick, noun = 'da imagem' }) {
+export function BannerImagePositionPanel({ draft, update, grid = '4x4', value, onPick, noun = 'da imagem', block = 'banner' }) {
   const { cols, rows, cells } = GRIDS[grid] ?? GRIDS['4x4'];
-  const current = value ?? draft.banner.imagePosition;
-  const pick = onPick ?? ((pos) => update('banner.imagePosition', pos));
+  const current = value ?? draft[block].imagePosition;
+  const pick = onPick ?? ((pos) => update(`${block}.imagePosition`, pos));
   return <Field label={`Posição ${noun} (${{ '4x4': '4 x 4', '5x5': '5 x 5', '8x8': '8 x 8', '10x10': '10 x 10' }[grid] ?? grid})`}>{() => (
     <div className={`ed-banner-positions${rows === 1 ? ' ed-banner-positions--tall' : ''}`} role="radiogroup" aria-label="Posição da imagem no banner"
       style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
@@ -96,13 +123,13 @@ export function BannerImagePositionPanel({ draft, update, grid = '4x4', value, o
   )}</Field>;
 }
 /** Imagem › Mobile: exibir ou não a imagem no celular (telas até 767 px). */
-export function BannerImageMobilePanel({ draft, update }) {
+export function BannerImageMobilePanel({ draft, update, block = 'banner' }) {
   return (
     <>
-      <Toggle label="Exibir a imagem no celular" checked={draft.banner.imageMobile !== false}
-        onChange={(v) => update('banner.imageMobile', v)} />
+      <Toggle label="Exibir a imagem no celular" checked={draft[block].imageMobile !== false}
+        onChange={(v) => update(`${block}.imageMobile`, v)} />
       <p className="ed-field__hint">
-        Desligado: a imagem some em telas de celular (até 767 px) e o texto do Banner fica com a tela toda. No computador e no tablet ela continua aparecendo.
+        Desligado: a imagem some em telas de celular (até 767 px) e o texto {block === 'banner' ? 'do Banner' : 'do bloco'} fica com a tela toda. No computador e no tablet ela continua aparecendo.
       </p>
     </>
   );

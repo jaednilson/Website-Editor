@@ -58,16 +58,18 @@ foreach ($downProfiles as $device => $down) {
       $biPos = $b['imagePosition'];
       $biAx = $biPos['ax'] ?? ($biPos['x'] <= 30 ? 'start' : ($biPos['x'] >= 70 ? 'end' : 'center'));
       $biAy = $biPos['ay'] ?? ($biPos['y'] <= 30 ? 'start' : ($biPos['y'] >= 70 ? 'end' : 'center'));
+      // Aspecto (1:1, 4:3, 9:16, 16:9): a imagem é recortada no centro nessa proporção; '' = a da própria foto
+      $biRatio = HomeSchema::ASPECTS[$b['imageAspect'] ?? ''] ?? null;
       $biStyle = '--bi-x:' . (int) $b['imagePosition']['x'] . ';--bi-y:' . (int) $b['imagePosition']['y']
-          . ';--bi-w:' . (int) $bi['width'] . 'px;--bi-r:' . round($bi['width'] / max(1, $bi['height']), 4)
+          . ';--bi-w:' . (int) $bi['width'] . 'px;--bi-r:' . round($biRatio ?? $bi['width'] / max(1, $bi['height']), 4)
           . ((int) ($b['imageScale'] ?? 100) !== 100 ? ';--bi-s:' . round(((int) $b['imageScale']) / 100, 2) : '');
       ?>
       <div class="site-banner__image-layer">
-        <div class="site-banner__image-wrap site-banner__image-wrap--x-<?= $biAx ?> site-banner__image-wrap--y-<?= $biAy ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
+        <div class="site-banner__image-wrap<?= $biRatio ? ' site-banner__image-wrap--aspect' : '' ?> site-banner__image-wrap--x-<?= $biAx ?> site-banner__image-wrap--y-<?= $biAy ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>
           <?= $b['image'] ? Img::tag($bi, [
               'alt' => $b['imageAlt'], 'class' => 'site-banner__image', 'sizes' => '(max-width: ' . (int) $bi['width'] . 'px) 100vw, ' . (int) $bi['width'] . 'px',
               'priority' => true, 'width' => $bi['width'], 'height' => $bi['height'],
-          ]) : Img::placeholder('banner-image', 'site-banner__image') ?>
+          ]) : Img::placeholder('banner-image', 'site-banner__image', ((int) ($b['imageScale'] ?? 100)) / 100, $biRatio) ?>
         </div>
       </div>
     <?php endif; ?>
@@ -167,7 +169,7 @@ foreach ($downProfiles as $device => $down) {
   $aImg = $a['imageVisible'] ? $a['image'] : null;
   $aPlaceholder = !$aImg && $a['imageVisible'] && $editable; // sem foto: retângulo no editor
   $aClasses = 'site-block home-about home-about--image-' . $a['imageSide']
-      . ($aImg || $aPlaceholder ? ' home-about--has-image' : '')
+      . ($aImg || $aPlaceholder ? ' home-about--float-image' : '')
       . (color_is_dark($a['background']) ? ' home-about--dark' : '') . color_tone($a['background']);
   $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px"
       . ";--about-title-weight:" . (int) ($a['titleWeight'] ?? 800) . ";--about-text-weight:" . (int) ($a['textWeight'] ?? 400)
@@ -185,17 +187,40 @@ foreach ($downProfiles as $device => $down) {
       $aStyle .= ";--about-focus:{$aBg['focus']};--about-overlay:" . ($aBg['overlay'] / 100);
       $aClasses .= ' home-about--bg-image';
   }
-  if ((int) ($a['imageScale'] ?? 100) !== 100) {
-      $aStyle .= ';--about-img-s:' . ((int) $a['imageScale']) . '%';
-  }
+
   ?>
   <section id="about" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre']) ?>>
     <style><?= HomeSchema::aboutCss($a) ?></style>
     <?= $aBg ? Img::background($aBg, 'home-about__bg', false, true) : '' ?>
+    <?php if ($aImg || $aPlaceholder): ?>
+      <?php
+      // Imagem solta (clone da Imagem do Banner): tamanho real, reduzida só se não couber; posição pelas grades.
+      $ai = $aImg ?? ['width' => 1280, 'height' => 1280];
+      $aiPos = $a['imagePosition'] ?? ['x' => 78, 'y' => 50];
+      $aiAx = $aiPos['ax'] ?? ($aiPos['x'] <= 30 ? 'start' : ($aiPos['x'] >= 70 ? 'end' : 'center'));
+      $aiAy = $aiPos['ay'] ?? ($aiPos['y'] <= 30 ? 'start' : ($aiPos['y'] >= 70 ? 'end' : 'center'));
+      $aiRatio = HomeSchema::ASPECTS[$a['imageAspect'] ?? ''] ?? null; // Aspecto, como na Imagem do Banner
+      $aiStyle = '--bi-x:' . (int) $aiPos['x'] . ';--bi-y:' . (int) $aiPos['y']
+          . ';--bi-w:' . (int) $ai['width'] . 'px;--bi-r:' . round($aiRatio ?? $ai['width'] / max(1, $ai['height']), 4)
+          . ((int) ($a['imageScale'] ?? 100) !== 100 ? ';--bi-s:' . round(((int) $a['imageScale']) / 100, 2) : '');
+      ?>
+      <div class="home-about__image-layer">
+        <div class="site-banner__image-wrap home-about__media<?= $aiRatio ? ' site-banner__image-wrap--aspect' : '' ?> site-banner__image-wrap--x-<?= $aiAx ?> site-banner__image-wrap--y-<?= $aiAy ?><?= ($a['imageMobile'] ?? true) ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($aiStyle) ?>"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
+          <?php // abaixo da primeira tela: carregamento sob demanda (lazy) ?>
+          <?= $aImg ? Img::tag($aImg, [
+              'alt' => $a['imageAlt'], 'class' => 'home-about__img',
+              'sizes' => '(max-width: ' . (int) $ai['width'] . 'px) 100vw, ' . (int) $ai['width'] . 'px',
+              'width' => $aImg['width'], 'height' => $aImg['height'],
+          ]) : Img::placeholder('block-image', 'home-about__img', ((int) ($a['imageScale'] ?? 100)) / 100, $aiRatio) ?>
+        </div>
+      </div>
+    <?php endif; ?>
     <div class="container home-about__inner">
       <div class="home-about__content">
         <h2 class="home-about__title" id="about-title" data-cel="title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) . TextColors::attrs($a, 'title') ?>><?= t($a['title']) ?></h2>
-        <p class="home-about__text" data-cel="text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
+        <?php if ($a['textVisible'] ?? true): ?>
+          <p class="home-about__text" data-cel="text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
+        <?php endif; ?>
         <?php if ($a['statsVisible'] && $a['stats']): ?>
           <ul class="home-about__stats" role="list" data-cel="stats"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
             <?php foreach ($a['stats'] as $i => $st): ?>
@@ -214,20 +239,6 @@ foreach ($downProfiles as $device => $down) {
           </div>
         <?php endif; ?>
       </div>
-      <?php if ($aPlaceholder): ?>
-        <div class="home-about__media"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
-          <?= Img::placeholder('about-img', 'home-about__img') ?>
-        </div>
-      <?php elseif ($aImg): ?>
-        <div class="home-about__media"<?= $ed(['type' => 'about-image', 'label' => 'Imagem']) ?>>
-          <?php // abaixo da primeira tela: carregamento sob demanda (lazy), meia largura da página ?>
-          <?= Img::tag($aImg, [
-              'alt' => $a['imageAlt'], 'class' => 'home-about__img',
-              'sizes' => '(min-width: 960px) min(600px, 50vw), 100vw',
-              'width' => $aImg['width'], 'height' => $aImg['height'],
-          ]) ?>
-        </div>
-      <?php endif; ?>
     </div>
   </section>
   <?php $html['about'] = ob_get_clean(); ob_start(); ?>

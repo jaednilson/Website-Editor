@@ -8,6 +8,7 @@ import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
 import BannerTitlePanel from './home/BannerTitlePanel.jsx';
+import BlockBoxPanel from './BlockBoxPanel.jsx';
 import { ABOUT_BG, BannerBgColorPanel, BannerBgImagePanel } from './home/BannerBgPanels.jsx';
 import BannerCtaModelsPanel from './home/BannerCtaModelsPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel } from './home/parts.jsx';
@@ -161,6 +162,8 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
         id: 'image', label: 'Imagem de fundo', Component: BannerBgImagePanel, props: { cfg: ABOUT_BG },
         errorPrefixesByDevice: { desktop: ['about.bg.image', 'about.bg.focus'], mobile: ['about.bg.imageMobile', 'about.bg.focusMobile'] },
       },
+      // Altura do bloco (2026-12-08): altura mínima em % da tela (vh); o conteúdo e a imagem acompanham
+      { id: 'height', label: 'Altura do bloco', Component: BlockBoxPanel, props: { which: 'height', block: 'about' }, errorPrefixes: ['blocks.box.about'] },
       { id: 'color', label: 'Cor de fundo', Component: BannerBgColorPanel, props: { cfg: ABOUT_BG }, errorPrefixes: ['about.background', 'about.bg.overlay'] },
       { ...aboutCss, label: 'CSS' },
     ],
@@ -181,11 +184,24 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   PANELS.home['about-stats'].parent = inAbout('stats');
   ctaWindow(PANELS.home['about-button'], 'about', 'about.background', 'do bloco Sobre');
   PANELS.home['about-button'].parent = inAbout('button');
+  // Imagem (2026-12-08): clone da Imagem do Banner — Imagem | Posição | Estilo (imagem solta no bloco)
   const aImg = PANELS.home['about-image'];
-  aImg.tabs = aImg.tabs.map((t) => ({
-    ...t,
-    children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c.id === 'upload' ? { ...c, errorPrefixes: [...c.errorPrefixes, 'about.imageScale'] } : c)),
-  }));
+  const aboutImgCss = aImg.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css');
+  const bannerImg = PANELS.home['banner-image'];
+  const withAbout = (c) => ({ ...c, props: { ...(c.props ?? {}), block: 'about' } });
+  aImg.tabs = [
+    {
+      id: 'image', label: 'Imagem',
+      children: [
+        { ...withAbout(bannerImg.tabs[0].children.find((c) => c.id === 'upload')), props: { block: 'about', preset: 'block-image' }, errorPrefixes: ['about.image', 'about.imageAlt', 'about.imageScale'] },
+        { ...withAbout(bannerImg.tabs[0].children.find((c) => c.id === 'mobile')), errorPrefixes: ['about.imageMobile'] },
+      ],
+    },
+    { id: 'position', label: 'Posição', children: bannerImg.tabs.find((t) => t.id === 'position').children.map(withAbout) },
+    { id: 'style', label: 'Estilo', children: [{ ...aboutImgCss, label: 'CSS', props: { ...aboutImgCss.props, scopeLabel: 'na imagem do Sobre' } }] },
+  ];
+  aImg.defaultTab = 'image';
+  aImg.title = 'Imagem do Sobre';
   const aStats = PANELS.home['about-stats'];
   aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
 }

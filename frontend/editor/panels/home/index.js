@@ -279,10 +279,10 @@ export const HOME_PANELS = {
     container: ['title', 'text', 'stats', 'button'],
     elements: [
       { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', fixed: true, icon: I.text },
+      { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', path: 'about.textVisible', icon: I.text },
       { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
       { id: 'about-button', name: 'Botão CTA', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
-      { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Foto ao lado do texto.' : 'Nenhuma imagem enviada ainda.'), path: 'about.imageVisible', icon: I.image },
+      { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Imagem independente, posicionável no bloco.' : 'Envie uma imagem para adicionar ao bloco.'), path: 'about.imageVisible', icon: I.image },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'about.background' }, errorPrefixes: ['about.background'] },
@@ -422,7 +422,7 @@ export function homeRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'banner';
   if (block === 'banner') {
-    if (['image', 'imageAlt', 'imagePosition', 'imageScale'].includes(field)) return 'banner-image';
+    if (['image', 'imageAlt', 'imagePosition', 'imageScale', 'imageAspect'].includes(field)) return 'banner-image';
     if (field === 'css' && sub === 'image') return 'banner-image';
     if (field === 'css' && sub === 'down') return 'banner-down';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
@@ -445,7 +445,7 @@ export function homeRegionOf(key) {
     if (['text', 'textSize', 'textWeight', 'textWidth'].includes(field)) return 'about-text';
     if (field === 'stats') return 'about-stats';
     if (field === 'button' || field === 'buttonStyle') return 'about-button';
-    if (['image', 'imageAlt', 'imageRadius', 'imageScale'].includes(field)) return 'about-image';
+    if (['image', 'imageAlt', 'imageRadius', 'imageScale', 'imagePosition', 'imageMobile', 'imageAspect'].includes(field)) return 'about-image';
     if (field === 'bg') return 'about';
     return 'about';
   }

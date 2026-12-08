@@ -14,7 +14,7 @@ const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 10
 export function ImageUpload({
   api, preset, policy, value, onChange, extra, error,
   previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
-  previewTitle = null, uploadTitle = null,
+  previewTitle = null, uploadTitle = null, placeholderScale = 1, placeholderRatio = null,
 }) {
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -49,7 +49,7 @@ export function ImageUpload({
       <div className={`ed-logo-preview ${previewClass}`} style={previewStyle}>
         {preview ? <img src={preview.src} alt="" />
           // Sem imagem: retângulo com a resolução ideal (presets com placeholder: Header, Banner, Sobre)
-          : policy?.placeholder ? <Placeholder size={policy.placeholder} className="ed-upload__placeholder" />
+          : policy?.placeholder ? <Placeholder size={((w) => [w, Math.max(1, Math.round(placeholderRatio ? w / placeholderRatio : policy.placeholder[1] * placeholderScale))])(Math.max(1, Math.round(policy.placeholder[0] * placeholderScale)))} className="ed-upload__placeholder" />
             : emptyPreview}
       </div>
 

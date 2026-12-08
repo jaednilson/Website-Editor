@@ -68,9 +68,14 @@ final class Img
      * e a resolução escrita ("1600 × 900"), no estilo do placehold.co. Nenhuma imagem é gerada.
      * Estilo em .ed-ph (editor.css, carregado só para quem edita).
      */
-    public static function placeholder(string $preset, string $class): string
+    public static function placeholder(string $preset, string $class, float $scale = 1.0, ?float $ratio = null): string
     {
         [$w, $h] = ImagePresets::get($preset)['placeholder'] ?? [1200, 800];
+        if ($ratio) {
+            $h = $w / $ratio; // Aspecto escolhido (Banner/Sobre › Imagem)
+        }
+        // Personalizar tamanho: a resolução escrita acompanha o tamanho escolhido (ex.: 50% = 800 × 450)
+        [$w, $h] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
         return '<div class="ed-ph ' . htmlspecialchars($class, ENT_QUOTES) . '" data-placeholder style="aspect-ratio:' . $w . ' / ' . $h . '">'
             . '<span>' . $w . ' × ' . $h . '</span></div>';
     }

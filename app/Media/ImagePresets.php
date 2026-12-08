@@ -130,6 +130,18 @@ final class ImagePresets
             'budget'    => 350_000,
             'recommend' => 'PNG (fundo transparente) ou JPG, até 1600 × 900 px: a imagem aparece no tamanho real. Maiores que isso são reduzidas, sem recorte.',
         ],
+        // Imagem solta de um bloco (Sobre = clone do Banner): as mesmas regras da Imagem do Banner.
+        'block-image' => [
+            'placeholder' => [1600, 900], // retângulo "1600 × 900" onde ainda falta a imagem
+            'mode'      => 'fit',
+            'maxWidth'  => 1600,
+            'maxHeight' => 900,
+            'widths'    => [480, 800, 1200],
+            'minWidth'  => 120,
+            'quality'   => 80,
+            'budget'    => 350_000,
+            'recommend' => 'PNG (fundo transparente) ou JPG, até 1600 × 900 px: a imagem aparece no tamanho real. Maiores que isso são reduzidas, sem recorte.',
+        ],
         // Imagem do bloco "Sobre": meia largura da página, abaixo da primeira tela (lazy).
         'about-img' => [
             'placeholder' => [1280, 1280], // retângulo "1280 × 1280" onde ainda falta a imagem

@@ -27,13 +27,13 @@ const TEXTS = {
     path: 'about.title', maxKey: 'aboutTitleMax', label: 'Título', rows: 2, noun: 'título', others: 'texto, números e botão',
     hint: 'Título da seção (h2).',
     weight: 'about.titleWeight', defWeight: 800, width: 'about.titleWidth',
-    size: 'about.titleSize', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax', column: true,
+    size: 'about.titleSize', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax',
   },
   aboutText: {
     path: 'about.text', maxKey: 'aboutTextMax', label: 'Texto', rows: 7, noun: 'texto', others: 'título, números e botão',
     hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
     weight: 'about.textWeight', defWeight: 400, width: 'about.textWidth',
-    size: 'about.textSize', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax', column: true,
+    size: 'about.textSize', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
   },
 };
 

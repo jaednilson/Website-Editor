@@ -80,6 +80,10 @@
 .site-banner__image-wrap--y-end { bottom: 0; }
 .site-banner__image-wrap--y-center { top: clamp(0px, calc(var(--bi-y) * 1cqh - var(--dh) / 2), calc(100cqh - var(--dh))); }
 .site-banner__image { display: block; width: 100%; height: auto; opacity: 1; }
+/* Aspecto escolhido (Banner e Sobre › Imagem): a moldura tem a proporção pedida e a foto é recortada no centro */
+.site-banner__image-wrap--aspect { aspect-ratio: var(--bi-r); }
+.site-banner__image-wrap--aspect img,
+.site-banner__image-wrap--aspect > .ed-ph { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
 /* Imagem › Mobile desligado: some no celular (até 767px) */
 @media (max-width: 767.98px) { .site-banner__image-wrap--no-mobile { display: none; } }
 .site-banner__content { position: relative; z-index: 2; }
@@ -342,11 +346,16 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner { --down-footer-visible: 
 .home-about:is(.home-about--title-w, .home-about--text-w) .container-element { max-width: min(100%, calc(760px * var(--about-fmax))); }
 .home-about--title-w .home-about__title { width: min(calc(var(--about-base) * var(--about-title-f, 1)), 100%); max-width: none; }
 .home-about--text-w .home-about__text { width: min(calc(var(--about-base) * var(--about-text-f, 1)), 100%); max-width: none; }
+/* Dentro do Container: largura fixa (sem %), para o Container medir e ficar com a largura do maior
+   (Título ou Texto; quem não foi personalizado conta com a largura de sempre, até 760 px). */
+.home-about--title-w .container-element > .home-about__title { width: calc(var(--about-base) * var(--about-title-f, 1)); max-width: 100%; }
+.home-about--text-w .container-element > .home-about__text { width: calc(var(--about-base) * var(--about-text-f, 1)); max-width: 100%; }
 .home-about:not(.home-about--has-image) .home-about__content > :not(.home-about__title, .home-about__text),
 .home-about:not(.home-about--has-image):not(.home-about--title-w) .home-about__title,
 .home-about:not(.home-about--has-image):not(.home-about--text-w) .home-about__text { max-width: 820px; }
 .home-about .container-element > :not(.home-about__title, .home-about__text),
-.home-about:not(.home-about--title-w) .container-element > .home-about__title { max-width: 760px; }
+.home-about:not(.home-about--title-w) .container-element > .home-about__title,
+.home-about:not(.home-about--text-w) .container-element > .home-about__text { max-width: 760px; }
 
 .home-about__stats {
   display: grid;
@@ -366,8 +375,24 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner { --down-footer-visible: 
 
 .home-about__media { overflow: hidden; border-radius: var(--about-radius, 16px); }
 .home-about__img { width: 100%; height: auto; }
-/* Sobre › Imagem › Personalizar tamanho (100% = a coluna inteira, como é) */
-.home-about__media { width: var(--about-img-s, 100%); justify-self: center; }
+/* Sobre = clone do Banner (2026-12-08): a imagem é solta, numa camada com a largura do conteúdo do site
+   e a altura do bloco; mesmas regras de encaixe e tamanho da Imagem do Banner (.site-banner__image-wrap). */
+.home-about { position: relative; isolation: isolate; }
+.home-about__image-layer {
+  position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none; container-type: size;
+  left: max(var(--gutter), calc((100% - var(--container)) / 2));
+  right: max(var(--gutter), calc((100% - var(--container)) / 2));
+}
+.home-about__image-layer .home-about__media { overflow: hidden; border-radius: var(--about-radius, 16px); }
+.home-about__content, .home-about .cel-row { position: relative; z-index: 2; }
+/* Altura do bloco (Estilo › Altura do bloco, vh): o conteúdo (linha do Container + coluna) fica centralizado
+   na altura escolhida; a imagem solta usa a altura do bloco como área (posição pelas grades). */
+.home-about { flex-direction: column; justify-content: center; }
+.home-about .home-about__inner { flex: 0 0 auto; }
+/* A linha do Container e a área do conteúdo ocupam a largura toda: deixam o clique passar para a imagem
+   que está atrás; só os elementos (Título, Texto, Números, Botão) recebem o clique. */
+.home-about .cel-row, .home-about .cel-row > .container, .home-about__content { pointer-events: none; }
+.home-about .cel-row .container-element, .home-about__content > * { pointer-events: auto; }
 
 /* Bloco 4 — projetos (portfólio em grade) */
 .home-projects {

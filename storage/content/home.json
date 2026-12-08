@@ -40,6 +40,20 @@
                     "x": "center",
                     "y": "top"
                 }
+            },
+            "about": {
+                "members": [
+                    "title",
+                    "text",
+                    "button",
+                    "stats"
+                ],
+                "position": {
+                    "x": 0,
+                    "y": 25
+                },
+                "align": "left",
+                "css": ""
             }
         }
     },
@@ -111,6 +125,7 @@
         "imageAlt": "",
         "imageMobile": false,
         "imageScale": 75,
+        "imageAspect": "",
         "imagePosition": {
             "x": 79,
             "y": 75
@@ -323,7 +338,7 @@
         }
     },
     "about": {
-        "background": "#ffffff",
+        "background": "#fefdfe",
         "title": "A Georgia team you can count on",
         "text": "Advantage Construction Group was founded in Atlanta in 2025 with a simple idea: exterior work should be done right, on schedule and with clear communication from start to finish. One dedicated team handles your project, from the free estimate to the final walkthrough.",
         "textColors": {
@@ -335,7 +350,16 @@
             }
         },
         "titleSize": 40,
-        "statsVisible": false,
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "textWeight": 400,
+        "textWidth": 50,
+        "textSize": 17,
+        "imageScale": 32,
+        "imageMobile": true,
+        "imageAspect": "4:3",
+        "textVisible": true,
+        "statsVisible": true,
         "stats": [
             {
                 "value": "15+",
@@ -418,9 +442,20 @@
         },
         "image": null,
         "imageVisible": true,
+        "imagePosition": {
+            "x": 78,
+            "y": 50
+        },
         "imageAlt": "",
         "imageSide": "right",
         "imageRadius": 16,
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
         "css": {
             "about": "",
             "title": "",

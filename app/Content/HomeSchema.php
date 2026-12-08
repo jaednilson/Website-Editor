@@ -134,6 +134,8 @@ final class HomeSchema
     public const ALIGN = ['left', 'center', 'right'];
     /** Espessuras da letra disponíveis: as que o site baixa de cada fonte (FontLibrary::VARIANTS). */
     public const WEIGHTS = [400, 600, 700, 800];
+    /** Aspecto da imagem solta (Banner e Sobre): '' = original (a proporção da própria foto). */
+    public const ASPECTS = ['' => null, '1:1' => 1.0, '3:4' => 3 / 4, '9:16' => 9 / 16, '16:9' => 16 / 9];
     public const VALIGN = ['top', 'center', 'bottom'];
     /** Ponto de foco da imagem de fundo (object-position). */
     public const FOCUS = [
@@ -198,6 +200,7 @@ final class HomeSchema
                 'imageMobile' => true, // Imagem › Mobile: exibir no celular
                 'imagePosition' => ['x' => 78, 'y' => 50],
                 'imageScale'    => 100, // Personalizar tamanho (%): 100 = tamanho real da imagem
+                'imageAspect'   => '',  // Aspecto (self::ASPECTS): '' = original
                 'title'           => 'Building with quality, safety and trust',
                 'subtitle'        => 'Residential and commercial construction delivered on time and on budget.',
                 'subtitleVisible' => true,
@@ -250,7 +253,11 @@ final class HomeSchema
                 'textWeight'   => 400,
                 'textWidth'    => 50,
                 'textSize'     => 17,
-                'imageScale'   => 100,
+                'imageScale'   => 100,   // Personalizar tamanho (%): 100 = tamanho real (como a Imagem do Banner)
+                'imageAspect'  => '',    // Aspecto (self::ASPECTS): '' = original
+                'imagePosition' => ['x' => 78, 'y' => 50], // Sobre clone do Banner: imagem solta, posição pelas grades
+                'imageMobile'  => true,  // Imagem › Mobile: exibir no celular
+                'textVisible'  => true,  // Elementos › Texto: liga/desliga (como o Subtítulo do Banner)
                 'statsVisible' => true,
                 'stats'        => [
                     ['value' => '15+', 'label' => 'Years of experience'],
@@ -343,6 +350,7 @@ final class HomeSchema
         // ax/ay (opcionais): encaixe explícito — start/end = colada na borda, center = centralizada no ponto.
         // Sem ax/ay (grades 1x1, 2x2, 4x4, 5x5), o encaixe é deduzido de x/y no template.
         $out['imageScale'] = max(10, min(200, is_numeric($b['imageScale'] ?? null) ? (int) $b['imageScale'] : 100));
+        $out['imageAspect'] = array_key_exists((string) ($b['imageAspect'] ?? ''), self::ASPECTS) ? (string) ($b['imageAspect'] ?? '') : '';
         $out['imagePosition'] = [
             'x' => $clamp($position['x'] ?? null, 0, 100, 78),
             'y' => $clamp($position['y'] ?? null, 0, 100, 50),
@@ -664,7 +672,10 @@ final class HomeSchema
             'textWeight'   => in_array((int) ($a['textWeight'] ?? 0), self::WEIGHTS, true) ? (int) $a['textWeight'] : $d['textWeight'],
             'textWidth'    => $clamp($a['textWidth'] ?? null, 10, 100, $d['textWidth']),
             'textSize'     => $clamp($a['textSize'] ?? null, $L['aboutTextSizeMin'], $L['aboutTextSizeMax'], $d['textSize']),
-            'imageScale'   => $clamp($a['imageScale'] ?? null, 10, 100, $d['imageScale']),
+            'imageScale'   => $clamp($a['imageScale'] ?? null, 10, 200, $d['imageScale']),
+            'imageMobile'  => (bool) ($a['imageMobile'] ?? $d['imageMobile']),
+            'imageAspect'  => array_key_exists((string) ($a['imageAspect'] ?? ''), self::ASPECTS) ? (string) ($a['imageAspect'] ?? '') : '',
+            'textVisible'  => (bool) ($a['textVisible'] ?? $d['textVisible']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
         ];
@@ -713,12 +724,23 @@ final class HomeSchema
         // Imagem
         $out['image'] = null;
         if (!empty($a['image'])) {
-            $out['image'] = $this->media->find($a['image'], 'about-img');
+            $out['image'] = $this->media->find($a['image'], 'block-image') ?? $this->media->find($a['image'], 'about-img');
             if ($out['image'] === null) {
                 $errors['about.image'] = 'Imagem inválida ou inexistente.';
             }
         }
         $out['imageVisible'] = (bool) ($a['imageVisible'] ?? $d['imageVisible']);
+        // Posição da imagem solta (mesmas regras da Imagem do Banner: x/y em % e encaixe ax/ay opcional)
+        $aPos = is_array($a['imagePosition'] ?? null) ? $a['imagePosition'] : [];
+        $out['imagePosition'] = [
+            'x' => $clamp($aPos['x'] ?? null, 0, 100, $d['imagePosition']['x']),
+            'y' => $clamp($aPos['y'] ?? null, 0, 100, $d['imagePosition']['y']),
+        ];
+        foreach (['ax', 'ay'] as $k) {
+            if (in_array($aPos[$k] ?? null, ['start', 'center', 'end'], true)) {
+                $out['imagePosition'][$k] = $aPos[$k];
+            }
+        }
         $out['imageAlt'] = clean_text($a['imageAlt'] ?? '', $L['imageAltMax']);
         if ($out['image'] !== null && $out['imageVisible'] && $out['imageAlt'] === '') {
             $errors['about.imageAlt'] = 'Descreva a imagem (acessibilidade e SEO).';

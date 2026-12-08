@@ -43,6 +43,10 @@ final class PageBlocks
                 $container[$id] = $c;
             }
         }
+        // Sobre = clone do Banner (2026-12-08): sem Container salvo, começa com Título, Texto e Botão dentro
+        if (in_array('about', $ids, true) && !isset($container['about']) && !array_key_exists('about', (array) ($in['container'] ?? []))) {
+            $container['about'] = ContainerElement::normalize(['members' => ['title', 'text', 'button']], $errors, 'blocks.container.about');
+        }
         return ['order' => $order, 'hidden' => $hidden, 'box' => $box, 'container' => $container];
     }
 
