@@ -11,6 +11,7 @@ const HOME_LABELS = [
   ['banner.background', 'Fundo do banner'],
   ['banner.titleSize', 'Tamanho do título'],
   ['banner.titleWeight', 'Espessura da letra do título'],
+  ['banner.titleWidth', 'Largura da área do título'],
   ['banner.title', 'Título do banner'],
   ['banner.subtitleSize', 'Tamanho do subtítulo'],
   ['banner.subtitleVisible', 'Subtítulo no banner'],

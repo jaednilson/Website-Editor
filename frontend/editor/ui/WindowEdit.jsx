@@ -21,14 +21,16 @@ const DEVICES = [
  * keepOrder: abas mães na ordem recebida (senão, ordem alfabética).
  * plainSingle: aba filha única aparece como nome (texto), sem botão; aba mãe única não aparece
  *              (ex.: Header › Theme mostra só "Cor do tema").
- * parentTitle: janela aberta dentro de outra (ex.: Header › Logotipo): o X volta para ela.
+ * trail: janelas mães ([{ key, title }], ex.: Banner › Container): navegação clicável; o X volta para a última.
+ * onNavigate(key): abre uma janela do caminho.
  */
 export function WindowEdit({
   title, tabs, tabId, childId, onTab, onChild, device, onDevice, deviceErrors = [],
   restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children,
-  keepOrder = false, plainSingle = false, parentTitle = null,
+  keepOrder = false, plainSingle = false, trail = null, onNavigate = null,
 }) {
   const id = useId();
+  const parentTitle = trail?.length ? trail[trail.length - 1].title : null;
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
   const single = tab.children.length === 1;
@@ -44,8 +46,18 @@ export function WindowEdit({
     <aside className="window_edit" aria-label={`Editar ${title}`}>
       <div className="window_edit__head">
         <h2 className="window_edit__title">
-          {parentTitle && <span className="window_edit__parent">{parentTitle} ›</span>}
-          {title}
+          {trail?.length > 0 && (
+            <nav className="window_edit__trail" aria-label="Caminho">
+              {trail.map((t) => (
+                <span key={t.key} className="window_edit__parent">
+                  <button type="button" className="window_edit__crumb" onClick={() => onNavigate?.(t.key)}
+                    title={`Ir para ${t.title}`}>{t.title}</button>
+                  <span aria-hidden="true">›</span>
+                </span>
+              ))}
+            </nav>
+          )}
+          <span aria-current="page">{title}</span>
         </h2>
         <div className="window_edit__actions">
           <button type="button" className="window_edit__btn window_edit__btn--undo" onClick={onRestore} disabled={!restoreLabel}
@@ -84,8 +96,8 @@ export function WindowEdit({
             </button>
           )}
           <button type="button" className="window_edit__btn window_edit__btn--close" onClick={onClose}
-            title={parentTitle ? `Voltar para ${parentTitle.split(' › ').pop()} (Esc)` : 'Fechar janela (Esc)'}
-            aria-label={parentTitle ? `Voltar para ${parentTitle.split(' › ').pop()}` : 'Fechar janela'}>
+            title={parentTitle ? `Voltar para ${parentTitle} (Esc)` : 'Fechar janela (Esc)'}
+            aria-label={parentTitle ? `Voltar para ${parentTitle}` : 'Fechar janela'}>
             <Icon name="close" size={16} />
           </button>
         </div>

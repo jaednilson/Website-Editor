@@ -504,6 +504,20 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
   text-align: left;
 }
 .container-element > * { margin: 0; }
+/* Banner › Container › Título › Personalização de div: largura da área do título.
+   --banner-title-f = valor do range / 50 (50% = 1 = como era; a classe só existe fora do padrão).
+   Mais largo: o container (ou a área do conteúdo) cresce junto; menos: só o título estreita.
+   Os outros elementos (subtítulo, botão) continuam com a largura de sempre (--banner-w). */
+.site-banner--title-w {
+  --banner-title-px: calc(var(--banner-w, 760px) * var(--banner-title-f, 1));
+}
+.site-banner--title-w .site-banner__title {
+  width: min(var(--banner-title-px), 100%);
+  max-width: none;
+}
+.site-banner--title-w .container-element { max-width: min(100%, max(var(--banner-w, 760px), var(--banner-title-px))); }
+.site-banner--title-w .site-banner__content { max-width: max(var(--banner-w, 720px), var(--banner-title-px)); }
+.site-banner--title-w :is(.container-element, .site-banner__content) > :not(.site-banner__title) { max-width: var(--banner-w, 760px); }
 .container-element > * + * { margin-top: var(--space-3); }           /* título → subtítulo: próximos */
 .container-element > * + [data-cel="button"] { margin-top: var(--space-6); } /* botão: mais afastado */
 .container-element--center { align-items: center; text-align: center; }

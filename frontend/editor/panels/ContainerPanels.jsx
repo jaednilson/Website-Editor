@@ -38,12 +38,12 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
   return (
     <>
       <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
-      {withAlign && <TextAlign cel={cel} save={save} />}
       <p className="ed-field__hint">
         {block === 'banner'
           ? 'Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular.'
           : 'Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.'}
       </p>
+      {withAlign && <TextAlign cel={cel} save={save} />}
     </>
   );
 }

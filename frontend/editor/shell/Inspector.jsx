@@ -63,7 +63,8 @@ export default function Inspector({
       onClose={onClose}
       keepOrder={def.keepOrder}
       plainSingle={def.plainSingle}
-      parentTitle={parentTrail(selected, panelProps.site)}
+      trail={parentTrail(selected, panelProps.site)}
+      onNavigate={(key) => { const [comp, ...rest] = key.split(':'); panelProps.selectIn(comp, rest.join(':')); }}
     >
       <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} {...(child.props ?? {})} />
     </WindowEdit>

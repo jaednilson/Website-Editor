@@ -201,6 +201,9 @@ final class HomeSchema
                 'down'            => BannerDown::DEFAULTS,
                 'titleSize'       => 56,
                 'titleWeight'     => 800, // espessura da letra (self::WEIGHTS)
+                // Largura da área do título (Container › Personalização de container), em %:
+                // 50 = como é hoje (a largura do conteúdo); 100 = o dobro; 10 = um quinto.
+                'titleWidth'      => 50,
                 'subtitleSize'    => 20,
                 'align'           => 'left',
                 'valign'          => 'center',
@@ -373,6 +376,7 @@ final class HomeSchema
 
         // Tamanhos e alinhamento
         $out['titleSize'] = $clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']);
+        $out['titleWidth'] = $clamp($b['titleWidth'] ?? null, 10, 100, $d['titleWidth']);
         $out['titleWeight'] = in_array((int) ($b['titleWeight'] ?? 0), self::WEIGHTS, true) ? (int) $b['titleWeight'] : $d['titleWeight'];
         $out['subtitleSize'] = $clamp($b['subtitleSize'] ?? null, $L['subtitleSizeMin'], $L['subtitleSizeMax'], $d['subtitleSize']);
         $out['align'] = in_array($b['align'] ?? '', self::ALIGN, true) ? $b['align'] : $d['align'];

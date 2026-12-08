@@ -352,7 +352,12 @@
 /* Aba filha única (janelas com plainSingle): só o nome da propriedade, sem formato de botão */
 .abas_filhos--plain { align-items: center; margin: 0; min-height: 30px; font-size: 13px; font-weight: 700; color: var(--cs-graphite); }
 /* Janela aberta dentro de outra (Header › Logotipo): nome da janela mãe antes do título */
-.window_edit__parent { font-weight: 600; color: #6b6b6b; white-space: nowrap; }
+.window_edit__trail { display: contents; }
+.window_edit__parent { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #6b6b6b; white-space: nowrap; }
+/* Caminho clicável (Banner › Container › Título): cada nome abre aquela janela */
+.window_edit__crumb { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
+.window_edit__crumb:hover { color: var(--cs-orange); text-decoration: underline; text-underline-offset: 3px; }
+.window_edit__crumb:focus-visible { outline: 2px solid var(--cs-orange); outline-offset: 2px; }
 
 .abas_mae__tab:focus-visible,
 .abas_filhos__tab:focus-visible { outline: 2px solid var(--cs-orange); outline-offset: -2px; }

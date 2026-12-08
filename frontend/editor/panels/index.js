@@ -79,7 +79,7 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   // Estilo só com CSS (o Tamanho saiu de lá: estava duplicado). Dentro do Container: Banner › Container › Título.
   const title = PANELS.home['banner-title'];
   title.tabs = title.tabs.map((t) => {
-    if (t.id === 'content') return { ...t, children: [{ id: 'text', label: 'Texto', Component: BannerTitlePanel, errorPrefixes: ['banner.title', 'banner.titleWeight', 'banner.titleSize'] }] };
+    if (t.id === 'content') return { ...t, children: [{ id: 'text', label: 'Texto', Component: BannerTitlePanel, errorPrefixes: ['banner.title', 'banner.titleWeight', 'banner.titleSize', 'banner.titleWidth'] }] };
     if (t.id === 'style') return { ...t, children: t.children.filter((c) => c.id !== 'size').map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) };
     return t;
   });
@@ -127,11 +127,11 @@ export function parentKeyOf(key, site = null) {
   return parent ? `${component}:${parent}` : null;
 }
 export const parentOf = (key, site = null) => { const p = parentKeyOf(key, site); return p ? panelOf(p) : null; };
-/** Caminho de navegação até a janela (ex.: "Banner › Container"), ou null. */
+/** Caminho de navegação até a janela: [{ key, title }] (ex.: Banner, Container), ou null. */
 export function parentTrail(key, site = null) {
-  const titles = [];
-  for (let k = parentKeyOf(key, site); k && titles.length < 5; k = parentKeyOf(k, site)) titles.unshift(panelOf(k)?.title);
-  return titles.length ? titles.join(' › ') : null;
+  const trail = [];
+  for (let k = parentKeyOf(key, site); k && trail.length < 5; k = parentKeyOf(k, site)) trail.unshift({ key: k, title: panelOf(k)?.title });
+  return trail.length ? trail : null;
 }
 
 /** Abas filhas compartilhadas ou próprias do dispositivo selecionado. */
