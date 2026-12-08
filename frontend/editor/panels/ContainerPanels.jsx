@@ -20,12 +20,25 @@ export function useContainer(draft, update, block) {
   return [cel, save];
 }
 
-/** Container › Posição: as mesmas grades da imagem do Banner. */
-export function ContainerPositionPanel({ draft, update, block, grid }) {
+/** Alinhamento de Texto (dos elementos dentro do container): no Banner fica logo abaixo da Posição. */
+function TextAlign({ cel, save }) {
+  return (
+    <Field label="Alinhamento de Texto">
+      {() => (
+        <Segmented label="Alinhamento de Texto" value={cel.align} onChange={(align) => save({ align })}
+          options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }]} />
+      )}
+    </Field>
+  );
+}
+
+/** Container › Posição: as mesmas grades da imagem do Banner (+ Alinhamento de Texto, com withAlign). */
+export function ContainerPositionPanel({ draft, update, block, grid, withAlign = false }) {
   const [cel, save] = useContainer(draft, update, block);
   return (
     <>
       <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
+      {withAlign && <TextAlign cel={cel} save={save} />}
       <p className="ed-field__hint">
         {block === 'banner'
           ? 'Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular.'
@@ -39,11 +52,12 @@ const MOBILE_COLUMNS = [['left', 'esquerda'], ['center', 'centro'], ['right', 'd
 const MOBILE_ROWS = [['top', 'Topo'], ['middle', 'Meio'], ['bottom', 'Base']];
 
 /** Container (Banner) › Posição, no modo Mobile. */
-export function ContainerMobilePositionPanel({ draft, update, block }) {
+export function ContainerMobilePositionPanel({ draft, update, block, withAlign = false }) {
   const [cel, save] = useContainer(draft, update, block);
   const position = cel.positionMobile ?? null;
 
   return (
+    <>
     <Field label="Posição do container no celular" hint="Escolha onde o container fica no espaço livre do Banner em telas de até 767 px.">
       {({ id, 'aria-describedby': hintId }) => (
         <>
@@ -69,6 +83,8 @@ export function ContainerMobilePositionPanel({ draft, update, block }) {
         </>
       )}
     </Field>
+    {withAlign && <TextAlign cel={cel} save={save} />}
+    </>
   );
 }
 

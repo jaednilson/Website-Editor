@@ -38,22 +38,25 @@ export const PANELS = {
 const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
 const containerWindow = (block, blockTitle) => {
   const err = [`blocks.container.${block}`];
-  const positionTabs = GRIDS.map(([id, label, grid]) => ({
-    id, label, Component: ContainerPositionPanel, props: { block, grid },
+  const banner = block === 'banner';
+  // Banner (2026-12-07): sem a grade 8 x 8
+  const positionTabs = GRIDS.filter(([id]) => !(banner && id === 'g8')).map(([id, label, grid]) => ({
+    id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: banner },
     device: block === 'banner' ? 'desktop' : undefined,
   }));
   if (block === 'banner') {
     positionTabs.push({
-      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block }, device: 'mobile',
+      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner }, device: 'mobile',
     });
   }
   return {
-    title: `Container (${blockTitle})`,
+    title: banner ? 'Container' : `Container (${blockTitle})`,
     defaultTab: 'position',
     tabs: [
       { id: 'position', label: 'Posição', children: positionTabs },
-      { id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] },
-      { id: 'style', label: 'Estilo', children: [{ id: 'css', label: 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
+      // Banner (2026-12-07): o Alinhamento de Texto fica dentro da Posição, logo abaixo dela
+      ...(block === 'banner' ? [] : [{ id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] }]),
+      { id: 'style', label: 'Estilo', children: [{ id: 'css', label: banner ? 'CSS' : 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
     ],
   };
 };
