@@ -73,6 +73,28 @@ final class ImagePresets
             'budget'    => 200_000,
             'recommend' => '1080 × 1350 px (proporção 4:5, retrato), JPG. Mínimo 720 px de largura. A tela do celular é mais estreita que a foto: sobra imagem dos lados para as setas ← → de Posicionamento. Fotos mais largas que 4:5 são recortadas.',
         ],
+        // Imagem de fundo de um bloco abaixo da primeira tela (ex.: Sobre): mesma orientação do Banner,
+        // carregada sob demanda (lazy).
+        'block-bg' => [
+            'mode'      => 'cover',
+            'minAspect' => 4 / 3,
+            'maxAspect' => 2.4,
+            'widths'    => [640, 960, 1280, 1600, 1920, 2560],
+            'minWidth'  => 1600,
+            'quality'   => 70,
+            'budget'    => 240_000,
+            'recommend' => '2560 × 1707 px (proporção 3:2, a de uma foto comum de câmera), JPG. Mínimo 1600 px de largura. O bloco é mais largo que a foto: sobra imagem em cima e embaixo para as setas de Posicionamento.',
+        ],
+        'block-bg-mobile' => [
+            'mode'      => 'cover',
+            'minAspect' => 9 / 16,
+            'maxAspect' => 4 / 5,
+            'widths'    => [360, 540, 720, 960, 1080],
+            'minWidth'  => 720,
+            'quality'   => 72,
+            'budget'    => 160_000,
+            'recommend' => '1080 × 1350 px (proporção 4:5, retrato), JPG. Mínimo 720 px de largura. A tela do celular é mais estreita que a foto: sobra imagem dos lados para as setas ← →.',
+        ],
         'page-banner-bg' => [
             'mode' => 'band', 'aspect' => 5, 'widths' => [640, 960, 1280, 1600, 1920],
             'minWidth' => 1000, 'quality' => 78, 'budget' => 160_000,

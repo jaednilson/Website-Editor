@@ -299,6 +299,14 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner { --down-footer-visible: 
   color: var(--about-text);
 }
 .home-about--dark { --about-text: var(--text-on-dark); --about-muted: var(--muted-on-dark); }
+/* Sobre › Estilo › Imagem de fundo (como no Banner): imagem + película da cor de fundo por cima */
+.home-about--bg-image { position: relative; isolation: isolate; overflow: hidden; }
+.home-about__bg { position: absolute; inset: 0; z-index: -1; }
+.home-about__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: var(--about-focus, center); }
+.home-about__bg::after { content: ""; position: absolute; inset: 0; background: var(--about-bg); opacity: var(--about-overlay, 0.55); }
+@media (max-width: 767.98px) {
+  .home-about__bg-img { object-position: var(--bg-mobile-focus, var(--about-focus, center)); }
+}
 
 .home-about__inner {
   display: grid;

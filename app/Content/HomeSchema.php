@@ -263,6 +263,8 @@ final class HomeSchema
                 'imageVisible' => true,
                 'imageAlt'     => '',
                 'imageSide'    => 'right',
+                // Imagem de fundo do bloco (Estilo › Imagem de fundo, como no Banner); a cor é 'background'.
+                'bg'           => ['image' => null, 'imageMobile' => null, 'focus' => 'center center', 'focusMobile' => null, 'overlay' => 55],
                 'imageRadius'  => 16,
                 'css'          => array_fill_keys(array_keys(self::ABOUT_SCOPES), ''),
             ],
@@ -723,6 +725,22 @@ final class HomeSchema
         }
         $out['imageSide'] = in_array($a['imageSide'] ?? '', ['left', 'right'], true) ? $a['imageSide'] : $d['imageSide'];
         $out['imageRadius'] = $clamp($a['imageRadius'] ?? null, 0, $L['imageRadiusMax'], $d['imageRadius']);
+        $bgIn = is_array($a['bg'] ?? null) ? $a['bg'] : [];
+        $out['bg'] = [
+            'image'       => null,
+            'imageMobile' => null,
+            'focus'       => self::focus($bgIn['focus'] ?? null) ?? 'center center',
+            'focusMobile' => self::focus($bgIn['focusMobile'] ?? null),
+            'overlay'     => $clamp($bgIn['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['bg']['overlay']),
+        ];
+        foreach (['image' => 'block-bg', 'imageMobile' => 'block-bg-mobile'] as $field => $preset) {
+            if (!empty($bgIn[$field])) {
+                $out['bg'][$field] = $this->media->find($bgIn[$field], $preset);
+                if ($out['bg'][$field] === null) {
+                    $errors["about.bg.{$field}"] = 'Imagem inválida ou inexistente.';
+                }
+            }
+        }
 
         $out['css'] = [];
         foreach (array_keys(self::ABOUT_SCOPES) as $key) {

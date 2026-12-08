@@ -64,6 +64,8 @@ const HOME_LABELS = [
   ['about.textWeight', 'Espessura do texto (Sobre)'],
   ['about.textWidth', 'Largura do texto (Sobre)'],
   ['about.imageScale', 'Tamanho da imagem (Sobre)'],
+  ['about.bg.overlay', 'Película (Sobre)'],
+  ['about.bg', 'Imagem de fundo (Sobre)'],
   ['about.title', 'Título (Sobre)'],
   ['about.text', 'Texto (Sobre)'],
   ['about.statsVisible', 'Números no bloco Sobre'],

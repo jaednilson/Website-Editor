@@ -177,12 +177,19 @@ foreach ($downProfiles as $device => $down) {
           $aClasses .= " home-about--{$k}-w";
       }
   }
+  // Imagem de fundo (Estilo › Imagem de fundo): foco e película como no Banner
+  $aBg = $a['bg'] ?? null;
+  if ($aBg && ($aBg['image'] || $aBg['imageMobile'])) {
+      $aStyle .= ";--about-focus:{$aBg['focus']};--about-overlay:" . ($aBg['overlay'] / 100);
+      $aClasses .= ' home-about--bg-image';
+  }
   if ((int) ($a['imageScale'] ?? 100) !== 100) {
       $aStyle .= ';--about-img-s:' . ((int) $a['imageScale']) . '%';
   }
   ?>
   <section id="about" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre']) ?>>
     <style><?= HomeSchema::aboutCss($a) ?></style>
+    <?= $aBg ? Img::background($aBg, 'home-about__bg', false, true) : '' ?>
     <div class="container home-about__inner">
       <div class="home-about__content">
         <h2 class="home-about__title" id="about-title" data-cel="title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) . TextColors::attrs($a, 'title') ?>><?= t($a['title']) ?></h2>

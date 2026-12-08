@@ -446,6 +446,7 @@ export function homeRegionOf(key) {
     if (field === 'stats') return 'about-stats';
     if (field === 'button' || field === 'buttonStyle') return 'about-button';
     if (['image', 'imageAlt', 'imageRadius', 'imageScale'].includes(field)) return 'about-image';
+    if (field === 'bg') return 'about';
     return 'about';
   }
   if (block === 'projects') {

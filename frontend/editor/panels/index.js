@@ -8,6 +8,7 @@ import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
 import BannerTitlePanel from './home/BannerTitlePanel.jsx';
+import { ABOUT_BG, BannerBgColorPanel, BannerBgImagePanel } from './home/BannerBgPanels.jsx';
 import BannerCtaModelsPanel from './home/BannerCtaModelsPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel } from './home/parts.jsx';
 import { blockCss } from './home/index.js';
@@ -149,9 +150,21 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   subtitle.parent = inContainer('subtitle');
 
   // ---------- Sobre (2026-12-07): o mesmo padrão do Banner ----------
-  // Só Elementos (2026-12-07): as abas Estilo e Bloco saíram do editor (os valores salvos continuam no site)
+  // Elementos | Estilo (2026-12-07): o Estilo é uma cópia do Banner — Imagem de fundo | Cor de fundo | CSS.
+  // A aba Bloco e o Layout saíram do editor (os valores salvos continuam no site).
   const about = PANELS.home.about;
-  about.tabs = about.tabs.filter((t) => t.id !== 'style' && t.id !== 'block');
+  const aboutCss = about.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css');
+  about.tabs = about.tabs.filter((t) => t.id !== 'block').map((t) => (t.id !== 'style' ? t : {
+    ...t,
+    children: [
+      {
+        id: 'image', label: 'Imagem de fundo', Component: BannerBgImagePanel, props: { cfg: ABOUT_BG },
+        errorPrefixesByDevice: { desktop: ['about.bg.image', 'about.bg.focus'], mobile: ['about.bg.imageMobile', 'about.bg.focusMobile'] },
+      },
+      { id: 'color', label: 'Cor de fundo', Component: BannerBgColorPanel, props: { cfg: ABOUT_BG }, errorPrefixes: ['about.background', 'about.bg.overlay'] },
+      { ...aboutCss, label: 'CSS' },
+    ],
+  }));
   const aboutEls = about.tabs.find((t) => t.id === 'elements');
   aboutEls.children = aboutEls.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
   for (const [type, def] of Object.entries(PANELS.home)) {

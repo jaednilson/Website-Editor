@@ -4,13 +4,18 @@ import { colorGroups } from '../../lib/colorGroups.js';
 import { getIn } from '../../lib/path.js';
 import ImagePosition, { parsePosition } from '../parts/ImagePosition.jsx';
 
-const PATH = 'banner.background';
+/*
+ * Painéis de fundo (Estilo › Imagem de fundo | Cor de fundo) do Banner e de blocos (Sobre).
+ *  imgPath   objeto da imagem (image, imageMobile, focus, focusMobile)
+ *  colorPath cor de fundo · overlayPath película · area seletor da área no site · presets [desktop, mobile]
+ */
+const BANNER = { imgPath: 'banner.background', colorPath: 'banner.background.color', overlayPath: 'banner.background.overlay', area: '.site-banner', presets: ['banner-bg', 'banner-bg-mobile'], where: 'no banner', lcp: true };
 const MOBILE_BANNER = 390 / 780; // celular típico: 390 px de largura, banner com a tela menos o header
 
-/** Proporção da área do Banner no site (Desktop: a tela atual; Mobile: celular típico). */
-function useBannerAspect(mobile) {
+/** Proporção da área no site (Desktop: a tela atual; Mobile: celular típico). */
+function useBannerAspect(mobile, area = '.site-banner') {
   const read = () => {
-    const r = document.querySelector('.site-banner')?.getBoundingClientRect();
+    const r = document.querySelector(area)?.getBoundingClientRect();
     return r?.height ? r.width / r.height : 16 / 9;
   };
   const [aspect, setAspect] = useState(read);
@@ -22,8 +27,11 @@ function useBannerAspect(mobile) {
   return mobile ? MOBILE_BANNER : aspect;
 }
 
-/** Banner › Estilo › Imagem de fundo (Desktop | Mobile) + Posicionamento da imagem (todas as direções). */
-export function BannerBgImagePanel({ draft, update, api, errors, images, device }) {
+/** Estilo › Imagem de fundo (Desktop | Mobile) + Posicionamento da imagem (todas as direções). */
+export const ABOUT_BG = { imgPath: 'about.bg', colorPath: 'about.background', overlayPath: 'about.bg.overlay', area: '.home-about', presets: ['block-bg', 'block-bg-mobile'], where: 'no bloco', lcp: false };
+
+export function BannerBgImagePanel({ draft, update, api, errors, images, device, cfg = BANNER }) {
+  const PATH = cfg.imgPath;
   const bg = getIn(draft, PATH);
   const mobile = device === 'mobile';
   const imageField = mobile ? 'imageMobile' : 'image';
@@ -32,8 +40,8 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device 
   const focusField = mobile ? 'focusMobile' : 'focus';
   const focus = bg[focusField] ?? (mobile && !image ? bg.focus : 'center center');
   const pos = parsePosition(focus);
-  const preset = mobile ? 'banner-bg-mobile' : 'banner-bg';
-  const aspect = useBannerAspect(mobile);
+  const preset = mobile ? cfg.presets[1] : cfg.presets[0];
+  const aspect = useBannerAspect(mobile, cfg.area);
 
   return (
     <>
@@ -54,29 +62,33 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device 
       />
       {(image || fallback) && (
         <>
-          <ImagePosition key={device} media={image || fallback} x={pos.x} y={pos.y} viewAspect={aspect} where="no banner" showStatus={false}
+          <ImagePosition key={device} media={image || fallback} x={pos.x} y={pos.y} viewAspect={aspect} where={cfg.where} showStatus={false}
             onChange={(p) => update(`${PATH}.${focusField}`, `${p.x}% ${p.y}%`)} />
-          <p className="ed-ok">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
+          {cfg.lcp
+            ? <p className="ed-ok">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
+            : <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima do bloco.</p>}
         </>
       )}
     </>
   );
 }
 
-/** Banner › Estilo › Cor de fundo + Película de cor. */
-export function BannerBgColorPanel({ draft, site, update, errors, limits }) {
-  const bg = getIn(draft, PATH);
+/** Estilo › Cor de fundo + Película de cor. */
+export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = BANNER }) {
+  const img = getIn(draft, cfg.imgPath) ?? {};
+  const color = getIn(draft, cfg.colorPath);
+  const overlay = getIn(draft, cfg.overlayPath);
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
-  const hasImage = Boolean(bg.image || bg.imageMobile);
+  const hasImage = Boolean(img.image || img.imageMobile);
 
   return (
     <>
-      <ColorField label="Cor de fundo" value={bg.color} groups={groups} error={errors[`${PATH}.color`]}
+      <ColorField label="Cor de fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
         hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
-        onChange={(v) => update(`${PATH}.color`, v)} />
+        onChange={(v) => update(cfg.colorPath, v)} />
       <RangeField label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
-        value={bg.overlay} onChange={(v) => update(`${PATH}.overlay`, v)} />
+        value={overlay} onChange={(v) => update(cfg.overlayPath, v)} />
       <p className="ed-field__hint">
         {hasImage
           ? '0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.'

@@ -63,7 +63,8 @@ final class Img
     }
 
     /** Fundo decorativo com imagem própria no celular e imagem desktop como fallback. */
-    public static function background(array $bg, string $class, bool $priority = false): string
+    /** $lazy: blocos abaixo da primeira tela (ex.: Sobre) baixam a imagem só quando o visitante se aproxima. */
+    public static function background(array $bg, string $class, bool $priority = false, bool $lazy = false): string
     {
         $desktop = $bg['image'] ?? null;
         $mobile = $bg['imageMobile'] ?? null;
@@ -72,7 +73,7 @@ final class Img
         }
 
         $img = $desktop ? self::tag($desktop, [
-            'alt' => '', 'class' => $class . '-img', 'sizes' => '100vw', 'eager' => true, 'priority' => $priority,
+            'alt' => '', 'class' => $class . '-img', 'sizes' => '100vw', 'eager' => !$lazy, 'priority' => $priority,
             'width' => $desktop['width'], 'height' => $desktop['height'],
         ]) : self::element('img', [
             'alt' => '', 'class' => $class . '-img', 'src' => self::EMPTY_IMAGE, 'width' => 1, 'height' => 1,
