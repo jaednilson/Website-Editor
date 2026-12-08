@@ -88,10 +88,10 @@ export const HEADER_PANELS = {
     tabs: [
       {
         id: 'content',
-        label: 'Update logo',
+        label: 'Logo image',
         children: [
-          { id: 'desktop', label: 'Desktop', device: 'desktop', Component: LogoPanel, errorPrefixes: ['logo.image', 'logo.alt', 'logo.text'] },
-          { id: 'mobile', label: 'Mobile', device: 'mobile', Component: LogoMobilePanel, errorPrefixes: ['logo.imageMobile'] },
+          { id: 'desktop', label: 'Desktop', device: 'desktop', Component: LogoPanel, errorPrefixes: ['logo.image', 'logo.alt', 'logo.text', 'logo.displayHeight'] },
+          { id: 'mobile', label: 'Mobile', device: 'mobile', Component: LogoMobilePanel, errorPrefixes: ['logo.imageMobile', 'logo.displayHeightMobile'] },
         ],
       },
       {
@@ -100,11 +100,11 @@ export const HEADER_PANELS = {
         children: [
           {
             id: 'desktop', label: 'Desktop', device: 'desktop', Component: LogoStylePanel, props: { device: 'desktop' },
-            errorPrefixes: ['logo.displayHeight', 'css.logo'],
+            errorPrefixes: ['css.logo'],
           },
           {
             id: 'mobile', label: 'Mobile', device: 'mobile', Component: LogoStylePanel, props: { device: 'mobile' },
-            errorPrefixes: ['logo.displayHeightMobile', 'css.logoMobile'],
+            errorPrefixes: ['css.logoMobile'],
           },
         ],
       },

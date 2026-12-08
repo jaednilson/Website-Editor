@@ -9,7 +9,7 @@ const WEIGHTS = [
   { value: 800, label: 'Extra' },
 ];
 
-/** Banner › Container › Título: texto + Espessura da letra (font-weight) + Tamanho da fonte + Personalização de div (largura). */
+/** Banner › Container › Título: Título → Personalização de div (largura) → Espessura da letra → Tamanho da fonte. */
 export default function BannerTitlePanel(props) {
   const { draft, update, limits } = props;
   const weight = draft.banner.titleWeight ?? 800;
@@ -18,6 +18,14 @@ export default function BannerTitlePanel(props) {
     <>
       <TextPanel {...props} path="banner.title" maxKey="titleMax" label="Título" rows={2}
         hint="É o título principal da página (h1): o Google usa para entender do que o site trata." />
+      <h3 className="ed-subtitle">Personalização de div</h3>
+      <RangeField label="Largura da área do título" unit="%" min={10} max={100} value={width}
+        onChange={(v) => update('banner.titleWidth', v)} />
+      <p className="ed-field__hint">
+        50% = largura atual. Mais = o título ocupa mais largura e quebra em menos linhas (o container cresce junto);
+        menos = mais linhas. Só o título muda: subtítulo e botão continuam com a largura de sempre.
+        {width !== 50 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update('banner.titleWidth', 50)}>Voltar para 50%</button></>}
+      </p>
       <div className="ed-field">
         <span className="ed-field__label">Espessura da letra</span>
         <Segmented label="Espessura da letra" value={weight} onChange={(v) => update('banner.titleWeight', v)} options={WEIGHTS} />
@@ -27,14 +35,6 @@ export default function BannerTitlePanel(props) {
         value={draft.banner.titleSize} onChange={(v) => update('banner.titleSize', v)} />
       <p className="ed-field__hint">Tamanho no computador. Em telas menores o título diminui sozinho, proporcional à largura.</p>
 
-      <h3 className="ed-subtitle">Personalização de div</h3>
-      <RangeField label="Largura da área do título" unit="%" min={10} max={100} value={width}
-        onChange={(v) => update('banner.titleWidth', v)} />
-      <p className="ed-field__hint">
-        50% = largura atual. Mais = o título ocupa mais largura e quebra em menos linhas (o container cresce junto);
-        menos = mais linhas. Só o título muda: subtítulo e botão continuam com a largura de sempre.
-        {width !== 50 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update('banner.titleWidth', 50)}>Voltar para 50%</button></>}
-      </p>
     </>
   );
 }

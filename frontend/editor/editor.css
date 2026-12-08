@@ -467,6 +467,9 @@
 .ed-subtitle { margin: 6px 0 -4px; padding-top: 12px; border-top: 1px solid var(--ed-line); font-size: 13px; font-weight: 700; }
 .ed-recommend { margin: 0; padding: 8px 10px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; font-size: 12px; }
 .ed-recommend strong { display: block; margin-bottom: 2px; }
+/* Títulos dentro do envio de imagem (Logo atual, Carregar Logo, Adicionar Favicon...) */
+.ed-upload__title { display: block; }
+.ed-upload__title + .ed-row, .ed-upload__title + .ed-logo-preview { margin-top: -1px; } /* 7 px do controle (o envio tem 8 px entre os itens) */
 .ed-meta { margin: 0; color: var(--ed-muted); font-size: 12px; }
 
 .ed-color { display: flex; gap: 8px; align-items: center; }
@@ -907,7 +910,7 @@
 @media (prefers-reduced-motion: reduce) { .ed-uploading__spinner { animation-duration: 2.5s; } .ed-uploading { animation: none; } }
 
 /* Header › Favicon: prévia na aba do navegador e no atalho do celular */
-.ed-favicon-preview { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; }
+.ed-favicon-preview { display: flex; align-items: center; gap: 16px; margin: 7px 0 14px; }
 /* Mini navegador: faixa das abas + barra de endereço, com o título e o endereço reais da página */
 .ed-favicon-browser { flex: 1; min-width: 0; padding: 8px 8px 0; border: 1px solid #dfe3e8; border-radius: 10px; background: #e8ebef; overflow: hidden; }
 .ed-favicon-preview__tab {

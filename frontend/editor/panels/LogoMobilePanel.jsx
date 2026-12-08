@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ImageUpload, Toggle } from '../ui/index.js';
+import { ImageUpload, RangeField } from '../ui/index.js';
 
 /**
  * Update logo › Mobile: usa o mesmo logo do desktop ou um logo próprio para o celular
  * (ex.: só o símbolo). O celular baixa só a imagem dele (<picture>), sem custo extra.
  */
-export default function LogoMobilePanel({ draft, update, api, errors, images }) {
+export default function LogoMobilePanel({ draft, update, api, errors, images, limits }) {
   const logo = draft.logo;
   const [own, setOwn] = useState(Boolean(logo.imageMobile));
 
@@ -40,6 +40,8 @@ export default function LogoMobilePanel({ draft, update, api, errors, images }) 
             value={logo.imageMobile}
             error={errors['logo.imageMobile']}
             removeLabel="Remover"
+            previewTitle="Logo atual"
+            uploadTitle="Carregar Logo"
             emptyPreview={<span>Envie o logo do celular</span>}
             onChange={(media) => update('logo.imageMobile', media)}
           />
@@ -53,6 +55,8 @@ export default function LogoMobilePanel({ draft, update, api, errors, images }) 
           {logo.image?.variants?.length > 0 && <img src={logo.image.variants[0].src} alt="" />}
         </div>
       )}
+      <RangeField label="Altura" unit="px" min={limits.logoHeightMobileMin} max={limits.logoHeightMobileMax}
+        value={logo.displayHeightMobile} onChange={(v) => update('logo.displayHeightMobile', v)} />
       <p className="ed-field__hint">Para ver o resultado no editor, deixe a janela do navegador estreita (como um celular).</p>
     </>
   );

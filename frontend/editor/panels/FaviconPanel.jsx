@@ -28,7 +28,8 @@ export default function FaviconPanel({ draft, update, api, errors, images }) {
 
   return (
     <>
-      <div className="ed-favicon-preview" aria-label="Prévia na aba do navegador">
+      <span className="ed-field__label ed-upload__title" id="ed-favicon-preview-title">Preview da guia navegador</span>
+      <div className="ed-favicon-preview" aria-labelledby="ed-favicon-preview-title">
         <div className="ed-favicon-browser">
           <span className="ed-favicon-preview__tab" title={title}>
             {icon ? <img src={icon} width="16" height="16" alt="" /> : <span className="ed-favicon-preview__none" aria-hidden="true" />}
@@ -49,6 +50,7 @@ export default function FaviconPanel({ draft, update, api, errors, images }) {
         value={favicon}
         error={errors.favicon}
         removeLabel="Remover favicon"
+        previewTitle="Adicionar Favicon"
         emptyPreview={<span>Sem favicon</span>}
         onChange={(media) => update('favicon', media)}
       />

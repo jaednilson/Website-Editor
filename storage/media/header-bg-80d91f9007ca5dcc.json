@@ -1,0 +1,26 @@
+{
+    "id": "header-bg-80d91f9007ca5dcc",
+    "preset": "header-bg",
+    "width": 1600,
+    "height": 400,
+    "variants": [
+        {
+            "w": 640,
+            "h": 160,
+            "src": "/uploads/header-bg-80d91f9007ca5dcc-640.webp",
+            "bytes": 6874
+        },
+        {
+            "w": 1024,
+            "h": 256,
+            "src": "/uploads/header-bg-80d91f9007ca5dcc-1024.webp",
+            "bytes": 12582
+        },
+        {
+            "w": 1600,
+            "h": 400,
+            "src": "/uploads/header-bg-80d91f9007ca5dcc-1600.webp",
+            "bytes": 25688
+        }
+    ]
+}

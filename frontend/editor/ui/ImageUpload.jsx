@@ -8,10 +8,12 @@ const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 10
  * Upload padrão de imagem para qualquer área do site.
  * O servidor aplica a política do preset (WebP, tamanhos, teto de KB) e recusa o que
  * prejudicaria o PageSpeed; aqui mostramos a recomendação e o resultado final.
+ * previewTitle / uploadTitle: títulos opcionais acima da prévia e acima dos botões de envio.
  */
 export function ImageUpload({
   api, preset, policy, value, onChange, extra, error,
   previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
+  previewTitle = null, uploadTitle = null,
 }) {
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -42,6 +44,7 @@ export function ImageUpload({
 
   return (
     <div className="ed-upload">
+      {previewTitle && <span className="ed-field__label ed-upload__title">{previewTitle}</span>}
       <div className={`ed-logo-preview ${previewClass}`} style={previewStyle}>
         {preview ? <img src={preview.src} alt="" /> : emptyPreview}
       </div>
@@ -52,6 +55,7 @@ export function ImageUpload({
         </p>
       )}
 
+      {uploadTitle && <span className="ed-field__label ed-upload__title">{uploadTitle}</span>}
       <div className="ed-row">
         <label className={`ed-btn ed-btn--secondary ed-file${busy ? ' is-busy' : ''}`}>
           <Icon name="upload" />
