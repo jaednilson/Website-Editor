@@ -167,7 +167,19 @@ foreach ($downProfiles as $device => $down) {
   $aClasses = 'site-block home-about home-about--image-' . $a['imageSide']
       . ($aImg ? ' home-about--has-image' : '')
       . (color_is_dark($a['background']) ? ' home-about--dark' : '') . color_tone($a['background']);
-  $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px";
+  $aStyle = "--about-bg:{$a['background']};--about-title:{$a['titleSize']}px;--about-radius:{$a['imageRadius']}px"
+      . ";--about-title-weight:" . (int) ($a['titleWeight'] ?? 800) . ";--about-text-weight:" . (int) ($a['textWeight'] ?? 400)
+      . ";--about-text-size:" . (int) ($a['textSize'] ?? 17) . "px";
+  // Personalização de div (Título / Texto): só fora do padrão 50%; Personalizar tamanho da imagem: só fora de 100%
+  foreach (['title' => 'titleWidth', 'text' => 'textWidth'] as $k => $f) {
+      if ((int) ($a[$f] ?? 50) !== 50) {
+          $aStyle .= ";--about-{$k}-f:" . round(((int) $a[$f]) / 50, 2);
+          $aClasses .= " home-about--{$k}-w";
+      }
+  }
+  if ((int) ($a['imageScale'] ?? 100) !== 100) {
+      $aStyle .= ';--about-img-s:' . ((int) $a['imageScale']) . '%';
+  }
   ?>
   <section id="about" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre']) ?>>
     <style><?= HomeSchema::aboutCss($a) ?></style>

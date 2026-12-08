@@ -52,6 +52,8 @@ final class HomeSchema
         'aboutTextMax'       => 700,
         'aboutTitleSizeMin'  => 24,
         'aboutTitleSizeMax'  => 64,
+        'aboutTextSizeMin'   => 14,
+        'aboutTextSizeMax'   => 24,
         'statsMax'           => 4,
         'statValueMax'       => 10,
         'statLabelMax'       => 40,
@@ -241,6 +243,14 @@ final class HomeSchema
                 'title'        => 'About Advantage Construction Group',
                 'text'         => 'We are a full-service construction company focused on quality workmanship, clear communication and finishing every project on time. From the first estimate to the final walkthrough, one dedicated team takes care of your project.',
                 'titleSize'    => 40,
+                // Padrão do Banner (2026-12-07): espessura da letra (self::WEIGHTS), largura da área (50 = como é)
+                // e tamanho do texto; imageScale = tamanho da imagem na coluna (100 = como é).
+                'titleWeight'  => 800,
+                'titleWidth'   => 50,
+                'textWeight'   => 400,
+                'textWidth'    => 50,
+                'textSize'     => 17,
+                'imageScale'   => 100,
                 'statsVisible' => true,
                 'stats'        => [
                     ['value' => '15+', 'label' => 'Years of experience'],
@@ -647,6 +657,12 @@ final class HomeSchema
             'text'         => clean_text($a['text'] ?? $d['text'], $L['aboutTextMax']),
             'textColors'   => TextColors::normalize($a, ['title', 'text'], 'about', $errors),
             'titleSize'    => $clamp($a['titleSize'] ?? null, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'], $d['titleSize']),
+            'titleWeight'  => in_array((int) ($a['titleWeight'] ?? 0), self::WEIGHTS, true) ? (int) $a['titleWeight'] : $d['titleWeight'],
+            'titleWidth'   => $clamp($a['titleWidth'] ?? null, 10, 100, $d['titleWidth']),
+            'textWeight'   => in_array((int) ($a['textWeight'] ?? 0), self::WEIGHTS, true) ? (int) $a['textWeight'] : $d['textWeight'],
+            'textWidth'    => $clamp($a['textWidth'] ?? null, 10, 100, $d['textWidth']),
+            'textSize'     => $clamp($a['textSize'] ?? null, $L['aboutTextSizeMin'], $L['aboutTextSizeMax'], $d['textSize']),
+            'imageScale'   => $clamp($a['imageScale'] ?? null, 10, 100, $d['imageScale']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
         ];

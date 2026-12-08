@@ -22,6 +22,19 @@ const TEXTS = {
     weight: 'banner.subtitleWeight', defWeight: 400, width: 'banner.subtitleWidth',
     size: 'banner.subtitleSize', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
   },
+  // Sobre (2026-12-07): a mesma estrutura do Banner
+  aboutTitle: {
+    path: 'about.title', maxKey: 'aboutTitleMax', label: 'Título', rows: 2, noun: 'título', others: 'texto, números e botão',
+    hint: 'Título da seção (h2).',
+    weight: 'about.titleWeight', defWeight: 800, width: 'about.titleWidth',
+    size: 'about.titleSize', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax', column: true,
+  },
+  aboutText: {
+    path: 'about.text', maxKey: 'aboutTextMax', label: 'Texto', rows: 7, noun: 'texto', others: 'título, números e botão',
+    hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
+    weight: 'about.textWeight', defWeight: 400, width: 'about.textWidth',
+    size: 'about.textSize', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax', column: true,
+  },
 };
 
 const get = (draft, path) => path.split('.').reduce((o, k) => o?.[k], draft);
@@ -45,6 +58,7 @@ export default function BannerTextPanel(props) {
       <p className="ed-field__hint">
         50% = largura atual. Mais = o {t.noun} ocupa mais largura e quebra em menos linhas (o container cresce junto);
         menos = mais linhas. Só o {t.noun} muda: {t.others} continuam com a largura de sempre.
+        {t.column && ' Com imagem ao lado, o máximo é a largura da coluna: acima de 50% só funciona sem imagem ou dentro do Container.'}
         {width !== 50 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update(t.width, 50)}>Voltar para 50%</button></>}
       </p>
 

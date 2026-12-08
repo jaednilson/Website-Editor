@@ -3,12 +3,12 @@ import { siteBrand } from '../../lib/brandColors.js';
 import { getIn } from '../../lib/path.js';
 import { CTA_MODELS } from '../CtaModelsPanel.jsx';
 
-/** Banner › Botão CTA › Modelos: os mesmos 10 modelos do Botão CTA do header. */
-export default function BannerCtaModelsPanel({ draft, site, update }) {
+/** Banner / Sobre › Botão CTA › Modelos: os mesmos 10 modelos do Botão CTA do header. */
+export default function BannerCtaModelsPanel({ draft, site, update, block = 'banner', bgPath = 'banner.background.color' }) {
   const brand = siteBrand(site);
-  const bg = getIn(draft, 'banner.background.color');
+  const bg = getIn(draft, bgPath);
   const colorsFor = (d) => {
-    const style = getIn(d, 'banner.buttonStyle');
+    const style = getIn(d, `${block}.buttonStyle`);
     const solid = (c, fallback) => (c === '' ? fallback : c === 'transparent' ? bg : c);
     const normalBg = solid(style.normal.bg, brand.main);
     return {
@@ -20,8 +20,8 @@ export default function BannerCtaModelsPanel({ draft, site, update }) {
     };
   };
   return (
-    <ButtonModelsPanel draft={draft} update={update} path="banner.buttonStyle" models={CTA_MODELS} what="o botão"
+    <ButtonModelsPanel draft={draft} update={update} path={`${block}.buttonStyle`} models={CTA_MODELS} what="o botão"
       brand={brand} colorsFor={colorsFor} bgColor={bg}
-      labels={[getIn(draft, 'banner.button.label') || 'Get a Free Estimate']} ariaLabel="Modelo do Botão CTA do banner" />
+      labels={[getIn(draft, `${block}.button.label`) || 'Botão']} ariaLabel="Modelo do Botão CTA" />
   );
 }

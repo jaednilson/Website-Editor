@@ -279,7 +279,7 @@ export const HOME_PANELS = {
       { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
       { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', fixed: true, icon: I.text },
       { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
-      { id: 'about-button', name: 'Botão', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
+      { id: 'about-button', name: 'Botão CTA', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
       { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Foto ao lado do texto.' : 'Nenhuma imagem enviada ainda.'), path: 'about.imageVisible', icon: I.image },
     ],
     blockChildren: [
@@ -439,11 +439,11 @@ export function homeRegionOf(key) {
   }
   if (block === 'about') {
     if (field === 'css') return { title: 'about-title', text: 'about-text', stats: 'about-stats', button: 'about-button', image: 'about-image' }[sub] ?? 'about';
-    if (field === 'title' || field === 'titleSize') return 'about-title';
-    if (field === 'text') return 'about-text';
+    if (['title', 'titleSize', 'titleWeight', 'titleWidth'].includes(field)) return 'about-title';
+    if (['text', 'textSize', 'textWeight', 'textWidth'].includes(field)) return 'about-text';
     if (field === 'stats') return 'about-stats';
     if (field === 'button' || field === 'buttonStyle') return 'about-button';
-    if (field === 'image' || field === 'imageAlt' || field === 'imageRadius') return 'about-image';
+    if (['image', 'imageAlt', 'imageRadius', 'imageScale'].includes(field)) return 'about-image';
     return 'about';
   }
   if (block === 'projects') {

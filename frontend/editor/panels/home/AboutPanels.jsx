@@ -72,6 +72,17 @@ export function AboutImagePanel({ draft, update, api, errors, limits, images }) 
           value={a.imageAlt} maxLength={limits.imageAltMax} error={errors['about.imageAlt']}
           onChange={(v) => update('about.imageAlt', v)} />
       )}
+      {a.image && (
+        <>
+          <h3 className="ed-subtitle">Personalizar tamanho</h3>
+          <RangeField label="Tamanho" unit="%" min={10} max={100} value={a.imageScale ?? 100}
+            onChange={(v) => update('about.imageScale', v)} />
+          <p className="ed-field__hint">
+            100% = a coluna inteira (como é hoje). Menos = a imagem fica menor, centralizada na coluna.
+            {(a.imageScale ?? 100) !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update('about.imageScale', 100)}>Voltar para 100%</button></>}
+          </p>
+        </>
+      )}
       <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima dela.</p>
     </>
   );

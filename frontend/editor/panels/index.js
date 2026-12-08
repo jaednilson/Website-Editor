@@ -40,12 +40,14 @@ export const PANELS = {
 
 /** Janela do .container-element de um bloco: Posição (grades) | Alinhamento | Estilo. */
 const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
+const STD_BLOCKS = ['banner', 'about'];
 const containerWindow = (block, blockTitle) => {
   const err = [`blocks.container.${block}`];
   const banner = block === 'banner';
-  // Banner (2026-12-07): sem a grade 8 x 8
-  const positionTabs = GRIDS.filter(([id]) => !(banner && id === 'g8')).map(([id, label, grid]) => ({
-    id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: banner },
+  // Padrão novo (Banner e Sobre, 2026-12-07): título "Container", sem a grade 8 x 8, Alinhamento de Texto na Posição
+  const std = STD_BLOCKS.includes(block);
+  const positionTabs = GRIDS.filter(([id]) => !(std && id === 'g8')).map(([id, label, grid]) => ({
+    id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: std },
     device: block === 'banner' ? 'desktop' : undefined,
   }));
   if (block === 'banner') {
@@ -54,13 +56,13 @@ const containerWindow = (block, blockTitle) => {
     });
   }
   return {
-    title: banner ? 'Container' : `Container (${blockTitle})`,
+    title: std ? 'Container' : `Container (${blockTitle})`,
     defaultTab: 'position',
     tabs: [
       { id: 'position', label: 'Posição', children: positionTabs },
       // Banner (2026-12-07): o Alinhamento de Texto fica dentro da Posição, logo abaixo dela
-      ...(block === 'banner' ? [] : [{ id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] }]),
-      { id: 'style', label: 'Estilo', children: [{ id: 'css', label: banner ? 'CSS' : 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
+      ...(std ? [] : [{ id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] }]),
+      { id: 'style', label: 'Estilo', children: [{ id: 'css', label: std ? 'CSS' : 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
     ],
   };
 };
@@ -81,12 +83,12 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   // Título (2026-12-07): Texto + Espessura da letra + Tamanho da fonte numa aba só; Cores no padrão;
   // Estilo só com CSS (o Tamanho saiu de lá: estava duplicado). Dentro do Container: Banner › Container › Título.
   // Subtítulo (2026-12-07): a mesma ideia do Título.
-  const textTabs = (def, which, field) => {
+  const textTabs = (def, which, field, block = 'banner') => {
     def.tabs = def.tabs.map((t) => {
       if (t.id === 'content') {
         return { ...t, children: [{
           id: 'text', label: 'Texto', Component: BannerTitlePanel, props: { which },
-          errorPrefixes: [`banner.${field}`, `banner.${field}Weight`, `banner.${field}Size`, `banner.${field}Width`],
+          errorPrefixes: [`${block}.${field}`, `${block}.${field}Weight`, `${block}.${field}Size`, `${block}.${field}Width`],
         }] };
       }
       if (t.id === 'style') return { ...t, children: t.children.filter((c) => c.id !== 'size').map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) };
@@ -106,28 +108,33 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   const inContainer = (member) => (home) => (home?.blocks?.container?.banner?.members ?? []).includes(member) ? 'banner-container' : 'banner';
   // Botão CTA do banner (2026-12-07): igual ao Botão CTA do header — Botão de ação | Estilo (Cores | Bordas |
   // Largura e Texto | CSS) | Modelos (os mesmos 10 modelos).
+  const ctaWindow = (def, block, bgPath, where) => {
+    const btnStyle = { path: `${block}.buttonStyle`, bgPath, previewKey: `${block}-button`, noun: `O botão ${where}`, pair: true };
+    const css = def.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css');
+    const s = `${block}.buttonStyle`;
+    def.title = 'Botão CTA';
+    def.tabs = [
+      {
+        id: 'content', label: 'Botão de ação',
+        children: [{ id: 'link', label: 'Texto e link', Component: BlockButtonPanel, props: { path: `${block}.button`, where, hideToggle: true }, errorPrefixes: [`${block}.button`] }],
+      },
+      {
+        id: 'style', label: 'Estilo',
+        children: [
+          { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'colors' },
+            errorPrefixes: [`${s}.normal.bg`, `${s}.normal.color`, `${s}.hover.bg`, `${s}.hover.color`] },
+          { id: 'borders', label: 'Bordas', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'borders' },
+            errorPrefixes: [`${s}.normal.border`, `${s}.hover.border`, `${s}.radius`] },
+          { id: 'size', label: 'Largura e Texto', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'size' },
+            errorPrefixes: [`${s}.width`, `${s}.fontSize`, `${s}.transform`] },
+          { ...css, label: 'CSS' },
+        ],
+      },
+      { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath }, errorPrefixes: [] }] },
+    ];
+  };
   const btn = PANELS.home['banner-button'];
-  const btnStyle = { path: 'banner.buttonStyle', bgPath: 'banner.background.color', previewKey: 'banner-button', noun: 'O botão do banner', pair: true };
-  btn.title = 'Botão CTA';
-  btn.tabs = [
-    {
-      id: 'content', label: 'Botão de ação',
-      children: [{ id: 'link', label: 'Texto e link', Component: BlockButtonPanel, props: { path: 'banner.button', where: 'do banner', hideToggle: true }, errorPrefixes: ['banner.button'] }],
-    },
-    {
-      id: 'style', label: 'Estilo',
-      children: [
-        { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'colors' },
-          errorPrefixes: ['banner.buttonStyle.normal.bg', 'banner.buttonStyle.normal.color', 'banner.buttonStyle.hover.bg', 'banner.buttonStyle.hover.color'] },
-        { id: 'borders', label: 'Bordas', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'borders' },
-          errorPrefixes: ['banner.buttonStyle.normal.border', 'banner.buttonStyle.hover.border', 'banner.buttonStyle.radius'] },
-        { id: 'size', label: 'Largura e Texto', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'size' },
-          errorPrefixes: ['banner.buttonStyle.width', 'banner.buttonStyle.fontSize', 'banner.buttonStyle.transform'] },
-        { ...btn.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css'), label: 'CSS' },
-      ],
-    },
-    { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, errorPrefixes: [] }] },
-  ];
+  ctaWindow(btn, 'banner', 'banner.background.color', 'do banner');
   btn.parent = inContainer('button');
 
   // Imagem do Banner (2026-12-07): sem a grade 8 x 8; Estilo › CSS (escopo image em HomeSchema::SCOPES)
@@ -140,6 +147,33 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   imgUpload.errorPrefixes = [...imgUpload.errorPrefixes, 'banner.imageScale'];
   title.parent = inContainer('title');
   subtitle.parent = inContainer('subtitle');
+
+  // ---------- Sobre (2026-12-07): o mesmo padrão do Banner ----------
+  // Estilo: Cor de fundo | Layout | CSS (o Layout fica: define o lado da imagem)
+  const about = PANELS.home.about;
+  const aboutStyle = about.tabs.find((t) => t.id === 'style');
+  aboutStyle.children = aboutStyle.children.map((c) => (c.id === 'background' ? { ...c, label: 'Cor de fundo' } : c.id === 'css' ? { ...c, label: 'CSS' } : c));
+  const aboutEls = about.tabs.find((t) => t.id === 'elements');
+  aboutEls.children = aboutEls.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
+  for (const [type, def] of Object.entries(PANELS.home)) {
+    if (type !== 'about' && !type.startsWith('about-')) continue;
+    def.keepOrder = true;
+    def.plainSingle = true;
+    if (type !== 'about') def.parent = 'about';
+  }
+  const inAbout = (member) => (home) => (home?.blocks?.container?.about?.members ?? []).includes(member) ? 'about-container' : 'about';
+  textTabs(PANELS.home['about-title'], 'aboutTitle', 'title', 'about');
+  textTabs(PANELS.home['about-text'], 'aboutText', 'text', 'about');
+  PANELS.home['about-title'].parent = inAbout('title');
+  ctaWindow(PANELS.home['about-button'], 'about', 'about.background', 'do bloco Sobre');
+  PANELS.home['about-button'].parent = inAbout('button');
+  const aImg = PANELS.home['about-image'];
+  aImg.tabs = aImg.tabs.map((t) => ({
+    ...t,
+    children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c.id === 'upload' ? { ...c, errorPrefixes: [...c.errorPrefixes, 'about.imageScale'] } : c)),
+  }));
+  const aStats = PANELS.home['about-stats'];
+  aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
 }
 
 const REGION_OF = {
