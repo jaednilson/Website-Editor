@@ -23,7 +23,7 @@ $nextDownTarget = BannerDown::nextHref($data['blocks']);
 $classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['valign']
     . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light') . color_tone($bg['color']);
 $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
-    . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px";
+    . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-title-w:" . (int) ($b['titleWeight'] ?? 800) . ";--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px";
 foreach ($downProfiles as $device => $down) {
     if ($down['visible']) {
         $space = ($down['size'] + 12) . 'px';

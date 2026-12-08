@@ -59,7 +59,7 @@ export function reducer(state, action) {
     case 'close': {
       if (!state.selected) return state;
       // X / Esc: janela aberta dentro de outra (Header › Logotipo) volta para a mãe; senão, fecha.
-      const parent = parentKeyOf(state.selected);
+      const parent = parentKeyOf(state.selected, state.draft);
       if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device) };
       return { ...state, win: null, selected: null, tab: null, child: null };
     }

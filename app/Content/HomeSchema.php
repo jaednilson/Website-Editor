@@ -130,6 +130,8 @@ final class HomeSchema
     ];
 
     public const ALIGN = ['left', 'center', 'right'];
+    /** Espessuras da letra disponíveis: as que o site baixa de cada fonte (FontLibrary::VARIANTS). */
+    public const WEIGHTS = [400, 600, 700, 800];
     public const VALIGN = ['top', 'center', 'bottom'];
     /** Ponto de foco da imagem de fundo (object-position). */
     public const FOCUS = [
@@ -198,6 +200,7 @@ final class HomeSchema
                 'buttonStyle'     => ButtonStyle::defaults(8),
                 'down'            => BannerDown::DEFAULTS,
                 'titleSize'       => 56,
+                'titleWeight'     => 800, // espessura da letra (self::WEIGHTS)
                 'subtitleSize'    => 20,
                 'align'           => 'left',
                 'valign'          => 'center',
@@ -370,6 +373,7 @@ final class HomeSchema
 
         // Tamanhos e alinhamento
         $out['titleSize'] = $clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']);
+        $out['titleWeight'] = in_array((int) ($b['titleWeight'] ?? 0), self::WEIGHTS, true) ? (int) $b['titleWeight'] : $d['titleWeight'];
         $out['subtitleSize'] = $clamp($b['subtitleSize'] ?? null, $L['subtitleSizeMin'], $L['subtitleSizeMax'], $d['subtitleSize']);
         $out['align'] = in_array($b['align'] ?? '', self::ALIGN, true) ? $b['align'] : $d['align'];
         $out['valign'] = in_array($b['valign'] ?? '', self::VALIGN, true) ? $b['valign'] : $d['valign'];

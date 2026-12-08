@@ -7,6 +7,7 @@ import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
+import BannerTitlePanel from './home/BannerTitlePanel.jsx';
 import { ContainerAlignPanel, ContainerCssPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
 /**
@@ -74,12 +75,22 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   elements.children = elements.children.map((c) => ({ ...c, label: 'Elementos do banner' }));
   const style = banner.tabs.find((t) => t.id === 'style');
   style.children = style.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c));
+  // Título (2026-12-07): Texto + Espessura da letra + Tamanho da fonte numa aba só; Cores no padrão;
+  // Estilo só com CSS (o Tamanho saiu de lá: estava duplicado). Dentro do Container: Banner › Container › Título.
+  const title = PANELS.home['banner-title'];
+  title.tabs = title.tabs.map((t) => {
+    if (t.id === 'content') return { ...t, children: [{ id: 'text', label: 'Texto', Component: BannerTitlePanel, errorPrefixes: ['banner.title', 'banner.titleWeight', 'banner.titleSize'] }] };
+    if (t.id === 'style') return { ...t, children: t.children.filter((c) => c.id !== 'size').map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) };
+    return t;
+  });
   for (const [type, def] of Object.entries(PANELS.home)) {
     if (type !== 'banner' && !type.startsWith('banner-')) continue;
     def.keepOrder = true;
     def.plainSingle = true;
     if (type !== 'banner') def.parent = 'banner';
   }
+  const inContainer = (member) => (home) => (home?.blocks?.container?.banner?.members ?? []).includes(member) ? 'banner-container' : 'banner';
+  title.parent = inContainer('title');
 }
 
 const REGION_OF = {
@@ -108,11 +119,20 @@ export function panelOf(key) {
 }
 
 /** Seleção da janela "mãe" (def.parent: ex. Header › Logotipo volta para o Header), ou null. */
-export function parentKeyOf(key) {
+// def.parent: tipo da janela mãe, ou (site) => tipo (ex.: Título dentro do Container volta para o Container).
+export function parentKeyOf(key, site = null) {
   const def = panelOf(key);
-  return def?.parent ? `${parseSel(key).component}:${def.parent}` : null;
+  const { component } = parseSel(key);
+  const parent = typeof def?.parent === 'function' ? def.parent(site?.[component] ?? null) : def?.parent;
+  return parent ? `${component}:${parent}` : null;
 }
-export const parentOf = (key) => { const p = parentKeyOf(key); return p ? panelOf(p) : null; };
+export const parentOf = (key, site = null) => { const p = parentKeyOf(key, site); return p ? panelOf(p) : null; };
+/** Caminho de navegação até a janela (ex.: "Banner › Container"), ou null. */
+export function parentTrail(key, site = null) {
+  const titles = [];
+  for (let k = parentKeyOf(key, site); k && titles.length < 5; k = parentKeyOf(k, site)) titles.unshift(panelOf(k)?.title);
+  return titles.length ? titles.join(' › ') : null;
+}
 
 /** Abas filhas compartilhadas ou próprias do dispositivo selecionado. */
 export function childrenForDevice(tab, device) {

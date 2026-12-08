@@ -84,8 +84,8 @@ export function WindowEdit({
             </button>
           )}
           <button type="button" className="window_edit__btn window_edit__btn--close" onClick={onClose}
-            title={parentTitle ? `Voltar para ${parentTitle} (Esc)` : 'Fechar janela (Esc)'}
-            aria-label={parentTitle ? `Voltar para ${parentTitle}` : 'Fechar janela'}>
+            title={parentTitle ? `Voltar para ${parentTitle.split(' › ').pop()} (Esc)` : 'Fechar janela (Esc)'}
+            aria-label={parentTitle ? `Voltar para ${parentTitle.split(' › ').pop()}` : 'Fechar janela'}>
             <Icon name="close" size={16} />
           </button>
         </div>

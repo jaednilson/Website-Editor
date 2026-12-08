@@ -31,7 +31,7 @@
                     "button"
                 ],
                 "position": {
-                    "x": 25,
+                    "x": 21,
                     "y": 25
                 },
                 "align": "left",
@@ -208,6 +208,7 @@
             "mobile": []
         },
         "titleSize": 56,
+        "titleWeight": 800,
         "subtitleSize": 20,
         "align": "left",
         "valign": "center",

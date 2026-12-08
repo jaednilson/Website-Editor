@@ -22,7 +22,7 @@ const ARROWS = [
   [-1, 1, '↙', 'Mover para baixo e para a esquerda'], [0, 1, '↓', 'Mover para baixo'], [1, 1, '↘', 'Mover para baixo e para a direita'],
 ];
 
-export default function ImagePosition({ media, x = 50, y = 50, onChange, viewAspect, directions = 'all', where = 'no site', note = null }) {
+export default function ImagePosition({ media, x = 50, y = 50, onChange, viewAspect, directions = 'all', where = 'no site', note = null, showStatus = true }) {
   const big = media.variants?.[media.variants.length - 1];
   const imgAspect = media.width && media.height ? media.width / media.height : 16 / 9;
   const fw = Math.min(1, viewAspect / imgAspect); // fração da largura da foto que aparece
@@ -70,14 +70,14 @@ export default function ImagePosition({ media, x = 50, y = 50, onChange, viewAsp
           ))}
         </div>
       </div>
-      <p className="ed-field__hint" role="status">
+      {showStatus && <p className="ed-field__hint" role="status">
         {status} O recorte marcado na miniatura é o que aparece {where}.
         {!vertical && roomY && !roomX && ' Nesta tela a foto sobra só na altura: ← e → ficam sem efeito.'}
         {!vertical && roomX && !roomY && ' Nesta tela a foto sobra só na largura: ↑ e ↓ ficam sem efeito.'}
         {!roomX && !roomY && ' A foto tem a mesma proporção da área: não sobra para mover. Envie uma foto na resolução ideal.'}
         {vertical && !roomY && ' Esta imagem é baixa: quase não sobra para mover. Envie uma foto mais alta (veja a resolução ideal).'}
         {note && ` ${note}`}
-      </p>
+      </p>}
     </div>
   );
 }

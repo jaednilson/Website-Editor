@@ -54,8 +54,7 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device 
       />
       {(image || fallback) && (
         <>
-          <ImagePosition key={device} media={image || fallback} x={pos.x} y={pos.y} viewAspect={aspect} where="no banner"
-            note={mobile ? 'Para conferir no site, deixe a janela do navegador estreita (celular).' : 'O recorte acompanha o tamanho atual da tela.'}
+          <ImagePosition key={device} media={image || fallback} x={pos.x} y={pos.y} viewAspect={aspect} where="no banner" showStatus={false}
             onChange={(p) => update(`${PATH}.${focusField}`, `${p.x}% ${p.y}%`)} />
           <p className="ed-ok">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
         </>

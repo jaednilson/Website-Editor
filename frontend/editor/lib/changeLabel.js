@@ -10,6 +10,7 @@ const HOME_LABELS = [
   ['banner.imageMobile', 'Imagem do banner no celular'],
   ['banner.background', 'Fundo do banner'],
   ['banner.titleSize', 'Tamanho do título'],
+  ['banner.titleWeight', 'Espessura da letra do título'],
   ['banner.title', 'Título do banner'],
   ['banner.subtitleSize', 'Tamanho do subtítulo'],
   ['banner.subtitleVisible', 'Subtítulo no banner'],
