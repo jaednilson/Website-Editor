@@ -4,7 +4,7 @@ import { mix } from '../lib/color.js';
 import { ctaColors } from './CtaStylePanel.jsx';
 
 /** Botão CTA › Modelos (painel padrão em parts/ButtonModelsPanel.jsx). */
-const MODELS = [
+export const CTA_MODELS = [
   {
     id: 'original', name: 'Clássico (original)', desc: 'Cor da logo, cantos levemente arredondados.',
     make: () => ({ radius: 8, transform: 'none', normal: state(), hover: state() }),
@@ -77,7 +77,7 @@ const MODELS = [
 
 export default function CtaModelsPanel({ draft, update }) {
   return (
-    <ButtonModelsPanel draft={draft} update={update} path="ctaStyle" models={MODELS} what="o botão"
+    <ButtonModelsPanel draft={draft} update={update} path="ctaStyle" models={CTA_MODELS} what="o botão"
       brand={brandFromPalette(draft.logo.image?.palette)} colorsFor={ctaColors}
       labels={[draft.cta.label || 'Free Estimate']} ariaLabel="Modelo do botão CTA" />
   );

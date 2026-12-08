@@ -8,6 +8,9 @@ import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
 import BannerTitlePanel from './home/BannerTitlePanel.jsx';
+import BannerCtaModelsPanel from './home/BannerCtaModelsPanel.jsx';
+import { BlockButtonPanel, BlockButtonStylePanel } from './home/parts.jsx';
+import { blockCss } from './home/index.js';
 import { ContainerAlignPanel, ContainerCssPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
 /**
@@ -101,6 +104,40 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
     if (type !== 'banner') def.parent = 'banner';
   }
   const inContainer = (member) => (home) => (home?.blocks?.container?.banner?.members ?? []).includes(member) ? 'banner-container' : 'banner';
+  // Botão CTA do banner (2026-12-07): igual ao Botão CTA do header — Botão de ação | Estilo (Cores | Bordas |
+  // Largura e Texto | CSS) | Modelos (os mesmos 10 modelos).
+  const btn = PANELS.home['banner-button'];
+  const btnStyle = { path: 'banner.buttonStyle', bgPath: 'banner.background.color', previewKey: 'banner-button', noun: 'O botão do banner', pair: true };
+  btn.title = 'Botão CTA';
+  btn.tabs = [
+    {
+      id: 'content', label: 'Botão de ação',
+      children: [{ id: 'link', label: 'Texto e link', Component: BlockButtonPanel, props: { path: 'banner.button', where: 'do banner', hideToggle: true }, errorPrefixes: ['banner.button'] }],
+    },
+    {
+      id: 'style', label: 'Estilo',
+      children: [
+        { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'colors' },
+          errorPrefixes: ['banner.buttonStyle.normal.bg', 'banner.buttonStyle.normal.color', 'banner.buttonStyle.hover.bg', 'banner.buttonStyle.hover.color'] },
+        { id: 'borders', label: 'Bordas', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'borders' },
+          errorPrefixes: ['banner.buttonStyle.normal.border', 'banner.buttonStyle.hover.border', 'banner.buttonStyle.radius'] },
+        { id: 'size', label: 'Largura e Texto', Component: BlockButtonStylePanel, props: { ...btnStyle, section: 'size' },
+          errorPrefixes: ['banner.buttonStyle.width', 'banner.buttonStyle.fontSize', 'banner.buttonStyle.transform'] },
+        { ...btn.tabs.find((t) => t.id === 'style').children.find((c) => c.id === 'css'), label: 'CSS' },
+      ],
+    },
+    { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, errorPrefixes: [] }] },
+  ];
+  btn.parent = inContainer('button');
+
+  // Imagem do Banner (2026-12-07): sem a grade 8 x 8; Estilo › CSS (escopo image em HomeSchema::SCOPES)
+  const img = PANELS.home['banner-image'];
+  img.tabs = [
+    ...img.tabs.map((t) => (t.id === 'position' ? { ...t, children: t.children.filter((c) => c.id !== 'g8') } : t)),
+    { id: 'style', label: 'Estilo', children: [{ ...blockCss('banner', 'image', 'na imagem do banner'), label: 'CSS' }] },
+  ];
+  const imgUpload = img.tabs[0].children.find((c) => c.id === 'upload');
+  imgUpload.errorPrefixes = [...imgUpload.errorPrefixes, 'banner.imageScale'];
   title.parent = inContainer('title');
   subtitle.parent = inContainer('subtitle');
 }

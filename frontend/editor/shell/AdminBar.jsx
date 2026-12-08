@@ -1,24 +1,27 @@
-import { Button } from '../ui/index.js';
-import GearButton from './GearButton.jsx';
-import { DeployButton } from './DeployWindow.jsx';
+import { RailInfo, RailItem, SideRail } from './SideRail.jsx';
 
-/** Barra flutuante do modo visualização (usuário logado, site pronto para uso) + engrenagem ao lado. */
+/**
+ * Modo visualização (usuário logado): coluna flutuante à esquerda, centralizada na altura —
+ * Editar site, Configurações do site, Subir projeto, Briefing, usuário e Sair (ver SideRail).
+ */
 export default function AdminBar({ user, csrf, logoutUrl, notice, onEdit, onSettings, onDeploy, deployOpen }) {
   return (
-    <div className="ed-dock ed-dock--right">
-    <GearButton onClick={onSettings} />
-    {onDeploy && <DeployButton onClick={onDeploy} active={deployOpen} />}
-    <div className="ed-bar ed-adminbar" role="region" aria-label="Editor do site">
-      {notice && <span className={`ed-notice ed-notice--${notice.type}`} role="status">{notice.text}</span>}
-      <span className="ed-adminbar__user"><span className="ed-dot" aria-hidden="true" />{user}</span>
-      <Button variant="primary" icon="edit" onClick={onEdit}>Editar site</Button>
-      {/* Questionário de briefing → prompt (tela própria) */}
-      <a className="ed-btn ed-btn--secondary" href="/briefing">Briefing</a>
-      <form method="post" action={logoutUrl}>
-        <input type="hidden" name="_csrf" value={csrf} />
-        <Button variant="ghost" icon="logout" type="submit">Sair</Button>
-      </form>
-    </div>
-    </div>
+    <>
+      <SideRail label="Editor do site">
+        <RailItem icon="edit" label="Editar site" onClick={onEdit} primary />
+        <RailItem icon="gear" label="Configurações do site" title="Configurações do site (cores, fontes, layout)"
+          onClick={onSettings} className="ed-rail__item--gear" />
+        {onDeploy && <RailItem icon="cloudUp" label="Subir projeto" title="Subir projeto para o host (cPanel)" onClick={onDeploy} active={deployOpen} />}
+        {/* Questionário de briefing → prompt (tela própria) */}
+        <RailItem icon="doc" label="Briefing" href="/briefing" />
+        <span className="ed-rail__sep" aria-hidden="true" />
+        <RailInfo icon="user" label={user} />
+        <form method="post" action={logoutUrl} className="ed-rail__form">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <RailItem icon="logout" label="Sair" type="submit" />
+        </form>
+      </SideRail>
+      {notice && <div className="ed-rail-notice" role="status"><span className={`ed-notice ed-notice--${notice.type}`}>{notice.text}</span></div>}
+    </>
   );
 }

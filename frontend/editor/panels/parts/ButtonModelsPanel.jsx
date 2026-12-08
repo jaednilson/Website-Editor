@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { contrast } from '../../lib/color.js';
+import { getIn, setIn } from '../../lib/path.js';
 
 /**
  * Painel padrão "Modelos" de botões (Botão CTA, Menu): cada modelo PREENCHE o Estilo
@@ -7,7 +8,8 @@ import { contrast } from '../../lib/color.js';
  * Tamanho da fonte e largura continuam os escolhidos. O modelo ativo é reconhecido comparando
  * o Estilo atual com cada modelo. Mesmos campos de App\Content\ButtonStyle (PHP).
  *
- *  path       caminho do estilo no rascunho ('ctaStyle', 'navStyle')
+ *  path       caminho do estilo no rascunho ('ctaStyle', 'navStyle', 'banner.buttonStyle')
+ *  bgColor    cor do fundo atrás do botão (miniaturas); padrão: fundo do header
  *  models     [{ id, name, desc, make(brand) => { radius, transform, normal, hover } }]
  *  brand      cores da logo ({ main, hover, on })
  *  colorsFor  (draft) => { normal: {bg, color}, hover: {bg, color} } — cores reais (mesma função do Estilo)
@@ -32,9 +34,9 @@ function Sample({ style, colors, label }) {
 
 const strip = (s) => JSON.stringify({ radius: s.radius, transform: s.transform, normal: s.normal, hover: s.hover });
 
-export default function ButtonModelsPanel({ draft, update, path, models, brand, colorsFor, labels, ariaLabel, what = 'o botão' }) {
-  const headerBg = draft.background.color;
-  const current = draft[path];
+export default function ButtonModelsPanel({ draft, update, path, models, brand, colorsFor, labels, ariaLabel, what = 'o botão', bgColor = null }) {
+  const headerBg = bgColor ?? draft.background.color;
+  const current = getIn(draft, path);
   const now = strip(current);
   // "Não perca o atual": o estilo de quando a janela abriu, se não for um dos modelos, vira um cartão próprio.
   const [initial] = useState(current);
@@ -53,7 +55,7 @@ export default function ButtonModelsPanel({ draft, update, path, models, brand, 
       <div className="ed-models" role="radiogroup" aria-label={ariaLabel}>
         {cards.map((m) => {
           const style = { ...m.make(brand), fontSize: current.fontSize, width: current.width };
-          const colors = colorsFor({ ...draft, [path]: style });
+          const colors = colorsFor(setIn(draft, path, style));
           const active = strip(style) === now;
           const low = ['normal', 'hover'].some((st) => contrast(colors[st].bg, colors[st].color) < 4.5);
           return (
@@ -65,7 +67,7 @@ export default function ButtonModelsPanel({ draft, update, path, models, brand, 
               </span>
               <span className="ed-model__name">{m.name}</span>
               <span className="ed-model__desc">{m.desc}</span>
-              {low && <span className="ed-model__desc ed-model__warn">Pouco contraste com este header: o texto fica difícil de ler.</span>}
+              {low && <span className="ed-model__desc ed-model__warn">Pouco contraste com o fundo: o texto fica difícil de ler.</span>}
             </button>
           );
         })}

@@ -1,4 +1,4 @@
-import { Field, ImageUpload, TextField, Toggle } from '../../ui/index.js';
+import { Field, ImageUpload, RangeField, TextField, Toggle } from '../../ui/index.js';
 
 export default function BannerImagePanel({ draft, update, api, errors, limits, images }) {
   const banner = draft.banner;
@@ -15,7 +15,17 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
       {banner.image && <TextField label="Texto alternativo" hint="Descreva a imagem para leitores de tela."
         value={banner.imageAlt} maxLength={limits.imageAltMax} error={errors['banner.imageAlt']}
         onChange={(value) => update('banner.imageAlt', value)} />}
-      <p className="ed-field__hint">A imagem aparece sem transparência aplicada. Na aba Posição, escolha a grade (1x1, 2x2, 4 x 4, 5 x 5, 8 x 8 ou 10 x 10) e o lugar da imagem no Banner.</p>
+      {banner.image && (
+        <>
+          <h3 className="ed-subtitle">Personalizar tamanho</h3>
+          <RangeField label="Tamanho" unit="%" min={10} max={200} value={banner.imageScale ?? 100}
+            onChange={(v) => update('banner.imageScale', v)} />
+          <p className="ed-field__hint">
+            100% = tamanho real da imagem. A imagem nunca passa das bordas do Banner: se não couber, para no limite.
+            {(banner.imageScale ?? 100) !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update('banner.imageScale', 100)}>Voltar para 100%</button></>}
+          </p>
+        </>
+      )}
     </>
   );
 }

@@ -144,7 +144,7 @@ export const HOME_PANELS = {
     elements: [
       { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
-      { id: 'banner-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
+      { id: 'banner-button', name: 'Botão CTA', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
       { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', icon: I.image, editableWhenOff: true },
       { id: 'banner-down', name: 'Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
     ],
@@ -416,7 +416,8 @@ export function homeRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'banner';
   if (block === 'banner') {
-    if (field === 'image' || field === 'imageAlt' || field === 'imagePosition') return 'banner-image';
+    if (['image', 'imageAlt', 'imagePosition', 'imageScale'].includes(field)) return 'banner-image';
+    if (field === 'css' && sub === 'image') return 'banner-image';
     if (field === 'css') return { title: 'banner-title', subtitle: 'banner-subtitle', button: 'banner-button' }[sub] ?? 'banner';
     if (['title', 'titleSize', 'titleWeight', 'titleWidth'].includes(field)) return 'banner-title';
     if (['subtitle', 'subtitleSize', 'subtitleWeight', 'subtitleWidth'].includes(field)) return 'banner-subtitle';

@@ -153,11 +153,12 @@ export function BlockColorPanel({ draft, site, update, errors, path }) {
 }
 
 /** Botão › Texto e link (path = caminho do objeto { visible, label, href }). */
-export function BlockButtonPanel({ draft, update, errors, limits, path, where }) {
+export function BlockButtonPanel({ draft, update, errors, limits, path, where, hideToggle = false }) {
   const btn = getIn(draft, path);
   return (
     <>
-      <Toggle label={`Mostrar botão ${where}`} checked={btn.visible} onChange={(v) => update(`${path}.visible`, v)} />
+      {/* hideToggle: o liga/desliga fica só em Elementos (Banner, como no Botão CTA do header) */}
+      {!hideToggle && <Toggle label={`Mostrar botão ${where}`} checked={btn.visible} onChange={(v) => update(`${path}.visible`, v)} />}
       <TextField label="Texto do botão" value={btn.label} maxLength={limits.labelMax}
         error={errors[`${path}.label`]} onChange={(v) => update(`${path}.label`, v)} />
       <TextField label="Link" hint="/pagina, #secao ou https://..." value={btn.href}

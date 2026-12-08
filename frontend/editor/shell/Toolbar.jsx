@@ -1,9 +1,11 @@
-import { Button } from '../ui/index.js';
 import { NOT_FITTING_TEXT, useHeaderFits } from '../lib/useHeaderFits.js';
-import GearButton from './GearButton.jsx';
-import { DeployButton } from './DeployWindow.jsx';
+import { RailInfo, RailItem, SideRail } from './SideRail.jsx';
 
-/** Barra do modo edição + engrenagem (Configurações do site) ao lado. */
+/**
+ * Modo edição: tudo na coluna flutuante à esquerda (SideRail), para não atrapalhar a edição —
+ * Salvar e publicar, Cancelar, Configurações do site, Subir projeto e o estado ("Editando").
+ * Erros e avisos aparecem também num balão ao lado da coluna, sem precisar passar o mouse.
+ */
 export default function Toolbar({ dirty, saving, notice, onCancel, onSave, onSettings, settingsOpen, onDeploy, deployOpen }) {
   const fits = useHeaderFits();
   const error = notice?.type === 'error';
@@ -13,22 +15,29 @@ export default function Toolbar({ dirty, saving, notice, onCancel, onSave, onSet
     ? notice.text
     : warning
       ? NOT_FITTING_TEXT
-      : dirty ? 'Alterações não salvas' : 'Clique em uma área destacada da página';
+      : dirty ? 'Alterações não salvas' : 'Editando: clique em uma área destacada da página';
+  const tone = error ? 'error' : warning ? 'warning' : info ? 'info' : dirty ? 'dirty' : 'idle';
 
   return (
-    <div className="ed-dock">
-    <GearButton onClick={onSettings} active={settingsOpen} />
-    {onDeploy && <DeployButton onClick={onDeploy} active={deployOpen} />}
-    <div className="ed-bar ed-toolbar" role="toolbar" aria-label="Modo edição">
-      <span className="ed-toolbar__badge">Editando</span>
-      <span className={`ed-toolbar__status${error ? ' is-error' : ''}${info ? ' is-info' : ''}${warning ? ' is-warning' : ''}`} role="status" title={warning || info ? status : undefined}>
-        {warning ? '⚠ Header não cabe em uma linha — usando menu ☰' : status}
-      </span>
-      <Button variant="ghost" onClick={onCancel} disabled={saving}>Cancelar</Button>
-      <Button variant="primary" icon="check" onClick={onSave} disabled={saving || !dirty}>
-        {saving ? 'Salvando…' : 'Salvar e publicar'}
-      </Button>
-    </div>
-    </div>
+    <>
+      <SideRail label="Modo edição">
+        <RailInfo icon="edit" label={status} className={`ed-rail__status ed-rail__status--${tone}`} />
+        <span className="ed-rail__sep" aria-hidden="true" />
+        <RailItem icon="check" label={saving ? 'Salvando…' : 'Salvar e publicar'} onClick={onSave}
+          disabled={saving || !dirty} primary />
+        <RailItem icon="close" label="Cancelar" title="Cancelar (sair da edição sem salvar)" onClick={onCancel} disabled={saving} />
+        <span className="ed-rail__sep" aria-hidden="true" />
+        <RailItem icon="gear" label="Configurações do site" title="Configurações do site (cores, fontes, layout)"
+          onClick={onSettings} active={settingsOpen} className="ed-rail__item--gear" />
+        {onDeploy && <RailItem icon="cloudUp" label="Subir projeto" title="Subir projeto para o host (cPanel)" onClick={onDeploy} active={deployOpen} />}
+      </SideRail>
+      {(error || warning || info) && (
+        <div className="ed-rail-notice" role="status">
+          <span className={`ed-notice ed-notice--${error ? 'error' : 'warning'}`}>
+            {warning ? '⚠ Header não cabe em uma linha — usando menu ☰' : status}
+          </span>
+        </div>
+      )}
+    </>
   );
 }

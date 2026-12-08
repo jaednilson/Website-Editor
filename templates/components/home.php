@@ -58,7 +58,8 @@ foreach ($downProfiles as $device => $down) {
       $biAx = $biPos['ax'] ?? ($biPos['x'] <= 30 ? 'start' : ($biPos['x'] >= 70 ? 'end' : 'center'));
       $biAy = $biPos['ay'] ?? ($biPos['y'] <= 30 ? 'start' : ($biPos['y'] >= 70 ? 'end' : 'center'));
       $biStyle = '--bi-x:' . (int) $b['imagePosition']['x'] . ';--bi-y:' . (int) $b['imagePosition']['y']
-          . ';--bi-w:' . (int) $bi['width'] . 'px;--bi-r:' . round($bi['width'] / max(1, $bi['height']), 4);
+          . ';--bi-w:' . (int) $bi['width'] . 'px;--bi-r:' . round($bi['width'] / max(1, $bi['height']), 4)
+          . ((int) ($b['imageScale'] ?? 100) !== 100 ? ';--bi-s:' . round(((int) $b['imageScale']) / 100, 2) : '');
       ?>
       <div class="site-banner__image-layer">
         <div class="site-banner__image-wrap site-banner__image-wrap--x-<?= $biAx ?> site-banner__image-wrap--y-<?= $biAy ?><?= $b['imageMobile'] ? '' : ' site-banner__image-wrap--no-mobile' ?>" style="<?= e($biStyle) ?>"<?= $ed(['type' => 'banner-image', 'label' => 'Imagem']) ?>>

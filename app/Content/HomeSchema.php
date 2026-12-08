@@ -164,6 +164,7 @@ final class HomeSchema
         'title'    => '.site-banner .site-banner__title',
         'subtitle' => '.site-banner .site-banner__subtitle',
         'button'   => '.site-banner .site-banner__btn',
+        'image'    => '.site-banner .site-banner__image-wrap', // Imagem do Banner › Estilo › CSS
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -193,6 +194,7 @@ final class HomeSchema
                 'imageAlt' => '',
                 'imageMobile' => true, // Imagem › Mobile: exibir no celular
                 'imagePosition' => ['x' => 78, 'y' => 50],
+                'imageScale'    => 100, // Personalizar tamanho (%): 100 = tamanho real da imagem
                 'title'           => 'Building with quality, safety and trust',
                 'subtitle'        => 'Residential and commercial construction delivered on time and on budget.',
                 'subtitleVisible' => true,
@@ -327,6 +329,7 @@ final class HomeSchema
         // x/y: ponto escolhido (% da área do conteúdo / do Banner). O CSS mantém as bordas da imagem dentro.
         // ax/ay (opcionais): encaixe explícito — start/end = colada na borda, center = centralizada no ponto.
         // Sem ax/ay (grades 1x1, 2x2, 4x4, 5x5), o encaixe é deduzido de x/y no template.
+        $out['imageScale'] = max(10, min(200, is_numeric($b['imageScale'] ?? null) ? (int) $b['imageScale'] : 100));
         $out['imagePosition'] = [
             'x' => $clamp($position['x'] ?? null, 0, 100, 78),
             'y' => $clamp($position['y'] ?? null, 0, 100, 50),

@@ -64,7 +64,8 @@
   pointer-events: none;
 }
 .site-banner__image-wrap {
-  --dw: min(var(--bi-w), 100cqw, 100cqh * var(--bi-r));
+  /* --bi-s: Personalizar tamanho (1 = 100%, o tamanho real); nunca passa das bordas do Banner */
+  --dw: min(calc(var(--bi-w) * var(--bi-s, 1)), 100cqw, 100cqh * var(--bi-r));
   --dh: calc(var(--dw) / var(--bi-r));
   position: absolute;
   width: var(--dw);
