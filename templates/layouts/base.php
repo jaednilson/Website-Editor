@@ -42,7 +42,7 @@ $small = $fv(32); $apple = $fv(180); $large = $fv(192);
 <link rel="icon" href="data:,">
 <?php endif; ?>
 <?= $preload ?? '' ?>
-<style><?= $assets->inlineCss('frontend/site/site.css') ?></style>
+<style id="site-css"><?= $assets->inlineCss('frontend/site/site.css') ?></style>
 <?php if ($editor): ?>
 <meta name="robots" content="noindex">
 <?= $assets->entryTags('frontend/editor/main.jsx') ?>
@@ -57,6 +57,9 @@ $small = $fv(32); $apple = $fv(180); $large = $fv(192);
 </main>
 <?= $footer ?>
 <?= $cookies ?? '' ?>
+<?php if (!empty($bannerSlider)): ?>
+<?= $app->view()->render('scripts/banner-slider') ?>
+<?php endif; ?>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".site-header__toggle");if(!b){var h=document.querySelector(".site-header.is-open");if(h&&!e.target.closest(".site-nav")){h.classList.remove("is-open");var t=h.querySelector(".site-header__toggle");t&&t.setAttribute("aria-expanded","false")}return}var h=b.closest(".site-header"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",o);h.classList.toggle("is-open",o)})</script>
 <?php if ($editor): ?>
 <script id="ed-boot" type="application/json"><?= json_encode($editor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>

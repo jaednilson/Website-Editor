@@ -31,6 +31,15 @@ export function createApi({ csrf, endpoints }) {
   return {
     /** Renderiza o rascunho de um componente (nada é salvo). */
     preview: (component, data, path, signal) => post(endpoints.preview, { json: { component, data, path }, signal }),
+    /** Popup de CSS do Inspector Classes (só no npm run dev local): regras das classes e gravação. */
+    cssRules: (classes, tags) => post('/api/css/rules', { json: { classes, tags } }),
+    cssSave: (json) => post('/api/css/save', { json }),
+    cssHistory: () => post('/api/css/history', { json: {} }),
+    cssUndo: (force = false) => post('/api/css/undo', { json: { force } }),
+    cssRedo: (force = false) => post('/api/css/redo', { json: { force } }),
+    /** Botão Commit do Inspector Classes (só no npm run dev local). */
+    gitStatus: () => post('/api/git/status', { json: {} }),
+    gitCommit: (message, push) => post('/api/git/commit', { json: { message, push } }),
     /** Subir projeto (só no computador local): status | save | test | run. */
     deploy: (action, json = {}) => post(`/api/deploy/${action}`, { json }),
     /** Deploy com o andamento: onStep({ step, n, total }) a cada etapa; devolve o resultado final. */

@@ -19,7 +19,7 @@ ob_start();
 ?>
 @media (min-width: <?= $bp ?>px) {
   :root { --site-header-h: <?= $hDesk ?>px; }
-  .site-header__inner { gap: 0; }
+  .site-header__inner { gap: 0; min-height: max(var(--header-h), var(--hdr-social-h, 0px)); }
   .site-nav, .site-header__actions { display: contents; }
   .site-header__item { order: var(--o, 0); }
   .site-nav__list { margin: 0; }
@@ -30,7 +30,7 @@ ob_start();
   /* Modelos */
   .site-header--m-compact { --header-h: var(--hdr-h, max(56px, calc(var(--logo-h, 44px) + 12px))); box-shadow: none; }
   .site-header--m-centered .site-header__inner { flex-wrap: wrap; justify-content: center; row-gap: 4px; padding-block: 8px; }
-  .site-header--m-centered .site-header__inner::after { content: ""; order: 99; height: 56px; }
+  .site-header--m-centered .site-header__inner::after { content: ""; order: 99; height: max(56px, var(--hdr-social-h, 0px)); }
   /* Logo no topo: o logo ocupa a linha de cima; os demais (posição livre) ficam na de baixo */
   .site-header--m-centered .site-header__brand { order: -1; flex-basis: 100%; justify-content: center; }
 }
@@ -53,6 +53,7 @@ ob_start();
   .site-nav__link { --nav-py: var(--space-4); font-size: 1.0625rem; }
   .site-header__actions { flex-direction: column; align-items: stretch; }
   .site-header__phone { justify-content: center; }
+  .site-header__social { align-self: center; }
   .site-header__search, .site-header__search-input { width: 100%; }
 <?php if ($colorM !== null): ?>
   /* Cor de fundo própria do celular (o style do header traz a do desktop) */
@@ -99,7 +100,7 @@ ob_start();
   .site-header--mm-fullscreen .site-header__toggle { background: var(--color-primary); color: var(--color-on-primary); border-radius: 50%; }
   .site-header--mm-fullscreen .site-nav { justify-content: center; text-align: center; gap: var(--space-6); border-top: 0; transform: scale(.98); }
   .site-header--mm-fullscreen .site-nav__list { zoom: 1.3; } /* links maiores, mantendo o tamanho escolhido em Menu › Estilo */
-  .site-header--mm-fullscreen .site-header__actions { align-items: center; }
+  .site-header--mm-fullscreen .site-header__actions { align-items: center; max-width: 100%; }
   /* 5. Ações rápidas: atalho de ligação ao lado do ☰; menu em lista com divisórias e setas */
   .site-header--mm-quick .site-header__inner { justify-content: flex-start; gap: var(--space-2); }
   .site-header--mm-quick .site-header__call { margin-left: auto; }

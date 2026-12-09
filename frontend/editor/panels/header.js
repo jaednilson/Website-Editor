@@ -12,6 +12,7 @@ import ElementsPanel from './ElementsPanel.jsx';
 import CtaStylePanel from './CtaStylePanel.jsx';
 import PhoneModelsPanel from './PhoneModelsPanel.jsx';
 import SearchPanel from './SearchPanel.jsx';
+import { socialTabs } from './parts/SocialPanels.jsx';
 import HeaderModelsPanel from './HeaderModelsPanel.jsx';
 import HeaderMobileModelsPanel from './HeaderMobileModelsPanel.jsx';
 import CtaModelsPanel from './CtaModelsPanel.jsx';
@@ -122,7 +123,7 @@ export const HEADER_PANELS = {
     tabs: [
       {
         id: 'content',
-        label: 'Menu de navegação',
+        label: 'Navegação',
         children: [
           { id: 'items', label: 'Itens do menu', Component: NavPanel, errorPrefixes: ['nav'] },
         ],
@@ -167,6 +168,16 @@ export const HEADER_PANELS = {
       },
       { id: 'style', label: 'Estilo', children: [cssTab('search', 'no campo de busca')] },
     ],
+  },
+  social: {
+    title: 'Social',
+    defaultTab: 'content',
+    tabs: socialTabs('social', {
+      extraStyleTabs: [cssTab('social', 'no Social (.social_icons)', {
+        tip: 'Use & .social_icons__link { … } para estilizar os botões do Social.',
+        placeholder: 'border-radius: 8px;\n\n& .social_icons__link {\n  border: 1px solid currentColor;\n}',
+      })],
+    }),
   },
   phone: {
     title: 'Telefone',

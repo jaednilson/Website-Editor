@@ -189,6 +189,17 @@ final class ImagePresets
             'budget'    => 90_000,
             'recommend' => '800 × 800 px (quadrada), JPG. Mínimo 400 px. Rosto centralizado; fotos em outro formato são recortadas no centro.',
         ],
+        'social-icon' => [
+            'mode' => 'cover',
+            'minAspect' => 1,
+            'maxAspect' => 1,
+            'widths' => [32, 64, 128, 256],
+            'minWidth' => 64,
+            'types' => [IMAGETYPE_PNG, IMAGETYPE_WEBP, IMAGETYPE_JPEG],
+            'quality' => 88,
+            'budget' => 24_000,
+            'recommend' => 'PNG, WebP ou JPG. Use 128 × 128 px (mínimo 64 × 64 px). O ícone é recortado em quadrado e publicado com até 256 × 256 px. Use fundo transparente para aplicar cor ao símbolo.',
+        ],
         // Favicon (ícone da aba do navegador, atalho no celular): quadrado, em PNG (o iPhone não aceita
         // WebP no ícone de atalho). 32 px = aba; 180 px = iPhone; 192/512 px = Android.
         'favicon' => [

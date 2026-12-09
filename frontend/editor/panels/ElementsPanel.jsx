@@ -10,6 +10,7 @@ const SETTINGS = [
 const ELEMENTS = [
   { id: 'logo', name: 'Logotipo', desc: 'Imagem ou nome da empresa', icon: 'M4 18l5-12 5 12M6 13h6M16 6h4v12h-4' },
   { id: 'nav', name: 'Menu', desc: 'Links para as páginas do site', icon: 'M4 7h16M4 12h16M4 17h16' },
+  { id: 'social', name: 'Social', desc: 'Links para as redes sociais', icon: 'M18 8a3 3 0 1 0-2.8-4A3 3 0 0 0 18 8zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8.7 16.5l6.6-3M8.7 7.5l6.6 3' },
   { id: 'search', name: 'Busca', desc: 'Campo de pesquisa (input search)', icon: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5' },
   { id: 'phone', name: 'Telefone', desc: 'Número com ligação direta no celular', icon: 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6v4.4A17 17 0 0 1 3 4h4.4c0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z' },
   { id: 'cta', name: 'Botão CTA', desc: 'Botão de ação (ex.: Free Estimate)', icon: 'M4 8h16v8H4zM8 12h8' },

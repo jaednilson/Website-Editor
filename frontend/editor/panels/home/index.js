@@ -9,6 +9,7 @@ import {
   BannerDownColorsPanel, BannerDownIconPanel, BannerDownLinkPanel, BannerDownModelsPanel,
 } from './BannerDownPanels.jsx';
 import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
+import BannerSliderPanel from './BannerSliderPanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
 import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
@@ -151,6 +152,7 @@ export const HOME_PANELS = {
       { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
       { id: 'banner-button', name: 'Botão CTA', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
       { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', mobilePath: 'banner.imageMobile', icon: I.image, editableWhenOff: true },
+      { id: 'banner-slider', name: 'Slider rotativo', desc: 'Imagens que se alternam no fundo do Banner.', path: 'banner.slider.visible', icon: 'M5 5h14v14H5zM2 8v8M22 8v8M7 15l3-3 2 2 2-3 3 4', editableWhenOff: true },
       { id: 'banner-down', name: 'Scrow Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
       // Cookie Banner (2026-12-08): a janela do aviso de cookies (global, todas as páginas), sempre por último, sem arrastar
       { id: 'cookies', name: 'Cookie Banner', desc: 'Aviso de consentimento de cookies (vale para todas as páginas).', icon: 'M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3zM8.5 11.5h.01M12 15.5h.01M15.5 13h.01', target: 'cookies:banner', eye: true },
@@ -169,6 +171,15 @@ export const HOME_PANELS = {
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
   }),
+  'banner-slider': {
+    title: 'Slider rotativo',
+    defaultTab: 'slides',
+    showSingleTab: true,
+    tabs: [{
+      id: 'slides', label: 'Imagens e link',
+      children: [{ id: 'items', label: 'Slides', Component: BannerSliderPanel, errorPrefixes: ['banner.slider'] }],
+    }],
+  },
   // Scrow Down (2026-12-07): Link | Estilo (Icone SVG | Cores | CSS) | Modelos
   'banner-down': {
     title: 'Scrow Down',
@@ -434,6 +445,7 @@ export function homeRegionOf(key) {
     if (textElementFields('subtitle').includes(field)) return 'banner-subtitle';
     if (field === 'button' || field === 'buttonStyle') return 'banner-button';
     if (field === 'down') return 'banner-down';
+    if (field === 'slider') return 'banner-slider';
     return 'banner';
   }
   if (block === 'services') {

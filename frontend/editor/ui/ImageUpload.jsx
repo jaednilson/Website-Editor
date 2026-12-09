@@ -14,6 +14,7 @@ const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 10
 export function ImageUpload({
   api, preset, policy, value, onChange, extra, error,
   previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
+  sendLabel = 'Enviar imagem', replaceLabel = 'Trocar imagem',
   previewTitle = null, uploadTitle = null, placeholderScale = 1, placeholderRatio = null,
 }) {
   const [busy, setBusy] = useState(false);
@@ -63,7 +64,7 @@ export function ImageUpload({
       <div className="ed-row">
         <label className={`ed-btn ed-btn--secondary ed-file${busy ? ' is-busy' : ''}`}>
           <Icon name="upload" />
-          {busy ? 'Otimizando…' : value ? 'Trocar imagem' : 'Enviar imagem'}
+          {busy ? 'Otimizando…' : value ? replaceLabel : sendLabel}
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} disabled={busy} />
         </label>
         {value && <Button variant="ghost" onClick={() => onChange(null)}>{removeLabel}</Button>}

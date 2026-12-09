@@ -50,7 +50,9 @@ final class ContentService
 
     public function limits(string $name): array
     {
-        return $this->schemas()[$name]::LIMITS;
+        $schema = $this->schemas()[$name];
+        // Schema com limites calculados (ex.: Header › ícones sociais medidos): editorLimits(); senão a constante
+        return method_exists($schema, 'editorLimits') ? $schema::editorLimits() : $schema::LIMITS;
     }
 
     /** Conteúdo publicado de um componente (normalizado). */

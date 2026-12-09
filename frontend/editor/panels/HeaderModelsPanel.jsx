@@ -17,10 +17,10 @@ export const LOGO_ON_TOP = 'centered';
  * Arrumação inicial aplicada ao escolher o modelo (depois tudo pode ser arrastado).
  * order = HeaderSchema::ITEMS · space = vãos antes, entre e depois dos itens (soma 100).
  */
-const ORDER = ['logo', 'nav', 'search', 'phone', 'cta'];
+const ORDER = ['logo', 'nav', 'social', 'search', 'phone', 'cta'];
 const PRESETS = {
-  navright: { order: ORDER, space: [0, 100, 0, 0, 0, 0] }, // logo à esquerda; menu e botões juntos à direita
-  centered: { order: ORDER, space: [0, 50, 0, 0, 0, 50] }, // linha de baixo centralizada
+  navright: { order: ORDER, space: [0, 100, 0, 0, 0, 0, 0] }, // logo à esquerda; menu e botões juntos à direita
+  centered: { order: ORDER, space: [0, 50, 0, 0, 0, 0, 50] }, // linha de baixo centralizada
 };
 
 /**

@@ -6,6 +6,7 @@
  * @var bool  $editable  usuário master logado: adiciona marcações data-ed-*
  */
 use App\Content\BannerDown;
+use App\Content\BannerSlider;
 use App\Content\HomeSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
@@ -42,6 +43,7 @@ $floatImage = static function (array $d, array $img): array {
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $b = $data['banner'];
 $bg = $b['background'];
+$slides = BannerSlider::visibleSlides($b['slider']);
 $desktopDown = $b['down'];
 $mobileDown = BannerDown::forMobile($desktopDown);
 unset($desktopDown['mobile']);
@@ -49,7 +51,8 @@ $downProfiles = ['desktop' => $desktopDown, 'mobile' => $mobileDown];
 $downVariants = $desktopDown === $mobileDown ? ['all' => $desktopDown] : $downProfiles;
 $nextDownTarget = BannerDown::nextHref($data['blocks']);
 $classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['valign']
-    . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light') . color_tone($bg['color']);
+    . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light') . color_tone($bg['color'])
+    . ($slides ? ' site-banner--slider' : '');
 $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-title-w:" . (int) ($b['titleWeight'] ?? 800) . ";--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px"
     // Largura própria do título (só fora do padrão 50%: em 50% nada muda)
@@ -58,15 +61,6 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ((int) ($b['subtitleWidth'] ?? 50) !== 50 ? ';--banner-sub-f:' . round(((int) $b['subtitleWidth']) / 50, 2) : '');
 $classes .= ((int) ($b['titleWidth'] ?? 50) !== 50 ? ' site-banner--title-w' : '')
     . ((int) ($b['subtitleWidth'] ?? 50) !== 50 ? ' site-banner--sub-w' : '');
-foreach ($downProfiles as $device => $down) {
-    if ($down['visible']) {
-        $space = ($down['size'] + 12) . 'px';
-        if ($down['href'] === '' && $nextDownTarget === null) {
-            $space = "calc({$space} * var(--down-footer-visible, 1))";
-        }
-        $style .= ";--down-space-{$device}:{$space}";
-    }
-}
 ?>
 <div class="home"<?= $ed(['component' => 'home']) ?>>
   <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
@@ -74,7 +68,11 @@ foreach ($downProfiles as $device => $down) {
   <?php // Bloco 1 — banner principal ?>
   <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner']) ?>>
     <style><?= HomeSchema::css($b) ?></style>
-    <?= Img::background($bg, 'site-banner__bg', priority: true) ?>
+    <?php if ($slides): ?>
+      <?= $view->render('components/banner-slider', ['slides' => $slides, 'editable' => $editable]) ?>
+    <?php else: ?>
+      <?= Img::background($bg, 'site-banner__bg', priority: true) ?>
+    <?php endif; ?>
     <?php if (($b['imageVisible'] || $b['imageMobile']) && ($b['image'] || $editable)): ?>
       <?php
       // Imagem do Banner: tamanho real (até 1600 × 900, ver preset banner-image); o CSS só a reduz

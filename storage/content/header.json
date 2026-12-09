@@ -2,28 +2,31 @@
     "elements": {
         "logo": true,
         "nav": true,
+        "social": true,
         "search": false,
-        "phone": true,
-        "cta": true
+        "phone": false,
+        "cta": false
     },
     "layout": {
         "order": [
             "logo",
             "nav",
             "search",
+            "phone",
             "cta",
-            "phone"
+            "social"
         ],
         "space": [
             0,
+            45.101,
+            54.899,
             0,
-            100,
             0,
             0,
             0
         ]
     },
-    "model": "classic",
+    "model": "navright",
     "mobileModel": "centered",
     "navStyle": {
         "radius": 0,
@@ -32,33 +35,33 @@
         "transform": "uppercase",
         "normal": {
             "bg": "transparent",
-            "color": "#b7021e",
+            "color": "",
             "border": {
                 "top": {
                     "width": 0,
-                    "style": "double",
+                    "style": "solid",
                     "color": ""
                 },
                 "right": {
                     "width": 0,
-                    "style": "double",
+                    "style": "solid",
                     "color": ""
                 },
                 "bottom": {
                     "width": 0,
-                    "style": "double",
+                    "style": "solid",
                     "color": ""
                 },
                 "left": {
                     "width": 0,
-                    "style": "double",
+                    "style": "solid",
                     "color": ""
                 }
             }
         },
         "hover": {
-            "bg": "transparent",
-            "color": "#c2410c",
+            "bg": "#ff6600",
+            "color": "#1b1f24",
             "border": {
                 "top": {
                     "width": 0,
@@ -150,6 +153,7 @@
         "logo": "",
         "logoMobile": "",
         "nav": "",
+        "social": "",
         "search": "",
         "phone": "",
         "cta": ""
@@ -262,6 +266,42 @@
     "search": {
         "placeholder": "Buscar…",
         "action": "/search"
+    },
+    "social": {
+        "items": [
+            {
+                "network": "instagram",
+                "label": "",
+                "url": "",
+                "image": null,
+                "color": ""
+            },
+            {
+                "network": "facebook",
+                "label": "",
+                "url": "",
+                "image": null,
+                "color": ""
+            },
+            {
+                "network": "google",
+                "label": "",
+                "url": "",
+                "image": null,
+                "color": ""
+            }
+        ],
+        "style": {
+            "size": 25,
+            "gap": 2,
+            "padding": 5,
+            "background": "",
+            "buttonBackground": "transparent",
+            "buttonHoverBackground": "",
+            "color": "#ff6600",
+            "hoverColor": "#8c3800"
+        },
+        "model": "classic"
     },
     "phone": {
         "label": "+55 67 99123-9531",

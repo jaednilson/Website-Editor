@@ -16,8 +16,15 @@
 #ed-root *, #ed-root *::before, #ed-root *::after { box-sizing: border-box; }
 
 /* Identificação discreta do elemento sob inspeção, exibida apenas durante a edição. */
-.inspector_code-wrap { position: fixed; left: 12px; bottom: 12px; z-index: 1200; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.inspector_code { display: inline-block; max-width: min(420px, calc(100vw - 24px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 9px; border-radius: 5px; background: #f59e0b; color: #3b2200; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+/* Inspector Classes: canto inferior esquerdo; mostra a classe do elemento clicado com o botão direito */
+/* 3 botões em linha (pai › própria › filho): pai e filho na cor do Inspector; a própria (a do clique) numa variante escura */
+.inspector_classes { position: fixed; left: 12px; bottom: 12px; z-index: 1200; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 24px); color: #b45309; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.inspector_classes__btn { flex: 0 1 auto; min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 9px; border: 0; border-radius: 5px; background: #f59e0b; color: #3b2200; box-shadow: 0 2px 8px rgba(0,0,0,.18); font: inherit; cursor: copy; transition: background-color 0.2s, color 0.2s; }
+.inspector_classes__btn:hover { background: #fbbf24; }
+.inspector_classes__btn--self { background: #b45309; color: #fff; font-weight: 700; }
+.inspector_classes__btn--self:hover { background: #92400e; }
+.inspector_classes__btn:focus-visible { outline: 2px solid #3b2200; outline-offset: 2px; }
+.inspector_classes__btn.is-copied { background: #16a34a; color: #fff; }
 
 /* ---------- Áreas editáveis dentro do site ---------- */
 .ed-editing [data-ed-type] {
@@ -142,6 +149,11 @@
 }
 .ed-editing .site-banner .site-banner__image-wrap[data-ed-type],
 .ed-editing .home-about__image-layer .site-banner__image-wrap[data-ed-type] { position: absolute; }
+.ed-editing .site-banner__slider[data-ed-type] { position: absolute; outline-offset: -5px; }
+.ed-editing .site-banner__slider[data-ed-type]::after { inset: auto 8px 8px auto; }
+.ed-editing .site-banner--slider :is(.site-banner__inner, .cel-area) [data-ed-type],
+.ed-editing .site-banner--slider .site-banner__image-wrap[data-ed-type],
+.ed-editing .banner-slider__caption [data-ed-text] { pointer-events: auto; }
 /* Scrow Down (2026-12-07): no editor, na posição exata do site (centralizado, a 30 px da base do Banner) */
 .ed-editing .site-banner > [data-ed-type="banner-down"] { position: absolute; }
 .ed-editing .ed-shifting { transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1); }
@@ -811,6 +823,34 @@
 .ed-rating__star:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 1px; }
 .ed-model__preview--wire { padding: 0; overflow: hidden; }
 
+.ed-social-thumb { display: grid; place-items: center; }
+.ed-social-thumb > .social_icons__glyph { width: 20px; height: 20px; object-fit: contain; }
+.ed-social-thumb > svg.social_icons__glyph { width: auto; max-width: 30px; } /* mesma altura; largura proporcional */
+.ed-social-preview {
+  --social-size: 20px;
+  --social-padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--cs-gray);
+}
+.ed-social-preview__surface {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: safe center center;
+  padding: 8px;
+  overflow: auto;
+  border-radius: 8px;
+}
+.ed-social-model { justify-content: center; }
+.ed-social-model .social_icons { --social-padding: 7px; }
+.ed-social-preview__icon { border: 0; }
+.ed-social-preview__icon[draggable="true"] { cursor: grab; }
+.ed-social-preview__icon[draggable="true"]:active { cursor: grabbing; }
+.ed-social-preview__icon img { pointer-events: none; }
+
 /* Serviços › Cards Parallax › Modelos: o mesmo card parado (esquerda) e com o mouse em cima (direita) */
 .ed-px-mini { display: flex; justify-content: center; gap: 10px; width: 100%; padding: 4px 0; }
 .ed-px-mini__card { position: relative; display: flex; align-items: flex-end; width: 64px; height: 86px; overflow: hidden; border-radius: 4px; background: #1b1f24; }
@@ -1171,3 +1211,122 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
   html.ed-sidebar .ed-dock--right { left: auto; right: calc(var(--ed-side) + 20px); }
 }
 .window_edit--empty .ed-sidebar-empty { flex: 1; min-height: 0; }
+
+/* Popup de CSS do Inspector Classes (duplo clique com o botão direito; só no npm run dev local) */
+.ed-css-popup {
+  position: fixed;
+  left: 12px;
+  bottom: 52px;
+  z-index: 1250;
+  display: grid;
+  gap: 8px;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  background: #fffdf7;
+  color: #1b1f24;
+  box-shadow: 0 18px 40px rgba(49, 49, 49, 0.22);
+  font: 13px/1.4 var(--ed-font, system-ui, sans-serif);
+}
+.ed-css-popup__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+.ed-css-popup__title { color: #b45309; font: 700 13px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.ed-css-popup__hint { color: #6b7280; font-size: 11px; }
+.ed-css-popup__rules { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 1px solid #e2e2e2; border-radius: 6px; background: #fff; color: #1b1f24; font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; text-align: left; cursor: pointer; }
+.ed-css-popup__rules:hover, .ed-css-popup__rules[aria-expanded="true"] { border-color: #f59e0b; }
+.ed-css-popup__rules-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Página branca da escolha da regra: trecho do HTML com a tag clicada no meio */
+.ed-css-tree {
+  position: fixed;
+  z-index: 1260;
+  overflow: auto;
+  padding: 6px 0;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(49, 49, 49, 0.22);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+/* Só uma marcação, a clara: tag clicada, regra aberta e passar o mouse */
+.ed-css-tree__row { display: flex; align-items: center; padding-left: 0; }
+.ed-css-tree__twisty { flex: none; width: 16px; height: 18px; margin-left: 6px; padding: 0; border: 0; background: none; color: #6b7280; font: 10px/18px inherit; text-align: center; cursor: pointer; }
+.ed-css-tree__twisty:hover { color: #1b1f24; }
+.ed-css-tree__tag, .ed-css-tree__rule { display: block; width: 100%; padding: 1px 10px 1px 4px; border: 0; background: none; color: #1b1f24; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.ed-css-tree__tag { flex: 1; min-width: 0; }
+.ed-css-tree__tag:disabled { cursor: default; }
+.ed-css-tree__row:hover, .ed-css-tree__rule:hover, .ed-css-tree__node.is-target > .ed-css-tree__row, .ed-css-tree__rule.is-active { background: #fef3c7; }
+.ed-css-tree__rule { color: #b45309; font-size: 11.5px; }
+.ed-css-tree__tag:focus-visible, .ed-css-tree__rule:focus-visible { outline: 2px solid #f59e0b; outline-offset: -2px; }
+.ed-css-tree__name { color: #881280; }
+.ed-css-tree__attr { color: #994500; }
+.ed-css-tree__value { color: #1a1aa6; }
+.ed-css-tree__punct { color: #6b7280; }
+.ed-css-tree__media { color: #7c3aed; }
+.ed-css-popup__selector { display: block; color: #b45309; font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.ed-css-popup__media { color: #7c3aed; }
+.ed-css-popup__field {
+  width: 100%;
+  min-height: 90px;
+  padding: 8px 10px;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  background: #fff;
+  color: #1b1f24;
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  tab-size: 2;
+  resize: vertical;
+}
+.ed-css-popup__field:focus { outline: 2px solid #f59e0b; outline-offset: 0; border-color: transparent; }
+.ed-css-popup__file { margin: 0; color: #6b7280; font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.ed-css-popup__msg { margin: 0; color: #4b5563; font-size: 12px; }
+.ed-css-popup__msg.is-error { color: var(--ed-danger, #b91c1c); }
+.ed-css-popup__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.ed-css-popup__btn { height: 32px; padding: 0 14px; border: 1px solid #e2e2e2; border-radius: 999px; background: #fff; color: #1b1f24; font: 700 13px/1 inherit; cursor: pointer; }
+.ed-css-popup__btn:hover:not(:disabled) { border-color: #1b1f24; }
+.ed-css-popup__btn--ok { border-color: #b45309; background: #b45309; color: #fff; }
+.ed-css-popup__btn--ok:hover:not(:disabled) { background: #92400e; border-color: #92400e; }
+.ed-css-popup__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ed-css-popup__btn:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+/* Sugestões do campo de CSS (como no inspecionar do navegador): lista logo abaixo do cursor */
+.ed-css-suggest {
+  position: fixed;
+  z-index: 1260;
+  display: grid;
+  min-width: 180px;
+  max-width: 260px;
+  max-height: 200px;
+  overflow: auto;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.ed-css-suggest__item { padding: 3px 8px; border-radius: 4px; color: #1b1f24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.ed-css-suggest__item.is-var { color: #7c3aed; }
+.ed-css-suggest__item.is-active { background: #b45309; color: #fff; }
+.ed-css-suggest__item:hover:not(.is-active) { background: #fef3c7; }
+.ed-css-suggest__typed { font-weight: 700; }
+/* Desfazer do Inspector Classes: ao lado da última classe (volta o último OK do popup de CSS) */
+.inspector_classes__undo { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 5px; background: #3b2200; color: #fde68a; box-shadow: 0 2px 8px rgba(0,0,0,.18); cursor: pointer; transition: background-color 0.2s; }
+.inspector_classes__undo:hover:not(:disabled) { background: #b45309; color: #fff; }
+.inspector_classes__undo:disabled { opacity: 0.45; cursor: not-allowed; }
+.inspector_classes__undo.is-done { background: #16a34a; color: #fff; }
+.inspector_classes__undo.is-error { background: #b91c1c; color: #fff; }
+.inspector_classes__error { max-width: 340px; padding: 4px 8px; border-radius: 5px; background: #fef2f2; color: #b91c1c; font: 600 11px/1.3 var(--ed-font, system-ui, sans-serif); }
+.inspector_classes__commit { flex-shrink: 0; height: 28px; padding: 0 10px; border: 0; border-radius: 5px; background: #3b2200; color: #fde68a; font: 700 12px/1 var(--ed-font, system-ui, sans-serif); box-shadow: 0 2px 8px rgba(0,0,0,.18); cursor: pointer; transition: background-color 0.2s; }
+.inspector_classes__commit:hover, .inspector_classes__commit.is-open { background: #b45309; color: #fff; }
+.inspector_classes__commit:focus-visible { outline: 2px solid #3b2200; outline-offset: 2px; }
+/* Popup do Commit (usa a base do .ed-css-popup) */
+.ed-git-popup__files { max-height: 150px; margin: 0; padding: 6px 8px; overflow: auto; list-style: none; border: 1px solid #e2e2e2; border-radius: 6px; background: #fff; font: 11.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
+.ed-git-popup__label { font-size: 12px; font-weight: 600; }
+.ed-git-popup__check { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.ed-git-popup__log { max-height: 160px; margin: 0; padding: 6px 8px; overflow: auto; border-radius: 6px; background: #1b1f24; color: #e5e7eb; font: 11px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+.ed-css-popup__msg.is-ok { color: #15803d; }
+.inspector_classes__undo:focus-visible { outline: 2px solid #3b2200; outline-offset: 2px; }
+.inspector_classes__undo-count { position: absolute; top: -6px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: #f59e0b; color: #3b2200; font: 700 9.5px/15px ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }

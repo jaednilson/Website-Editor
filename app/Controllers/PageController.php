@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Content\BannerSlider;
 use App\Content\HeaderSchema;
 use App\Core\App;
 use App\Core\Http;
@@ -96,6 +97,7 @@ final class PageController
                 'limits'     => array_combine($names, array_map([$content, 'limits'], $names)),
                 'images'     => ImagePresets::forEditor(),
                 'deploy'     => DeployController::available(), // botão "Subir projeto": só no computador local
+                'cssEdit'    => $this->app->isLocalDev(), // popup de CSS do Inspector Classes: só no npm run dev local
                 'endpoints'  => [
                     'preview' => '/api/content/preview',
                     'save'    => '/api/content/save',
@@ -105,11 +107,15 @@ final class PageController
             ];
         }
 
+        $homeBannerOn = isset($data['home']) && !in_array('banner', $data['home']['blocks']['hidden'], true);
+        $sliderSlides = $homeBannerOn ? BannerSlider::visibleSlides($data['home']['banner']['slider']) : [];
         $document = $this->app->view()->render('layouts/base', [
             'app'     => $this->app,
             'meta'    => $meta,
             'lang'    => ($data['site']['lang'] ?? '') ?: $this->app->config['lang'], // idioma do Briefing; senão o padrão do projeto
-            'preload' => $this->lcpPreload($data),
+            'preload' => $this->lcpPreload($data, $sliderSlides),
+            // No editor o script também precisa rodar se o slider for ligado depois que a página abriu.
+            'bannerSlider' => (bool) $sliderSlides || ($canEdit && isset($data['home'])),
             'favicon' => $data['header']['favicon'] ?? null,
             'themeColor' => HeaderSchema::resolveThemeColor($data['header']),
             'header'  => $html['header'],
@@ -127,8 +133,11 @@ final class PageController
      * Pré-carrega a imagem do banner (home) ou do topo (about) no <head>: é o maior elemento da primeira tela (LCP),
      * então o navegador começa a baixá-la antes mesmo de ler o HTML do bloco.
      */
-    private function lcpPreload(array $data): string
+    private function lcpPreload(array $data, array $sliderSlides): string
     {
+        if ($sliderSlides) {
+            return Img::backgroundPreload(['image' => reset($sliderSlides)['image']]);
+        }
         // Só se o bloco do topo estiver ativo (desativado não existe no HTML).
         $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);
         $background = ($on('home', 'banner') ? $data['home']['banner']['background'] : null)

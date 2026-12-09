@@ -32,22 +32,22 @@ final class HeaderLayout
      * Vai para --site-header-h: cada bloco de 100vh desconta o header fixo.
      * @return array{0: int, 1: int} [desktop, celular]
      */
-    public static function heights(string $model, int $logoH, int $logoHM, ?int $custom = null, ?int $customM = null): array
+    public static function heights(string $model, int $logoH, int $logoHM, ?int $custom = null, ?int $customM = null, int $socialHeight = 0): array
     {
         // Estilo › Altura: a escolhida, nunca menor que o logo + 8 px (mesma regra do CSS)
         $desk = $custom !== null ? max($custom, $logoH + 8) : max(72, $logoH + 24);
         $mob = $customM !== null ? max($customM, $logoHM + 8) : max(64, $logoHM + 16);
         return match ($model) {
-            'compact'  => [($custom !== null ? $desk : max(56, $logoH + 12)) + 1, $mob + 1],
-            'centered' => [8 + $logoH + 4 + 56 + 8 + 1, $mob + 1], // logo + linha dos botões (56px, ver ::after no CSS)
-            'floating' => [self::FLOAT_INSET + $desk + 2, 8 + $mob + 2], // afastamento + bordas (sem borda inferior extra)
-            'accent'   => [4 + $desk + 1, 4 + $mob + 1],             // faixa de 4px no topo
-            default    => [$desk + 1, $mob + 1],
+            'compact'  => [max($socialHeight, $custom !== null ? $desk : max(56, $logoH + 12)) + 1, $mob + 1],
+            'centered' => [8 + $logoH + 4 + max(56, $socialHeight) + 8 + 1, $mob + 1],
+            'floating' => [self::FLOAT_INSET + max($desk, $socialHeight) + 2, 8 + $mob + 2],
+            'accent'   => [4 + max($desk, $socialHeight) + 1, 4 + $mob + 1],
+            default    => [max($desk, $socialHeight) + 1, $mob + 1],
         };
     }
 
     /** @param array<string, bool> $rendered blocos presentes no HTML */
-    public static function breakpoint(array $h, array $rendered, int $logoWidth): int
+    public static function breakpoint(array $h, array $rendered, int $logoWidth, int $socialWidth = 0): int
     {
         $len = static fn (string $s): int => mb_strlen($s);
 
@@ -66,6 +66,7 @@ final class HeaderLayout
         $widths['nav'] = $nav + max(0, count($h['nav']) - 1) * 4;
 
         $widths['search'] = 220; // largura fixa do campo de busca
+        $widths['social'] = $socialWidth;
         $phoneText = $len($h['phone']['label']) * self::CHAR_STRONG;
         $widths['phone'] = match ($h['phone']['model']) {
             // círculo de 40px + espaço + o maior entre chamada e número (número em 17px/800)

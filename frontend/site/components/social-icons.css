@@ -1,0 +1,91 @@
+/* As medidas naturais do grupo também são usadas por SocialIcons::dimensions. */
+.social_icons {
+  --social-button: calc(var(--social-size, 20px) + 2 * var(--social-padding, 12px));
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--social-count, 1) * var(--social-button) + (var(--social-count, 1) - 1) * var(--social-gap, 4px));
+  max-width: 100%;
+  background: var(--social-bg, var(--social-model-bg, transparent));
+  color: var(--social-color, var(--social-fg, currentColor));
+}
+.social_icons__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--social-gap, 4px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social_icons__link {
+  display: grid;
+  place-items: center;
+  width: var(--social-button);
+  height: var(--social-button);
+  padding: var(--social-padding, 12px);
+  border-radius: var(--social-radius, 50%);
+  background: var(--social-button-bg, var(--social-link-bg, transparent));
+  box-shadow: var(--social-link-shadow, none);
+  color: var(--social-icon-color, var(--social-link-color, inherit));
+  text-decoration: none;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.social_icons__link:is(:hover, :focus-visible) {
+  background: var(--social-button-hover-bg, var(--social-button-bg, var(--social-link-hover, var(--social-hover, #80808022))));
+  color: var(--social-hover-color, var(--social-icon-color, var(--social-link-color, inherit)));
+}
+.social_icons__link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.social_icons__glyph {
+  display: block;
+  width: var(--social-size, 20px);
+  height: var(--social-size, 20px);
+  object-fit: contain;
+}
+/* Ícones desenhados (SVG): altura sempre igual ao tamanho escolhido; a largura segue a proporção do
+   desenho (viewBox justo em SocialIcons::NETWORKS), então ícones largos como o Nextdoor não encolhem */
+svg.social_icons__glyph {
+  width: auto;
+  max-width: calc(var(--social-size, 20px) * 1.5);
+  overflow: visible;
+}
+.social_icons__glyph--mask {
+  background: currentColor;
+  mask: var(--social-image) center / contain no-repeat;
+}
+.social_icons__glyph--hover-only,
+.social_icons__link:is(:hover, :focus-visible) .social_icons__glyph--normal-only { display: none; }
+.social_icons__link:is(:hover, :focus-visible) .social_icons__glyph--hover-only { display: block; }
+
+.social_icons--outline { --social-link-shadow: inset 0 0 0 1px currentColor; }
+.social_icons--square { --social-link-shadow: inset 0 0 0 1px currentColor; --social-radius: 4px; }
+.social_icons--solid,
+.social_icons--tiles {
+  --social-link-bg: var(--color-primary);
+  --social-link-hover: color-mix(in srgb, var(--color-primary) 83%, black);
+  --social-link-color: var(--social-color, var(--color-on-primary));
+}
+.social_icons--tiles { --social-radius: 6px; }
+.social_icons--soft {
+  --social-radius: 10px;
+  --social-link-bg: color-mix(in srgb, var(--social-fg, currentColor) 12%, transparent);
+  --social-link-hover: color-mix(in srgb, var(--social-fg, currentColor) 22%, transparent);
+}
+.social_icons--pill {
+  --social-model-bg: color-mix(in srgb, var(--social-fg, currentColor) 13%, transparent);
+  border-radius: 999px;
+}
+.social_icons--divider { --social-radius: 0; }
+.social_icons--divider :is(li + li > .social_icons__link, .social_icons__link + .social_icons__link) {
+  box-shadow: inset 1px 0 color-mix(in srgb, currentColor 30%, transparent);
+}
+.social_icons--underline { --social-radius: 0; --social-link-shadow: inset 0 -2px var(--color-accent); }
+.social_icons--raised {
+  --social-radius: 10px;
+  --social-link-bg: var(--color-bg);
+  --social-link-color: var(--social-color, var(--text-on-light));
+  --social-link-hover: var(--color-surface);
+  --social-link-shadow: inset 0 0 0 1px var(--color-border), 0 2px 4px #0003;
+}

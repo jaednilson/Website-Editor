@@ -64,6 +64,7 @@ export default function Inspector({
       onClose={onClose}
       keepOrder={def.keepOrder}
       plainSingle={def.plainSingle}
+      showSingleTab={def.showSingleTab}
       trail={parentTrail(selected, panelProps.site)}
       onNavigate={(key) => { const [comp, ...rest] = key.split(':'); panelProps.selectIn(comp, rest.join(':')); }}
     >

@@ -16,3 +16,5 @@ storage/app.key
 storage/captcha-challenges/
 # Envio de e-mail (SMTP): senha criptografada com a chave deste servidor
 storage/mail/
+# Cópias dos CSS antes de cada OK do popup de CSS do Inspector Classes (só no computador local)
+storage/css-backups/

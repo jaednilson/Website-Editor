@@ -9,6 +9,7 @@ use App\Content\BrandColors;
 use App\Content\HeaderLayout;
 use App\Content\HeaderSchema;
 use App\Content\HeaderStyles;
+use App\Content\SocialIcons;
 use App\Media\Img;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
@@ -24,6 +25,7 @@ $logoSrcM = $logoImgM ?? $logoImg;
 $logoWM = $logoSrcM ? (int) round($logoSrcM['width'] * $logoHM / $logoSrcM['height']) : 0;
 $phone = $h['phone'];
 $cta = $h['cta'];
+$social = $h['social'];
 $model = $h['model'];
 $mobileModel = $h['mobileModel'] ?? 'original';
 $dark = color_is_dark($bg['color']);
@@ -39,11 +41,14 @@ $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};
     . (($h['heightMobile'] ?? null) !== null ? ";--hdr-h-m:max({$h['heightMobile']}px, calc(var(--logo-h-m) + 8px))" : '')
     . ";--hdr-bg-y:" . (int) ($bg['posY'] ?? 50) . "%;--hdr-bg-y-m:" . (int) ($bg['posYMobile'] ?? 50) . "%";
 
-// Elementos ligados no header (aba "Elementos"). Desligado = não existe no HTML,
-// nem no editor (sem elemento fantasma): o editor mostra exatamente o que o visitante vê.
+// Elementos ligados no header (aba "Elementos"). O Social sem links ainda pode ser posicionado no editor.
 $on = $h['elements'];
 $search = $h['search'];
 $rendered = $on;
+$socialItems = $on['social'] ? SocialIcons::displayItems($social, $editable) : [];
+$rendered['social'] = $socialItems !== [];
+[$socialWidth, $socialHeight] = $socialItems ? SocialIcons::dimensions($social, count($socialItems)) : [0, 0];
+$style .= ";--hdr-social-h:{$socialHeight}px";
 $edItem = static fn (string $item, string $label): string => $ed(['type' => $item, 'label' => $label]);
 
 // Posição livre (desktop): ordem dos blocos + vãos proporcionais entre eles.
@@ -68,11 +73,11 @@ $free = !in_array($model, HeaderSchema::FIXED_LAYOUT_MODELS, true);
 $o = static fn (string $item): string => $free ? ' style="--o:' . ($itemOrder[$item] ?? 0) . '"' : '';
 
 // Botão ☰ só existe se houver algo para mostrar no painel do celular.
-$hasPanel = $rendered['nav'] || $rendered['search'] || $rendered['phone'] || $rendered['cta'];
+$hasPanel = $rendered['nav'] || $rendered['social'] || $rendered['search'] || $rendered['phone'] || $rendered['cta'];
 
 // Largura mínima em que tudo cabe em uma linha; abaixo disso, menu ☰.
-$bp = HeaderLayout::breakpoint($h, $rendered, $logoW);
-$heights = HeaderLayout::heights($model, $logoH, $logoHM, $h['height'] ?? null, $h['heightMobile'] ?? null); // mesmas fórmulas do CSS (--header-h)
+$bp = HeaderLayout::breakpoint($h, $rendered, $logoW, $socialWidth);
+$heights = HeaderLayout::heights($model, $logoH, $logoHM, $h['height'] ?? null, $h['heightMobile'] ?? null, $socialHeight);
 ?>
 <header class="<?= $classes ?>" style="<?= e($style) ?>"<?= $ed(['component' => 'header', 'type' => 'background', 'label' => 'Header', 'bp' => (string) $bp, 'fits' => HeaderLayout::fits($bp) ? '1' : '0']) ?>>
   <?php $brand = BrandColors::fromPalette($logoImg['palette'] ?? null); ?>
@@ -133,6 +138,13 @@ $heights = HeaderLayout::heights($model, $logoH, $logoHM, $h['height'] ?? null, 
       <?php endif; ?>
 
       <div class="site-header__actions">
+        <?php if ($rendered['social']): ?>
+          <?= $view->render('components/social-icons', [
+              'social' => $social, 'items' => $socialItems, 'className' => 'site-header__item site-header__social',
+              'order' => $free ? $itemOrder['social'] : null,
+              'editor' => $editable ? ['type' => 'social', 'label' => 'Social'] : null,
+          ]) ?>
+        <?php endif; ?>
         <?php if ($rendered['search']): ?>
           <form class="site-header__item site-header__search" role="search" action="<?= e($search['action']) ?>" method="get"<?= $o('search') ?><?= $edItem('search', 'Busca') ?>>
             <label class="sr-only" for="site-search"><?= e($search['placeholder']) ?></label>

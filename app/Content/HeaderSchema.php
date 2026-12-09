@@ -13,6 +13,14 @@ final class HeaderSchema
 {
     private const DEFAULT_THEME_COLOR = '#0f2a44';
 
+    /** Limites para o editor, com as redes sociais já medidas (viewBox justo: mesma altura em todos). */
+    public static function editorLimits(): array
+    {
+        $limits = self::LIMITS;
+        $limits['social']['networks'] = SocialIcons::networks();
+        return $limits;
+    }
+
     public const LIMITS = [
         'navMax'        => 8,
         'labelMax'      => 40,
@@ -25,6 +33,7 @@ final class HeaderSchema
         'overlayMin'    => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
         'overlayMax'    => 100,
         'placeholderMax' => 40,
+        'social'        => SocialIcons::EDITOR,
         // Botões (menu e botão de ação) — ver ButtonStyle
         'btnFontMin'    => ButtonStyle::FONT_MIN,
         'btnFontMax'    => ButtonStyle::FONT_MAX,
@@ -38,7 +47,7 @@ final class HeaderSchema
      * Elementos que podem ser colocados no header (aba "Elementos" do editor).
      * Também é a ordem horizontal padrão dos blocos.
      */
-    public const ITEMS = ['logo', 'nav', 'search', 'phone', 'cta'];
+    public const ITEMS = ['logo', 'nav', 'social', 'search', 'phone', 'cta'];
 
     /** Modelos do elemento Telefone (aba "Modelos" do editor). */
     public const PHONE_MODELS = ['simple', 'caption', 'button', 'solid', 'icon'];
@@ -80,6 +89,7 @@ final class HeaderSchema
             'elements' => [
                 'logo'   => true,
                 'nav'    => true,
+                'social' => false,
                 'search' => false,
                 'phone'  => true,
                 'cta'    => true,
@@ -91,7 +101,7 @@ final class HeaderSchema
                 'order' => self::ITEMS,
                 // Espaço livre antes, entre e depois dos itens, em % (soma 100).
                 // Padrão: logo à esquerda, menu centralizado, busca + telefone + botão à direita.
-                'space' => [0, 50, 50, 0, 0, 0],
+                'space' => [0, 50, 50, 0, 0, 0, 0],
             ],
             'background' => [
                 'color'   => '#ffffff',
@@ -127,6 +137,7 @@ final class HeaderSchema
                 'placeholder' => 'Search…',
                 'action'      => '/search', // página de resultados (recebe ?q=)
             ],
+            'social' => SocialIcons::defaults(),
             'phone' => [
                 'label'   => '(000) 000-0000',
                 'number'  => '+10000000000',
@@ -346,6 +357,8 @@ final class HeaderSchema
                 $errors['search.action'] = 'Destino inválido. Use uma página, ex.: /search';
             }
         }
+
+        $out['social'] = SocialIcons::normalize($in['social'] ?? null, 'social', $this->media, $errors);
 
         // Telefone
         $phone = is_array($in['phone'] ?? null) ? $in['phone'] : $d['phone'];

@@ -4,6 +4,7 @@ import { selKey } from './lib/headerDom.js';
 
 const UNDO_MAX = 50;
 const COALESCE_MS = 1000; // digitação contínua no mesmo campo = uma alteração só
+const SOCIAL_SELECTION = selKey('header', 'social');
 
 /**
  * Estado do editor (vários componentes por página: header, home, ...).
@@ -28,6 +29,7 @@ export function initState(boot) {
     device: 'desktop',
     undo: [],
     win: null,
+    socialModelPreview: null,
     versions: {},
     renderVersions: {},
     dirty: false,
@@ -37,11 +39,42 @@ export function initState(boot) {
   };
 }
 
-const CLOSED = { selected: null, tab: null, child: null, undo: [], win: null };
+const CLOSED = { selected: null, tab: null, child: null, undo: [], win: null, socialModelPreview: null };
 const bump = (map, key) => ({ ...map, [key]: (map[key] ?? 0) + 1 });
 
 /** Componentes cujo rascunho difere do publicado. */
-export const changedComponents = (state) => Object.keys(state.draft).filter((c) => state.draft[c] !== state.saved[c]);
+export const changedComponents = (state, draft = state.draft) => Object.keys(draft).filter((c) => draft[c] !== state.saved[c]);
+
+/** A prévia e o Salvar veem o modelo escolhido. O rascunho manual continua disponível para retomar. */
+export function withSocialModel(draft, preview) {
+  if (!preview) return draft;
+  const { header } = draft;
+  const { social } = header;
+  return {
+    ...draft,
+    header: {
+      ...header,
+      social: {
+        ...social,
+        model: preview.model,
+        style: preview.style,
+        items: social.items.map((item) => item.color ? { ...item, color: '' } : item),
+      },
+      css: { ...header.css, social: '' },
+    },
+  };
+}
+
+function setSocialModelPreview(state, socialModelPreview) {
+  return {
+    ...state,
+    socialModelPreview,
+    versions: bump(state.versions, 'header'),
+    renderVersions: bump(state.renderVersions, 'header'),
+  };
+}
+
+const dismissSocialModelPreview = (state) => state.socialModelPreview ? setSocialModelPreview(state, null) : state;
 
 export function reducer(state, action) {
   switch (action.type) {
@@ -51,7 +84,15 @@ export function reducer(state, action) {
     case 'edit:cancel':
       return { ...state, ...CLOSED, mode: 'view', draft: state.saved, dirty: false, errors: {}, renderVersions: {} };
 
+    case 'social:previewModel':
+      if (state.selected !== SOCIAL_SELECTION || state.saving) return state;
+      return setSocialModelPreview(state, { model: action.model, style: action.style });
+
+    case 'social:dismissModel':
+      return dismissSocialModelPreview(state);
+
     case 'select':
+      state = dismissSocialModelPreview(state);
       // Mesmo elemento clicado de novo: só avisa (pick) — ex.: fecha o Deploy e mostra a janela dele
       if (state.selected === action.selected) return action.selected ? { ...state, pick: (state.pick ?? 0) + 1 } : state;
       // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
@@ -60,6 +101,7 @@ export function reducer(state, action) {
 
     case 'close': {
       if (!state.selected) return state;
+      state = dismissSocialModelPreview(state);
       // X / Esc: janela aberta dentro de outra (Header › Logotipo) volta para a mãe; senão, fecha.
       const parent = parentKeyOf(state.selected, state.draft);
       if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device) };
@@ -83,6 +125,9 @@ export function reducer(state, action) {
 
     case 'update': {
       const { component, path, value, rerender } = action;
+      if (component === 'header' && (path.startsWith('social.style.') || /^social\.items\.\d+\.color$/.test(path) || path === 'css.social')) {
+        state = dismissSocialModelPreview(state);
+      }
       const at = action.at ?? 0;
       const last = state.undo[state.undo.length - 1];
       // Continua a mesma alteração (ex.: digitando no mesmo campo): não cria novo passo.
@@ -112,6 +157,7 @@ export function reducer(state, action) {
     }
 
     case 'undo': {
+      if (state.socialModelPreview) return dismissSocialModelPreview(state);
       const last = state.undo[state.undo.length - 1];
       if (!last) return state;
       const undo = state.undo.slice(0, -1);
@@ -130,6 +176,7 @@ export function reducer(state, action) {
     }
 
     case 'restore': {
+      if (state.socialModelPreview) return dismissSocialModelPreview(state);
       // Volta só as configurações alteradas nesta janela para como estavam quando ela abriu.
       const { win } = state;
       if (!win?.paths.length) return state;
@@ -164,6 +211,7 @@ export function reducer(state, action) {
         ...state,
         undo: [],
         win: null,
+        socialModelPreview: null,
         saved,
         draft: saved,
         dirty: false,
@@ -179,13 +227,15 @@ export function reducer(state, action) {
       const component = Object.keys(errors)[0];
       const field = component ? Object.keys(errors[component] ?? {})[0] : null;
       const type = field ? regionOfError(component, field) : null;
+      const view = type ? initialView(selKey(component, type), errors, state.device) : null;
+      if (view && view.selected !== SOCIAL_SELECTION) state = dismissSocialModelPreview(state);
       // Abre a janela do elemento com erro, já na aba do erro.
       return {
         ...state,
         saving: false,
         errors,
         notice: { type: 'error', text: action.message },
-        ...(type ? initialView(selKey(component, type), errors, state.device) : {}),
+        ...view,
       };
     }
 

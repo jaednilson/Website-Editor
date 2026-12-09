@@ -11,7 +11,7 @@ import { getIn } from '../../lib/path.js';
  * Sem singleLine, Enter quebra a linha: a quebra aparece no site (<br>). Linhas vazias seguidas viram uma só
  * (exceto em parágrafos, onde a linha em branco separa os parágrafos).
  */
-export default function TextPanel({ draft, update, errors, limits, path, maxKey, label, hint, rows = 2, paragraphs = false, singleLine = false }) {
+export default function TextPanel({ draft, update, errors, limits, path, maxKey, label, hint, helpText, rows = 2, paragraphs = false, singleLine = false }) {
   const value = getIn(draft, path) ?? '';
   const clean = (v) => {
     if (singleLine) return v.replace(/\s*\n\s*/g, ' ');
@@ -22,7 +22,7 @@ export default function TextPanel({ draft, update, errors, limits, path, maxKey,
     : paragraphs ? `${hint} Enter quebra a linha; uma linha em branco separa os parágrafos.` : `${hint} Enter quebra a linha no site. Também pode ser editado direto na página.`;
   return (
     <Field label={label} error={errors[path]}
-      hint={help}>
+      hint={helpText ?? help}>
       {(a11y) => (
         <>
           <textarea className="ed-input" rows={rows} maxLength={limits[maxKey]} value={value}

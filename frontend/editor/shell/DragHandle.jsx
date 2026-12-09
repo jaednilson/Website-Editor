@@ -3,7 +3,7 @@ import { getHeader } from '../lib/headerDom.js';
 import { solve, toLayout, withHidden } from '../lib/freeLayout.js';
 
 /** Elementos do header que podem ser posicionados (mesma lista do HeaderSchema::ITEMS). */
-export const MOVABLE = ['logo', 'nav', 'search', 'phone', 'cta'];
+export const MOVABLE = ['logo', 'nav', 'social', 'search', 'phone', 'cta'];
 const SNAP = 8; // px: distância para "grudar" no centro da página
 
 const itemEl = (type) => getHeader()?.querySelector(`[data-ed-type="${type}"]`);

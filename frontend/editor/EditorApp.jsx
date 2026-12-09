@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { applyCookiePreview } from './lib/cookiePreview.js';
 import { createApi } from './lib/api.js';
 import { WindowToolCtx } from './shell/WindowTool.jsx';
-import { changedComponents, initState, reducer } from './state.js';
+import { changedComponents, initState, reducer, withSocialModel } from './state.js';
 import { useEditing } from './useEditing.js';
 import AdminBar from './shell/AdminBar.jsx';
 import { DeployWindow } from './shell/DeployWindow.jsx';
 import { DetachProvider, WindowHost, useDetach } from './shell/DetachedWindow.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
+import CssRulePopup from './shell/CssRulePopup.jsx';
 import DragHandle from './shell/DragHandle.jsx';
 import { FIXED_LAYOUT_MODELS, LOGO_ON_TOP } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
+import { manifestSnapshot, reloadCss } from './lib/cssReload.js';
 import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
 
 /** Janela das Configurações do site (engrenagem): componente global "site". */
@@ -25,10 +27,17 @@ const APPLY_PATHS = { home: '/', services: '/services', contact: '/contact' };
 export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
+  const renderDraft = useMemo(() => withSocialModel(state.draft, state.socialModelPreview), [state.draft, state.socialModelPreview]);
   const [inspectedNode, setInspectedNode] = useState(null);
-  const { applyHtml, restoreSnapshot, updateSnapshot } = useEditing({ state, dispatch, api, path: boot.path, onInspectNode: setInspectedNode });
+  // Popup de CSS (duplo clique com o botão direito): só no npm run dev local (boot.cssEdit)
+  const [cssTarget, setCssTarget] = useState(null); // { el, n }: n remonta o popup a cada abertura
+  const [cssSaves, setCssSaves] = useState(0);       // cada OK do popup: o Desfazer do Inspector se atualiza
+  const openCss = useCallback((el) => setCssTarget((t) => ({ el, n: (t?.n ?? 0) + 1 })), []);
+  const { applyHtml, restoreSnapshot, updateSnapshot } = useEditing({
+    state, renderDraft, dispatch, api, path: boot.path, onInspectNode: setInspectedNode, onCssEdit: boot.cssEdit ? openCss : null,
+  });
   useEffect(() => {
-    if (state.mode === 'view') setInspectedNode(null);
+    if (state.mode === 'view') { setInspectedNode(null); setCssTarget(null); }
   }, [state.mode]);
 
   const { component, type } = parseSel(state.selected);
@@ -37,7 +46,10 @@ export default function EditorApp({ boot }) {
   // Subir projeto (botão ao lado da engrenagem): só no computador local (boot.deploy).
   const [deployOpen, setDeployOpen] = useState(false);
   // Abrir o Deploy não apaga a seleção: ao fechá-lo, a janela que estava aberta volta (2026-12-08)
-  const toggleDeploy = boot.deploy ? () => setDeployOpen((o) => !o) : null;
+  const toggleDeploy = boot.deploy ? () => {
+    if (!deployOpen) dispatch({ type: 'social:dismissModel' });
+    setDeployOpen(!deployOpen);
+  } : null;
   // Clicou num elemento (no modo edição) com o Deploy aberto: o Deploy fecha e a janela do elemento aparece
   useEffect(() => {
     if (state.selected) setDeployOpen(false);
@@ -100,11 +112,11 @@ export default function EditorApp({ boot }) {
   }
 
   async function save() {
-    const changed = changedComponents(state);
-    if (!changed.length) return;
+    const changed = changedComponents(state, renderDraft);
+    if (state.saving || !changed.length) return;
     dispatch({ type: 'save:start' });
     try {
-      const res = await api.save(Object.fromEntries(changed.map((c) => [c, state.draft[c]])), boot.path);
+      const res = await api.save(Object.fromEntries(changed.map((c) => [c, renderDraft[c]])), boot.path);
       const saved = {};
       Object.entries(res.components).forEach(([name, { data, html }]) => {
         applyHtml(name, html, false);
@@ -131,9 +143,9 @@ export default function EditorApp({ boot }) {
   }
 
   // Restaurar: o que a janela aberta alterou (nomes para a dica do botão).
-  const restoreLabel = state.win?.paths.length
-    ? [...new Set(state.win.paths.map((p) => changeLabel(p.component, p.path)))].join(', ')
-    : null;
+  const hasChanges = state.dirty || Boolean(state.socialModelPreview);
+  const restoredChanges = [...new Set(state.win?.paths.map((p) => changeLabel(p.component, p.path)))].join(', ');
+  const restoreLabel = state.socialModelPreview ? 'Modelo do Social' : restoredChanges || null;
 
   return (
     <DetachProvider
@@ -146,16 +158,13 @@ export default function EditorApp({ boot }) {
         onSettings: () => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); },
         settingsOpen: state.selected === SETTINGS,
         onDeploy: toggleDeploy, deployOpen,
-        onSave: save, dirty: state.dirty, saving: state.saving,
+        onSave: save, dirty: hasChanges, saving: state.saving,
       }}>
       <ScrollLock on={windowOpen} />
-      {inspectedNode && <div className="inspector_code-wrap">
-        <span className="inspector_code" title="Ctrl+C copia o seletor CSS">
-          {inspectedNode.name ?? (inspectedNode.className.trim()
-            ? `.${inspectedNode.className.trim().split(/\s+/)[0]}`
-            : inspectedNode.id ? `#${inspectedNode.id}` : inspectedNode.tag)}
-        </span>
-      </div>}
+      {/* Inspector Classes: classe do elemento clicado com o botão direito; Ctrl+C copia ("Copiado!") */}
+      {inspectedNode && <InspectorClasses node={inspectedNode} undo={boot.cssEdit ? { api, tick: cssSaves, dirty: state.dirty } : null} />}
+      {cssTarget && <CssRulePopup key={cssTarget.n} target={cssTarget.el} api={api} onClose={() => setCssTarget(null)}
+        onSaved={() => setCssSaves((n) => n + 1)} />}
       <PageGuides />
       {/* Posição livre por arraste: elementos do header. */}
       <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
@@ -183,11 +192,14 @@ export default function EditorApp({ boot }) {
         select={(t) => dispatch({ type: 'select', selected: selKey(component, t) })}
         selectIn={(comp, t) => dispatch({ type: 'select', selected: selKey(comp, t) })}
         updateIn={updateIn}
+        socialModelPreview={state.socialModelPreview?.model}
+        previewSocialModel={(model) => dispatch({ type: 'social:previewModel', model, style: boot.limits.header.social.defaultStyle })}
+        saving={state.saving}
         pagePath={boot.path}
       />}
       {deployWindow}
       </WindowHost>
-      <Toolbar dirty={state.dirty} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
+      <Toolbar dirty={hasChanges} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
         settingsOpen={state.selected === SETTINGS}
         onSettings={() => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); }}
         onDeploy={toggleDeploy} deployOpen={deployOpen} />
@@ -205,4 +217,210 @@ function ScrollLock({ on }) {
     return () => document.documentElement.classList.remove('ed-scroll-lock');
   }, [lock]);
   return null;
+}
+
+/**
+ * Inspector Classes (.inspector_classes): canto inferior esquerdo. 3 classes em botões (pai › própria › filho);
+ * clicar copia aquela classe; Ctrl+C copia a própria (cor variante). "Copiado!" por 1,5 s.
+ */
+function copyText(text) {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).catch(() => copyFallback(text));
+  copyFallback(text);
+  return Promise.resolve();
+}
+function copyFallback(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+  document.body.appendChild(area);
+  area.select();
+  try { document.execCommand('copy'); } finally { area.remove(); }
+}
+/**
+ * Desfazer e Refazer do Inspector Classes (ícones ao lado da última classe; só no npm run dev local): voltam
+ * ou refazem o último OK do popup de CSS, um de cada vez, sem perguntar. O histórico fica em disco
+ * (storage/css-backups), então vale em outro dia. O Refazer só aparece quando há algo para refazer.
+ * Antes de mexer no arquivo, o estado atual sempre vira cópia (dá para voltar mesmo com edições do VS Code).
+ */
+const fmtWhen = (at) => (at ? new Date(at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+function CssHistoryButtons({ api, tick }) {
+  const [info, setInfo] = useState(null);   // { count, last, redo, next }
+  const [status, setStatus] = useState(null); // { kind: 'undo'|'redo', state: 'busy'|'done'|'error', text }
+  useEffect(() => {
+    let alive = true;
+    api.cssHistory().then((d) => alive && setInfo(d)).catch(() => alive && setInfo(null));
+    return () => { alive = false; };
+  }, [api, tick]);
+  const count = info?.count ?? 0;
+  const redo = info?.redo ?? 0;
+  const run = async (kind) => {
+    setStatus({ kind, state: 'busy' });
+    try {
+      const before = await manifestSnapshot();
+      const res = await (kind === 'undo' ? api.cssUndo(true) : api.cssRedo(true));
+      setInfo(res);
+      setStatus({ kind, state: 'done', text: kind === 'undo' ? 'Desfeito' : 'Refeito' });
+      // O arquivo mudou: troca o CSS da página quando o npm run dev recompilar, sem recarregar
+      // (o Inspector, a janela de edição e o rascunho continuam abertos)
+      reloadCss(before).catch(() => {});
+    } catch (e) {
+      setStatus({ kind, state: 'error', text: e.message });
+    }
+  };
+  useEffect(() => {
+    if (!status || status.state === 'busy') return undefined;
+    const t = setTimeout(() => setStatus(null), status.state === 'error' ? 6000 : 2500);
+    return () => clearTimeout(t);
+  }, [status]);
+  const busy = status?.state === 'busy';
+  const titleOf = (kind) => {
+    if (status?.kind === kind && status.state === 'done') return `${status.text}. O CSS da página é trocado assim que o npm run dev recompilar.`;
+    if (kind === 'undo') {
+      return count ? `Desfazer a última gravação de CSS (${count} no histórico): ${info.last.selector} — ${info.last.file} · ${fmtWhen(info.last.at)}` : 'Nada para desfazer';
+    }
+    return `Refazer (${redo}): ${info?.next?.selector ?? ''} — ${info?.next?.file ?? ''}`;
+  };
+  const cls = (kind) => `inspector_classes__undo${status?.kind === kind && status.state === 'done' ? ' is-done' : ''}${status?.kind === kind && status.state === 'error' ? ' is-error' : ''}`;
+  return (
+    <>
+      {(count > 0 || status?.kind === 'undo') && (
+        <button type="button" className={cls('undo')} onClick={() => run('undo')} disabled={!count || busy} title={titleOf('undo')} aria-label={titleOf('undo')}>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
+          {count > 0 && <span className="inspector_classes__undo-count">{count}</span>}
+        </button>
+      )}
+      {(redo > 0 || status?.kind === 'redo') && (
+        <button type="button" className={cls('redo')} onClick={() => run('redo')} disabled={busy} title={titleOf('redo')} aria-label={titleOf('redo')}>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 14l5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+          </svg>
+          {redo > 0 && <span className="inspector_classes__undo-count">{redo}</span>}
+        </button>
+      )}
+      {status?.state === 'error' && <span className="inspector_classes__error" role="alert">{status.text}</span>}
+    </>
+  );
+}
+
+/**
+ * Commit do Inspector Classes (só no npm run dev local): popup com os arquivos alterados e o comentário
+ * (obrigatório); faz git add -A + git commit e, com a caixa marcada, git push.
+ */
+function GitCommitButton({ api, onCommitted }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={`inspector_classes__commit${open ? ' is-open' : ''}`} onClick={() => setOpen((o) => !o)}
+        title="Commit no git (com comentário)" aria-haspopup="dialog" aria-expanded={open}>
+        Commit
+      </button>
+      {open && <GitCommitPopup api={api} onClose={() => setOpen(false)} onCommitted={onCommitted} />}
+    </>
+  );
+}
+
+function GitCommitPopup({ api, onClose, onCommitted }) {
+  const [status, setStatus] = useState(null); // { branch, files, total } | { error }
+  const [message, setMessage] = useState('');
+  const [push, setPush] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null); // { ok, text, log }
+  const fieldRef = useRef(null);
+  useEffect(() => {
+    let alive = true;
+    api.gitStatus().then((d) => alive && setStatus(d)).catch((e) => alive && setStatus({ error: e.message }));
+    fieldRef.current?.focus();
+    return () => { alive = false; };
+  }, [api]);
+  const empty = status && !status.error && status.total === 0;
+  const commit = async () => {
+    if (!message.trim()) { setResult({ ok: false, text: 'Escreva o comentário do commit.' }); fieldRef.current?.focus(); return; }
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await api.gitCommit(message.trim(), push);
+      setResult({ ok: true, text: res.message, log: res.log });
+      setMessage('');
+      onCommitted?.(); // o commit zera o Desfazer/Refazer: some até a próxima alteração
+      api.gitStatus().then(setStatus).catch(() => {});
+    } catch (e) {
+      setResult({ ok: false, text: e.message, log: e.data?.log });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const onKeyDown = (e) => {
+    e.stopPropagation(); // Esc, Ctrl+Z, Ctrl+C do editor não valem aqui dentro
+    if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!busy) commit(); }
+  };
+  return (
+    <div className="ed-css-popup ed-git-popup" role="dialog" aria-label="Commit no git" onKeyDown={onKeyDown}>
+      <div className="ed-css-popup__head">
+        <strong className="ed-css-popup__title">Commit{status?.branch ? ` · ${status.branch}` : ''}</strong>
+        <span className="ed-css-popup__hint">Ctrl+Enter faz o commit · Esc fecha</span>
+      </div>
+      {!status && <p className="ed-css-popup__msg">Lendo o git…</p>}
+      {status?.error && <p className="ed-css-popup__msg is-error">{status.error}</p>}
+      {status && !status.error && (
+        empty
+          ? <p className="ed-css-popup__msg">Sem alterações para enviar.</p>
+          : (
+            <ul className="ed-git-popup__files" aria-label="Arquivos alterados">
+              {status.files.map((f) => <li key={f}>{f}</li>)}
+              {status.total > status.files.length && <li>… e mais {status.total - status.files.length}</li>}
+            </ul>
+          )
+      )}
+      <label className="ed-git-popup__label" htmlFor="ed-git-message">Comentário (obrigatório): o que esta atualização muda</label>
+      <textarea id="ed-git-message" ref={fieldRef} className="ed-css-popup__field" rows={3} value={message} required
+        onChange={(e) => setMessage(e.target.value)} placeholder="Ex.: Banner: Down não empurra mais os textos do slider" />
+      <label className="ed-git-popup__check">
+        <input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} /> Enviar para o GitHub (git push)
+      </label>
+      {result && <p className={`ed-css-popup__msg is-${result.ok ? 'ok' : 'error'}`} role="alert">{result.text}</p>}
+      {result?.log && <pre className="ed-git-popup__log">{result.log}</pre>}
+      <div className="ed-css-popup__actions">
+        <button type="button" className="ed-css-popup__btn" onClick={onClose} disabled={busy}>Fechar</button>
+        <button type="button" className="ed-css-popup__btn ed-css-popup__btn--ok" onClick={commit} disabled={busy || !message.trim() || empty}>
+          {busy ? 'Enviando…' : 'Commit'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function InspectorClasses({ node, undo = null }) {
+  const chain = node.chain ?? [{ name: node.name, self: true }];
+  const selfIndex = Math.max(0, chain.findIndex((c) => c.self));
+  const [copied, setCopied] = useState(null); // índice do botão copiado
+  const [commits, setCommits] = useState(0);  // cada commit recarrega o Desfazer/Refazer
+  useEffect(() => {
+    setCopied(node.copied ? selfIndex : null); // Ctrl+C: a própria; nova inspeção: nenhum
+  }, [node]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (copied === null) return undefined;
+    const t = setTimeout(() => setCopied(null), 1500);
+    return () => clearTimeout(t);
+  }, [copied, node]);
+  return (
+    <div className="inspector_classes" role="group" aria-label="Inspector Classes">
+      {chain.map((c, i) => (
+        <Fragment key={`${i}-${c.name}`}>
+          {i > 0 && <span aria-hidden="true">›</span>}
+          <button type="button" className={`inspector_classes__btn${c.self ? ' inspector_classes__btn--self' : ''}${copied === i ? ' is-copied' : ''}`}
+            title={c.self ? `Classe do clique: clique ou Ctrl+C copia ${c.name}` : `${i < selfIndex ? 'Pai' : 'Filho'}: clique para copiar ${c.name}`}
+            onClick={() => { copyText(c.name); setCopied(i); }}>
+            {copied === i ? 'Copiado!' : c.name}
+          </button>
+        </Fragment>
+      ))}
+      {undo && <CssHistoryButtons api={undo.api} tick={`${undo.tick}-${commits}`} />}
+      {undo && <GitCommitButton api={undo.api} onCommitted={() => setCommits((n) => n + 1)} />}
+      <span className="sr-only" role="status">{copied !== null ? `Copiado: ${chain[copied]?.name}` : ''}</span>
+    </div>
+  );
 }

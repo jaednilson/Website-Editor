@@ -6,6 +6,7 @@ use App\Controllers\BriefingController;
 use App\Controllers\CaptchaController;
 use App\Controllers\ContactController;
 use App\Controllers\DeployController;
+use App\Controllers\CssInspectController;
 use App\Controllers\EditorApiController;
 use App\Controllers\MailController;
 use App\Controllers\PageController;
@@ -55,6 +56,7 @@ $auth   = new AuthController($app);
 $editor = new EditorApiController($app);
 $briefing = new BriefingController($app);
 $deploy = new DeployController($app);
+$cssInspect = new CssInspectController($app);
 $contact = new ContactController($app, $pages);
 $captcha = new CaptchaController($app);
 $mail = new MailController($app);
@@ -108,6 +110,14 @@ $router->post('/api/deploy/status', [$deploy, 'status']);
 $router->post('/api/deploy/save', [$deploy, 'save']);
 $router->post('/api/deploy/test', [$deploy, 'test']);
 $router->post('/api/deploy/run', [$deploy, 'run']);
+// Popup de CSS do Inspector Classes (só no computador de desenvolvimento)
+$router->post('/api/css/rules', [$cssInspect, 'rules']);
+$router->post('/api/css/save', [$cssInspect, 'save']);
+$router->post('/api/css/history', [$cssInspect, 'history']);
+$router->post('/api/css/undo', [$cssInspect, 'undo']);
+$router->post('/api/css/redo', [$cssInspect, 'redo']);
+$router->post('/api/git/status', [$cssInspect, 'gitStatus']);
+$router->post('/api/git/commit', [$cssInspect, 'gitCommit']);
 
 try {
     $handler = $router->match(Http::method(), Http::path());

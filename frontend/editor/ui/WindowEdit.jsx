@@ -30,7 +30,7 @@ const DEVICES = [
 export function WindowEdit({
   title, tabs, tabId, childId, onTab, onChild, device, onDevice, deviceErrors = [],
   restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children,
-  keepOrder = false, plainSingle = false, trail = null, onNavigate = null,
+  keepOrder = false, plainSingle = false, showSingleTab = false, trail = null, onNavigate = null,
 }) {
   const id = useId();
   const parentTitle = trail?.length ? trail[trail.length - 1].title : null;
@@ -41,7 +41,7 @@ export function WindowEdit({
   const plainChild = plainSingle && single && !child.device;
   const panelId = `${id}-panel`;
   const { detached, toggle: toggleDetach } = useDetach();
-  const hideMae = plainSingle && tabs.length === 1;
+  const hideMae = plainSingle && tabs.length === 1 && !showSingleTab;
   // Aba filha única (plainSingle): sem nome nenhum, o painel começa direto nos controles.
   const labelId = plainChild ? (hideMae ? null : `${id}-mae-${tab.id}`) : showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
 

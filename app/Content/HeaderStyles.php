@@ -17,6 +17,7 @@ final class HeaderStyles
         'logo'       => '.site-header .site-header__brand',
         'logoMobile' => '.site-header .site-header__brand',
         'nav'        => '.site-header .site-nav__list',
+        'social'     => '.site-header .site-header__social',
         'search'     => '.site-header .site-header__search',
         'phone'      => '.site-header .site-header__phone',
         'cta'        => '.site-header .site-header__cta',

@@ -114,7 +114,7 @@
         },
         "imageScaleMobile": 75,
         "imageAspectMobile": "",
-        "title": "Design, sites e marketing digital para sua empresa crescer",
+        "title": "Designa, sites e marketing digital para sua empresa crescer",
         "subtitle": "Da logomarca ao site no ar e às redes sociais em dia: a Caseart cuida da presença digital da sua marca, no Brasil e nos EUA.",
         "textColors": [],
         "subtitleVisible": true,
@@ -210,6 +210,18 @@
                     }
                 }
             }
+        },
+        "slider": {
+            "visible": true,
+            "slides": [
+                {
+                    "image": null,
+                    "title": "sdwaasds",
+                    "subtitle": "asdwawdwsda",
+                    "text": "tesasdawdte",
+                    "href": ""
+                }
+            ]
         },
         "titleSize": 56,
         "titleWeight": 800,

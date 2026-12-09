@@ -8,13 +8,44 @@ import {
 
 const PREVIEW_DELAY = 180;
 
-function inspectionName(el) {
-  const classes = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean) : [];
+/**
+ * Inspector Classes (.inspector_classes, canto inferior esquerdo): botão direito em qualquer parte do editor
+ * (site, janelas, barras e o próprio Inspector) mostra 3 classes em botões: pai › própria › filho.
+ * Sem pai, mostra a própria e os 2 de baixo; sem filho, os 2 de cima e a própria. Clicar num botão copia a
+ * classe; Ctrl+C copia a própria. Elemento sem classe: a própria é a do pai mais próximo que tiver uma.
+ */
+const classesOf = (el) => (el.getAttribute?.('class') ?? '').trim().split(/\s+/).filter(Boolean); // inclui SVG
+const STRUCTURAL = ['site-header', 'site-banner-small', 'site-banner', 'site-block', 'site-footer'];
+function classNameOf(el) {
+  const classes = classesOf(el);
   // Estrutura padrão de toda página: .site-header › .site-banner | .site-banner-small › .site-block › .site-footer
-  const structural = ['site-header', 'site-banner-small', 'site-banner', 'site-block', 'site-footer'].find((c) => classes.includes(c));
-  if (structural) return `.${structural}`;
-  if (classes.length) return `.${classes[0]}`;
-  return el.id ? `#${el.id}` : el.tagName.toLowerCase();
+  return classes.length ? `.${STRUCTURAL.find((c) => classes.includes(c)) ?? classes[0]}` : null;
+}
+const classedSelf = (el) => {
+  for (let n = el; n && n.nodeType === Node.ELEMENT_NODE; n = n.parentElement) if (classesOf(n).length) return n;
+  return null;
+};
+const classedParent = (el) => (el.parentElement ? classedSelf(el.parentElement) : null);
+const classedChild = (el) => {
+  for (const n of el.querySelectorAll('*')) if (classesOf(n).length) return n; // primeiro descendente com classe
+  return null;
+};
+/** { name: classe própria, chain: [{ name, self }] (até 3: pai › própria › filho) } */
+function inspectChain(start) {
+  const self = classedSelf(start);
+  if (!self) {
+    const name = start.id ? `#${start.id}` : start.tagName.toLowerCase();
+    return { name, chain: [{ name, self: true }] };
+  }
+  const up = [];
+  for (let n = classedParent(self); n && up.length < 2; n = classedParent(n)) up.unshift(n);
+  const down = [];
+  for (let n = classedChild(self); n && down.length < 2; n = classedChild(n)) down.push(n);
+  // 3 no total, com a própria no meio sempre que houver pai e filho
+  const nUp = down.length ? Math.min(up.length, 1) : Math.min(up.length, 2); // sem filho: os 2 de cima
+  const nDown = Math.min(down.length, 2 - nUp);                                // sem pai: os 2 de baixo
+  const nodes = [...up.slice(up.length - nUp), self, ...down.slice(0, nDown)];
+  return { name: classNameOf(self), chain: nodes.map((n) => ({ name: classNameOf(n), self: n === self })) };
 }
 
 function hasTextSelection(target) {
@@ -35,10 +66,14 @@ function hasTextSelection(target) {
  *  - edição de texto direto na página (contenteditable)
  *  - prévia ao vivo: o PHP renderiza o rascunho do componente alterado
  */
-export function useEditing({ state, dispatch, api, path, onInspectNode }) {
+export function useEditing({ state, renderDraft, dispatch, api, path, onInspectNode, onCssEdit = null }) {
+  // Duplo clique com o botão direito: popup de CSS do elemento (só no npm run dev local)
+  const cssEditRef = useRef(onCssEdit);
+  cssEditRef.current = onCssEdit;
+  const lastContextRef = useRef({ at: 0, el: null });
   const editing = state.mode === 'edit';
   const stateRef = useRef(state);
-  stateRef.current = state;
+  stateRef.current = { ...state, draft: renderDraft };
   const inspectedElementRef = useRef(null);
   const copyValueRef = useRef('');
   const snapshotRef = useRef({});
@@ -83,20 +118,15 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
       dispatch({ type: 'update', component, path: el.dataset.edText, value: el.innerText.replace(/ /g, ' ').replace(/\n+$/, ''), rerender: false, at: Date.now() });
     };
     const onKeyDown = (e) => {
-      const inEditWindow = Boolean(
-        e.target.closest?.('.window_edit') || inspectedElementRef.current?.closest('.window_edit'),
-      );
+      // Ctrl+C sem texto selecionado: copia a classe mostrada no Inspector Classes e avisa "Copiado!"
       const copyShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c';
       if (copyShortcut) copyValueRef.current = '';
-      if (copyShortcut && !hasTextSelection(e.target)
-        && (inEditWindow || (!stateRef.current.selected && !e.target.closest?.('#ed-root')))) {
-        const activeEl = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
-        const el = inspectedElementRef.current?.isConnected ? inspectedElementRef.current : activeEl;
+      if (copyShortcut && !hasTextSelection(e.target)) {
+        const el = inspectedElementRef.current?.isConnected ? inspectedElementRef.current : null;
         if (el) {
-          inspectedElementRef.current = el;
-          const name = inspectionName(el);
-          copyValueRef.current = name;
-          onInspectNode?.({ tag: el.tagName.toLowerCase(), className: typeof el.className === 'string' ? el.className : '', id: el.id || '', name });
+          const info = { ...inspectChain(el), copied: Date.now() };
+          copyValueRef.current = info.name;
+          onInspectNode?.(info);
         }
       }
       const inline = e.target.closest?.('[data-ed-text]');
@@ -115,14 +145,20 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
         }
       }
     };
+    // Botão direito em qualquer parte (site, janela de edição, barras, o próprio Inspector): mostra a classe
     const onContextMenu = (e) => {
       e.preventDefault();
-      const inEditWindow = Boolean(e.target.closest?.('.window_edit'));
-      if (!inEditWindow && (e.target.closest?.('#ed-root') || stateRef.current.selected)) return;
       const el = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
-      if (el) {
-        inspectedElementRef.current = el;
-        onInspectNode?.({ tag: el.tagName.toLowerCase(), className: typeof el.className === 'string' ? el.className : '', id: el.id || '', name: inspectionName(el) });
+      if (!el) return;
+      inspectedElementRef.current = el;
+      onInspectNode?.(inspectChain(el));
+      // 2 cliques com o botão direito no mesmo elemento em até 450 ms: abre o popup de CSS
+      const last = lastContextRef.current;
+      const now = Date.now();
+      lastContextRef.current = { at: now, el };
+      if (cssEditRef.current && last.el === el && now - last.at < 450 && !el.closest('.ed-css-popup')) {
+        lastContextRef.current = { at: 0, el: null };
+        cssEditRef.current(classedSelf(el) ?? el);
       }
     };
     const onCopy = (e) => {
@@ -205,6 +241,7 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
         const requested = stateRef.current.versions[component];
         try {
           const res = await api.preview(component, stateRef.current.draft[component], path, ctrl.signal);
+          if (ctrl.signal.aborted) return;
           if (stateRef.current.versions[component] !== requested) {
             dispatch({ type: 'rerender', component }); // houve edição durante a requisição
             return;
@@ -231,6 +268,16 @@ export function useEditing({ state, dispatch, api, path, onInspectNode }) {
   }, [editing]);
 
   function applyHtml(component, html, keepEditing) {
+    if (!keepEditing) {
+      // HTML publicado ou restaurado tem prioridade sobre uma prévia ainda pendente.
+      const pending = timersRef.current[component];
+      if (pending) {
+        clearTimeout(pending.timer);
+        pending.ctrl.abort();
+        delete timersRef.current[component];
+      }
+      delete renderedRef.current[component];
+    }
     const result = replaceComponent(component, html);
     if (!result) return;
     if (keepEditing) {

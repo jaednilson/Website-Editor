@@ -69,7 +69,8 @@ final class MediaLibrary
         $preset = ImagePresets::get($presetName);
         $file = ['tmp_name' => $path];
         $info = @getimagesize($file['tmp_name']);
-        if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true)) {
+        $types = $preset['types'] ?? [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP, IMAGETYPE_GIF];
+        if (!$info || !in_array($info[2], $types, true)) {
             throw new UploadException('Formato não suportado. Use JPG, PNG ou WebP. (SVG não é aceito por segurança.)');
         }
         [$w, $h] = $info;

@@ -128,6 +128,89 @@
   opacity: var(--banner-overlay, 0.55);
 }
 
+/* O slider substitui o fundo enquanto está ligado. Imagem solta, conteúdo e Down ficam acima. */
+.site-banner__slider {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.banner-slider__slide {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+.banner-slider__slide:is(.is-current, .is-leaving) { display: block; }
+.banner-slider__slide.is-current { z-index: 1; }
+.banner-slider__slide.is-entering { animation: banner-slider-enter 0.55s var(--ease) both; }
+.banner-slider__slide.is-leaving {
+  animation: banner-slider-leave 0.55s var(--ease) both;
+  pointer-events: none;
+}
+@keyframes banner-slider-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes banner-slider-leave { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .banner-slider__slide.is-entering { animation: none; }
+  .banner-slider__slide.is-leaving { display: none; }
+}
+.banner-slider__image, .banner-slider__placeholder, .banner-slider__slide::after, .banner-slider__link {
+  position: absolute;
+  inset: 0;
+}
+.banner-slider__image { width: 100%; height: 100%; object-fit: cover; }
+.banner-slider__placeholder { pointer-events: none; }
+.banner-slider__placeholder > .banner-slider__placeholder-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #ccc;
+  color: #666;
+  container-type: inline-size;
+}
+.banner-slider__placeholder-frame > span {
+  font: 600 clamp(14px, 7cqw, 56px) / 1 var(--font-sans);
+  white-space: nowrap;
+}
+.banner-slider__slide::after {
+  content: "";
+  background: var(--banner-bg);
+  opacity: var(--banner-overlay, 0.55);
+  pointer-events: none;
+}
+.banner-slider__link { z-index: 1; }
+.banner-slider__link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -4px; }
+.banner-slider__caption {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: var(--space-6);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.banner_slider_textos {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin: 0 0 100px 0;
+}
+.site-banner--center .banner_slider_textos { justify-items: center; text-align: center; }
+.site-banner--right .banner_slider_textos { justify-items: end; text-align: right; }
+.banner-slider__title, .banner-slider__subtitle, .banner-slider__text { margin: 0; max-width: min(100%, 65ch); }
+.banner-slider__title {
+  font-size: clamp(1.25rem, 1rem + 2vw, var(--banner-title, 56px));
+  font-weight: var(--banner-title-w, 800);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.banner-slider__subtitle { font-size: clamp(1rem, 0.9rem + 0.5vw, var(--banner-sub, 20px)); font-weight: var(--banner-sub-weight, 400); }
+.banner-slider__text { font-size: var(--fs-sm); }
+
+/* A área vazia do Banner pode acionar o link do slide, inclusive ao redor do container. */
+.site-banner--slider > .site-banner__inner,
+.site-banner--slider .cel-area > .container-element,
+.site-banner--slider .site-banner__image-wrap { pointer-events: none; }
+.site-banner--slider :is(.site-banner__inner, .cel-area) :is(a, button) { pointer-events: auto; }
+
 .site-banner__inner {
   display: flex;
   flex: 1;
@@ -167,11 +250,7 @@
 }
 .site-banner__actions { margin-top: var(--space-2); }
 
-/* Down: reserva uma faixa na base, inclusive quando o conteúdo está num container posicionado. */
-.site-banner:has(> .site-banner__down) {
-  --banner-down-space: var(--down-space-desktop, 0px);
-  padding-bottom: var(--banner-down-space);
-}
+/* Down: solto por cima do Banner (absolute); não reserva espaço nem mexe na posição de nenhuma outra tag. */
 .site-banner__down {
   position: absolute;
   inset-inline: 0;
@@ -189,11 +268,9 @@
   transition: background-color .16s ease, color .16s ease;
 }
 .site-banner__down[data-down-device="mobile"] { display: none; }
-:root[data-ed-device="mobile"] .site-banner:has(> .site-banner__down) { --banner-down-space: var(--down-space-mobile, 0px); }
 :root[data-ed-device="mobile"] .site-banner__down[data-down-device="desktop"] { display: none; }
 :root[data-ed-device="mobile"] .site-banner__down[data-down-device="mobile"] { display: grid; }
 @media (max-width: 767.98px) {
-  :root:not([data-ed-device="desktop"]) .site-banner:has(> .site-banner__down) { --banner-down-space: var(--down-space-mobile, 0px); }
   :root:not([data-ed-device="desktop"]) .site-banner__down[data-down-device="desktop"] { display: none; }
   :root:not([data-ed-device="desktop"]) .site-banner__down[data-down-device="mobile"] { display: grid; }
 }
@@ -219,7 +296,6 @@ a.site-banner__down:is(:hover, :focus-visible),
 .site-banner__down[data-down-swap-icon]:is(:hover, :focus-visible) .site-banner__down-icon--normal { display: none; }
 .site-banner__down[data-down-swap-icon]:is(:hover, :focus-visible) .site-banner__down-icon--hover { display: block; }
 html:not(.ed-editing, :has(#site-footer)) .site-banner__down--to-footer { display: none; }
-html:not(.ed-editing, :has(#site-footer)) .site-banner { --down-footer-visible: 0; }
 .home > .site-block[id], .home :target, #site-footer { scroll-margin-top: var(--site-header-h, 73px); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -872,7 +948,7 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
 .cel-area {
   position: absolute;
   top: var(--space-8);
-  bottom: calc(var(--space-8) + var(--banner-down-space, 0px));
+  bottom: var(--space-8);
   left: max(var(--gutter), calc((100% - var(--container)) / 2));
   right: max(var(--gutter), calc((100% - var(--container)) / 2));
   z-index: 2;

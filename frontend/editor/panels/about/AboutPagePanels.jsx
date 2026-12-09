@@ -1,6 +1,6 @@
 /** Painéis específicos da página About (componente "about"). */
 import { useState } from 'react';
-import { Button, Field, IconButton, ImageUpload, RangeField, Segmented, TextField } from '../../ui/index.js';
+import { Button, Field, Icon, IconButton, ImageUpload, RangeField, Segmented, TextField } from '../../ui/index.js';
 import { getIn } from '../../lib/path.js';
 import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
 
@@ -12,9 +12,9 @@ import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
  *  head      (item, i) => { title, thumb? }
  *  children  (item, i, p) => campos do item aberto (p = caminho do item)
  */
-export function ItemList({ draft, update, errors, path, max, noun, newItem, head, children }) {
+export function ItemList({ draft, update, errors, path, max, noun, newItem, head, children, min = 1, reorder = true, editLabel = false, initialOpen = 0 }) {
   const items = getIn(draft, path);
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(initialOpen);
   const setItems = (next) => update(path, next);
   const move = (i, dir) => {
     const next = items.slice();
@@ -32,14 +32,19 @@ export function ItemList({ draft, update, errors, path, max, noun, newItem, head
           return (
             <li key={i} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
               <div className="ed-card-item__head">
-                <button type="button" className="ed-card-item__toggle" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+                <button type="button" className="ed-card-item__toggle" aria-expanded={open === i}
+                  aria-label={editLabel ? `${open === i ? 'Fechar edição de' : 'Editar'} ${h.title}` : undefined}
+                  onClick={() => setOpen(open === i ? -1 : i)}>
                   {h.thumb}
                   <span className="ed-card-item__title">{h.title}</span>
+                  {editLabel && <Icon name="edit" />}
                   {hasError && <span className="window_edit__error" title="Há erros aqui" />}
                 </button>
-                <IconButton icon="up" label="Mover para cima" disabled={i === 0} onClick={() => move(i, -1)} />
-                <IconButton icon="down" label="Mover para baixo" disabled={i === items.length - 1} onClick={() => move(i, 1)} />
-                <IconButton icon="trash" label={`Remover ${noun}`} variant="danger" disabled={items.length <= 1}
+                {reorder && <>
+                  <IconButton icon="up" label="Mover para cima" disabled={i === 0} onClick={() => move(i, -1)} />
+                  <IconButton icon="down" label="Mover para baixo" disabled={i === items.length - 1} onClick={() => move(i, 1)} />
+                </>}
+                <IconButton icon="trash" label={`Remover ${editLabel ? h.title : noun}`} variant="danger" disabled={items.length <= min}
                   onClick={() => { setItems(items.filter((_, j) => j !== i)); setOpen(-1); }} />
               </div>
               {open === i && <div className="ed-card-item__body">{children(item, i, `${path}.${i}`)}</div>}

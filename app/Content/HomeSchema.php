@@ -35,6 +35,9 @@ final class HomeSchema
         'downAnimations' => BannerDown::ANIMATIONS,
         'downSizeMin'    => BannerDown::SIZE_MIN,
         'downSizeMax'    => BannerDown::SIZE_MAX,
+        'sliderMax'     => BannerSlider::MAX_SLIDES,
+        'sliderTextMax' => BannerSlider::TEXT_MAX,
+        'sliderPreset'  => BannerSlider::PRESET,
         // bloco 2 — serviços
         'servicesTitleMax'    => 100,
         'servicesSubtitleMax' => 240,
@@ -291,6 +294,7 @@ final class HomeSchema
                 'button'          => ['visible' => true, 'label' => 'Get a Free Estimate', 'href' => '/contact'],
                 'buttonStyle'     => ButtonStyle::defaults(8),
                 'down'            => BannerDown::DEFAULTS,
+                'slider'          => BannerSlider::DEFAULTS,
                 'titleSize'       => 56,
                 'titleWeight'     => 800, // espessura da letra (self::WEIGHTS)
                 // Largura da área do título (Container › Personalização de container), em %:
@@ -475,6 +479,7 @@ final class HomeSchema
         }
         $out['buttonStyle'] = ButtonStyle::normalize($b['buttonStyle'] ?? null, 'banner.buttonStyle', 8, $errors);
         $out['down'] = BannerDown::normalize($b['down'] ?? null, $errors);
+        $out['slider'] = BannerSlider::normalize($b['slider'] ?? null, $this->media, $errors);
 
         // Tamanhos e alinhamento
         // Componentes "Título" e "Subtítulo" (os mesmos do Sobre): tamanho, espessura e largura
