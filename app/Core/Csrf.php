@@ -15,7 +15,7 @@ final class Csrf
         return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
     }
 
-    public function verify(?string $token): bool
+    public function verify(mixed $token): bool
     {
         $expected = $_SESSION['csrf'] ?? null;
         return is_string($expected) && is_string($token) && hash_equals($expected, $token);

@@ -151,7 +151,12 @@ foreach ($downProfiles as $device => $down) {
   $sDark = color_is_dark($s['background']);
   $cardBg = $card['bg'] !== '' && $card['bg'] !== 'transparent' ? $card['bg'] : ($sDark ? '' : '#ffffff');
   $cardDark = $cardBg !== '' ? color_is_dark($cardBg) : $sDark;
+  if ($s['cardModel'] === 'outline') { // Contorno: card sem fundo, o texto segue o fundo do bloco
+      $cardBg = '';
+      $cardDark = $sDark;
+  }
   $sClasses = 'site-block home-services home-services--head-' . $s['headAlign']
+      . ' home-services--cards-' . $s['cardModel']
       . ($sDark ? ' home-services--dark' : '') . color_tone($s['background'])
       . ($cardDark ? ' home-services--card-dark' : '')
       . ($card['shadow'] ? ' home-services--shadow' : '');
@@ -167,23 +172,54 @@ foreach ($downProfiles as $device => $down) {
           <p class="home-services__subtitle" data-cel="subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) . TextColors::attrs($s, 'subtitle') ?>><?= t($s['subtitle']) ?></p>
         <?php endif; ?>
       </div>
+      <?php if ($s['cardsVisible']): // Elementos › Cards: liga/desliga ?>
       <ul class="home-services__grid" role="list"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
         <?php foreach ($s['items'] as $i => $item): ?>
           <li class="home-services__card">
             <span class="home-services__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg>
             </span>
-            <h3 class="home-services__card-title"<?= $ed(['text' => "services.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
-            <?php if ($item['text'] !== '' || $editable): ?>
-              <p class="home-services__card-text"<?= $ed(['text' => "services.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
-            <?php endif; ?>
-            <?php if ($item['href'] !== ''): ?>
-              <?php // o texto escondido dá contexto ao link (Acessibilidade: "Learn more about ...") ?>
-              <a class="home-services__link" href="<?= e($item['href']) ?>"><?= e($s['linkLabel']) ?><span class="sr-only"> about <?= e($item['title']) ?></span> <span aria-hidden="true">→</span></a>
-            <?php endif; ?>
+            <div class="home-services__body">
+              <h3 class="home-services__card-title"<?= $ed(['text' => "services.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
+              <?php if ($item['text'] !== '' || $editable): ?>
+                <p class="home-services__card-text"<?= $ed(['text' => "services.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
+              <?php endif; ?>
+              <?php if ($item['href'] !== ''): ?>
+                <?php // o texto escondido dá contexto ao link (Acessibilidade: "Saiba mais sobre ...") ?>
+                <a class="home-services__link" href="<?= e($item['href']) ?>"><?= e($s['linkLabel']) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span> <span aria-hidden="true">→</span></a>
+              <?php endif; ?>
+            </div>
           </li>
         <?php endforeach; ?>
       </ul>
+      <?php endif; ?>
+      <?php if ($s['parallaxVisible']): // Elementos › Cards Parallax: só o título aparece; mouse/foco revela texto e botão
+        $px = $s['parallax'];
+        $pxSizes = '(min-width: 960px) ' . (int) ceil(1200 / $px['columns']) . 'px, (min-width: 600px) 50vw, 100vw';
+      ?>
+      <ul class="home-services__px home-services__px--<?= e($px['model']) ?>" role="list" style="<?= e("--px-cols:{$px['columns']};--px-h:{$px['height']}px;--px-radius:{$px['radius']}px") ?>"<?= $ed(['type' => 'services-parallax', 'label' => 'Cards Parallax']) ?>>
+        <?php foreach ($px['items'] as $i => $item): ?>
+          <li class="home-services__px-card<?= $item['image'] ? '' : ' home-services__px-card--empty' ?>">
+            <?php if ($item['image']): ?>
+              <?= Img::tag($item['image'], [
+                  'alt' => $item['alt'], 'class' => 'home-services__px-img', 'sizes' => $pxSizes,
+                  'width' => $item['image']['width'], 'height' => $item['image']['height'],
+              ]) ?>
+            <?php endif; ?>
+            <span class="home-services__px-shade" aria-hidden="true"></span>
+            <div class="home-services__px-content">
+              <h3 class="home-services__px-title"<?= $ed(['text' => "services.parallax.items.{$i}.title"]) ?>><?= t($item['title']) ?></h3>
+              <?php if ($item['text'] !== '' || $editable): ?>
+                <p class="home-services__px-text"<?= $ed(['text' => "services.parallax.items.{$i}.text"]) ?>><?= t($item['text']) ?></p>
+              <?php endif; ?>
+              <?php if ($item['button']['href'] !== '' && $item['button']['label'] !== ''): ?>
+                <a class="home-services__px-btn" href="<?= e($item['button']['href']) ?>"><?= e($item['button']['label']) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span></a>
+              <?php endif; ?>
+            </div>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
     </div>
   </section>
   <?php $html['services'] = ob_get_clean(); ob_start(); ?>

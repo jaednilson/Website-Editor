@@ -2,12 +2,11 @@
     "hiddenOn": [],
     "contact": {
         "background": "#1b1f24",
-        "title": "Ready to upgrade your home’s exterior?",
-        "text": "Call us for a free, no-obligation estimate.\nWe answer every day, 8 AM to 6 PM.",
+        "title": "Pronto para fortalecer a sua marca?",
+        "text": "Peça um orçamento sem compromisso.\nAtendemos de segunda a sexta, das 10h às 17h.",
         "textVisible": true,
         "titleSize": 44,
-        "titleColor": "",
-        "textColor": "",
+        "textColors": [],
         "box": {
             "height": 50,
             "top": null,
@@ -18,8 +17,8 @@
         "model": "classic",
         "button": {
             "visible": true,
-            "label": "Call (404) 447-5196",
-            "href": "tel:+14044475196"
+            "label": "Chamar no WhatsApp",
+            "href": "https://wa.me/5567991239531"
         },
         "buttonStyle": {
             "radius": 8,
@@ -83,22 +82,22 @@
         "info": [
             {
                 "type": "phone",
-                "label": "(404) 447-5196",
-                "value": "+14044475196"
+                "label": "+55 67 99123-9531",
+                "value": "+5567991239531"
             },
             {
                 "type": "email",
-                "label": "contact@advcgroup.com",
-                "value": "contact@advcgroup.com"
+                "label": "contato@caseart.com.br",
+                "value": "contato@caseart.com.br"
             },
             {
                 "type": "area",
-                "label": "Serving all of Georgia",
+                "label": "Atendemos todo o Brasil e os EUA",
                 "value": ""
             },
             {
                 "type": "hours",
-                "label": "Every day · 8 AM – 6 PM",
+                "label": "Segunda a sexta, das 10h às 17h",
                 "value": ""
             }
         ],

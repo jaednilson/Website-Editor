@@ -75,6 +75,47 @@ final class CpanelClient
         }
     }
 
+    /** Grava um arquivo de texto (cria ou substitui). @throws \RuntimeException */
+    public function saveFile(string $dir, string $name, string $content): void
+    {
+        $res = $this->request('/execute/Fileman/save_file_content', http_build_query([
+            'dir' => $dir, 'file' => $name, 'content' => $content, 'from_charset' => 'UTF-8', 'to_charset' => 'UTF-8',
+        ]));
+        if (!is_array($res) || ($res['status'] ?? 0) !== 1) {
+            $err = is_array($res) ? implode(' ', (array) ($res['errors'] ?? [])) : '';
+            throw new \RuntimeException('cPanel (gravar arquivo): ' . ($err ?: 'resposta inesperada.'));
+        }
+    }
+
+    /** Nomes dos arquivos e pastas de uma pasta (vazio se ela não existir). */
+    public function listNames(string $dir): array
+    {
+        try {
+            $list = $this->uapi('Fileman', 'list_files', ['dir' => $dir, 'types' => 'dir|file', 'include_mime' => 0, 'show_hidden' => 1]);
+        } catch (\RuntimeException) {
+            return [];
+        }
+        return array_values(array_filter(array_map(static fn ($f) => (string) ($f['file'] ?? ''), (array) $list)));
+    }
+
+    /** Cria a pasta (e as pastas acima dela que faltarem). @throws \RuntimeException */
+    public function ensureDir(string $path, int $depth = 0): void
+    {
+        $parent = dirname($path);
+        try {
+            $list = $this->uapi('Fileman', 'list_files', ['dir' => $parent, 'types' => 'dir']);
+        } catch (\RuntimeException $e) {
+            if ($depth > 3) {
+                throw $e;
+            }
+            $this->ensureDir($parent, $depth + 1);
+            $list = [];
+        }
+        if (!in_array(basename($path), array_map(static fn ($f) => (string) ($f['file'] ?? ''), (array) $list), true)) {
+            $this->mkdir($parent, basename($path));
+        }
+    }
+
     /** Envia um arquivo para uma pasta (sobrescreve). @throws \RuntimeException */
     public function upload(string $dir, string $localFile, string $name): void
     {
@@ -90,7 +131,7 @@ final class CpanelClient
     }
 
     /** @throws \RuntimeException */
-    private function request(string $path, ?array $post = null, int $timeout = 60): mixed
+    private function request(string $path, array|string|null $post = null, int $timeout = 60): mixed
     {
         $ch = curl_init($this->base() . $path);
         curl_setopt_array($ch, [

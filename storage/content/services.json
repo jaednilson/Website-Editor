@@ -11,8 +11,8 @@
         "box": []
     },
     "seo": {
-        "title": "Exterior Services in Georgia | Advantage Construction Group",
-        "description": "Roofing, siding, windows, doors and exterior painting across Georgia. Free, no-obligation estimates. Call (404) 447-5196, every day 8 AM to 6 PM."
+        "title": "Criação de Sites, Logomarca e Tráfego Pago em MS | Caseart",
+        "description": "Arte final, logomarca, sites, hospedagem, domínio, gestão de redes sociais e tráfego pago para empresas no Brasil e nos EUA. Peça seu orçamento sem compromisso."
     },
     "hero": {
         "background": {
@@ -21,8 +21,8 @@
             "overlay": 60,
             "focus": "center center"
         },
-        "title": "Exterior Services in Georgia",
-        "subtitle": "Roofing, siding, windows, doors and exterior painting, with a free estimate and one team from start to finish.",
+        "title": "Serviços de design, sites e marketing digital",
+        "subtitle": "Arte visual, sites, hospedagem e redes sociais para pequenas e médias empresas, com orçamento sem compromisso.",
         "subtitleVisible": true,
         "breadcrumbVisible": true,
         "titleSize": 52,
@@ -35,16 +35,16 @@
     },
     "list": {
         "background": "#ffffff",
-        "title": "What we do",
-        "subtitle": "Every project starts with a free, no-obligation estimate and a clear timeline.",
+        "title": "O que fazemos",
+        "subtitle": "Escolha um serviço ou combine vários: cuidamos de tudo com a mesma identidade visual.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "imageRadius": 16,
         "button": {
             "visible": true,
-            "label": "Call for a free estimate",
-            "href": "tel:+14044475196"
+            "label": "Chamar no WhatsApp",
+            "href": "https://wa.me/5567991239531"
         },
         "buttonStyle": {
             "radius": 8,
@@ -107,68 +107,122 @@
         "items": [
             {
                 "icon": "roof",
-                "title": "Roofing",
-                "text": "Roof replacement and repairs that keep your home dry, safe and looking its best.",
+                "title": "Criação de Arte final",
+                "text": "Preparamos seus arquivos com qualidade técnica e precisão, deixando a arte pronta para impressão e produção, sem erros, cortes ou perda de qualidade. Ajustes e refinamentos na arte escolhida estão incluídos.",
                 "features": [
-                    "Roof replacement",
-                    "Roof repairs",
-                    "Leak and storm damage repair",
-                    "Gutters and flashing"
+                    "Arte para fachadas e letreiros",
+                    "Arte para camisetas e uniformes",
+                    "Arte para banners, faixas e lonas",
+                    "Aplicação da identidade visual (cores, logomarca e tipografia)",
+                    "Adequação às medidas e especificações da gráfica",
+                    "Arquivos finais para impressão e produção (PDF, PNG e vetor)"
                 ],
                 "image": null,
                 "alt": ""
             },
             {
                 "icon": "shield",
-                "title": "Siding",
-                "text": "New siding and siding repairs that protect your home and refresh its curb appeal.",
+                "title": "Criação de logomarca",
+                "text": "Criamos uma logomarca exclusiva que traduz a essência do seu negócio, transmite profissionalismo e torna sua marca fácil de reconhecer e lembrar.",
                 "features": [
-                    "New siding installation",
-                    "Siding repair and replacement",
-                    "Trim and soffit",
-                    "Curb appeal upgrades"
+                    "Pesquisa de referências e do mercado",
+                    "Propostas exclusivas, com ajustes e refinamentos",
+                    "Paleta de cores e tipografia",
+                    "Versões principal, horizontal, vertical e símbolo, em cores e P&B",
+                    "Arquivos para impressão e uso digital (PDF, PNG, JPG e SVG)",
+                    "Aplicação na foto de perfil das redes sociais"
                 ],
                 "image": null,
                 "alt": ""
             },
             {
                 "icon": "ruler",
-                "title": "Windows",
-                "text": "Window replacement that brings in more light, blocks drafts and helps lower energy bills.",
+                "title": "Desenvolvimento de Sites",
+                "text": "Criamos sites modernos, rápidos e profissionais, pensados para apresentar sua empresa, transmitir credibilidade e transformar visitantes em clientes.",
                 "features": [
-                    "Window replacement",
-                    "Energy-efficient options",
-                    "Custom sizes and styles",
-                    "Clean installation"
+                    "Layout personalizado com a identidade visual da sua marca",
+                    "Responsivo: celular, tablet e computador",
+                    "Páginas de início, sobre, serviços e contato",
+                    "WhatsApp, redes sociais, formulário e mapa do Google Maps",
+                    "SEO básico e configuração do Google Analytics",
+                    "Publicação, manutenção e atualizações do site"
                 ],
                 "image": null,
                 "alt": ""
             },
             {
                 "icon": "home",
-                "title": "Doors",
-                "text": "Entry, patio and storm doors installed with care for security, comfort and style.",
+                "title": "Gestão de Redes Sociais",
+                "text": "Cuidamos da presença digital da sua empresa de forma contínua e estratégica, para que sua marca seja vista, lembrada e escolhida.",
                 "features": [
-                    "Entry doors",
-                    "Patio and sliding doors",
-                    "Storm doors",
-                    "Hardware and weatherproofing"
+                    "Planejamento mensal e calendário de postagens",
+                    "Artes com a sua identidade visual, legendas e hashtags",
+                    "Publicação no Instagram e no Facebook nos melhores horários",
+                    "Anúncios no Meta Ads (Instagram e Facebook)",
+                    "Google Meu Negócio e presença no Google Maps",
+                    "Atualização do perfil e acompanhamento de resultados"
                 ],
                 "image": null,
                 "alt": ""
             },
             {
                 "icon": "paint",
-                "title": "Exterior Painting",
-                "text": "Professional exterior painting with careful prep and clean, long-lasting results.",
+                "title": "Hospedagem para website",
+                "text": "Mantemos o seu site no ar com velocidade, segurança e estabilidade, para que sua empresa esteja sempre disponível para os clientes, 24 horas por dia.",
                 "features": [
-                    "Surface prep and repairs",
-                    "Siding and trim painting",
-                    "Doors and shutters",
-                    "Clean, careful job sites"
+                    "Servidor rápido e estável",
+                    "Certificado de segurança SSL (cadeado e https)",
+                    "Backups periódicos do site",
+                    "Monitoramento e atualizações de segurança",
+                    "E-mail profissional com o domínio da empresa",
+                    "Suporte técnico direto com a Caseart"
                 ],
                 "image": null,
                 "alt": ""
+            },
+            {
+                "icon": "home",
+                "image": null,
+                "alt": "",
+                "title": "Manutenção da Presença Online",
+                "text": "Mantemos todos os canais digitais da sua empresa atualizados, seguros e funcionando, para que seus clientes sempre encontrem informações corretas e uma marca bem cuidada.",
+                "features": [
+                    "Atualização de textos, fotos, horários e contatos do site",
+                    "Perfis no Instagram, Facebook e WhatsApp Business",
+                    "Google Meu Negócio: localização, fotos e novidades",
+                    "Resposta às avaliações de clientes no Google",
+                    "Verificação de links, botões, formulários, domínio e e-mails",
+                    "Suporte para pequenos ajustes e correções"
+                ]
+            },
+            {
+                "icon": "ruler",
+                "image": null,
+                "alt": "",
+                "title": "Registro de Domínio",
+                "text": "Registramos o endereço oficial da sua empresa na internet, como www.suaempresa.com.br, garantindo uma presença digital profissional e fácil de lembrar.",
+                "features": [
+                    "Pesquisa e sugestão de nomes disponíveis",
+                    "Registro do domínio (.com.br, .com ou outras extensões)",
+                    "Configuração de DNS e apontamento para o site",
+                    "Configuração para uso com e-mail profissional",
+                    "Acompanhamento e aviso de renovação anual"
+                ]
+            },
+            {
+                "icon": "truck",
+                "image": null,
+                "alt": "",
+                "title": "Tráfego Pago",
+                "text": "Criamos e gerenciamos anúncios estratégicos para levar sua empresa até as pessoas certas, atraindo mais clientes e aumentando suas vendas.",
+                "features": [
+                    "Análise do negócio e definição do público-alvo",
+                    "Campanhas no Meta Ads (Instagram e Facebook)",
+                    "Campanhas no Google Ads",
+                    "Criação das artes e dos textos dos anúncios",
+                    "Acompanhamento diário e otimização das campanhas",
+                    "Relatório de resultados"
+                ]
             }
         ],
         "css": {
@@ -181,8 +235,8 @@
     },
     "why": {
         "background": "#f3f5f8",
-        "title": "Why choose Advantage",
-        "subtitle": "The difference is in how we work and how we treat you along the way.",
+        "title": "Por que escolher a Caseart",
+        "subtitle": "Um parceiro só para cuidar da imagem e da presença digital da sua empresa.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -191,23 +245,23 @@
         "items": [
             {
                 "icon": "ruler",
-                "title": "Free estimates",
-                "text": "Clear, no-obligation estimates so you know the scope and cost upfront."
+                "title": "Orçamento sem compromisso",
+                "text": "Você conta o que precisa e recebe uma proposta clara, sem custo e sem obrigação de fechar."
             },
             {
                 "icon": "truck",
-                "title": "Open 7 days a week",
-                "text": "We answer every day from 8 AM to 6 PM, including weekends."
+                "title": "Empresas brasileiras nos EUA",
+                "text": "Atendemos empresas brasileiras nos Estados Unidos, em português e com tudo feito a distância."
             },
             {
-                "icon": "hammer",
-                "title": "Quality materials",
-                "text": "Materials and methods chosen to last, installed with care."
+                "icon": "tools",
+                "title": "Tudo em um só lugar",
+                "text": "Logomarca, artes, site, hospedagem, redes sociais e anúncios com o mesmo time e a mesma identidade."
             },
             {
                 "icon": "home",
-                "title": "Respect for your home",
-                "text": "Clean job sites and straightforward communication from start to finish."
+                "title": "Atendimento próximo",
+                "text": "Você fala direto com quem faz o trabalho, pelo WhatsApp ou por e-mail, de segunda a sexta."
             }
         ],
         "css": {
@@ -219,14 +273,22 @@
     },
     "areas": {
         "background": "#ffffff",
-        "title": "Serving all of Georgia",
-        "subtitle": "Based in Atlanta, we help homeowners across the state, including:",
+        "title": "Onde atendemos",
+        "subtitle": "Com sede em Campo Grande, MS, atendemos empresas em todo o Brasil e nos Estados Unidos, incluindo:",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "items": [
-            "Atlanta, GA",
-            "Statewide across Georgia"
+            "Campo Grande, MS",
+            "Dourados, MS",
+            "Recife, PE",
+            "Carpina, PE",
+            "Atlanta, GA (EUA)",
+            "Região metropolitana de Atlanta",
+            "Marietta, GA (EUA)",
+            "Kennesaw, GA (EUA)",
+            "Smyrna, GA (EUA)",
+            "Naples, FL (EUA)"
         ],
         "css": {
             "areas": "",
@@ -237,31 +299,39 @@
     },
     "faq": {
         "background": "#f3f5f8",
-        "title": "Frequently asked questions",
-        "subtitle": "Quick answers about estimates, service areas and how we work.",
+        "title": "Perguntas frequentes",
+        "subtitle": "Respostas rápidas sobre orçamento, prazos e como trabalhamos.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "items": [
             {
-                "q": "Do you offer free estimates?",
-                "a": "Yes. Call us, tell us about your project and we will provide a clear, no-obligation estimate."
+                "q": "O orçamento é gratuito?",
+                "a": "Sim. Conte o que a sua empresa precisa pelo WhatsApp ou pelo formulário e enviamos uma proposta sem compromisso."
             },
             {
-                "q": "What areas do you serve?",
-                "a": "We are based in Atlanta and serve homeowners across Georgia."
+                "q": "Vocês atendem fora de Campo Grande?",
+                "a": "Sim. Atendemos empresas em todo o Brasil e empresas brasileiras nos Estados Unidos. Todo o trabalho pode ser feito a distância."
             },
             {
-                "q": "What services do you offer?",
-                "a": "Roofing, siding, windows, doors and exterior painting, from repairs to full replacements."
+                "q": "Posso contratar só um serviço?",
+                "a": "Pode. Você escolhe um serviço, como a logomarca ou o site, ou combina vários para manter toda a comunicação com a mesma identidade."
             },
             {
-                "q": "When can I reach you?",
-                "a": "Every day, 8 AM to 6 PM, including weekends. Call (404) 447-5196 or email contact@advcgroup.com."
+                "q": "Quanto tempo leva para ficar pronto?",
+                "a": "Depende do serviço e do tamanho do projeto. O prazo é informado na proposta, e você acompanha cada etapa até a entrega."
             },
             {
-                "q": "How long does a typical project take?",
-                "a": "It depends on the scope. Your estimate includes a clear timeline, and we keep you updated once work begins."
+                "q": "Vocês cuidam do domínio, da hospedagem e do e-mail?",
+                "a": "Sim. Registramos o domínio, hospedamos o site com certificado SSL e configuramos o e-mail profissional com o domínio da sua empresa."
+            },
+            {
+                "q": "Como funciona a gestão de redes sociais?",
+                "a": "Fazemos um planejamento mensal, criamos as artes e legendas, publicamos nos melhores horários e acompanhamos os resultados para ajustar a estratégia."
+            },
+            {
+                "q": "Qual é o horário de atendimento?",
+                "a": "De segunda a sexta, das 10h às 17h, pelo WhatsApp +55 67 99123-9531 ou pela página de contato."
             }
         ],
         "css": {

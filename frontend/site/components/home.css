@@ -316,6 +316,255 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner { --down-footer-visible: 
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+/* Texto do card (título, descrição e link): ocupa o resto do card; o link desce para o rodapé */
+.home-services__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* Modelos dos Cards (Serviços › Cards › Modelos). "classic" = o padrão acima. */
+/* 2. Ícone ao lado: ícone à esquerda, texto à direita */
+.home-services--cards-side .home-services__card { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
+.home-services--cards-side .home-services__icon { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; }
+.home-services--cards-side .home-services__icon svg { width: 24px; height: 24px; }
+/* 3. Centralizado: ícone redondo no centro, textos centralizados */
+.home-services--cards-centered .home-services__card { align-items: center; text-align: center; padding-block: var(--space-8) var(--space-6); }
+.home-services--cards-centered .home-services__icon { width: 64px; height: 64px; border-radius: 50%; }
+.home-services--cards-centered .home-services__body { align-items: center; }
+/* 4. Faixa de destaque: barra na cor de destaque no topo, ícone sem fundo; sobe ao passar o mouse */
+.home-services--cards-topline .home-services__card {
+  border-top: 4px solid var(--color-accent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.home-services--cards-topline .home-services__card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15, 42, 68, 0.14); }
+.home-services--cards-topline .home-services__icon { width: auto; height: auto; place-items: start; background: none; color: var(--color-accent); }
+.home-services--cards-topline .home-services__icon svg { width: 36px; height: 36px; }
+/* 5. Contorno: card sem fundo nem sombra, só a borda; a borda ganha a cor de destaque ao passar o mouse */
+.home-services--cards-outline .home-services__card {
+  border: 1.5px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: transparent;
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+.home-services--cards-outline .home-services__card:hover { border-color: var(--color-accent); }
+.home-services--cards-outline .home-services__icon { width: 48px; height: 48px; border: 1.5px solid currentColor; border-radius: 12px; background: none; color: var(--color-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .home-services--cards-topline .home-services__card, .home-services--cards-outline .home-services__card { transition: none; }
+  .home-services--cards-topline .home-services__card:hover { transform: none; }
+}
+
+/*
+ * Cards Parallax (Serviços › Elementos). Foto de fundo 10% mais alta que o card; em repouso só o título
+ * aparece embaixo. Ao passar o mouse (ou focar o botão pelo teclado), a foto sobe devagar e a sombra e o
+ * conteúdo sobem mais rápido: a diferença de velocidade dá a profundidade. Texto e botão surgem em seguida.
+ * Em telas de toque (sem hover) e em telas pequenas, tudo já aparece aberto.
+ */
+.home-services__px {
+  --px-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --px-time: 700ms;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) { .home-services__px { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .home-services__px { grid-template-columns: repeat(var(--px-cols, 4), 1fr); } }
+
+.home-services__px-card {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(var(--px-h, 350px), 90vh);
+  overflow: hidden;
+  padding: var(--space-4);
+  border-radius: var(--px-radius, 0);
+  background: #1b1f24;
+  color: #fff;
+  text-align: center;
+  isolation: isolate;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+/* Sem foto: degradê da cor de destaque, para o card nunca ficar vazio */
+.home-services__px-card--empty {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 55%, #1b1f24), #1b1f24);
+}
+.home-services__px-img {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  width: 100%;
+  height: 110%;
+  max-width: none;
+  object-fit: cover;
+  transition: transform calc(var(--px-time) * 1.5) var(--px-ease);
+}
+/* Sombra: o dobro da altura do card, clara em cima e escura embaixo; desliza para escurecer atrás do texto */
+.home-services__px-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 200%;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.12) 40%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.8) 100%);
+  transform: translateY(-50%);
+  transition: transform calc(var(--px-time) * 2) var(--px-ease);
+  pointer-events: none;
+}
+.home-services__px-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  transition: transform var(--px-time) var(--px-ease);
+}
+.home-services__px-title { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
+.home-services__px-text { margin: 0; font-size: 1rem; line-height: 1.45; }
+.home-services__px-btn {
+  margin-top: var(--space-2);
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.home-services__px-btn:hover { filter: brightness(1.08); }
+.home-services__px-btn:focus-visible { outline: 2px dashed #fff; outline-offset: 3px; }
+
+/* Mouse + tela média ou maior: estado fechado (só o título) e a revelação ao passar o mouse/focar */
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px-shade { transform: translateY(0); }
+  .home-services__px-content { transform: translateY(calc(100% - 4.5rem)); }
+  .home-services__px-content > :not(.home-services__px-title) {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: transform var(--px-time) var(--px-ease), opacity var(--px-time) var(--px-ease);
+  }
+  .home-services__px-card:hover, .home-services__px-card:focus-within { align-items: center; }
+  .home-services__px-card:hover .home-services__px-img,
+  .home-services__px-card:focus-within .home-services__px-img { transform: translateY(-4%); }
+  .home-services__px-card:hover .home-services__px-shade,
+  .home-services__px-card:focus-within .home-services__px-shade { transform: translateY(-50%); }
+  .home-services__px-card:hover .home-services__px-content,
+  .home-services__px-card:focus-within .home-services__px-content { transform: translateY(0); }
+  .home-services__px-card:hover .home-services__px-content > :not(.home-services__px-title),
+  .home-services__px-card:focus-within .home-services__px-content > :not(.home-services__px-title) {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: calc(var(--px-time) / 8);
+  }
+  /* Teclado: abre na hora, sem esperar a animação */
+  .home-services__px-card:focus-within .home-services__px-img,
+  .home-services__px-card:focus-within .home-services__px-shade,
+  .home-services__px-card:focus-within .home-services__px-content,
+  .home-services__px-card:focus-within .home-services__px-content > * { transition-duration: 0s; }
+}
+/*
+ * Modelos dos Cards Parallax (Serviços › Cards Parallax › Modelos).
+ * 1. rise (padrão acima): foto sobe, conteúdo sobe e revela texto e botão.
+ */
+/* 2. Sempre aberto: texto e botão sempre visíveis embaixo; só a foto se move ao passar o mouse */
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--open .home-services__px-shade { transform: translateY(-50%); }
+  .home-services__px--open .home-services__px-content { transform: none; }
+  .home-services__px--open .home-services__px-content > :not(.home-services__px-title) { opacity: 1; transform: none; }
+  .home-services__px--open .home-services__px-card:hover,
+  .home-services__px--open .home-services__px-card:focus-within { align-items: flex-end; }
+}
+
+/* 3. Zoom: a foto aproxima devagar em vez de subir */
+.home-services__px--zoom .home-services__px-img { height: 100%; transition: transform calc(var(--px-time) * 2) var(--px-ease); }
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--zoom .home-services__px-card:hover .home-services__px-img,
+  .home-services__px--zoom .home-services__px-card:focus-within .home-services__px-img { transform: scale(1.1); }
+}
+
+/* 4. Deslizar lateral: foto anda para o lado, texto à esquerda entra da esquerda */
+.home-services__px--slide .home-services__px-card { text-align: left; }
+.home-services__px--slide .home-services__px-content { align-items: flex-start; }
+.home-services__px--slide .home-services__px-img { width: 110%; height: 100%; }
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--slide .home-services__px-card:hover .home-services__px-img,
+  .home-services__px--slide .home-services__px-card:focus-within .home-services__px-img { transform: translateX(-6%); }
+  .home-services__px--slide .home-services__px-content > :not(.home-services__px-title) { transform: translateX(-1.5rem); }
+  .home-services__px--slide .home-services__px-card:hover .home-services__px-content > :not(.home-services__px-title),
+  .home-services__px--slide .home-services__px-card:focus-within .home-services__px-content > :not(.home-services__px-title) { transform: none; }
+}
+
+/* 5. Moldura: uma moldura fina surge por dentro do card ao passar o mouse */
+.home-services__px--frame .home-services__px-card::after {
+  content: "";
+  position: absolute;
+  inset: var(--space-3);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: max(0px, calc(var(--px-radius, 0px) - 6px));
+  pointer-events: none;
+  transition: opacity var(--px-time) var(--px-ease), transform var(--px-time) var(--px-ease);
+}
+.home-services__px--frame .home-services__px-content { padding-inline: var(--space-4); }
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--frame .home-services__px-card::after { opacity: 0; transform: scale(1.08); }
+  .home-services__px--frame .home-services__px-card:hover::after,
+  .home-services__px--frame .home-services__px-card:focus-within::after { opacity: 1; transform: none; }
+}
+
+/* 6. Elevar: o card sobe e a foto desce (direções opostas = profundidade) */
+.home-services__px--lift .home-services__px-card { transition: transform var(--px-time) var(--px-ease), box-shadow var(--px-time) var(--px-ease); }
+.home-services__px--lift .home-services__px-img { inset: auto 0 0; }
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--lift .home-services__px-card:hover,
+  .home-services__px--lift .home-services__px-card:focus-within { transform: translateY(-8px); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12), 0 24px 48px rgba(0, 0, 0, 0.22); }
+  .home-services__px--lift .home-services__px-card:hover .home-services__px-img,
+  .home-services__px--lift .home-services__px-card:focus-within .home-services__px-img { transform: translateY(5%); }
+}
+
+/* 7. Vidro: o conteúdo fica num painel de vidro fosco que sobe e cresce */
+.home-services__px--glass .home-services__px-shade { opacity: 0.45; }
+.home-services__px--glass .home-services__px-content {
+  padding: var(--space-4);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: max(6px, calc(var(--px-radius, 0px) - 4px));
+  background: rgba(20, 22, 26, 0.38);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--glass .home-services__px-content { transform: translateY(calc(100% - 4rem)); }
+}
+
+/* 8. Cor de destaque: foto em preto e branco que ganha cor; sombra na cor de destaque */
+.home-services__px--accent .home-services__px-shade {
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-accent) 25%, transparent) 40%,
+    color-mix(in srgb, var(--color-accent) 70%, transparent) 65%,
+    color-mix(in srgb, var(--color-accent) 85%, #000) 100%);
+}
+.home-services__px--accent .home-services__px-btn { background: #fff; color: #1b1f24; }
+@media (hover: hover) and (min-width: 600px) {
+  .home-services__px--accent .home-services__px-img {
+    filter: grayscale(1);
+    transition: transform calc(var(--px-time) * 1.5) var(--px-ease), filter var(--px-time) var(--px-ease);
+  }
+  .home-services__px--accent .home-services__px-card:hover .home-services__px-img,
+  .home-services__px--accent .home-services__px-card:focus-within .home-services__px-img { filter: none; }
+}
+
+/* Movimento reduzido: sem parallax nem deslizes; o conteúdo só aparece */
+@media (prefers-reduced-motion: reduce) {
+  .home-services__px-img, .home-services__px-shade, .home-services__px-content,
+  .home-services__px-content > * { transition: none !important; }
+  .home-services__px-card:hover .home-services__px-img,
+  .home-services__px-card:focus-within .home-services__px-img { transform: none !important; }
+  .home-services__px--lift .home-services__px-card { transition: none; }
+  .home-services__px--lift .home-services__px-card:hover,
+  .home-services__px--lift .home-services__px-card:focus-within { transform: none; }
+  .home-services__px--frame .home-services__px-card::after { transition: none; }
+}
+
 .home-services__card-title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
 .home-services__card-text { margin: 0; color: var(--card-muted); line-height: 1.55; }
 .home-services__link {

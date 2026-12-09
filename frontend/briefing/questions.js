@@ -12,6 +12,28 @@
  */
 export const VERSION = 1;
 
+/** Idiomas do site (Local de atuação › Idioma do site). */
+export const LANGUAGES = ['Português (Brasil)', 'Português (Portugal)', 'Inglês (EUA)', 'Inglês (Reino Unido)', 'Espanhol', 'Outro'];
+
+/**
+ * Idioma escolhido, como texto para o prompt; '' se não respondido.
+ * Briefings antigos (antes do campo obrigatório) tinham só "Idioma diferente?" (local.idioma), opcional.
+ */
+export function siteLanguage(answers) {
+  const l = answers.local ?? {};
+  if (l.idiomaSite === 'Outro') return String(l.idiomaOutro ?? '').trim();
+  return String(l.idiomaSite || l.idioma || '').trim();
+}
+
+/** Código do idioma (<html lang>) de cada opção; "Outro" → a IA define o código. */
+export const LANG_CODES = {
+  'Português (Brasil)': 'pt-BR', 'Português (Portugal)': 'pt-PT', 'Inglês (EUA)': 'en-US', 'Inglês (Reino Unido)': 'en-GB', Espanhol: 'es',
+};
+export const langCode = (answers) => LANG_CODES[answers.local?.idiomaSite] ?? '';
+
+/** O site fica em português? */
+export const isPortuguese = (answers) => /portugu/i.test(siteLanguage(answers));
+
 export const SECTIONS = [
   {
     id: 'empresa',
@@ -35,14 +57,18 @@ export const SECTIONS = [
   {
     id: 'local',
     title: 'Local de atuação',
-    hint: 'Define o idioma dos textos (ex.: EUA → inglês) e as cidades citadas para o Google local.',
+    hint: 'Define o idioma de todos os textos do site e as cidades citadas para o Google local.',
     fields: [
       { id: 'pais', label: 'País', type: 'select', required: true, fact: true, options: ['Estados Unidos', 'Brasil', 'Portugal', 'Canadá', 'Reino Unido', 'Outro'] },
       { id: 'paisOutro', label: 'Qual país? (se marcou "Outro")', type: 'text', showIf: (a) => a.local?.pais === 'Outro' },
+      {
+        id: 'idiomaSite', label: 'Idioma do site', type: 'select', required: true, options: LANGUAGES,
+        hint: 'O site inteiro fica neste idioma (textos, menu, botões, formulário e SEO).',
+      },
+      { id: 'idiomaOutro', label: 'Qual idioma? (se marcou "Outro")', type: 'text', example: 'Francês', showIf: (a) => a.local?.idiomaSite === 'Outro' },
       { id: 'estado', label: 'Estado / região', type: 'text', example: 'Texas', fact: true },
       { id: 'cidade', label: 'Cidade-sede', type: 'text', required: true, example: 'Houston', fact: true },
       { id: 'cidades', label: 'Cidades / regiões atendidas (uma por linha)', type: 'lines', example: 'Houston\nKaty\nSugar Land', fact: true },
-      { id: 'idioma', label: 'Idioma diferente? (opcional)', type: 'text', example: 'Ex.: site em português para público brasileiro nos EUA', hint: 'Deixe vazio: a IA decide o idioma pelo país.' },
     ],
   },
   {

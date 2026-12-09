@@ -14,6 +14,8 @@ import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
+import ServicesCardModelsPanel from './ServicesCardModelsPanel.jsx';
+import { ServicesParallaxItemsPanel, ServicesParallaxModelsPanel, ServicesParallaxStylePanel } from './ServicesParallaxPanels.jsx';
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
@@ -215,7 +217,8 @@ export const HOME_PANELS = {
     elements: [
       { id: 'services-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
       { id: 'services-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'services.subtitleVisible', icon: I.subtitle },
-      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, fixed: true, icon: I.cards },
+      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, path: 'services.cardsVisible', icon: I.cards },
+      { id: 'services-parallax', name: 'Cards Parallax', desc: (d) => `${d.services.parallax.items.length} card(s) com foto; o texto aparece ao passar o mouse.`, path: 'services.parallaxVisible', icon: I.image },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'services.background' }, errorPrefixes: ['services.background'] },
@@ -241,12 +244,45 @@ export const HOME_PANELS = {
         children: [{ id: 'list', label: 'Lista de serviços', Component: ServicesCardsPanel, errorPrefixes: ['services.items', 'services.linkLabel'] }],
       },
       listTextColorsTab('services.items', { title: 'Título', text: 'Texto' }, 'services.card.bg'),
+      // Modelos (2026-12-08): 5 disposições do card (HomeSchema::CARD_MODELS)
+      {
+        id: 'models',
+        label: 'Modelos',
+        children: [{ id: 'pick', label: 'Escolher modelo', Component: ServicesCardModelsPanel, errorPrefixes: ['services.cardModel'] }],
+      },
       {
         id: 'style',
         label: 'Estilo',
         children: [
           { id: 'look', label: 'Aparência', Component: ServicesCardStylePanel, errorPrefixes: ['services.card'] },
           blockCss('services', 'card', 'em cada card'),
+        ],
+      },
+    ],
+  },
+
+  // Cards Parallax (2026-12-08): foto de fundo que sobe ao passar o mouse e revela texto e botão
+  'services-parallax': {
+    title: 'Cards Parallax',
+    defaultTab: 'cards',
+    tabs: [
+      {
+        id: 'cards',
+        label: 'Cards',
+        children: [{ id: 'list', label: 'Lista de cards', Component: ServicesParallaxItemsPanel, errorPrefixes: ['services.parallax.items'] }],
+      },
+      // Modelos (2026-12-09): 8 variações do efeito (HomeSchema::PARALLAX_MODELS)
+      {
+        id: 'models',
+        label: 'Modelos',
+        children: [{ id: 'pick', label: 'Escolher modelo', Component: ServicesParallaxModelsPanel, errorPrefixes: ['services.parallax.model'] }],
+      },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'look', label: 'Aparência', Component: ServicesParallaxStylePanel, errorPrefixes: ['services.parallax.columns', 'services.parallax.height', 'services.parallax.radius'] },
+          blockCss('services', 'parallax', 'em cada card parallax'),
         ],
       },
     ],
@@ -401,7 +437,8 @@ export function homeRegionOf(key) {
     return 'banner';
   }
   if (block === 'services') {
-    if (field === 'css') return { title: 'services-title', subtitle: 'services-subtitle', card: 'services-cards' }[sub] ?? 'services';
+    if (field === 'css') return { title: 'services-title', subtitle: 'services-subtitle', card: 'services-cards', parallax: 'services-parallax' }[sub] ?? 'services';
+    if (field === 'parallax' || field === 'parallaxVisible') return 'services-parallax';
     if (field === 'title' || field === 'titleSize') return 'services-title';
     if (field === 'subtitle') return 'services-subtitle';
     if (field === 'items' || field === 'card' || field === 'linkLabel') return 'services-cards';

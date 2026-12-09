@@ -76,6 +76,8 @@ export function createApi({ csrf, endpoints }) {
       }
       return last;
     },
+    /** Projeto Update › Usuários (só no computador local): status | invite | remove | mail | mail-test. */
+    users: (action, json = {}) => post(`/api/users/${action}`, { json }),
     /** Engrenagem › E-mail (SMTP): status | save | clear | test. */
     mail: (action, json = {}) => post(`/api/mail/${action}`, { json }),
     /** Último Briefing salvo em bio_pageweb/ (só no computador local). */

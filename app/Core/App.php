@@ -43,7 +43,20 @@ final class App
 
     public function auth(): Auth
     {
-        return $this->services[__FUNCTION__] ??= new Auth($this->store(), $this->session(), $this->config['editor_role']);
+        return $this->services[__FUNCTION__] ??= new Auth($this->store(), $this->session(), $this->config['editor_role'],
+            $this->authFiles(), $this->isLocalDev());
+    }
+
+    /** Convites, códigos de "esqueci a senha" e acessos removidos (storage/auth). */
+    public function authFiles(): \App\Auth\AuthFiles
+    {
+        return $this->services[__FUNCTION__] ??= new \App\Auth\AuthFiles($this->path('storage') . '/auth');
+    }
+
+    /** Computador de desenvolvimento: servidor do npm run dev E acesso pela própria máquina. */
+    public function isLocalDev(): bool
+    {
+        return $this->config['env'] === 'development' && \App\Controllers\DeployController::available();
     }
 
     public function csrf(): Csrf

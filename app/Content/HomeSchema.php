@@ -45,6 +45,13 @@ final class HomeSchema
         'itemTextMax'     => 220,
         'linkLabelMax'    => 30,
         'cardRadiusMax'   => 32,
+        // Cards Parallax (Serviços): imagem de fundo que sobe ao passar o mouse, texto revelado
+        'parallaxMax'        => 8,
+        'parallaxTitleMax'   => 60,
+        'parallaxTextMax'    => 220,
+        'parallaxLabelMax'   => 30,
+        'parallaxHeightMin'  => 260,
+        'parallaxHeightMax'  => 560,
         'icons'           => self::ICONS,   // seletor de ícones do editor
         'columns'         => self::COLUMNS,
         // bloco 3 — sobre a empresa
@@ -120,6 +127,12 @@ final class HomeSchema
 
     public const COLUMNS = [2, 3, 4];
 
+    /** Modelos dos Cards de serviço (Serviços › Cards › Modelos; classe home-services--cards-<modelo>). */
+    public const CARD_MODELS = ['classic', 'side', 'centered', 'topline', 'outline'];
+
+    /** Modelos dos Cards Parallax (Serviços › Cards Parallax › Modelos; classe home-services__px--<modelo>). */
+    public const PARALLAX_MODELS = ['rise', 'open', 'zoom', 'slide', 'frame', 'lift', 'glass', 'accent'];
+
     /** Blocos da home, na ordem padrão (ordem e liga/desliga em PageBlocks). */
     public const BLOCKS = ['banner', 'services', 'about', 'projects', 'testimonials'];
 
@@ -129,6 +142,7 @@ final class HomeSchema
         'title'    => '.home-services .home-services__title',
         'subtitle' => '.home-services .home-services__subtitle',
         'card'     => '.home-services .home-services__card',
+        'parallax' => '.home-services .home-services__px-card',
     ];
 
     public const ALIGN = ['left', 'center', 'right'];
@@ -299,6 +313,11 @@ final class HomeSchema
                 'headAlign'       => 'center',
                 'columns'         => 3,
                 'linkLabel'       => 'Learn more',
+                'cardsVisible'    => true,
+                'cardModel'       => 'classic',
+                // Cards Parallax: desligado; sem "items" salvos, nascem dos Cards de serviço (ver normalizeParallax)
+                'parallaxVisible' => false,
+                'parallax'        => ['model' => 'rise', 'columns' => 4, 'height' => 350, 'radius' => 0],
                 'items'           => [
                     ['icon' => 'home', 'title' => 'Residential Construction', 'text' => 'Custom homes and additions built with quality materials and clear timelines.', 'href' => '/services'],
                     ['icon' => 'building', 'title' => 'Commercial Construction', 'text' => 'Offices, retail and light industrial projects delivered on schedule.', 'href' => '/services'],
@@ -849,6 +868,8 @@ final class HomeSchema
             'headAlign'       => in_array($s['headAlign'] ?? '', self::ALIGN, true) ? $s['headAlign'] : $d['headAlign'],
             'columns'         => in_array((int) ($s['columns'] ?? 0), self::COLUMNS, true) ? (int) $s['columns'] : $d['columns'],
             'linkLabel'       => clean_text($s['linkLabel'] ?? $d['linkLabel'], $L['linkLabelMax']),
+            'cardsVisible'    => (bool) ($s['cardsVisible'] ?? $d['cardsVisible']),
+            'cardModel'       => in_array($s['cardModel'] ?? '', self::CARD_MODELS, true) ? $s['cardModel'] : $d['cardModel'],
             'items'           => [],
         ];
         if ($out['title'] === '') {
@@ -895,6 +916,9 @@ final class HomeSchema
             'shadow' => (bool) ($card['shadow'] ?? $d['card']['shadow']),
         ];
 
+        $out['parallaxVisible'] = (bool) ($s['parallaxVisible'] ?? $d['parallaxVisible']);
+        $out['parallax'] = $this->normalizeParallax($s['parallax'] ?? null, $out, $errors);
+
         $out['css'] = [];
         foreach (array_keys(self::SERVICES_SCOPES) as $key) {
             [$css, $error] = CssSanitizer::clean($s['css'][$key] ?? '');
@@ -905,6 +929,73 @@ final class HomeSchema
         }
 
         return [$out, $errors];
+    }
+
+    /**
+     * Serviços › Cards Parallax: cards com foto de fundo; só o título aparece e, ao passar o mouse
+     * (ou focar pelo teclado), a foto sobe devagar e revela o texto e o botão.
+     * Sem "items" salvos, os cards nascem dos 4 primeiros Cards de serviço (título, texto e link).
+     */
+    private function normalizeParallax(mixed $in, array $services, array &$errors): array
+    {
+        $d = self::defaults()['services']['parallax'];
+        $L = self::LIMITS;
+        $p = is_array($in) ? $in : [];
+        $clamp = static fn ($v, int $min, int $max, int $def): int => max($min, min($max, is_numeric($v) ? (int) $v : $def));
+        $out = [
+            'model'   => in_array($p['model'] ?? '', self::PARALLAX_MODELS, true) ? $p['model'] : $d['model'],
+            'columns' => in_array((int) ($p['columns'] ?? 0), self::COLUMNS, true) ? (int) $p['columns'] : $d['columns'],
+            'height'  => $clamp($p['height'] ?? null, $L['parallaxHeightMin'], $L['parallaxHeightMax'], $d['height']),
+            'radius'  => $clamp($p['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
+            'items'   => [],
+        ];
+        $items = is_array($p['items'] ?? null) ? array_values($p['items']) : array_map(static fn ($it) => [
+            'title' => $it['title'], 'text' => $it['text'],
+            'button' => ['label' => $it['href'] !== '' ? $services['linkLabel'] : '', 'href' => $it['href']],
+        ], array_slice($services['items'], 0, 4));
+        if (count($items) > $L['parallaxMax']) {
+            $errors['services.parallax.items'] = "Máximo de {$L['parallaxMax']} cards.";
+            $items = array_slice($items, 0, $L['parallaxMax']);
+        }
+        foreach ($items as $i => $item) {
+            $item = is_array($item) ? $item : [];
+            $key = "services.parallax.items.{$i}";
+            $image = null;
+            if (!empty($item['image'])) {
+                $image = $this->media->find($item['image'], 'parallax-img');
+                if ($image === null) {
+                    $errors["{$key}.image"] = 'Imagem inválida ou inexistente.';
+                }
+            }
+            $title = clean_text($item['title'] ?? '', $L['parallaxTitleMax']);
+            $alt = clean_text($item['alt'] ?? '', $L['imageAltMax']);
+            $btn = is_array($item['button'] ?? null) ? $item['button'] : [];
+            $label = clean_text($btn['label'] ?? '', $L['parallaxLabelMax']);
+            $rawHref = trim((string) ($btn['href'] ?? ''));
+            $href = $rawHref === '' ? '' : safe_href($rawHref);
+            if ($title === '') {
+                $errors["{$key}.title"] = 'Título do card obrigatório.';
+            }
+            if ($image !== null && $alt === '') {
+                $errors["{$key}.alt"] = 'Descreva a foto (acessibilidade e SEO).';
+            }
+            if ($href === null) {
+                $errors["{$key}.button.href"] = 'Link inválido. Use /pagina, #secao ou https://... (ou deixe vazio).';
+            } elseif ($href !== '' && $label === '') {
+                $errors["{$key}.button.label"] = 'Escreva o texto do botão (ou apague o link).';
+            }
+            $out['items'][] = [
+                'image'  => $image,
+                'alt'    => $alt,
+                'title'  => $title,
+                'text'   => clean_text($item['text'] ?? '', $L['parallaxTextMax']),
+                'button' => ['label' => $label, 'href' => $href ?? ''],
+            ];
+        }
+        if ($out['items'] === [] && $services['parallaxVisible']) {
+            $errors['services.parallax.items'] = 'Adicione pelo menos um card (ou desligue os Cards Parallax em Elementos).';
+        }
+        return $out;
     }
 
     /** CSS personalizado do bloco de serviços, inline junto do bloco. */

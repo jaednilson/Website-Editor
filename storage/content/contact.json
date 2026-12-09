@@ -8,8 +8,8 @@
         "box": []
     },
     "seo": {
-        "title": "Contact & Free Estimates, GA | Advantage Construction Group",
-        "description": "Request a free, no-obligation estimate for roofing, siding, windows, doors or exterior painting in Georgia. Call (404) 447-5196 or send us a message."
+        "title": "Orçamento de Site e Design em Campo Grande, MS | Caseart",
+        "description": "Peça um orçamento sem compromisso para logomarca, site, redes sociais ou tráfego pago. Atendemos de Campo Grande, MS, todo o Brasil e os EUA. +55 67 99123-9531."
     },
     "hero": {
         "background": {
@@ -18,8 +18,8 @@
             "overlay": 60,
             "focus": "center center"
         },
-        "title": "Contact Us",
-        "subtitle": "Tell us about your project and get a free, no-obligation estimate.",
+        "title": "Fale com a Caseart",
+        "subtitle": "Conte o que a sua empresa precisa e receba um orçamento sem compromisso.",
         "subtitleVisible": true,
         "breadcrumbVisible": true,
         "titleSize": 52,
@@ -32,64 +32,72 @@
     },
     "form": {
         "background": "#ffffff",
-        "title": "Request a free estimate",
-        "subtitle": "Fill out the form and our team will get back to you shortly. Prefer to talk? Call us any day, 8 AM to 6 PM.",
+        "title": "Peça seu orçamento",
+        "subtitle": "Preencha o formulário e responderemos em breve. Prefere conversar? Chame no WhatsApp, de segunda a sexta, das 10h às 17h.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "left",
-        "recipient": "contact@advcgroup.com",
+        "recipient": "contato@caseart.com.br",
         "labels": {
-            "name": "Full name",
-            "email": "Email",
-            "phone": "Phone",
-            "service": "Service of interest",
-            "message": "Tell us about your project",
-            "submit": "Send message",
-            "captcha": "Slide the piece to complete the puzzle",
-            "dialogTitle": "One last step",
-            "sentTitle": "Message sent!"
+            "name": "Nome completo",
+            "email": "E-mail",
+            "phone": "Telefone / WhatsApp",
+            "service": "Serviço de interesse",
+            "message": "Conte sobre o seu projeto",
+            "submit": "Enviar mensagem",
+            "captcha": "Arraste a peça para completar o quebra-cabeça",
+            "dialogTitle": "Só mais um passo",
+            "sentTitle": "Mensagem enviada!"
         },
         "captcha": {
             "style": "puzzle",
             "image": null
         },
         "services": [
-            "Roofing",
-            "Siding",
-            "Windows",
-            "Doors",
-            "Exterior Painting",
-            "Other"
+            "Criação de Arte final",
+            "Criação de logomarca",
+            "Desenvolvimento de Sites",
+            "Gestão de Redes Sociais",
+            "Hospedagem para website",
+            "Manutenção da Presença Online",
+            "Registro de Domínio",
+            "Tráfego Pago",
+            "Outro"
         ],
-        "successMessage": "Thank you for reaching out! Your message is on its way, and our team will get back to you shortly. Need a faster answer? Give us a call.",
-        "errorMessage": "Sorry, we could not send your message. Please try again or call us at (404) 447-5196.",
+        "successMessage": "Obrigado pelo contato! Sua mensagem foi enviada e responderemos em breve. Se preferir, chame a gente no WhatsApp.",
+        "errorMessage": "Não foi possível enviar a sua mensagem. Tente novamente ou fale com a gente pelo WhatsApp +55 67 99123-9531.",
         "infoVisible": true,
-        "infoTitle": "Get in touch",
+        "infoTitle": "Fale com a gente",
         "info": [
             {
                 "type": "phone",
-                "label": "(404) 447-5196",
-                "value": "+14044475196"
+                "label": "+55 67 99123-9531",
+                "value": "+5567991239531"
             },
             {
                 "type": "email",
-                "label": "contact@advcgroup.com",
-                "value": "contact@advcgroup.com"
+                "label": "contato@caseart.com.br",
+                "value": "contato@caseart.com.br"
             },
             {
                 "type": "area",
-                "label": "Serving all of Georgia",
+                "label": "R. José Garcia Veloso, 837 · Campo Grande, MS",
+                "value": ""
+            },
+            {
+                "type": "area",
+                "label": "Atendemos todo o Brasil e os EUA",
                 "value": ""
             },
             {
                 "type": "hours",
-                "label": "Every day · 8 AM – 6 PM",
+                "label": "Segunda a sexta, das 10h às 17h",
                 "value": ""
             }
         ],
         "social": [
-            "https://www.facebook.com/advcgroup",
-            "https://www.instagram.com/advcgroup/"
+            "https://www.instagram.com/caseart67/",
+            "https://www.facebook.com/caseart67"
         ],
         "buttonStyle": {
             "radius": 8,

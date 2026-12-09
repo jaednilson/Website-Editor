@@ -9,6 +9,8 @@
  * (nome, telefone e e-mail). Cidades/área também ficam para a IA: a resposta pode estar em português
  * (ex.: "Georgia, Estados Unidos") e num site em inglês precisa ser traduzida.
  */
+import { isPortuguese, langCode, siteLanguage } from '../../briefing/questions.js';
+
 export const APPLY_KEY = 'briefing:apply';
 
 const lines = (v) => String(v ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
@@ -31,8 +33,13 @@ export function phoneNumber(raw, pais) {
   return `+${digits}`;
 }
 
-/** O site será em português? (Brasil/Portugal, sem "idioma diferente"). */
-export const sitePt = (a) => ['Brasil', 'Portugal'].includes(a.local?.pais) && !String(a.local?.idioma ?? '').trim();
+/**
+ * O site será em português? Pelo "Idioma do site" do questionário; briefings antigos (sem o campo):
+ * Brasil/Portugal sem "idioma diferente".
+ */
+export const sitePt = (a) => (siteLanguage(a) && a.local?.idiomaSite
+  ? isPortuguese(a)
+  : ['Brasil', 'Portugal'].includes(a.local?.pais) && !String(a.local?.idioma ?? '').trim());
 
 /**
  * Lista de alterações { component, path, value } para os componentes desta página.
@@ -51,6 +58,9 @@ export function briefingUpdates(a, draft, only) {
   const horario = clip(a.contato?.horario, 60);
   const servicos = (a.conteudo?.servicos ?? []).filter((s) => String(s?.nome ?? '').trim());
   const faq = (a.conteudo?.faq ?? []).filter((q) => String(q?.pergunta ?? '').trim() && String(q?.resposta ?? '').trim());
+
+  // Configurações do site: idioma da página (<html lang>) pelo "Idioma do site" ("Outro": a IA define)
+  if (langCode(a)) push('site', 'lang', langCode(a));
 
   // Header: nome (texto do logo / alternativo) e telefone
   if (draft.header) {

@@ -58,6 +58,7 @@ $deploy = new DeployController($app);
 $contact = new ContactController($app, $pages);
 $captcha = new CaptchaController($app);
 $mail = new MailController($app);
+$users = new App\Controllers\UsersController($app);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
@@ -77,7 +78,23 @@ $router->post('/api/briefing/save', [$briefing, 'saveMd']);
 $router->post('/api/briefing/latest', [$briefing, 'latest']);
 $router->get('/login', [$auth, 'showLogin']);
 $router->post('/login', [$auth, 'login']);
+$router->post('/login/codigo', [$auth, 'deviceCode']);
+$router->get('/login/primeiro-acesso', [$auth, 'showFirstAccess']);
+$router->post('/login/primeiro-acesso', [$auth, 'firstAccess']);
+$router->post('/login/criar-senha', [$auth, 'setPassword']);
+$router->get('/login/esqueci', [$auth, 'showForgot']);
+$router->post('/login/esqueci', [$auth, 'forgot']);
+$router->post('/login/redefinir', [$auth, 'resetCode']);
+foreach (['/login/codigo', '/login/criar-senha', '/login/redefinir'] as $step) { // recarregou um passo: volta ao início
+    $router->get($step, static fn () => Http::redirect('/login'));
+}
 $router->post('/logout', [$auth, 'logout']);
+// Usuários do painel (cadastro e convite): só no computador local
+$router->post('/api/users/status', [$users, 'status']);
+$router->post('/api/users/invite', [$users, 'invite']);
+$router->post('/api/users/remove', [$users, 'remove']);
+$router->post('/api/users/mail', [$users, 'saveMail']);
+$router->post('/api/users/mail-test', [$users, 'testMail']);
 $router->post('/api/content/preview', [$editor, 'preview']);
 $router->post('/api/content/save', [$editor, 'save']);
 $router->post('/api/media', [$editor, 'uploadMedia']);

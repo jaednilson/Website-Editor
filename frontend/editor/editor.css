@@ -810,6 +810,58 @@
 .ed-rating__star:hover { background: #f3f4f6; }
 .ed-rating__star:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 1px; }
 .ed-model__preview--wire { padding: 0; overflow: hidden; }
+
+/* Serviços › Cards Parallax › Modelos: o mesmo card parado (esquerda) e com o mouse em cima (direita) */
+.ed-px-mini { display: flex; justify-content: center; gap: 10px; width: 100%; padding: 4px 0; }
+.ed-px-mini__card { position: relative; display: flex; align-items: flex-end; width: 64px; height: 86px; overflow: hidden; border-radius: 4px; background: #1b1f24; }
+.ed-px-mini__img { position: absolute; inset: 0 0 auto; height: 110%; background: linear-gradient(180deg, #8fb3d9 0%, #c9b48a 55%, #6d7f5a 100%); transition: transform 0.3s; }
+.ed-px-mini__img::after { content: ""; position: absolute; left: 18%; top: 22%; width: 22px; height: 22px; border-radius: 50%; background: #f3d27a; }
+.ed-px-mini__shade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.75)); }
+.ed-px-mini__content { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 6px; }
+.ed-px-mini__content i { display: block; height: 4px; border-radius: 2px; background: #fff; }
+.ed-px-mini__title { width: 70%; height: 5px !important; }
+.ed-px-mini__text { width: 85%; opacity: 0.75; }
+.ed-px-mini__btn { width: 40%; height: 7px !important; background: var(--cs-orange) !important; border-radius: 4px !important; }
+/* parado: só o título */
+.ed-px-mini__card:not(.is-hover) .ed-px-mini__text, .ed-px-mini__card:not(.is-hover) .ed-px-mini__btn { display: none; }
+.ed-px-mini__card.is-hover { align-items: center; }
+.ed-px-mini__card.is-hover .ed-px-mini__img { transform: translateY(-6%); }
+.ed-px-mini__card.is-hover .ed-px-mini__shade { background: rgba(0, 0, 0, 0.5); }
+/* modelos */
+.ed-px-mini--open .ed-px-mini__card .ed-px-mini__text, .ed-px-mini--open .ed-px-mini__card .ed-px-mini__btn { display: block; }
+.ed-px-mini--open .ed-px-mini__card.is-hover { align-items: flex-end; }
+.ed-px-mini--zoom .ed-px-mini__img { height: 100%; }
+.ed-px-mini--zoom .ed-px-mini__card.is-hover .ed-px-mini__img { transform: scale(1.2); }
+.ed-px-mini--slide .ed-px-mini__content { justify-items: start; }
+.ed-px-mini--slide .ed-px-mini__img { width: 115%; height: 100%; }
+.ed-px-mini--slide .ed-px-mini__card.is-hover .ed-px-mini__img { transform: translateX(-12%); }
+.ed-px-mini--frame .ed-px-mini__card.is-hover::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 2px; }
+.ed-px-mini--lift .ed-px-mini__img { inset: auto 0 0; }
+.ed-px-mini--lift .ed-px-mini__card.is-hover { transform: translateY(-4px); box-shadow: 0 8px 14px rgba(0, 0, 0, 0.3); }
+.ed-px-mini--lift .ed-px-mini__card.is-hover .ed-px-mini__img { transform: translateY(6%); }
+.ed-px-mini--glass .ed-px-mini__shade { opacity: 0.4; }
+.ed-px-mini--glass .ed-px-mini__content { margin: 4px; padding: 5px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 4px; background: rgba(255, 255, 255, 0.18); }
+.ed-px-mini--accent .ed-px-mini__card:not(.is-hover) .ed-px-mini__img { filter: grayscale(1); }
+.ed-px-mini--accent .ed-px-mini__shade { background: linear-gradient(to bottom, transparent 30%, color-mix(in srgb, var(--cs-orange) 85%, #000)) !important; }
+.ed-px-mini--accent .ed-px-mini__btn { background: #fff !important; }
+
+/* Serviços › Cards › Modelos: miniatura de 2 cards */
+.ed-card-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.ed-card-mini__card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px; background: #fff; box-shadow: 0 1px 4px rgba(15, 42, 68, 0.14); }
+.ed-card-mini__icon { width: 16px; height: 16px; border-radius: 4px; background: var(--cs-orange); }
+.ed-card-mini__lines { display: grid; gap: 4px; flex: 1; }
+.ed-card-mini__lines i { display: block; height: 4px; border-radius: 2px; background: #d6d9de; }
+.ed-card-mini__lines i:first-child { width: 70%; height: 5px; background: var(--cs-graphite); }
+.ed-card-mini__lines i:last-child { width: 55%; }
+.ed-card-mini--side .ed-card-mini__card { flex-direction: row; align-items: flex-start; }
+.ed-card-mini--side .ed-card-mini__icon { flex-shrink: 0; border-radius: 50%; }
+.ed-card-mini--centered .ed-card-mini__card { align-items: center; }
+.ed-card-mini--centered .ed-card-mini__icon { width: 18px; height: 18px; border-radius: 50%; }
+.ed-card-mini--centered .ed-card-mini__lines { justify-items: center; width: 100%; }
+.ed-card-mini--topline .ed-card-mini__card { border-top: 3px solid var(--cs-orange); }
+.ed-card-mini--topline .ed-card-mini__icon { background: none; border: 2px solid var(--cs-orange); border-radius: 50%; }
+.ed-card-mini--outline .ed-card-mini__card { background: transparent; box-shadow: none; border: 1.5px solid #cfd3d9; }
+.ed-card-mini--outline .ed-card-mini__icon { background: none; border: 1.5px solid var(--cs-orange); }
 .ed-wire { display: block; width: 100%; height: auto; }
 
 /* Estilo do botão: "Automático" = cores do logotipo */
@@ -963,6 +1015,15 @@ html.ed-sidebar .ed-phone { right: calc(var(--ed-side, 400px) + 20px); }
 .ed-deploy__go { justify-content: center; min-height: 44px; font-size: 15px; }
 .ed-deploy__msg { margin: 0 0 10px; }
 .ed-deploy__log { margin: 0; padding: 10px 10px 10px 30px; border: 1px solid #e2e2e2; border-radius: 10px; background: #fafafa; font: 12px/1.6 ui-monospace, Consolas, monospace; }
+/* Projeto Update › Usuários */
+.ed-users__title { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--ed-line); font-size: 14px; }
+.ed-users__item { flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.ed-users__info { display: grid; gap: 2px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.ed-users__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-users__tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.ed-users__tag.is-ok { background: #dcfce7; color: #166534; }
+.ed-users__tag.is-wait { background: #fff7ed; color: #9a3412; }
+.ed-users__tag.is-bad { background: #fef2f2; color: #991b1b; }
 .ed-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; }
 .ed-check input { margin-top: 2px; accent-color: #fd6600; }
 .ed-check small { color: var(--ed-muted); }

@@ -13,8 +13,8 @@
         "box": []
     },
     "seo": {
-        "title": "Atlanta Exterior Contractor | Advantage Construction Group",
-        "description": "Meet Advantage Construction Group, an Atlanta-based exterior contractor for roofing, siding, windows, doors and painting across Georgia. Free estimates."
+        "title": "Agência de Design e Marketing em Campo Grande, MS | Caseart",
+        "description": "Conheça a Caseart Web: design, sites e marketing digital desde 2023 em Campo Grande, MS, com atendimento a empresas brasileiras nos EUA. Fale com a gente!"
     },
     "hero": {
         "background": {
@@ -23,8 +23,8 @@
             "overlay": 60,
             "focus": "center center"
         },
-        "title": "About Advantage Construction Group",
-        "subtitle": "An Atlanta-based team for roofing, siding, windows, doors and exterior painting, serving homeowners across Georgia.",
+        "title": "Sobre a Caseart Web",
+        "subtitle": "Design, tecnologia e marketing digital para pequenas e médias empresas, de Campo Grande, MS, para o Brasil e os EUA.",
         "subtitleVisible": true,
         "breadcrumbVisible": true,
         "titleSize": 52,
@@ -37,23 +37,23 @@
     },
     "story": {
         "background": "#ffffff",
-        "eyebrow": "Our story",
-        "title": "Built on doing the job right",
-        "text": "Advantage Construction Group was founded in Atlanta in 2025 with a simple idea: exterior work should be done right, on schedule and with clear communication from start to finish.\n\nToday we help homeowners across Georgia protect and upgrade their homes with roofing, siding, windows, doors and exterior painting. Every project starts with a free estimate and is handled by one dedicated team that plans the work, keeps you informed and stands behind the result.",
+        "eyebrow": "Nossa história",
+        "title": "Criatividade e tecnologia a serviço da sua marca",
+        "text": "A Caseart Web nasceu em 2023, em Campo Grande, MS, para ajudar empresas a terem uma imagem profissional e uma presença digital que gera resultados.\n\nHoje reunimos em um só lugar a criação de logomarcas e artes, o desenvolvimento de sites, a hospedagem, o registro de domínio, a gestão de redes sociais e o tráfego pago. Atendemos pequenas e médias empresas em todo o Brasil e também empresas brasileiras nos Estados Unidos, sempre com orçamento sem compromisso e atendimento próximo e direto.",
         "titleSize": 40,
         "statsVisible": false,
         "stats": [
             {
                 "value": "15+",
-                "label": "Years of experience"
+                "label": "Anos de experiência"
             },
             {
                 "value": "300+",
-                "label": "Projects delivered"
+                "label": "Projetos entregues"
             },
             {
                 "value": "100%",
-                "label": "Licensed & insured"
+                "label": "Clientes atendidos"
             }
         ],
         "image": null,
@@ -71,8 +71,8 @@
     },
     "values": {
         "background": "#f3f5f8",
-        "title": "What drives us",
-        "subtitle": "The principles behind every estimate, every schedule and every finished project.",
+        "title": "O que nos move",
+        "subtitle": "Os princípios por trás de cada arte, cada site e cada campanha.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -81,18 +81,18 @@
         "items": [
             {
                 "icon": "ruler",
-                "title": "Our Mission",
-                "text": "Deliver quality exterior work with honest, free estimates, clear timelines and a team that communicates every step of the way."
+                "title": "Nossa missão",
+                "text": "Profissionalizar a presença digital de pequenas e médias empresas com design, tecnologia e marketing feitos sob medida."
             },
             {
                 "icon": "home",
-                "title": "Our Vision",
-                "text": "Be the exterior contractor Georgia homeowners recommend to their family and neighbors."
+                "title": "Nossa visão",
+                "text": "Ser a parceira de confiança de empresas brasileiras, no Brasil e nos EUA, para tudo o que envolve a sua marca."
             },
             {
                 "icon": "shield",
-                "title": "Our Values",
-                "text": "Respect for your home and budget, straightforward communication, careful work and pride in every detail."
+                "title": "Nossos valores",
+                "text": "Atendimento próximo, transparência no orçamento, cuidado com cada detalhe e compromisso com o resultado do cliente."
             }
         ],
         "css": {
@@ -104,27 +104,27 @@
     },
     "process": {
         "background": "#ffffff",
-        "title": "How we work",
-        "subtitle": "A clear process from your first call to the final walkthrough.",
+        "title": "Como trabalhamos",
+        "subtitle": "Um processo claro, do primeiro contato à entrega.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "steps": [
             {
-                "title": "Consultation",
-                "text": "We listen to your goals, look at your home and answer your questions."
+                "title": "Conversa inicial",
+                "text": "Entendemos o seu negócio, o seu público e o que você precisa."
             },
             {
-                "title": "Free estimate",
-                "text": "You receive a clear scope, timeline and transparent estimate, with no obligation."
+                "title": "Proposta",
+                "text": "Você recebe um orçamento sem compromisso, com escopo e prazo definidos."
             },
             {
-                "title": "The work",
-                "text": "Our crew works with quality materials and keeps you updated along the way."
+                "title": "Criação",
+                "text": "Desenvolvemos o trabalho com a sua identidade visual e fazemos os ajustes necessários."
             },
             {
-                "title": "Final walkthrough",
-                "text": "We review every detail with you and make sure you are happy with the result."
+                "title": "Entrega e suporte",
+                "text": "Entregamos os arquivos, publicamos o que for preciso e seguimos por perto para o que precisar."
             }
         ],
         "css": {
@@ -136,8 +136,8 @@
     },
     "team": {
         "background": "#f3f5f8",
-        "title": "Meet the team",
-        "subtitle": "Experienced people who take care of your project as if it were their own.",
+        "title": "Conheça a equipe",
+        "subtitle": "As pessoas que cuidam da sua marca.",
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -147,26 +147,26 @@
             {
                 "photo": null,
                 "alt": "",
-                "name": "Team member",
-                "role": "Role · Replace with a real person"
+                "name": "Nome da pessoa",
+                "role": "Cargo · Substitua por uma pessoa real"
             },
             {
                 "photo": null,
                 "alt": "",
-                "name": "Team member",
-                "role": "Role · Replace with a real person"
+                "name": "Nome da pessoa",
+                "role": "Cargo · Substitua por uma pessoa real"
             },
             {
                 "photo": null,
                 "alt": "",
-                "name": "Team member",
-                "role": "Role · Replace with a real person"
+                "name": "Nome da pessoa",
+                "role": "Cargo · Substitua por uma pessoa real"
             },
             {
                 "photo": null,
                 "alt": "",
-                "name": "Team member",
-                "role": "Role · Replace with a real person"
+                "name": "Nome da pessoa",
+                "role": "Cargo · Substitua por uma pessoa real"
             }
         ],
         "css": {

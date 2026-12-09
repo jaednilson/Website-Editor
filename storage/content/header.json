@@ -200,66 +200,78 @@
     "themeColor": "#b7021e",
     "logo": {
         "image": {
-            "id": "logo-9ba092ab5829e32e",
+            "id": "logo-e490eb37ac8e7ed4",
             "preset": "logo",
-            "width": 339,
-            "height": 88,
+            "width": 626,
+            "height": 192,
             "variants": [
                 {
-                    "w": 185,
+                    "w": 157,
                     "h": 48,
-                    "src": "/uploads/logo-9ba092ab5829e32e-185.webp",
-                    "bytes": 3962
+                    "src": "/uploads/logo-e490eb37ac8e7ed4-157.webp",
+                    "bytes": 2164
                 },
                 {
-                    "w": 339,
+                    "w": 287,
                     "h": 88,
-                    "src": "/uploads/logo-9ba092ab5829e32e-339.webp",
-                    "bytes": 8534
+                    "src": "/uploads/logo-e490eb37ac8e7ed4-287.webp",
+                    "bytes": 4142
+                },
+                {
+                    "w": 470,
+                    "h": 144,
+                    "src": "/uploads/logo-e490eb37ac8e7ed4-470.webp",
+                    "bytes": 7422
+                },
+                {
+                    "w": 626,
+                    "h": 192,
+                    "src": "/uploads/logo-e490eb37ac8e7ed4-626.webp",
+                    "bytes": 9964
                 }
             ],
             "palette": [
-                "#b7021e",
-                "#fefdfe"
+                "#ff6600",
+                "#1a1a1a"
             ]
         },
         "imageMobile": null,
-        "alt": "Advantage Construction Group",
-        "text": "Advantage Construction Group",
+        "alt": "Caseart Web",
+        "text": "Caseart Web",
         "displayHeight": 51,
         "displayHeightMobile": 40
     },
     "nav": [
         {
-            "label": "Home",
+            "label": "Início",
             "href": "/"
         },
         {
-            "label": "Services",
+            "label": "Serviços",
             "href": "/services"
         },
         {
-            "label": "About",
+            "label": "Sobre",
             "href": "/about"
         },
         {
-            "label": "Contact",
+            "label": "Contato",
             "href": "/contact"
         }
     ],
     "search": {
-        "placeholder": "Search…",
+        "placeholder": "Buscar…",
         "action": "/search"
     },
     "phone": {
-        "label": "(404) 447-5196",
-        "number": "+14044475196",
+        "label": "+55 67 99123-9531",
+        "number": "+5567991239531",
         "model": "caption",
-        "caption": "Call us now"
+        "caption": "Fale com a gente"
     },
     "cta": {
-        "label": "Free Estimate",
-        "href": "/contact"
+        "label": "Chamar no WhatsApp",
+        "href": "https://wa.me/5567991239531"
     },
     "brandColors": true
 }

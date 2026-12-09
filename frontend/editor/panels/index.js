@@ -123,6 +123,22 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
 }
 
+// Guias de navegação em todas as janelas (2026-12-08): como no Header, no Banner e no Sobre,
+// cada elemento abre "dentro" do seu bloco (ex.: Equipe › Título; Footer › Botão): o caminho
+// aparece no topo da .window_edit e o X volta para o bloco. Mãe = o tipo mais longo que prefixa o
+// tipo do elemento ("values-items" → "values"). Quem já tem mãe (Header, Banner, Sobre, Cookies) fica como está.
+for (const comp of ['home', 'about', 'services', 'contact', 'footer', 'site']) {
+  const panels = PANELS[comp];
+  for (const [type, def] of Object.entries(panels)) {
+    if (!def || def.parent) continue;
+    const parts = type.split('-');
+    for (let n = parts.length - 1; n > 0; n--) {
+      const parent = parts.slice(0, n).join('-');
+      if (panels[parent]) { def.parent = parent; break; }
+    }
+  }
+}
+
 const REGION_OF = {
   header: headerRegionOf,
   home: homeRegionOf,

@@ -165,6 +165,19 @@ final class ImagePresets
             'budget'    => 160_000,
             'recommend' => '1200 × 900 px (4:3), JPG. Mínimo 800 px de largura. Fotos em outro formato são recortadas no centro.',
         ],
+        // Cards Parallax (Serviços): foto de fundo em retrato (3:4); no card ela fica 10% mais alta
+        // que o card e sobe ao passar o mouse.
+        'parallax-img' => [
+            'placeholder' => [900, 1200], // retângulo "900 × 1200" onde ainda falta a imagem
+            'mode'      => 'cover',
+            'minAspect' => 3 / 4,
+            'maxAspect' => 3 / 4,
+            'widths'    => [360, 540, 720, 900],
+            'minWidth'  => 540,
+            'quality'   => 74,
+            'budget'    => 150_000,
+            'recommend' => '900 × 1200 px (retrato 3:4), JPG. Mínimo 540 px de largura. Fotos em outro formato são recortadas no centro. O título fica sobre a parte de baixo da foto.',
+        ],
         // Foto da equipe (página About): quadrada, pequena, sempre lazy.
         'team-img' => [
             'mode'      => 'cover',

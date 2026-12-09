@@ -2,29 +2,29 @@
     "mode": "always",
     "style": "pill",
     "texts": {
-        "title": "We value your privacy",
-        "message": "We use cookies to improve your experience, measure site traffic and show relevant ads. You can accept all, reject all or choose which cookies to allow.",
-        "acceptAll": "Accept all",
-        "rejectAll": "Reject all",
-        "preferences": "Preferences",
-        "prefsTitle": "Cookie preferences",
-        "save": "Save preferences",
-        "settingsLink": "Cookie Settings",
-        "privacyLabel": "Privacy Policy"
+        "title": "Sua privacidade é importante",
+        "message": "Usamos cookies para melhorar a sua experiência, medir o tráfego do site e exibir anúncios relevantes. Você pode aceitar todos, recusar todos ou escolher quais permitir.",
+        "acceptAll": "Aceitar todos",
+        "rejectAll": "Recusar todos",
+        "preferences": "Preferências",
+        "prefsTitle": "Preferências de cookies",
+        "save": "Salvar preferências",
+        "settingsLink": "Configurações de cookies",
+        "privacyLabel": "Política de Privacidade"
     },
     "privacyUrl": "",
     "categories": {
         "necessary": {
-            "name": "Necessary",
-            "desc": "Required for the website to work properly. They cannot be turned off."
+            "name": "Necessários",
+            "desc": "Essenciais para o funcionamento do site. Não podem ser desativados."
         },
         "analytics": {
-            "name": "Statistics",
-            "desc": "Help us understand how visitors use the website, so we can improve it."
+            "name": "Estatísticas",
+            "desc": "Ajudam a entender como os visitantes usam o site, para que possamos melhorá-lo."
         },
         "marketing": {
             "name": "Marketing",
-            "desc": "Used to show relevant ads and measure the results of our campaigns (Google Ads, Meta)."
+            "desc": "Usados para exibir anúncios relevantes e medir os resultados das nossas campanhas (Google Ads, Meta)."
         }
     },
     "tags": {

@@ -19,7 +19,7 @@ import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
 /** Janela das Configurações do site (engrenagem): componente global "site". */
 const SETTINGS = selKey('site', 'settings');
 
-const APPLY_NAMES = { header: 'Header', footer: 'Footer', home: 'Home', services: 'Services', contact: 'Contact' };
+const APPLY_NAMES = { site: 'Idioma do site', header: 'Header', footer: 'Footer', home: 'Home', services: 'Services', contact: 'Contact' };
 const APPLY_PATHS = { home: '/', services: '/services', contact: '/contact' };
 
 export default function EditorApp({ boot }) {

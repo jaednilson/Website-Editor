@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace App\Deploy;
 
 /**
- * "Subir projeto": build + pacote + envio para /<pasta inicial>/<pasta dos projetos>/<domínio> via API do cPanel.
+ * "Subir projeto": build + pacote + envio para /<pasta inicial>/<pasta dos projetos>/<domínio> via API do cPanel
+ * (ou para /<pasta inicial>/public_html, quando é o domínio principal da conta: ver inspect()).
  *
  *  - Código sempre: app/, templates/, bin/, public/ (index.php, .htaccess, .user.ini, build/).
- *  - Conteúdo (storage/content, media, fonts, users.json + public/uploads) SÓ no primeiro envio do
+ *  - Usuários (storage/users.json, storage/auth): NUNCA — vêm do convite e ficam só no servidor.
+ *  - Conteúdo (storage/content, media, fonts + public/uploads) SÓ no primeiro envio do
  *    domínio ou com "Substituir também o conteúdo": o que o cliente editou no site nunca é apagado.
  *  - Nunca: sessões, limite de tentativas, revisões, esta configuração, node_modules, frontend/.
  *  - Antes de substituir, backup da pasta no servidor (_backups/<domínio>/<data>), mantendo os 5 últimos.
@@ -47,24 +49,57 @@ final class Deployer
         }
     }
 
-    /** Conexão + onde o domínio aponta + se é o primeiro envio (só leitura). @throws \RuntimeException */
+    /**
+     * Conexão + onde o domínio aponta + se é o primeiro envio (só leitura). @throws \RuntimeException
+     *
+     * Destinos aceitos:
+     *  - <pasta inicial>/<pasta dos projetos>/<domínio>/public → modo "public" (o mais seguro);
+     *  - <pasta inicial>/<pasta dos projetos>/<domínio>        → modo "root" (proteção .htaccess);
+     *  - <pasta inicial>/public_html → domínio PRINCIPAL da conta (o cPanel não deixa mudar a pasta
+     *    dele): instala ali no modo "root". Os demais domínios continuam em <pasta dos projetos>.
+     */
     public function inspect(array $cfg): array
     {
         $api = new CpanelClient($cfg['host'], $cfg['port'], $cfg['user'], $cfg['token']);
-        $siteDir = $cfg['homeDir'] . '/' . $cfg['baseDir'] . '/' . $cfg['domain'];
+        $projectDir = $cfg['homeDir'] . '/' . $cfg['baseDir'] . '/' . $cfg['domain'];
+        $mainDir = $cfg['homeDir'] . '/public_html';
         $info = $api->uapi('DomainInfo', 'single_domain_data', ['domain' => $cfg['domain']]);
         $docroot = rtrim((string) ($info['documentroot'] ?? ''), '/');
         if ($docroot === '') {
             throw new \RuntimeException("O domínio {$cfg['domain']} não foi encontrado nesta conta do cPanel.");
         }
-        $mode = match ($docroot) {
-            $siteDir . '/public' => 'public',
-            $siteDir             => 'root',
-            default              => throw new \RuntimeException("O domínio aponta para {$docroot}, não para {$siteDir}. Confira o domínio e as pastas."),
+        [$siteDir, $mode, $main] = match ($docroot) {
+            $projectDir . '/public' => [$projectDir, 'public', false],
+            $projectDir             => [$projectDir, 'root', false],
+            $mainDir                => [$mainDir, 'root', true],
+            default                 => throw new \RuntimeException("O domínio aponta para {$docroot}, não para {$projectDir} (nem para {$mainDir}, do domínio principal). Confira o domínio e as pastas."),
         };
-        $files = $api->uapi('Fileman', 'list_files', ['dir' => $siteDir, 'types' => 'dir|file', 'include_mime' => 0]);
+        $files = $api->uapi('Fileman', 'list_files', ['dir' => $siteDir, 'types' => 'dir|file', 'include_mime' => 0, 'show_hidden' => 1]);
         $names = array_map(static fn ($f) => (string) ($f['file'] ?? ''), (array) $files);
-        return ['siteDir' => $siteDir, 'docroot' => $docroot, 'mode' => $mode, 'first' => !in_array('app', $names, true)];
+        // O que o cPanel cria sozinho numa pasta vazia não conta como "tem arquivos" (não precisa de backup).
+        $own = array_diff($names, ['', '.', '..', 'cgi-bin', '.well-known']);
+        return [
+            'siteDir'  => $siteDir,
+            'docroot'  => $docroot,
+            'mode'     => $mode,
+            'main'     => $main,
+            'first'    => !in_array('app', $names, true),
+            'hasFiles' => $own !== [],
+            'htaccess' => in_array('.htaccess', $names, true),
+        ];
+    }
+
+    /**
+     * Blocos que o próprio cPanel escreve no .htaccess da raiz (versão do PHP do MultiPHP, diretivas
+     * do php.ini). O .htaccess do modo "root" substitui o arquivo, então esses blocos são mantidos:
+     * sem eles o site voltaria para a versão padrão do PHP do servidor.
+     */
+    private function cpanelBlocks(CpanelClient $api, string $dir): string
+    {
+        $data = $api->uapi('Fileman', 'get_file_content', ['dir' => $dir, 'file' => '.htaccess']);
+        $content = (string) ($data['content'] ?? '');
+        preg_match_all('/^#[^\n]*BEGIN cPanel-generated.*?^#[^\n]*END cPanel-generated[^\n]*$/ms', $content, $m);
+        return $m[0] ? implode("\n\n", $m[0]) . "\n" : '';
     }
 
     /** Sobe o projeto. @throws \RuntimeException */
@@ -77,10 +112,12 @@ final class Deployer
 
         $this->say('Conectando ao cPanel…');
         $where = $this->inspect($cfg);
-        $this->say("Domínio aponta para {$where['docroot']}" . ($where['mode'] === 'root' ? ' (com proteção .htaccess para as pastas internas).' : ' (pasta public: o mais seguro).'));
+        $this->say("Domínio aponta para {$where['docroot']}" . ($where['main'] ? ' (domínio principal da conta, com proteção .htaccess para as pastas internas).' : ($where['mode'] === 'root' ? ' (com proteção .htaccess para as pastas internas).' : ' (pasta public: o mais seguro).')));
         $withContent = $where['first'] || $replaceContent;
+        // Backup sempre que a pasta já tem algo (ex.: site antigo no public_html), mesmo no primeiro envio.
+        $backup = !$where['first'] || $where['hasFiles'];
         // etapas: conectar, domínio, tipo de envio, build, pacote, pacote pronto, [backup, backups mantidos], envio, descompactar, pronto
-        $this->total = $where['first'] ? 9 : 11;
+        $this->total = $backup ? 11 : 9;
         $this->say($where['first'] ? 'Primeiro envio deste domínio: vai código + conteúdo.' : ($replaceContent ? 'Substituindo também o conteúdo do servidor (a pedido).' : 'Envio só do código: o conteúdo editado no site é mantido.'));
 
         $stamp = date('Ymd-His');
@@ -94,10 +131,11 @@ final class Deployer
             $this->build ? ($this->build)($buildDir) : $this->viteBuild($buildDir);
 
             $this->say('Montando o pacote…');
-            [$package, $count] = $this->package($work, $buildDir, $withContent, $where['mode'] === 'root');
+            $keep = $where['mode'] === 'root' && $where['htaccess'] ? $this->cpanelBlocks($api, $where['siteDir']) : '';
+            [$package, $count] = $this->package($work, $buildDir, $withContent, $where['mode'] === 'root', $keep);
             $this->say(sprintf('Pacote pronto: %d arquivos, %.1f MB.', $count, filesize($package) / 1048576));
 
-            if (!$where['first']) {
+            if ($backup) {
                 $backups = $cfg['homeDir'] . '/' . $cfg['baseDir'] . '/_backups/' . $cfg['domain'];
                 $this->say('Backup da versão atual no servidor…');
                 $this->ensureDir($api, $backups . '/' . $stamp);
@@ -136,7 +174,7 @@ final class Deployer
     }
 
     /** @return array{0: string, 1: int} [arquivo .tar.gz, quantidade de arquivos] */
-    private function package(string $work, string $buildDir, bool $withContent, bool $protectRoot): array
+    private function package(string $work, string $buildDir, bool $withContent, bool $protectRoot, string $keepBlocks = ''): array
     {
         $files = [];
         foreach (['app', 'templates', 'bin'] as $dir) {
@@ -148,13 +186,13 @@ final class Deployer
             }
         }
         $this->addTree($files, $buildDir, 'public/build');
+        $this->addTree($files, $this->root . '/public/login-assets', 'public/login-assets');
         if ($withContent) {
             foreach (['content', 'media', 'fonts', 'captcha'] as $dir) { // captcha: imagem privada do quebra-cabeça
                 $this->addTree($files, $this->storage . '/' . $dir, 'storage/' . $dir);
             }
-            if (is_file($this->storage . '/users.json')) {
-                $files['storage/users.json'] = $this->storage . '/users.json';
-            }
+            // users.json NÃO vai: os usuários do site vêm só do convite (Projeto Update › Usuários)
+            // e as senhas são criadas no próprio site. Um deploy nunca troca quem tem acesso.
             $this->addTree($files, $this->uploads, 'public/uploads', static fn ($p) => !str_ends_with($p, '.tmp'));
         }
         // Pastas internas: negadas pelo Apache mesmo se alguém apontar o domínio errado.
@@ -178,7 +216,7 @@ final class Deployer
                 '  RewriteRule ^(.*)$ public/$1 [L]',
                 '</IfModule>',
                 '',
-            ]));
+            ]) . ($keepBlocks !== '' ? "\n" . $keepBlocks : ''));
             $files['.htaccess'] = $root;
         }
         $tar = $work . '/package.tar';
@@ -208,21 +246,9 @@ final class Deployer
     }
 
     /** Cria a pasta (e as pastas acima dela que faltarem). */
-    private function ensureDir(CpanelClient $api, string $path, int $depth = 0): void
+    private function ensureDir(CpanelClient $api, string $path): void
     {
-        $parent = dirname($path);
-        try {
-            $list = $api->uapi('Fileman', 'list_files', ['dir' => $parent, 'types' => 'dir']);
-        } catch (\RuntimeException $e) {
-            if ($depth > 3) {
-                throw $e;
-            }
-            $this->ensureDir($api, $parent, $depth + 1);
-            $list = [];
-        }
-        if (!in_array(basename($path), array_map(static fn ($f) => (string) ($f['file'] ?? ''), (array) $list), true)) {
-            $api->mkdir($parent, basename($path));
-        }
+        $api->ensureDir($path);
     }
 
     private function pruneBackups(CpanelClient $api, string $dir): void

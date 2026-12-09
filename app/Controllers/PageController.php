@@ -108,7 +108,7 @@ final class PageController
         $document = $this->app->view()->render('layouts/base', [
             'app'     => $this->app,
             'meta'    => $meta,
-            'lang'    => $this->app->config['lang'],
+            'lang'    => ($data['site']['lang'] ?? '') ?: $this->app->config['lang'], // idioma do Briefing; senão o padrão do projeto
             'preload' => $this->lcpPreload($data),
             'favicon' => $data['header']['favicon'] ?? null,
             'themeColor' => HeaderSchema::resolveThemeColor($data['header']),

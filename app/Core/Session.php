@@ -33,13 +33,15 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
-        session_start();
+        if (!session_start()) {
+            throw new \RuntimeException('Não foi possível iniciar a sessão.');
+        }
 
         $now = time();
         $last = $_SESSION['_last_seen'] ?? $now;
         if ($now - $last > $this->config['idle_timeout']) {
             $_SESSION = [];
-            session_regenerate_id(true);
+            $this->regenerate();
         }
         $_SESSION['_last_seen'] = $now;
     }
@@ -59,7 +61,9 @@ final class Session
 
     public function regenerate(): void
     {
-        session_regenerate_id(true);
+        if (!session_regenerate_id(true)) {
+            throw new \RuntimeException('Não foi possível renovar a sessão.');
+        }
     }
 
     public function destroy(): void

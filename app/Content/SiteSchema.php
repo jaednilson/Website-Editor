@@ -91,7 +91,17 @@ final class SiteSchema
                 'container' => 1200,
             ],
             'css' => ['site' => ''],
+            // Idioma da página (<html lang>, código BCP 47: pt-BR, en-US…). Vem do Briefing (Idioma do site);
+            // '' = o padrão do projeto (app/config.php).
+            'lang' => '',
         ];
+    }
+
+    /** Código de idioma válido (ex.: pt-BR, en, es-419) ou ''. */
+    public static function lang(mixed $value): string
+    {
+        $v = is_string($value) ? trim($value) : '';
+        return preg_match('/^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$/', $v) ? $v : '';
     }
 
     /** @return array{0: array, 1: array<string, string>} [dados normalizados, erros por campo] */
@@ -136,7 +146,12 @@ final class SiteSchema
             $errors['css.site'] = $error;
         }
 
-        return [['colors' => $colors, 'fonts' => $fonts, 'layout' => $layout, 'css' => ['site' => $css]], $errors];
+        $lang = self::lang($in['lang'] ?? '');
+        if ($lang === '' && trim((string) ($in['lang'] ?? '')) !== '') {
+            $errors['lang'] = 'Idioma inválido. Use um código como pt-BR, en-US ou es.';
+        }
+
+        return [['colors' => $colors, 'fonts' => $fonts, 'layout' => $layout, 'css' => ['site' => $css], 'lang' => $lang], $errors];
     }
 
     private static function normalizeMobileColors(array $input, array &$errors): array

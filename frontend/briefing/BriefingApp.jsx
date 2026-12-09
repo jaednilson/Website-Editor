@@ -176,7 +176,7 @@ export default function BriefingApp({ boot }) {
         if (!window.confirm(`Não foi possível salvar o .md em bio_pageweb (${err.message}). Aplicar no site mesmo assim?`)) return;
       }
     }
-    sessionStorage.setItem(APPLY_KEY, JSON.stringify({ answers, pending: ['header', 'footer', 'home', 'services'] }));
+    sessionStorage.setItem(APPLY_KEY, JSON.stringify({ answers, pending: ['site', 'header', 'footer', 'home', 'services'] }));
     leaving.current = true;
     window.location.href = '/?aplicar-briefing=1';
   };

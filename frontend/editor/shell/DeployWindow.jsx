@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { WindowEdit } from '../ui/index.js';
 import { Icon } from '../ui/Icon.jsx';
+import { UsersPanel } from './UsersPanel.jsx';
 
 /** Botão ao lado da engrenagem: abre a janela "Subir projeto" (só no computador local). */
 export function DeployButton({ onClick, active = false }) {
@@ -18,7 +19,9 @@ const TITLE = 'Projeto Update';
 const TABS = [
   { id: 'upload', label: 'Deploy', children: [{ id: 'send', label: 'Deploy' }] },
   { id: 'connection', label: 'Conexão', children: [{ id: 'cpanel', label: 'cPanel e pastas' }] },
+  { id: 'users', label: 'Usuários', children: [{ id: 'access', label: 'Acesso ao painel' }] },
 ];
+const CHILD = { upload: 'send', connection: 'cpanel', users: 'access' };
 
 /**
  * Janela "Subir projeto": conexão com o cPanel (token criptografado pela senha de upload,
@@ -147,14 +150,17 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
 
   if (!cfg) {
     return (
-      <WindowEdit title={TITLE} keepOrder tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'} onTab={setTab} onChild={() => {}}
+      <WindowEdit title={TITLE} keepOrder tabs={TABS} tabId={tab} childId={CHILD[tab]} onTab={setTab} onChild={() => {}}
         device={device} onDevice={onDevice} onClose={onClose}>
         <p className="ed-field__hint">{msg?.text ?? 'Carregando…'}</p>
       </WindowEdit>
     );
   }
 
-  const set = (k, v) => setCfg((c) => ({ ...c, [k]: v }));
+  const set = (k, v) => {
+    setCfg((c) => ({ ...c, [k]: v }));
+    setInspect(null); // o resultado do teste vale para a conexão testada
+  };
   const target = `${cfg.homeDir || '/home/…'}/${cfg.baseDir || '…'}/${cfg.domain || '<domínio>'}`;
   const firstSave = !cfg.tokenSaved;
 
@@ -226,15 +232,20 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
   );
 
   return (
-    <WindowEdit title={TITLE} keepOrder tabs={TABS} tabId={tab} childId={tab === 'connection' ? 'cpanel' : 'send'}
+    <WindowEdit title={TITLE} keepOrder tabs={TABS} tabId={tab} childId={CHILD[tab]}
       onTab={setTab} onChild={() => {}} device={device} onDevice={onDevice} onClose={onClose}>
-      {msg && <p className={msg.type === 'error' ? 'ed-field__error ed-deploy__msg' : 'ed-ok ed-deploy__msg'} role="status">{msg.text}</p>}
+      {msg && tab !== 'users' && <p className={msg.type === 'error' ? 'ed-field__error ed-deploy__msg' : 'ed-ok ed-deploy__msg'} role="status">{msg.text}</p>}
 
-      {tab === 'connection' ? (
+      {tab === 'users' ? (
+        <UsersPanel api={api} password={password} passwordField={passwordField} />
+      ) : tab === 'connection' ? (
         <div className="ed-deploy">
           {field('domain', 'Domínio do projeto', { placeholder: 'advcgroup.com' })}
           {fromBriefing && <p className="ed-ok">Preenchido com o domínio do Briefing ({fromBriefing}). Confira e salve a conexão.</p>}
-          <p className="ed-field__hint">Destino: <strong>{target}</strong></p>
+          <p className="ed-field__hint">
+            Destino: <strong>{inspect?.siteDir ?? target}</strong>
+            {!inspect && <> (ou <strong>{cfg.homeDir || '/home/…'}/public_html</strong>, se for o domínio principal da conta)</>}
+          </p>
           <div className="ed-deploy__row">
             {field('host', 'Endereço do cPanel', { placeholder: 'caseart.com.br' })}
             {field('port', 'Porta', { type: 'number', min: 1, max: 65535 })}
@@ -254,7 +265,8 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
           {inspect && (
             <p className="ed-recommend">
               Domínio aponta para <strong>{inspect.docroot}</strong>
-              {inspect.mode === 'root' ? ' — o envio inclui a proteção .htaccess (o ideal é apontar para …/public).' : ' — pasta public (o mais seguro).'}
+              {inspect.main ? ' — domínio principal da conta: instala no public_html, com a proteção .htaccess.'
+                : inspect.mode === 'root' ? ' — o envio inclui a proteção .htaccess (o ideal é apontar para …/public).' : ' — pasta public (o mais seguro).'}
               {' '}{inspect.first ? 'Primeiro envio: vai código + conteúdo.' : 'Já tem projeto: próximos envios levam só o código.'}
             </p>
           )}
@@ -272,13 +284,13 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
         <div className="ed-deploy">
           <p className="ed-recommend">
             Envia para <strong>{target}</strong>: gera o build e sobe só as pastas certas. No <strong>primeiro envio</strong> vai
-            tudo (código + conteúdo + login); nos <strong>seguintes</strong>, só o código, com <strong>backup automático</strong> antes
+            código + conteúdo (os usuários são cadastrados na aba Usuários); nos <strong>seguintes</strong>, só o código, com <strong>backup automático</strong> antes
             (5 últimos) — o que foi editado direto no site é mantido.
           </p>
           {!cfg.tokenSaved && <p className="ed-warning">Configure e salve a conexão na aba Conexão primeiro.</p>}
           <label className="ed-check">
             <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
-            <span>Substituir também o conteúdo do servidor pelo desta máquina <small>(textos, imagens e logins — pede confirmação)</small></span>
+            <span>Substituir também o conteúdo do servidor pelo desta máquina <small>(textos e imagens — pede confirmação; os usuários do site nunca são substituídos)</small></span>
           </label>
           {passwordField()}
           <button type="button" className="ed-btn ed-btn--primary ed-deploy__go" onClick={run} disabled={!!busy || !cfg.tokenSaved || !password}>
