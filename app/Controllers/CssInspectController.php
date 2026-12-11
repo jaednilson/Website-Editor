@@ -37,6 +37,16 @@ final class CssInspectController
         Http::sendJson(['rules' => $this->source()->rulesFor($classes, $tags)]);
     }
 
+    /** Todas as classes dos CSS do site e do editor (campo de busca do popup). */
+    public function classes(): void
+    {
+        if (!$this->guard()) {
+            return;
+        }
+        $source = $this->source();
+        Http::sendJson(['classes' => $source->classIndex(), 'files' => $source->files()]);
+    }
+
     /** Grava o corpo de uma regra (OK do popup): { start, end, hash } novos. */
     public function save(): void
     {
@@ -56,6 +66,52 @@ final class CssInspectController
                 (string) ($b['batch'] ?? ''),
             );
             Http::sendJson($result + ['message' => 'Regra gravada.']);
+        } catch (\RuntimeException $e) {
+            Http::sendJson(['message' => $e->getMessage()], 409);
+        }
+    }
+
+    /** Exclui a regra (OK do popup com o campo em branco): { at, length } do trecho que saiu. */
+    public function delete(): void
+    {
+        if (!$this->guard()) {
+            return;
+        }
+        $b = Http::json() ?? [];
+        try {
+            $result = $this->source()->deleteRule(
+                (string) ($b['file'] ?? ''),
+                (int) ($b['start'] ?? -1),
+                (int) ($b['end'] ?? -1),
+                (string) ($b['hash'] ?? ''),
+                $this->backupDir(),
+                (string) ($b['selector'] ?? ''),
+                (string) ($b['batch'] ?? ''),
+            );
+            Http::sendJson($result + ['message' => 'Regra excluída.']);
+        } catch (\RuntimeException $e) {
+            Http::sendJson(['message' => $e->getMessage()], 409);
+        }
+    }
+
+    /** Cria ".classe { ... }" (OK do popup numa regra nova da busca): { start, end, hash, line }. */
+    public function create(): void
+    {
+        if (!$this->guard()) {
+            return;
+        }
+        $b = Http::json() ?? [];
+        try {
+            $selector = isset($b['selector']) ? (string) $b['selector'] : '.' . (string) ($b['class'] ?? '');
+            $result = $this->source()->createRule(
+                (string) ($b['file'] ?? ''),
+                $selector,
+                mb_substr((string) ($b['body'] ?? ''), 0, 20000),
+                $this->backupDir(),
+                (string) ($b['batch'] ?? ''),
+                (string) ($b['media'] ?? ''),
+            );
+            Http::sendJson($result + ['message' => 'Regra criada.']);
         } catch (\RuntimeException $e) {
             Http::sendJson(['message' => $e->getMessage()], 409);
         }
@@ -98,6 +154,14 @@ final class CssInspectController
             Http::sendJson(['message' => $e->getMessage(), 'conflict' => true], 409);
         } catch (\RuntimeException $e) {
             Http::sendJson(['message' => $e->getMessage()], 422);
+        }
+    }
+
+    /** Bolinha do Refazer: descarta o que estava para refazer. */
+    public function redoClear(): void
+    {
+        if ($this->guard()) {
+            Http::sendJson($this->source()->clearRedo($this->backupDir()) + ['message' => 'Refazer descartado.']);
         }
     }
 

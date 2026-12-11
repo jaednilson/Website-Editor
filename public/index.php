@@ -112,10 +112,14 @@ $router->post('/api/deploy/test', [$deploy, 'test']);
 $router->post('/api/deploy/run', [$deploy, 'run']);
 // Popup de CSS do Inspector Classes (só no computador de desenvolvimento)
 $router->post('/api/css/rules', [$cssInspect, 'rules']);
+$router->post('/api/css/classes', [$cssInspect, 'classes']);
+$router->post('/api/css/create', [$cssInspect, 'create']);
+$router->post('/api/css/delete', [$cssInspect, 'delete']);
 $router->post('/api/css/save', [$cssInspect, 'save']);
 $router->post('/api/css/history', [$cssInspect, 'history']);
 $router->post('/api/css/undo', [$cssInspect, 'undo']);
 $router->post('/api/css/redo', [$cssInspect, 'redo']);
+$router->post('/api/css/redo-clear', [$cssInspect, 'redoClear']);
 $router->post('/api/git/status', [$cssInspect, 'gitStatus']);
 $router->post('/api/git/commit', [$cssInspect, 'gitCommit']);
 

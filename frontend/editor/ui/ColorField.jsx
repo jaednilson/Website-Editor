@@ -1,16 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Field } from './Field.jsx';
 
 const HEX = /^#[0-9a-f]{6}$/i;
+
+// Classes de cada parte: as atuais (ed-) e as do componente "Cor" (docs/doc_estilos.md §4)
+const ED = {
+  label: 'ed-field__label', error: 'ed-field__error', hint: 'ed-field__hint',
+  wrap: 'ed-color-wrap', group: 'ed-swatch-group', groupLabel: 'ed-swatch-group__label', swatches: 'ed-swatches',
+  swatch: 'ed-swatch', color: 'ed-color', selector: '', input: 'ed-input',
+};
+const EDWEB = {
+  label: 'edweb_rotulo', error: 'edweb_cores_error', hint: 'edweb_cores_hint',
+  wrap: 'edweb_cores_wrap', group: 'edweb_cores_group', groupLabel: 'edweb_cores_group_label', swatches: 'edweb_cores_amostras',
+  swatch: 'edweb_cores_swatch', color: 'edweb_cores', selector: 'edweb_cores_selector', input: 'edweb_input',
+};
 
 /**
  * Seletor de cor: opções especiais (ex.: Automático) + grupos de sugestões +
  * seletor livre + campo hexadecimal.
  * groups:   [{ label, items: [{ value, name, low? , original? }] }]
  * specials: [{ value: '' | 'transparent', name }]
+ * component (opcional): classe da raiz do componente (ex.: "edweb_cores_nohover", §4 Cor de fundo Sem Hover).
+ *   Com ela, TODAS as partes trocam as classes ed- pelas edweb_cores_* (o CSS delas é uma cópia do das ed-:
+ *   o visual não muda). Sem ela, nada muda.
+ * embedded (opcional, com component): sem raiz nem rótulo próprios — só .edweb_cores_wrap, .edweb_cores_error e
+ *   .edweb_cores_hint, para entrar dentro de outro componente (ex.: a cor do título no .edweb_tipografia).
+ *   O rótulo (label) fica só para leitores de tela, no código da cor.
  */
-export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint }) {
+export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, component, embedded = false }) {
+  const ownId = useId();
   const v = value ?? '';
+  const c = component ? EDWEB : ED;
+  const fieldClasses = component ? { root: component, label: c.label, hint: c.hint, error: c.error } : {};
   const pickerColor = v === '' || v === 'auto' ? automaticColor : v;
   const [text, setText] = useState(v);
   useEffect(() => setText(v), [v]);
@@ -21,12 +42,10 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
     else if (t === '' && specials.some((s) => s.value === '')) onChange('');
   };
 
-  return (
-    <Field label={label} error={error} hint={hint}>
-      {(a11y) => (
-        <div className="ed-color-wrap">
+  const body = (a11y) => (
+        <div className={c.wrap}>
           {specials.length > 0 && (
-            <div className="ed-swatches" role="group" aria-label="Opções">
+            <div className={c.swatches} role="group" aria-label="Opções">
               {specials.map((s) => (
                 <button key={s.value || 'auto'} type="button" className="ed-chip" aria-pressed={v === s.value}
                   onClick={() => onChange(s.value)}>{s.name}</button>
@@ -34,12 +53,12 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
             </div>
           )}
           {groups.filter((g) => g.items.length).map((g) => (
-            <div key={g.label} className="ed-swatch-group">
-              <span className="ed-swatch-group__label">{g.label}</span>
-              <div className="ed-swatches" role="group" aria-label={g.label}>
+            <div key={g.label} className={c.group}>
+              <span className={c.groupLabel}>{g.label}</span>
+              <div className={c.swatches} role="group" aria-label={g.label}>
                 {g.items.map((s) => (
                   <button key={s.value} type="button"
-                    className={`ed-swatch${s.low ? ' ed-swatch--low' : ''}${s.original ? ' ed-swatch--original' : ''}`}
+                    className={`${c.swatch}${s.low ? ` ${c.swatch}--low` : ''}${s.original ? ` ${c.swatch}--original` : ''}`}
                     title={`${s.name}${s.low ? ' (pouco contraste)' : ''}\n${s.value}`} aria-label={`${s.name} ${s.value}`}
                     aria-pressed={v.toLowerCase() === s.value} style={{ background: s.value }}
                     onClick={() => onChange(s.value)} />
@@ -47,15 +66,41 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
               </div>
             </div>
           ))}
-          <div className="ed-color">
-            <input type="color" value={HEX.test(pickerColor) ? pickerColor : '#ffffff'} aria-label={`${label} (seletor livre)`}
-              onChange={(e) => onChange(e.target.value.toLowerCase())} />
-            <input className="ed-input" type="text" value={text} maxLength={11}
-              placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (specials.length ? 'automático' : '')}
-              spellCheck={false} onChange={(e) => commitText(e.target.value.trim())} {...a11y} />
-          </div>
+          {(() => {
+            const custom = (
+              <div className={c.color}>
+                <input type="color" className={c.selector || undefined} value={HEX.test(pickerColor) ? pickerColor : '#ffffff'} aria-label={`${label} (seletor livre)`}
+                  onChange={(e) => onChange(e.target.value.toLowerCase())} />
+                <input className={c.input} type="text" value={text} maxLength={11}
+                  placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (specials.length ? 'automático' : '')}
+                  spellCheck={false} onChange={(e) => commitText(e.target.value.trim())} {...a11y} />
+              </div>
+            );
+            // Componente edweb_: o seletor + código vira o grupo "Cor personalizada" (ao lado de "Cores da marca")
+            return component
+              ? <div className={c.group}><span className={c.groupLabel}>Cor personalizada</span>{custom}</div>
+              : custom;
+          })()}
         </div>
-      )}
+  );
+
+  if (component && embedded) {
+    const errorId = error ? `${ownId}-error` : undefined;
+    const hintId = hint ? `${ownId}-hint` : undefined;
+    return (
+      <>
+        {body({
+          'aria-label': label, 'aria-invalid': error ? true : undefined,
+          'aria-describedby': [errorId, hintId].filter(Boolean).join(' ') || undefined,
+        })}
+        {error && <p className={c.error} id={errorId}>{error}</p>}
+        {hint && <p className={c.hint} id={hintId}>{hint}</p>}
+      </>
+    );
+  }
+  return (
+    <Field label={label} error={error} hint={hint} classes={fieldClasses}>
+      {body}
     </Field>
   );
 }

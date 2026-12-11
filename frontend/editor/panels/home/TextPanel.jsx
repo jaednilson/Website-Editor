@@ -10,8 +10,17 @@ import { getIn } from '../../lib/path.js';
  *              viram espaço — a quebra de linha no site é automática, pela largura ajustada na tela do editor
  * Sem singleLine, Enter quebra a linha: a quebra aparece no site (<br>). Linhas vazias seguidas viram uma só
  * (exceto em parágrafos, onde a linha em branco separa os parágrafos).
+ * component (opcional): classe da raiz do componente edweb_ (ex.: "edweb_tipografia", docs/doc_estilos.md). Com ela
+ *   as classes ed- trocam por: raiz (+ --invalid), .edweb_rotulo, .edweb_input, .edweb_counter, .edweb_error
+ *   (CSS copiado das ed-: o visual não muda). Sem ela, nada muda.
  */
-export default function TextPanel({ draft, update, errors, limits, path, maxKey, label, hint, helpText, rows = 2, paragraphs = false, singleLine = false }) {
+const EDWEB_TEXT = { label: 'edweb_rotulo', error: 'edweb_error', input: 'edweb_input', counter: 'edweb_counter' };
+const ED_TEXT = { input: 'ed-input', counter: 'ed-counter' };
+
+// after / extraClass: repassados ao Field (conteúdo embutido depois do erro, ex.: a cor do título; classe a mais na raiz)
+export default function TextPanel({ draft, update, errors, limits, path, maxKey, label, hint, helpText, rows = 2, paragraphs = false, singleLine = false, component, after = null, extraClass = '' }) {
+  const c = component ? EDWEB_TEXT : ED_TEXT;
+  const fieldClasses = component ? { root: component, label: c.label, error: c.error } : {};
   const value = getIn(draft, path) ?? '';
   const clean = (v) => {
     if (singleLine) return v.replace(/\s*\n\s*/g, ' ');
@@ -22,13 +31,13 @@ export default function TextPanel({ draft, update, errors, limits, path, maxKey,
     : paragraphs ? `${hint} Enter quebra a linha; uma linha em branco separa os parágrafos.` : `${hint} Enter quebra a linha no site. Também pode ser editado direto na página.`;
   return (
     <Field label={label} error={errors[path]}
-      hint={helpText ?? help}>
+      hint={helpText ?? help} classes={fieldClasses} after={after} extraClass={extraClass}>
       {(a11y) => (
         <>
-          <textarea className="ed-input" rows={rows} maxLength={limits[maxKey]} value={value}
+          <textarea className={c.input} rows={rows} maxLength={limits[maxKey]} value={value}
             onChange={(e) => update(path, clean(e.target.value))}
             onKeyDown={singleLine ? (e) => { if (e.key === 'Enter') e.preventDefault(); } : undefined} {...a11y} />
-          <span className="ed-counter">{value.length}/{limits[maxKey]}</span>
+          <span className={c.counter}>{value.length}/{limits[maxKey]}</span>
         </>
       )}
     </Field>

@@ -1,0 +1,280 @@
+# Resumo técnico do projeto (para IAs que vão trabalhar aqui)
+
+> Leia inteiro antes de mexer no código. Atualizado em 2026-12-09.
+> O usuário escreve em **português (PT-BR)**; responda e escreva textos da interface em PT-BR.
+
+## 1. O que é
+
+Site institucional + **editor visual no próprio site** (estilo Wix). Usado como base para criar
+sites de clientes (o primeiro foi advcgroup.com; o atual é a Caseart).
+
+- **Visitante:** recebe HTML pronto do PHP, CSS crítico inline, **zero JS de framework**.
+- **Usuário logado (master/editor):** o mesmo HTML + o app React do editor por cima, que edita
+  textos, cores, imagens, modelos e CSS, com prévia ao vivo, e salva em JSON.
+
+## 2. Stack e ambiente
+
+| Parte | Tecnologia |
+|---|---|
+| Servidor | PHP 8 puro (sem framework), `public/index.php` = roteador |
+| Editor | React 19 + Vite 8 (sem TypeScript, sem biblioteca de UI) |
+| CSS | CSS puro com variáveis (`frontend/site/tokens.css`), sem Tailwind/SASS |
+| Dados | Arquivos JSON em `storage/` (sem banco de dados) |
+| Hospedagem | cPanel (deploy pelo próprio editor, via API do cPanel) |
+
+Máquina do usuário: **Windows**, PHP em `C:/php/php.exe`, Node 20. **Não há Python.**
+
+```bash
+npm run dev     # vite build --watch + PHP embutido em http://127.0.0.1:8000 (scripts/dev.mjs)
+npm run build   # compila uma vez
+```
+
+- O `npm run dev` **não usa o servidor do Vite**: recompila arquivos em `public/build/` (com hash e
+  `manifest.json`), e o PHP lê o manifest (`app/Core/Assets.php`).
+- Conferir se compila sem atrapalhar o `npm run dev` do usuário:
+  `node node_modules/vite/bin/vite.js build --bypass-lock --emptyOutDir --outDir <pasta temporária>`
+- Conferir sintaxe PHP: `C:/php/php.exe -l arquivo.php`.
+- No Bash do Windows, `node -e`/heredocs costumam **perder barras invertidas** (`\s`, `\\`) e
+  template literals. Para editar código, prefira a ferramenta de edição de arquivo.
+
+## 3. Pastas
+
+| Pasta | O que tem |
+|---|---|
+| `public/` | Raiz web: `index.php` (rotas), `router.php` (só dev), `build/` (Vite), `uploads/` |
+| `app/Core` | Router, Http, Session, Auth, Csrf, JsonStore, Assets, View, RateLimiter |
+| `app/Content` | **Schemas** de cada componente (defaults, normalize, LIMITS) + helpers (BannerSlider, SocialIcons, SvgPathBox, CssSanitizer…) |
+| `app/Controllers` | Páginas, login, API do editor, deploy, e-mail, usuários, captcha, briefing, CSS do Inspector |
+| `app/Media` | Upload e presets de imagem (WebP, larguras): `ImagePresets.php` |
+| `app/Deploy` | Envio para o cPanel (`Deployer.php`) |
+| `app/Dev` | Ferramentas **só do computador local** (popup de CSS, desfazer/refazer, git) |
+| `templates/` | Templates PHP: **fonte única do HTML** (site e editor usam o mesmo) |
+| `frontend/site` | CSS do site: `tokens.css`, `base.css`, `components/*.css` → vira `site.css` inline |
+| `frontend/editor` | App React do editor |
+| `frontend/briefing` | Questionário de briefing (gera prompt para IA escrever os textos) |
+| `storage/` | `content/*.json` (conteúdo), `media`, `revisions`, `users.json`, `sessions`, `css-backups`… |
+| `bio_pageweb/` | Briefings dos clientes em Markdown (fonte dos textos) |
+
+## 4. Modelo de conteúdo
+
+Componentes (um JSON cada em `storage/content/`): `header`, `footer`, `site`, `cookies` (globais) e
+`home`, `about`, `services`, `contact` (páginas).
+
+Cada componente tem um **Schema PHP** em `app/Content/<Nome>Schema.php`:
+- `defaults()` — valores padrão; `normalize($data)` — limpa/valida tudo que chega do editor;
+- `LIMITS` (ou `editorLimits()`) — limites e opções enviados ao editor (máximos, listas de modelos…).
+- `ContentService` lê/grava, guarda revisões (30) e gera a prévia.
+
+**Regra:** todo campo novo precisa existir no schema (default + normalize + limite), senão o servidor descarta.
+
+## 5. Fluxo do editor
+
+1. `PageController` renderiza a página; com usuário logado, injeta o app (`frontend/editor/main.jsx`)
+   e um JSON de boot (conteúdo, limites, imagens, `cssEdit` etc.).
+2. `useEditing.js` liga o modo edição ao HTML real: elementos marcados com
+   `data-ed-component`, `data-ed-type="<tipo>"` (área clicável) e `data-ed-text="<caminho>"` (texto editável na página).
+3. Clicar numa área abre a **janela de edição** (`.window_edit`) registrada em
+   `frontend/editor/panels/index.js`: `PANELS[componente][tipo]`.
+4. Cada alteração vai para o **rascunho** (`state.js`, reducer); o editor pede ao PHP a prévia
+   (`/api/content/preview`) e troca o HTML do componente. **A prévia é sempre o PHP de verdade.**
+5. Salvar → `/api/content/save` (normalize + revisão). Toda chamada de API usa token CSRF.
+
+### Convenções das janelas de edição
+- Aplique os componentes de `docs/doc_estilos.md` apenas nos caminhos indicados pelo usuário.
+  A estrutura `.edweb_css` está habilitada em **Banner → Estilo → CSS** (bloco inteiro) e
+  **Banner → Slider rotativo → CSS** (aba ao lado de Media). O slider salva em `banner.css.slider`
+  e aplica o CSS em `.site-banner .site-banner__slider`.
+- O padrão de prévia e botão de envio está em `docs/doc_estilos.md`. A aba de mídia do slider usa
+  `PreviewPadrao` e `PreviewUploadButton` de `frontend/editor/ui/PreviewPadrao.jsx`.
+- `.window_edit__head`: título + trilha de navegação (pai › filho).
+- `.abas_mae`: abas principais; **"Estilo" é sempre a última**. `.abas_filhos`: sub-abas.
+- Elementos com várias aparências têm aba **"Modelos"** (ex.: cards de serviço 5 modelos, Cards Parallax 8).
+- Elementos podem ser ligados/desligados na aba "Elementos" (`path` booleano no schema).
+- Desktop e Mobile podem ter valores próprios (o editor mostra os do dispositivo selecionado).
+
+### Como criar uma área editável nova
+1. Marque o HTML no template (`data-ed-type` / `data-ed-text`).
+2. Campos no schema PHP (default, normalize, LIMITS).
+3. Painel em `frontend/editor/panels/...` e registro em `panels/index.js` (ou no `index.js` da página).
+4. CSS em `frontend/site/components/*.css`.
+
+## 6. Ferramentas de desenvolvimento (só no computador local)
+
+Ativas apenas com `APP_ENV=development` **e** acesso pela própria máquina (`App::isLocalDev()`);
+no site publicado as rotas respondem 404. Todas exigem login + CSRF.
+
+- **Inspector Classes** (`.inspector_classes`, canto inferior esquerdo): botão direito em qualquer
+  lugar mostra 3 classes (pai › própria › filho); clicar copia; Ctrl+C copia a própria.
+  Pula classes genéricas (`container`, `btn`, `is-*`…: `frontend/editor/lib/mainClass.js`);
+  clique no vazio de um `.container` vale o pai.
+- **Popup de CSS** (`.ed-css-popup`, duplo clique com o botão direito): mostra as regras do elemento
+  nos CSS de origem (`frontend/site/**`, `frontend/editor/*.css`), edita **ao vivo** (CSSOM), OK grava
+  no arquivo (`app/Dev/CssSource.php`). Autocomplete estilo VS Code; clique num número seleciona-o;
+  Shift+↑/↓ = ±10, Ctrl+↑/↓ = ±100 (sem unidade → `px`, exceto propriedades sem unidade).
+- **Desfazer / Refazer** de gravações de CSS: histórico em disco (`storage/css-backups/history.json`
+  e `redo.json`), vale em outro dia; sem confirmação; antes de mexer, o estado atual vira `.bak`.
+  A bolinha do Refazer **descarta** o que estava para refazer. Depois de desfazer, o CSS é trocado
+  sem recarregar a página (`frontend/editor/lib/cssReload.js`).
+- **Commit**: popup com comentário obrigatório → `git add -A`, `git commit` e (opcional) `git push`.
+  Um commit zera o Desfazer/Refazer.
+
+## 7. Deploy (botão "Subir projeto" no editor)
+
+- Sempre envia o **código** (app, templates, bin, public com build).
+- **Conteúdo** (textos/imagens em `storage/content`, media, uploads) só no primeiro envio ou com a
+  caixa "Substituir também o conteúdo" — para não apagar o que o cliente editou no servidor.
+- **Nunca** envia usuários, sessões, revisões, `node_modules`, `frontend/`.
+- Faz backup da pasta no servidor antes (mantém 5).
+
+## 8. Regras e decisões já combinadas com o usuário
+
+- **Não modificar "Caseart Documents"** (pasta de referência fora do projeto); a chave universal
+  Caseart que o site lê vem de lá.
+- Ao escrever conteúdo de cliente nos JSON: **mudar só texto**, sem mexer em estilo/estrutura.
+- **Largura máxima do conteúdo: 1200px** por padrão, ajustável em Configurações → Layout.
+  A classe `.container` centraliza o conteúdo usando `--container` e preserva as margens laterais
+  (`--gutter`) em telas menores. Os fundos podem ocupar toda a largura do bloco.
+- Elementos soltos por cima (ex.: `.site-banner__down`) **não podem influenciar a posição** de outras tags.
+- Não copiar código de terceiros (ex.: CodePen): ver o conceito e reescrever.
+- Visitante sem JS de framework; desempenho (PageSpeed) importa: CSS inline, imagens WebP com
+  `width`/`height`, cache por hash.
+- Acessibilidade: botões reais, `aria-*`, foco visível, `prefers-reduced-motion`.
+- Comentários no código em **português**, explicando o porquê.
+
+## 9. Como trabalhar com o usuário
+
+- O projeto é trabalhado por duas IAs: **Claude** (Claude Code) e **Codex**. Este resumo é o contexto
+  compartilhado: leia antes de começar e registre aqui (seção 10) toda alteração importante ou decisão
+  técnica duradoura que a outra IA precise conhecer. Detalhes pequenos não precisam entrar.
+- Arquivos podem ter sido mudados pela outra IA desde a sua última leitura: releia antes de editar e
+  não desfaça mudanças alheias sem perguntar.
+- Pedidos chegam curtos, em listas com "- "; faça exatamente o pedido, sem extras não pedidos
+  (se fizer algo além, diga).
+- Depois de mudar: rode o build de conferência (e `php -l` no PHP) e diga com honestidade o que
+  **não** foi testado no navegador.
+- Respostas curtas em PT-BR: o que mudou, onde (arquivo), e qualquer decisão em aberto.
+- Commit/push só quando o usuário pedir.
+
+## 10. Registro de alterações importantes
+
+Mais novo em cima. Formato: `AAAA-MM-DD · IA · o que mudou (arquivos principais)`.
+
+- 2026-12-10 · Claude · `frontend/editor/editor.css` tinha voltado a uma versão antiga às 19:55 (perdeu todas as regras `edweb_`); restaurado do backup do Inspector `storage/css-backups/frontend__editor__editor.css.undo-20261210-235558-e3ca0c.bak`, que inclui também `.window_edit__copy`.
+- 2026-12-10 · Claude · Componente `ui/TipografiaCampos.jsx`: vários campos de uma linha num só `.edweb_tipografia`
+  (pares `.edweb_rotulo` + `.edweb_input`, `.edweb_error` abaixo da caixa com erro; borda vermelha por
+  `.edweb_tipografia > .edweb_input[aria-invalid="true"]`). Usado em Slider › Textos › Botão para "Texto do botão"
+  e "Link do Botão" (substituiu os dois `TextField`; as cores do botão não mudaram). → Depois, no mesmo dia: viraram
+  dois `.edweb_tipografia` separados (Texto | Cor de fundo do botão | Link | Cor do texto do botão) e o rótulo
+  visível "Botão" saiu (o grupo mantém `aria-label="Botão"`).
+
+- 2026-12-10 · Claude · Slider › Textos › Título: a "Cor de título" entrou **dentro** do `.edweb_tipografia`
+  (depois do `.edweb_error`), com a paleta compacta e as cores do Cor de fundo (`colorGroups(site)`).
+  `ColorField embedded` (com `component`) renderiza só `.edweb_cores_wrap`, `.edweb_cores_error`, `.edweb_cores_hint`
+  (rótulo só para leitor de tela). `Field`/`TextPanel` ganharam `after` e `extraClass`. Cor inválida:
+  `.edweb_tipografia--cor-invalid` (só o código da cor fica vermelho); erro do texto: `--invalid > .edweb_input`.
+  Subtítulo e Texto seguem com a "Cor de …" separada e as "Cores sugeridas". → Atualização no mesmo dia: Subtítulo e
+  Texto também usam `component: 'edweb_tipografia'` (mesma cor embutida e paleta). `TEXT_COLOR_GROUPS` segue só no botão.
+
+- 2026-12-10 · Claude · Cor de fundo do Slider (`.edweb_cores_nohover`) virou paleta compacta: `.edweb_cores_wrap` em
+  grade de 2 colunas com linha divisória; o seletor + código fica no grupo "Cor personalizada" (ColorField, só no
+  modo `component`); "Cores da marca" (penúltimo) e "Cor personalizada" (último) sempre juntas na última linha
+  (`:nth-last-child(2)` col. 1, `:last-child` col. 2); bolinhas de 20px. CSS preso a `.edweb_cores_nohover`.
+
+- 2026-12-10 · Claude · `TextPanel` ganhou a prop `component` (como o ColorField): com `"edweb_tipografia"` troca as
+  ed- por `.edweb_tipografia` (+ `--invalid`), `.edweb_rotulo`, `.edweb_input`, `.edweb_counter`, `.edweb_error`.
+  Só o Título do Slider › Textos usa (`TEXT_FIELDS`, BannerSliderPanel). CSS: nomes somados às regras das ed-.
+
+- 2026-12-10 · Claude · `.edweb_css_caracter_limit` renomeada para `.edweb_counter` (contador do CSS Padrão,
+  `CssField.jsx`; continua junto de `ed-counter`, que dá o estilo).
+
+- 2026-12-10 · Claude · `.edweb_cores_input` renomeada para `.edweb_input` (ColorField e `editor.css`).
+
+- 2026-12-10 · Claude · `.edweb_titulo` renomeada para `.edweb_rotulo` em todos os componentes edweb_ (ColorField,
+  PreviewPadrao, PosicaoTexto, AlinhamentoTexto, CssPadrao) e no `editor.css` (regra global, junto de `.sistema_titulo`).
+  As entradas abaixo que citam `.edweb_titulo` referem-se ao nome antigo.
+
+- 2026-12-10 · Claude · Componente `ui/AlinhamentoTexto.jsx` (Slider › Textos › Alinhamento de Texto):
+  `.edweb_alinhamento_texto` > `.edweb_titulo`, `.edweb_segmented` > 3× `.edweb_segmented_btn` (escolhida por
+  `aria-selected="true"`). `Segmented` ganhou `classes={{ bar, btn }}` (sem elas, igual a antes; usado em 20 lugares).
+  CSS: nomes novos somados às regras de `.ed-field` e `.ed-segmented*`. `ALINHAMENTOS_TEXTO` exportado.
+
+- 2026-12-10 · Claude · Componente `ui/PosicaoTexto.jsx` (Slider › Textos › Posição do texto): `.edweb_posicao_texto` >
+  `.edweb_titulo`, `.edweb_viewer` > `.edweb_placeholder` (mesmo visual da Prévia, no formato da imagem do slide,
+  sem a medida escrita) > 5× `.edweb_posicao_ponto[data-position]` > input radio + `.edweb_posicao_bolinha`.
+  Substituiu `.ed-slide-positions` (CSS removido; só era usado aqui). `POSICOES_TEXTO` exportado.
+
+- 2026-12-10 · Claude · `.edweb_preview` (Slider › Mídia) só com classes edweb_ (as `ed-` e as `edweb_preview_*`
+  antigas saíram): `edweb_viewer` > `edweb_viewer_wrap` > `edweb_viewer_loaded` (img) ou `edweb_placeholder`;
+  `edweb_upload_button` (+ `is-busy`) > span sem classe > `edweb_upload_icon`, `edweb_upload_texto`, input;
+  `edweb_recommend` > `edweb_recommend_strong`. CSS: nomes novos somados às regras das `ed-` (visual igual).
+  Opções novas, sem efeito se não usadas: `Icon className`, `Placeholder base`, `ImageUploadItem classes={{img, placeholder}}`.
+  "Planocss" = tabela Parte (hierarquia) | Classe ed- hoje | Também tem, que o usuário usa para planejar renomes.
+
+
+- 2026-12-10 · Claude · "Cor de fundo" do Banner › Slider rotativo: as classes `ed-` foram **trocadas** (não somadas)
+  pelas do componente Cor: raiz `edweb_cores_nohover` (`--invalid`), `edweb_titulo`, `edweb_cores_wrap`,
+  `edweb_cores_group`, `edweb_cores_group_label`, `edweb_cores_amostras`, `edweb_cores_swatch` (`--low`, `--original`),
+  `edweb_cores`, `edweb_cores_selector`, `edweb_cores_input`, `edweb_cores_error`, `edweb_cores_hint`.
+  `ColorField` com `component` usa o mapa `EDWEB` (sem ele, `ED`, igual a antes); `Field` com `classes` troca
+  root/label/hint/error. No `editor.css` os nomes novos entraram nas mesmas regras das `ed-` (visual idêntico).
+  As `edweb_cores_nohover_label/_swatch/_container/_color/_colorcode/_hint` anteriores deixaram de existir.
+
+- 2026-12-10 · Claude · Componentização por classes (`docs/doc_estilos.md`): o usuário está só **renomeando/acrescentando**
+  classes `edweb_*`, sem mudar estilo nem funcionamento; depois vai trocar o que existe pelos componentes.
+  `ColorField` ganhou a prop opcional `component` (ex.: `"edweb_cores_nohover"`, §4) que acrescenta, antes das
+  classes atuais: raiz, `.edweb_titulo`, `_label`, `_swatch`, `_container`, `_color`, `_colorcode`, `_hint`.
+  `Field` ganhou `classes={{ root, label, hint }}`. Por enquanto só o "Cor de fundo" do Banner › Slider rotativo usa.
+  Depois: `classes.root` **troca** o `.ed-field` (erro vira `<root>--invalid`); `editor.css` copia para
+  `.edweb_cores_nohover` as regras de `.ed-field` (grid/gap, gap 7px em `.window_edit--std`, borda de erro).
+
+- 2026-12-10 · Claude · `.ed-css-popup`: regra deixada em branco é excluída no OK (`POST /api/css/delete`,
+  `CssSource::deleteRule()`: tira seletor e chaves, a linha vazia e o @media que ficar sem regras; confere o hash;
+  devolve `at`/`length`; entra no Desfazer). Regra nova em branco continua não sendo criada.
+
+- 2026-12-10 · Claude · `.ed-css-popup` cria qualquer regra: botão "+ Nova regra" (só com o cadeado aberto) ao lado
+  de `.ed-css-popup__rules` abre `NewRuleForm` (seletor, @media opcional, arquivo). A regra é virtual
+  (`rule.create = true`, prévia por cima) até o OK, que chama `POST /api/css/create` com `{file, selector, media,
+  body, batch}`. `CssSource::createRule($rel, $selector, $body, $backupDir, $batch, $media)` agora aceita seletor
+  livre e @media e devolve `at`/`length` (as regras seguintes do arquivo andam isso). `/api/css/classes` devolve
+  também `files`. Regra nova sem nenhuma propriedade não é gravada.
+
+- 2026-12-10 · Codex · Com o popup de CSS aberto, um clique no site abre a lista de regras na classe clicada.
+  A navegação conserva o cadeado e os rascunhos de outras regras (`CssRulePopup.jsx`).
+
+- 2026-12-10 · Codex · O popup do Inspector Classes abre em modo de leitura. O cadeado no cabeçalho libera
+  a edição e a gravação de CSS. Bloquear novamente conserva o rascunho na prévia (`CssRulePopup.jsx`).
+
+- 2026-12-10 · Codex · A prévia de mídia do slider usa `.edweb_preview`, `.edweb_titulo` e as classes filhas
+  de `docs/doc_estilos.md` §2 em `PreviewPadrao.jsx` e `editor.css`.
+
+- 2026-12-10 · Claude · `.sistema_titulo` (global, `editor.css` "Folha CSS global para componentes") é o título
+  dos componentes padrão (`docs/doc_estilos.md` §1); substituiu `.preview_titulo` e `.css_titulo` em
+  `PreviewPadrao.jsx` e `CssField.jsx`. No `.ed-css-popup`, seta sozinha soma/tira 1 (Shift 10, Ctrl 100).
+
+- 2026-12-10 · Claude · `PreviewPadrao` segue `docs/doc_estilos.md` §1: `.preview_btn` e `.preview_hint` agora ficam
+  dentro de `.preview_padrao` (antes eram irmãos, fora dele). `.preview_btn { justify-self: start; }` (`ui/PreviewPadrao.jsx`).
+
+- 2026-12-10 · Claude · `.ed-css-popup` ganhou busca de classe (`ClassSearch`, acima de `.ed-css-popup__rules`):
+  `POST /api/css/classes` (`CssSource::classIndex()`) lista todas as classes dos CSS; o filtro roda letra a letra no
+  navegador; escolher a classe traz as regras via `/api/css/rules` e abre a regra (`selection.el` pode ser null se a
+  classe não está na página). Arquivos: `CssRulePopup.jsx`, `CssInspectController.php`, `public/index.php`, `api.js`.
+  A lista abre `position: fixed` (o popup rola e a cortava). Se não há `.classe { }` sozinha, oferece "+ Nova regra":
+  regra virtual (`rule.create`) com prévia por cima; no OK, `POST /api/css/create` (`CssSource::createRule()`) a insere
+  depois da última regra fora de @media que cita a classe, com backup e passo no Desfazer (gravação em `write()`).
+
+- 2026-12-09 · Claude · `startPopupDrag` lembra a posição: janela com `data-drag-key="<nome>"` grava onde foi
+  solta (localStorage) e `restorePopupPosition(el)` a reabre ali. Usado no `.ed-css-popup` (`lib/startPopupDrag.js`).
+
+- 2026-12-09 · Codex · No Inspector Classes, as janelas de CSS e Commit podem ser movidas pelo
+  cabeçalho `.ed-css-popup__head` com mouse ou toque. O arraste é compartilhado com a barra da
+  prévia Mobile (`frontend/editor/lib/startPopupDrag.js`).
+- 2026-12-09 · Codex · As cinco posições do texto do slider usam as bordas internas de `.container`
+  na horizontal e a altura de `.site-banner__slider` na vertical. Palavras longas quebram linha
+  e o excesso de altura tem rolagem dentro da própria caixa (`templates/components/banner-slider.php`,
+  `frontend/site/components/home.css`).
+- 2026-12-09 · Claude · `.site-banner__down` não reserva mais espaço no Banner (removido `--banner-down-space`):
+  textos do slider e `.cel-area` não sobem por causa do Down (`home.css`, `home.php`).
+- 2026-12-09 · Claude · Inspector Classes: Desfazer/Refazer de CSS (bolinha do Refazer descarta), Commit pelo
+  editor, troca de CSS sem recarregar; classes genéricas puladas (`app/Dev/CssSource.php`,
+  `CssInspectController.php`, `EditorApp.jsx`, `lib/cssReload.js`, `lib/mainClass.js`).
+- 2026-12-09 · Claude · `<style id="site-css">` no `base.php` (usado para trocar o CSS do site ao vivo).

@@ -6,13 +6,16 @@ namespace App\Media;
 use App\Core\JsonStore;
 
 /**
- * Único ponto de entrada de imagens no site.
- * Recebe o arquivo, aplica o preset (recorte, tamanhos, qualidade, teto de bytes),
- * grava as variantes WebP em /uploads e um manifesto em storage/media/<id>.json.
- * O conteúdo do site guarda só o id; dimensões e arquivos vêm sempre do manifesto.
+ * Recebe imagens e vídeos, grava os arquivos em /uploads e o manifesto em storage/media/<id>.json.
+ * As referências são resolvidas pelo id. Para imagens, o preset define as variantes WebP.
  */
 final class MediaLibrary
 {
+    public const BANNER_SLIDE_MEDIA = 'banner-slide-media';
+    public const BANNER_SLIDE_IMAGE = 'banner-bg';
+    public const BANNER_VIDEO = 'banner-video';
+    public const VIDEO_TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
+
     private array $cache = [];
 
     public function __construct(private readonly JsonStore $store, private readonly string $uploadsDir)
@@ -50,9 +53,53 @@ final class MediaLibrary
     /** @param array{focus?: string} $options */
     public function store(array $file, string $presetName, array $options = []): array
     {
+        if ($presetName === self::BANNER_SLIDE_MEDIA || $presetName === self::BANNER_VIDEO) {
+            $this->assertUpload($file);
+            $type = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
+            if (isset(self::VIDEO_TYPES[$type])) {
+                return $this->storeBannerVideo($file, $type);
+            }
+            if ($presetName === self::BANNER_VIDEO) {
+                throw new UploadException('Formato de vídeo inválido. Envie MP4 ou WebM.');
+            }
+            if (!str_starts_with($type, 'image/')) {
+                throw new UploadException('Formato não suportado. Envie JPG, PNG, WebP, MP4 ou WebM.');
+            }
+            return $this->process($file['tmp_name'], self::BANNER_SLIDE_IMAGE, $options);
+        }
         ImagePresets::get($presetName);
         $this->assertUpload($file);
         return $this->process($file['tmp_name'], $presetName, $options);
+    }
+
+    private function storeBannerVideo(array $file, string $type): array
+    {
+        if (!is_dir($this->uploadsDir)) {
+            mkdir($this->uploadsDir, 0775, true);
+        }
+        $id = self::BANNER_VIDEO . '-' . bin2hex(random_bytes(8));
+        $name = $id . '.' . self::VIDEO_TYPES[$type];
+        $target = $this->uploadsDir . '/' . $name;
+        if (!move_uploaded_file($file['tmp_name'], $target)) {
+            throw new UploadException('Não foi possível gravar o vídeo. Envie novamente.');
+        }
+        if (!chmod($target, 0644)) {
+            unlink($target);
+            throw new UploadException('Não foi possível disponibilizar o vídeo. Envie novamente.');
+        }
+        $media = [
+            'id' => $id,
+            'preset' => self::BANNER_VIDEO,
+            'src' => '/uploads/' . $name,
+            'type' => $type,
+        ];
+        try {
+            $this->store->write('media/' . $id, $media);
+        } catch (\Throwable $e) {
+            unlink($target);
+            throw $e;
+        }
+        return $media;
     }
 
     /** Importa um arquivo já existente no servidor (migração de conteúdo antigo). */

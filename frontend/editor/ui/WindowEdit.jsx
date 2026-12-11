@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { Icon } from './Icon.jsx';
+import { WindowTitle } from './WindowTitle.jsx';
 import { useDetach } from '../shell/DetachedWindow.jsx';
 import { openMobilePreview } from '../shell/MobilePreview.js';
 import { WindowTool } from '../shell/WindowTool.jsx';
@@ -48,20 +49,7 @@ export function WindowEdit({
   return (
     <aside className={`window_edit${plainSingle ? ' window_edit--std' : ''}`} aria-label={`Editar ${title}`}>
       <div className="window_edit__head">
-        <h2 className="window_edit__title">
-          {trail?.length > 0 && (
-            <nav className="window_edit__trail" aria-label="Caminho">
-              {trail.map((t) => (
-                <span key={t.key} className="window_edit__parent">
-                  <button type="button" className="window_edit__crumb" onClick={() => onNavigate?.(t.key)}
-                    title={`Ir para ${t.title}`}>{t.title}</button>
-                  <span aria-hidden="true">›</span>
-                </span>
-              ))}
-            </nav>
-          )}
-          <span aria-current="page">{title}</span>
-        </h2>
+        <WindowTitle title={title} trail={trail} onNavigate={onNavigate} />
         <div className="window_edit__actions">
           {onToggleBlock && (
             <button type="button" className={`window_edit__btn window_edit__btn--active${blockActive ? ' is-on' : ' is-off'}`}
@@ -124,7 +112,7 @@ export function WindowEdit({
 }
 
 /** Fileira de abas acessível (setas ← → / Home / End). Usada por .abas_mae e .abas_filhos. */
-function Abas({ className, label, items, active, onSelect, controls, idBase }) {
+export function Abas({ className, label, items, active, onSelect, controls, idBase }) {
   const refs = useRef({});
 
   const onKeyDown = (e) => {

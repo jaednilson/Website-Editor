@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { handleCookieClick } from './lib/cookiePreview.js';
 import { automaticThemeColor } from './lib/themeColor.js';
+import { classesOf, mainClass } from './lib/mainClass.js';
 import {
   ROOT_SELECTOR, allRoots, componentOf, disableInline, enableInline, focusAtEnd, makeEditable, getRoot, markSelected,
   replaceComponent, selKey,
@@ -14,12 +15,12 @@ const PREVIEW_DELAY = 180;
  * Sem pai, mostra a própria e os 2 de baixo; sem filho, os 2 de cima e a própria. Clicar num botão copia a
  * classe; Ctrl+C copia a própria. Elemento sem classe: a própria é a do pai mais próximo que tiver uma.
  */
-const classesOf = (el) => (el.getAttribute?.('class') ?? '').trim().split(/\s+/).filter(Boolean); // inclui SVG
 const STRUCTURAL = ['site-header', 'site-banner-small', 'site-banner', 'site-block', 'site-footer'];
 function classNameOf(el) {
-  const classes = classesOf(el);
-  // Estrutura padrão de toda página: .site-header › .site-banner | .site-banner-small › .site-block › .site-footer
-  return classes.length ? `.${STRUCTURAL.find((c) => classes.includes(c)) ?? classes[0]}` : null;
+  // Estrutura padrão de toda página: .site-header › .site-banner | .site-banner-small › .site-block › .site-footer;
+  // fora dela, a classe que identifica o elemento (sem as genéricas, como .container)
+  const name = mainClass(el, STRUCTURAL);
+  return name ? `.${name}` : null;
 }
 const classedSelf = (el) => {
   for (let n = el; n && n.nodeType === Node.ELEMENT_NODE; n = n.parentElement) if (classesOf(n).length) return n;
@@ -148,8 +149,11 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
     // Botão direito em qualquer parte (site, janela de edição, barras, o próprio Inspector): mostra a classe
     const onContextMenu = (e) => {
       e.preventDefault();
-      const el = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
+      let el = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
       if (!el) return;
+      // Espaço vazio de um .container (envoltório de layout, ex.: o que ocupa o header inteiro): vale o pai
+      // (clicar no fundo do header mostra o header). Clique no conteúdo de dentro continua mostrando o conteúdo.
+      while (el.classList?.contains('container') && el.parentElement && el.parentElement !== document.body) el = el.parentElement;
       inspectedElementRef.current = el;
       onInspectNode?.(inspectChain(el));
       // 2 cliques com o botão direito no mesmo elemento em até 450 ms: abre o popup de CSS
@@ -220,9 +224,10 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
   }, [editing, dispatch]);
 
   // Destaque da área selecionada (reaplicado após cada troca de HTML).
+  const selected = state.settingsReturn ? state.settingsReturn.selected : state.selected;
   useEffect(() => {
-    if (editing) markSelected(state.selected);
-  }, [editing, state.selected, state.device, domVersion]);
+    if (editing) markSelected(selected);
+  }, [editing, selected, state.device, domVersion]);
 
   // Prévia ao vivo: para cada componente com mudança estrutural, o PHP renderiza o rascunho.
   const timersRef = useRef({});

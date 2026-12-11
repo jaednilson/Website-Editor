@@ -1,4 +1,5 @@
 import { handleCookieClick, isCookiePreviewOn, onCookiePreview } from '../lib/cookiePreview.js';
+import { startPopupDrag } from '../lib/startPopupDrag.js';
 
 /**
  * Prévia Mobile (2026-12-08): o ícone "Mobile" da janela de edição abre um POPUP dentro da própria página —
@@ -157,30 +158,6 @@ function prepare() {
   render();
 }
 
-/** Arrastar o popup pela barra de cima. */
-function draggable(handle) {
-  handle.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
-    e.preventDefault();
-    const r = box.getBoundingClientRect();
-    const dx = e.clientX - r.left;
-    const dy = e.clientY - r.top;
-    handle.setPointerCapture(e.pointerId);
-    box.classList.add('is-dragging');
-    const move = (ev) => {
-      const x = Math.max(0, Math.min(innerWidth - r.width, ev.clientX - dx));
-      const y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy));
-      Object.assign(box.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' });
-    };
-    const up = () => {
-      handle.removeEventListener('pointermove', move);
-      box.classList.remove('is-dragging');
-    };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', up, { once: true });
-  });
-}
-
 export function closeMobilePreview() {
   ['click', 'input', 'change'].forEach((t) => document.removeEventListener(t, onInteract, true));
   clearTimeout(realignTimer);
@@ -213,7 +190,7 @@ export function openMobilePreview() {
   document.body.appendChild(box);
   frame = box.querySelector('iframe');
   box.querySelector('.ed-phone__close').addEventListener('click', closeMobilePreview);
-  draggable(box.querySelector('.ed-phone__bar'));
+  box.querySelector('.ed-phone__bar').addEventListener('pointerdown', startPopupDrag);
   prepare();
   stopCookies = onCookiePreview(() => render()); // olho do Cookie Banner mudou
   ['click', 'input', 'change'].forEach((t) => document.addEventListener(t, onInteract, true));

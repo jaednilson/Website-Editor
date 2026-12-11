@@ -1,4 +1,4 @@
-# Pasta de imagens e fontes enviadas: nada aqui é executado.
+# Pasta de imagens, vídeos e fontes enviadas: nada aqui é executado.
 # Só tipos de mídia conhecidos são servidos; qualquer outro arquivo (ex.: .php, .html, .svg) é bloqueado.
 Options -Indexes -ExecCGI
 <IfModule mod_php.c>
@@ -14,9 +14,13 @@ RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .sh
 <FilesMatch ".*">
   Require all denied
 </FilesMatch>
-<FilesMatch "\.(webp|png|jpe?g|gif|woff2?|css)$">
+<FilesMatch "\.(webp|png|jpe?g|gif|mp4|webm|woff2?|css)$">
   Require all granted
 </FilesMatch>
+<IfModule mod_mime.c>
+  AddType video/mp4 .mp4
+  AddType video/webm .webm
+</IfModule>
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'"

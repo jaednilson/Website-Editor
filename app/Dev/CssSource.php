@@ -72,6 +72,31 @@ final class CssSource
     }
 
     /**
+     * Todas as classes citadas nos seletores dos arquivos permitidos, com quantas regras citam cada uma
+     * (campo de busca do popup de CSS). Ignora o que está entre aspas e colchetes ([href=".pdf"]).
+     * @return list<array{name: string, rules: int}>
+     */
+    public function classIndex(): array
+    {
+        $count = [];
+        foreach ($this->files() as $rel) {
+            foreach ($this->parse((string) file_get_contents($this->root . '/' . $rel)) as $rule) {
+                $sel = preg_replace('/\[[^\]]*\]/', '', $rule['selector']) ?? '';
+                preg_match_all('/\.(-?[_a-zA-Z][\w-]*)/', $sel, $m);
+                foreach (array_unique($m[1]) as $name) {
+                    $count[$name] = ($count[$name] ?? 0) + 1;
+                }
+            }
+        }
+        ksort($count, SORT_NATURAL | SORT_FLAG_CASE);
+        $out = [];
+        foreach ($count as $name => $n) {
+            $out[] = ['name' => (string) $name, 'rules' => $n];
+        }
+        return $out;
+    }
+
+    /**
      * Troca o corpo de uma regra. Confere antes que o trecho [start, end) ainda é o mesmo que o popup
      * abriu (hash): se o arquivo mudou no disco, não grava. Guarda uma cópia do arquivo antes.
      * @return array{start: int, end: int, hash: string}
@@ -90,6 +115,130 @@ final class CssSource
             throw new \RuntimeException('Escreva só as propriedades da regra (sem { ou }).');
         }
         $new = self::indentBody($body, self::indentAt($css, $start));
+        $out = substr($css, 0, $start) . $new . substr($css, $end);
+        $this->write($rel, $path, $out, $backupDir, $selector, $batch);
+        return ['start' => $start, 'end' => $start + strlen($new), 'hash' => self::hash($new)];
+    }
+
+    /**
+     * Cria uma regra nova (botão "+ Nova regra" e busca do popup): "seletor { ... }", opcionalmente dentro
+     * de "@media ... { }". Entra logo depois da última regra fora de @media que cita a primeira classe do
+     * seletor nesse arquivo (fica perto das regras parecidas); sem nenhuma, no fim do arquivo.
+     * @return array{start: int, end: int, hash: string, line: int, at: int, length: int}
+     */
+    public function createRule(string $rel, string $selector, string $body, string $backupDir, string $batch = '', string $media = ''): array
+    {
+        $path = $this->resolve($rel);
+        if ($path === null) {
+            throw new \RuntimeException('Arquivo não permitido.');
+        }
+        $selector = trim(preg_replace('/\s+/', ' ', $selector) ?? '');
+        if ($selector === '' || strlen($selector) > 300 || preg_match('/[{};@]|\/\*/', $selector)) {
+            throw new \RuntimeException('Seletor inválido.');
+        }
+        $media = trim(preg_replace('/\s+/', ' ', $media) ?? '');
+        if ($media !== '') {
+            $media = '@media ' . preg_replace('/^@media\s*/i', '', $media);
+            if (strlen($media) > 200 || preg_match('/[{};]|\/\*/', $media)) {
+                throw new \RuntimeException('@media inválido.');
+            }
+        }
+        if (str_contains($body, '{') || str_contains($body, '}')) {
+            throw new \RuntimeException('Escreva só as propriedades da regra (sem { ou }).');
+        }
+        $css = (string) file_get_contents($path);
+        $size = strlen($css);
+        $class = preg_match('/\.(-?[_a-zA-Z][\w-]*)/', $selector, $m) ? $m[1] : null;
+        $cites = $class !== null ? '/\.' . preg_quote($class, '/') . '(?![\w-])/' : null;
+        $at = null;
+        foreach ($this->parse($css) as $rule) {
+            if ($rule['selector'] === $selector && ($rule['media'] ?? '') === $media) {
+                throw new \RuntimeException("A regra {$selector} já existe ({$rel}:{$rule['line']}).");
+            }
+            if ($cites && $rule['media'] === null && preg_match($cites, $rule['selector'])) {
+                $at = $rule['end'] + 1; // depois do "}"
+            }
+        }
+        $from = $at;
+        if ($at === null) {
+            $at = $from = strlen(rtrim($css));
+            $css = substr($css, 0, $at) . "\n" . substr($css, $at); // linha em branco antes da regra no fim
+            $at++;
+        }
+        if ($media === '') {
+            $head = "\n" . $selector . ' {';
+            $new = self::indentBody($body, '');
+            $tail = '}';
+        } else {
+            $head = "\n" . $media . " {\n  " . $selector . ' {';
+            $new = self::indentBody($body, '  ');
+            $tail = "}\n}";
+        }
+        $out = substr($css, 0, $at) . $head . $new . $tail . substr($css, $at);
+        $this->write($rel, $path, $out, $backupDir, ($media !== '' ? $media . ' ' : '') . $selector, $batch);
+        $start = $at + strlen($head);
+        return [
+            'start' => $start, 'end' => $start + strlen($new), 'hash' => self::hash($new),
+            'line' => substr_count($out, "\n", 0, $start - 1) + 1,
+            // trecho que entrou no arquivo: as regras depois dele andam esse tanto
+            'at' => $from, 'length' => strlen($out) - $size,
+        ];
+    }
+
+    /**
+     * Exclui a regra inteira (seletor e chaves) cujo corpo é [start, end): popup com o campo em branco no OK.
+     * Leva junto a linha que fica vazia e o @media que ficar sem nenhuma regra. Confere o hash como no saveBody.
+     * @return array{at: int, length: int} trecho que saiu (as regras depois dele voltam esse tanto)
+     */
+    public function deleteRule(string $rel, int $start, int $end, string $hash, string $backupDir, string $selector = '', string $batch = ''): array
+    {
+        $path = $this->resolve($rel);
+        if ($path === null) {
+            throw new \RuntimeException('Arquivo não permitido.');
+        }
+        $css = (string) file_get_contents($path);
+        if ($start < 1 || $end < $start || $end >= strlen($css) || $css[$start - 1] !== '{' || $css[$end] !== '}'
+            || self::hash(substr($css, $start, $end - $start)) !== $hash) {
+            throw new \RuntimeException('O arquivo mudou desde que o popup abriu (foi editado em outro lugar). Feche e abra de novo.');
+        }
+        // começo do seletor: volta do "{" até o "}" / "{" / ";" / fim de comentário anterior
+        $from = $start - 1;
+        while ($from > 0 && !in_array($css[$from - 1], ['}', '{', ';'], true) && substr($css, $from - 2, 2) !== '*/') {
+            $from--;
+        }
+        $from += strlen(substr($css, $from, $start - 1 - $from)) - strlen(ltrim(substr($css, $from, $start - 1 - $from)));
+        // a linha inteira, se antes do seletor só há espaços
+        $lineStart = strrpos(substr($css, 0, $from), "\n");
+        $lineStart = $lineStart === false ? 0 : $lineStart + 1;
+        if (trim(substr($css, $lineStart, $from - $lineStart)) === '') {
+            $from = $lineStart;
+        }
+        $to = $end + 1;
+        if (preg_match('/\G[ \t]*\r?\n/', $css, $m, 0, $to)) {
+            $to += strlen($m[0]);
+        }
+        // linha em branco dos dois lados: tira uma
+        if ($from > 0 && $css[$from - 1] === "\n" && preg_match('/\G[ \t]*\r?\n/', $css, $m, 0, $to) && preg_match('/\n[ \t]*\r?\n$/', substr($css, 0, $from))) {
+            $to += strlen($m[0]);
+        }
+        $out = substr($css, 0, $from) . substr($css, $to);
+        // @media que ficou vazio no lugar
+        if (preg_match_all('/^[ \t]*@media[^{};]*\{\s*\}[ \t]*(?:\r?\n)?/m', $out, $all, PREG_OFFSET_CAPTURE)) {
+            foreach ($all[0] as [$text, $pos]) {
+                if ($pos <= $from && $from <= $pos + strlen($text)) {
+                    $out = substr($out, 0, $pos) . substr($out, $pos + strlen($text));
+                    $from = $pos;
+                    break;
+                }
+            }
+        }
+        $this->write($rel, $path, $out, $backupDir, $selector, $batch);
+        return ['at' => $from, 'length' => strlen($css) - strlen($out)];
+    }
+
+    /** Grava o arquivo com cópia antes e um passo no histórico do Desfazer. */
+    private function write(string $rel, string $path, string $out, string $backupDir, string $selector, string $batch): void
+    {
         if (!is_dir($backupDir) && !mkdir($backupDir, 0700, true)) {
             throw new \RuntimeException('Não foi possível criar a pasta de backup.');
         }
@@ -98,7 +247,6 @@ final class CssSource
         if (!copy($path, $backupDir . '/' . $backup)) {
             throw new \RuntimeException('Não foi possível guardar a cópia do arquivo.');
         }
-        $out = substr($css, 0, $start) . $new . substr($css, $end);
         if (file_put_contents($path, $out, LOCK_EX) === false) {
             throw new \RuntimeException('Não foi possível gravar o arquivo.');
         }
@@ -110,7 +258,6 @@ final class CssSource
         ];
         $this->writeRedo($backupDir, []); // gravação nova: o que foi desfeito antes não dá mais para refazer
         $this->writeHistory($backupDir, array_slice($history, -self::HISTORY_MAX));
-        return ['start' => $start, 'end' => $start + strlen($new), 'hash' => self::hash($new)];
     }
 
     private const HISTORY_MAX = 50;
@@ -170,6 +317,16 @@ final class CssSource
         }
         $this->writeRedo($backupDir, []);
         $this->writeHistory($backupDir, []);
+    }
+
+    /** Bolinha do Refazer: descarta o que foi desfeito (os arquivos ficam como estão; o Desfazer continua). */
+    public function clearRedo(string $backupDir): array
+    {
+        if (is_dir($backupDir)) {
+            $this->writeRedo($backupDir, []);
+            $this->writeHistory($backupDir, $this->history($backupDir)); // apaga as cópias que só o Refazer usava
+        }
+        return $this->undoInfo($backupDir);
     }
 
     /** Resumo para os botões Desfazer e Refazer: quantas gravações dá para desfazer/refazer e qual é a próxima. */

@@ -6,6 +6,53 @@ import { Placeholder } from '../lib/Placeholder.jsx';
 const kb = (bytes) => (bytes < 1024 ? 'menos de 1 KB' : `${Math.round(bytes / 1024)} KB`);
 
 /**
+ * classes (opcional): { img, placeholder } — classes de componente edweb_ (docs/doc_estilos.md) que trocam as
+ * atuais (img sem classe; espaço vazio "ed-ph ed-upload__placeholder"). Sem elas, nada muda.
+ */
+export function ImageUploadItem({
+  policy, value, fallbackPreview, emptyPreview = null, scale = 1, ratio = null, classes = {},
+}) {
+  const preview = value?.variants?.at(-1) ?? fallbackPreview?.variants?.[0];
+  if (preview) return <img className={classes.img} src={preview.src} alt="" />;
+  if (!policy?.placeholder) return emptyPreview;
+
+  const [width, height] = policy.placeholder;
+  const previewWidth = Math.max(1, Math.round(width * scale));
+  const previewHeight = Math.max(1, Math.round(ratio ? previewWidth / ratio : height * scale));
+  return classes.placeholder
+    ? <Placeholder size={[previewWidth, previewHeight]} base={classes.placeholder} />
+    : <Placeholder size={[previewWidth, previewHeight]} className="ed-upload__placeholder" />;
+}
+
+export function ImageUploadDetails({ value }) {
+  const largest = value?.variants?.at(-1);
+  if (!largest) return null;
+  return (
+    <p className="ed-meta">
+      Publicada em {value.variants.length} tamanhos ({/\.png$/.test(largest.src) ? 'PNG' : 'WebP'}): de {kb(value.variants[0].bytes)} no celular a {kb(largest.bytes)} na tela grande.
+    </p>
+  );
+}
+
+export function ImageUploadPreview({ title, className = '', style, value, ...itemProps }) {
+  return (
+    <>
+      {title && <span className="ed-field__label ed-upload__title">{title}</span>}
+      <div className={`ed-logo-preview ${className}`} style={style}>
+        <ImageUploadItem value={value} {...itemProps} />
+      </div>
+      <ImageUploadDetails value={value} />
+    </>
+  );
+}
+
+export function ImageUploadRecommendation({ policy, className = '' }) {
+  return policy?.recommend ? (
+    <p className={`${className} ed-recommend`.trim()}><strong>Resolução ideal</strong>{policy.recommend}</p>
+  ) : null;
+}
+
+/**
  * Upload padrão de imagem para qualquer área do site.
  * O servidor aplica a política do preset (WebP, tamanhos, teto de KB) e recusa o que
  * prejudicaria o PageSpeed; aqui mostramos a recomendação e o resultado final.
@@ -39,26 +86,12 @@ export function ImageUpload({
     }
   }
 
-  const largest = value?.variants?.[value.variants.length - 1];
-  const smallest = value?.variants?.[0];
-  const preview = largest ?? fallbackPreview?.variants?.[0];
   const shownError = uploadError || error;
 
   return (
     <div className="ed-upload">
-      {previewTitle && <span className="ed-field__label ed-upload__title">{previewTitle}</span>}
-      <div className={`ed-logo-preview ${previewClass}`} style={previewStyle}>
-        {preview ? <img src={preview.src} alt="" />
-          // Sem imagem: retângulo com a resolução ideal (presets com placeholder: Header, Banner, Sobre)
-          : policy?.placeholder ? <Placeholder size={((w) => [w, Math.max(1, Math.round(placeholderRatio ? w / placeholderRatio : policy.placeholder[1] * placeholderScale))])(Math.max(1, Math.round(policy.placeholder[0] * placeholderScale)))} className="ed-upload__placeholder" />
-            : emptyPreview}
-      </div>
-
-      {largest && (
-        <p className="ed-meta">
-          Publicada em {value.variants.length} tamanhos ({/\.png$/.test(largest.src) ? 'PNG' : 'WebP'}): de {kb(smallest.bytes)} no celular a {kb(largest.bytes)} na tela grande.
-        </p>
-      )}
+      <ImageUploadPreview title={previewTitle} policy={policy} value={value} className={previewClass}
+        style={previewStyle} fallbackPreview={fallbackPreview} emptyPreview={emptyPreview} scale={placeholderScale} ratio={placeholderRatio} />
 
       {uploadTitle && <span className="ed-field__label ed-upload__title">{uploadTitle}</span>}
       <div className="ed-row">
@@ -72,9 +105,7 @@ export function ImageUpload({
 
       {shownError && <p className="ed-field__error" role="alert">{shownError}</p>}
 
-      {policy?.recommend && (
-        <p className="ed-recommend"><strong>Resolução ideal</strong>{policy.recommend}</p>
-      )}
+      <ImageUploadRecommendation policy={policy} />
     </div>
   );
 }

@@ -67,7 +67,7 @@ final class EditorApiController
             return;
         }
         try {
-            $image = $this->app->media()->store(
+            $media = $this->app->media()->store(
                 $_FILES['file'] ?? [],
                 (string) ($_POST['preset'] ?? ''),
                 ['focus' => (string) ($_POST['focus'] ?? 'center')],
@@ -76,7 +76,7 @@ final class EditorApiController
             Http::sendJson(['message' => $e->getMessage()], 422);
             return;
         }
-        Http::sendJson($image, 201);
+        Http::sendJson($media, 201);
     }
 
     private function render(string $name, array $data, string $path): string

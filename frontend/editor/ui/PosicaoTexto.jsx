@@ -1,0 +1,43 @@
+import { useId } from 'react';
+
+export const POSICOES_TEXTO = [
+  ['top-left', 'Superior esquerdo'],
+  ['top-right', 'Superior direito'],
+  ['center', 'Centro'],
+  ['bottom-left', 'Inferior esquerdo'],
+  ['bottom-right', 'Inferior direito'],
+];
+
+/**
+ * Posição do texto (docs/doc_estilos.md): 5 bolinhas de dado sobre o retângulo cinza no formato da imagem.
+ * Repete o .edweb_viewer e o .edweb_placeholder da Prévia (mesmo visual), sem a medida escrita.
+ * .edweb_posicao_texto
+ *     .edweb_rotulo
+ *     .edweb_viewer
+ *         .edweb_placeholder
+ *             .edweb_posicao_ponto (×5, data-position)
+ *                 input (radio, invisível)
+ *                 .edweb_posicao_bolinha
+ * size: [largura, altura] da imagem (proporção do retângulo); value: posição escolhida.
+ */
+export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO }) {
+  const id = useId();
+  const [w, h] = size;
+  return (
+    <div className="edweb_posicao_texto">
+      <span className="edweb_rotulo" id={`${id}-label`}>{label}</span>
+      <div className="edweb_viewer">
+        <div className="edweb_placeholder" style={{ aspectRatio: `${w} / ${h}`, '--ph-r': w / h }}
+          role="radiogroup" aria-labelledby={`${id}-label`}>
+          {positions.map(([position, name]) => (
+            <label key={position} className="edweb_posicao_ponto" data-position={position} title={name}>
+              <input type="radio" name={id} aria-label={name} checked={value === position}
+                className="sr-only" onChange={() => onChange(position)} />
+              <span className="edweb_posicao_bolinha" aria-hidden="true" />
+            </label>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

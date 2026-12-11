@@ -7,6 +7,7 @@ import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
+import { CssPadrao } from '../ui/CssField.jsx';
 import BlockBoxPanel from './BlockBoxPanel.jsx';
 import { ABOUT_BG } from './home/BannerBgPanels.jsx';
 import { BANNER_BG, blockStyleTab } from './home/blockStyle.js';
@@ -81,7 +82,9 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   const elements = banner.tabs.find((t) => t.id === 'elements');
   elements.children = elements.children.map((c) => ({ ...c, label: 'Elementos do banner' }));
   // Estilo: componente "Estilo" de bloco (o mesmo do Sobre)
-  banner.tabs = banner.tabs.map((t) => (t.id !== 'style' ? t : blockStyleTab({ block: 'banner', bg: BANNER_BG, css: { scope: 'banner', label: 'no bloco inteiro' } })));
+  banner.tabs = banner.tabs.map((t) => (t.id !== 'style' ? t : blockStyleTab({
+    block: 'banner', bg: BANNER_BG, css: { scope: 'banner', label: 'no bloco inteiro', FieldComponent: CssPadrao },
+  })));
   const title = PANELS.home['banner-title'];
   const subtitle = PANELS.home['banner-subtitle'];
   for (const [type, def] of Object.entries(PANELS.home)) {

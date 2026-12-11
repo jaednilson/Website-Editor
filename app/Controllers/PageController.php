@@ -136,7 +136,8 @@ final class PageController
     private function lcpPreload(array $data, array $sliderSlides): string
     {
         if ($sliderSlides) {
-            return Img::backgroundPreload(['image' => reset($sliderSlides)['image']]);
+            $slide = reset($sliderSlides);
+            return $slide['video'] ? '' : Img::backgroundPreload(['image' => $slide['image']]);
         }
         // Só se o bloco do topo estiver ativo (desativado não existe no HTML).
         $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);

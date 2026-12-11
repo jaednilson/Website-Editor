@@ -45,6 +45,7 @@ const HOME_LABELS = [
   ['banner.align', 'Alinhamento do banner'],
   ['banner.valign', 'Alinhamento do banner'],
   ['banner.contentWidth', 'Largura do texto do banner'],
+  ['banner.css.slider', 'CSS do slider rotativo'],
   ['banner.css', 'CSS personalizado do banner'],
   ['blocks.hidden', 'Blocos ativos/desativados'],
   ['blocks.box', 'Altura e margem do bloco'],

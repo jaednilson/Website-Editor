@@ -1,6 +1,7 @@
-import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Activity, Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { applyCookiePreview } from './lib/cookiePreview.js';
 import { createApi } from './lib/api.js';
+import { copyText } from './lib/copyText.js';
 import { WindowToolCtx } from './shell/WindowTool.jsx';
 import { changedComponents, initState, reducer, withSocialModel } from './state.js';
 import { useEditing } from './useEditing.js';
@@ -16,10 +17,8 @@ import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
 import { manifestSnapshot, reloadCss } from './lib/cssReload.js';
+import { startPopupDrag } from './lib/startPopupDrag.js';
 import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
-
-/** Janela das Configurações do site (engrenagem): componente global "site". */
-const SETTINGS = selKey('site', 'settings');
 
 const APPLY_NAMES = { site: 'Idioma do site', header: 'Header', footer: 'Footer', home: 'Home', services: 'Services', contact: 'Contact' };
 const APPLY_PATHS = { home: '/', services: '/services', contact: '/contact' };
@@ -40,30 +39,28 @@ export default function EditorApp({ boot }) {
     if (state.mode === 'view') { setInspectedNode(null); setCssTarget(null); }
   }, [state.mode]);
 
-  const { component, type } = parseSel(state.selected);
   useEffect(() => { applyCookiePreview(); }, []); // olho do Cookie Banner (prévia só do editor)
 
-  // Subir projeto (botão ao lado da engrenagem): só no computador local (boot.deploy).
-  const [deployOpen, setDeployOpen] = useState(false);
-  // Abrir o Deploy não apaga a seleção: ao fechá-lo, a janela que estava aberta volta (2026-12-08)
-  const toggleDeploy = boot.deploy ? () => {
-    if (!deployOpen) dispatch({ type: 'social:dismissModel' });
-    setDeployOpen(!deployOpen);
-  } : null;
-  // Clicou num elemento (no modo edição) com o Deploy aberto: o Deploy fecha e a janela do elemento aparece
-  useEffect(() => {
-    if (state.selected) setDeployOpen(false);
-  }, [state.selected, state.pick]);
+  const { deployOpen, settingsReturn } = state;
+  const settingsOpen = Boolean(settingsReturn);
+  const editorView = settingsReturn ?? state;
+  const { component, type } = parseSel(editorView.selected);
+  const toggleDeploy = boot.deploy ? () => dispatch({ type: 'deploy:toggle' }) : null;
+  const toggleSettings = () => {
+    if (state.mode === 'view') dispatch({ type: 'edit:start' });
+    dispatch({ type: 'settings:toggle' });
+  };
+  const closeWindow = () => dispatch({ type: 'close' });
   // Janela de edição aberta: trava a rolagem da página (a janela rola por dentro).
   const windowOpen = (state.mode === 'edit' && Boolean(state.selected)) || deployOpen;
   // (a trava fica em <ScrollLock>: com a janela destacada em outro monitor, o site continua rolando)
   const onDevice = (device) => dispatch({ type: 'device', device });
   const deployWindow = deployOpen && <DeployWindow api={api} companyName={state.draft.header?.logo?.text}
-    device={state.device} onDevice={onDevice} onClose={() => setDeployOpen(false)} />;
+    device={state.device} onDevice={onDevice} onClose={closeWindow} />;
 
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
   const updateIn = useCallback((comp) => (path, value) => dispatch({ type: 'update', component: comp, path, value, at: Date.now() }), []);
-  const update = useMemo(() => (component ? updateIn(component) : null), [component, updateIn]);
+  const updates = useMemo(() => Object.fromEntries(Object.keys(boot.components).map((comp) => [comp, updateIn(comp)])), [boot.components, updateIn]);
 
   // "Aplicar no site" do questionário: aplica no RASCUNHO os componentes desta página;
   // os de outras páginas ficam pendentes (só na aba do navegador) até a página ser aberta.
@@ -136,7 +133,7 @@ export default function EditorApp({ boot }) {
       {deployWindow}
       <AdminBar user={boot.user} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
         notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })}
-        onSettings={() => { setDeployOpen(false); dispatch({ type: 'edit:start' }); dispatch({ type: 'select', selected: SETTINGS }); }}
+        onSettings={toggleSettings}
         onDeploy={toggleDeploy} deployOpen={deployOpen} />
       </>
     );
@@ -144,19 +141,48 @@ export default function EditorApp({ boot }) {
 
   // Restaurar: o que a janela aberta alterou (nomes para a dica do botão).
   const hasChanges = state.dirty || Boolean(state.socialModelPreview);
-  const restoredChanges = [...new Set(state.win?.paths.map((p) => changeLabel(p.component, p.path)))].join(', ');
-  const restoreLabel = state.socialModelPreview ? 'Modelo do Social' : restoredChanges || null;
+  function renderInspector({ selected, tab, child, win }) {
+    const { component: comp } = parseSel(selected);
+    const restoredChanges = [...new Set(win?.paths.map((p) => changeLabel(p.component, p.path)))].join(', ');
+    const restoreLabel = state.socialModelPreview ? 'Modelo do Social' : restoredChanges || null;
+
+    return <Inspector
+      selected={selected}
+      tab={tab}
+      child={child}
+      restoreLabel={restoreLabel}
+      onRestore={() => dispatch({ type: 'restore' })}
+      onTab={(tab) => dispatch({ type: 'tab', tab })}
+      onChild={(child) => dispatch({ type: 'child', child })}
+      device={state.device}
+      onDevice={onDevice}
+      onClose={closeWindow}
+      draft={comp ? state.draft[comp] : null}
+      site={state.draft}
+      update={updates[comp]}
+      api={api}
+      errors={(comp && state.errors[comp]) || {}}
+      limits={comp ? boot.limits[comp] : {}}
+      images={boot.images}
+      select={(t) => dispatch({ type: 'select', selected: selKey(comp, t) })}
+      selectIn={(comp, t) => dispatch({ type: 'select', selected: selKey(comp, t) })}
+      updateIn={updateIn}
+      socialModelPreview={state.socialModelPreview?.model}
+      previewSocialModel={(model) => dispatch({ type: 'social:previewModel', model, style: boot.limits.header.social.defaultStyle })}
+      saving={state.saving}
+      pagePath={boot.path}
+    />;
+  }
 
   return (
     <DetachProvider
-      onEscape={() => dispatch({ type: 'close' })}
+      onEscape={closeWindow}
       onUndo={() => dispatch({ type: 'undo' })}
       onBlocked={() => dispatch({ type: 'notice', notice: { type: 'error', text: 'O navegador bloqueou a janela destacada. Permita pop-ups deste site (ícone na barra de endereço) e clique em Destacar de novo.' } })}
     >
       {/* .window_tool (rodapé da janela de edição): Configurações, Deploy e Salvar */}
       <WindowToolCtx.Provider value={{
-        onSettings: () => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); },
-        settingsOpen: state.selected === SETTINGS,
+        onSettings: toggleSettings, settingsOpen,
         onDeploy: toggleDeploy, deployOpen,
         onSave: save, dirty: hasChanges, saving: state.saving,
       }}>
@@ -171,37 +197,15 @@ export default function EditorApp({ boot }) {
         fixed={state.draft.header.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => updateIn('header')('layout', layout)} />
       <WindowHost active={windowOpen} editing>
-      {!deployOpen && <Inspector
-        selected={state.selected}
-        tab={state.tab}
-        child={state.child}
-        restoreLabel={restoreLabel}
-        onRestore={() => dispatch({ type: 'restore' })}
-        onTab={(tab) => dispatch({ type: 'tab', tab })}
-        onChild={(child) => dispatch({ type: 'child', child })}
-        device={state.device}
-        onDevice={onDevice}
-        onClose={() => dispatch({ type: 'close' })}
-        draft={component ? state.draft[component] : null}
-        site={state.draft}
-        update={update}
-        api={api}
-        errors={(component && state.errors[component]) || {}}
-        limits={component ? boot.limits[component] : {}}
-        images={boot.images}
-        select={(t) => dispatch({ type: 'select', selected: selKey(component, t) })}
-        selectIn={(comp, t) => dispatch({ type: 'select', selected: selKey(comp, t) })}
-        updateIn={updateIn}
-        socialModelPreview={state.socialModelPreview?.model}
-        previewSocialModel={(model) => dispatch({ type: 'social:previewModel', model, style: boot.limits.header.social.defaultStyle })}
-        saving={state.saving}
-        pagePath={boot.path}
-      />}
+      <Activity mode={settingsOpen || deployOpen ? 'hidden' : 'visible'}>
+        {renderInspector(editorView)}
+      </Activity>
+      {settingsOpen && renderInspector(state)}
       {deployWindow}
       </WindowHost>
       <Toolbar dirty={hasChanges} saving={state.saving} notice={state.notice} onCancel={cancel} onSave={save}
-        settingsOpen={state.selected === SETTINGS}
-        onSettings={() => { setDeployOpen(false); dispatch({ type: 'select', selected: state.selected === SETTINGS ? null : SETTINGS }); }}
+        settingsOpen={settingsOpen}
+        onSettings={toggleSettings}
         onDeploy={toggleDeploy} deployOpen={deployOpen} />
       </WindowToolCtx.Provider>
     </DetachProvider>
@@ -220,24 +224,6 @@ function ScrollLock({ on }) {
 }
 
 /**
- * Inspector Classes (.inspector_classes): canto inferior esquerdo. 3 classes em botões (pai › própria › filho);
- * clicar copia aquela classe; Ctrl+C copia a própria (cor variante). "Copiado!" por 1,5 s.
- */
-function copyText(text) {
-  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).catch(() => copyFallback(text));
-  copyFallback(text);
-  return Promise.resolve();
-}
-function copyFallback(text) {
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-  document.body.appendChild(area);
-  area.select();
-  try { document.execCommand('copy'); } finally { area.remove(); }
-}
-/**
  * Desfazer e Refazer do Inspector Classes (ícones ao lado da última classe; só no npm run dev local): voltam
  * ou refazem o último OK do popup de CSS, um de cada vez, sem perguntar. O histórico fica em disco
  * (storage/css-backups), então vale em outro dia. O Refazer só aparece quando há algo para refazer.
@@ -254,18 +240,36 @@ function CssHistoryButtons({ api, tick }) {
   }, [api, tick]);
   const count = info?.count ?? 0;
   const redo = info?.redo ?? 0;
+  const running = useRef(false);
   const run = async (kind) => {
+    if (running.current) return; // um de cada vez: clique repetido não vira outra ação
+    running.current = true;
     setStatus({ kind, state: 'busy' });
     try {
       const before = await manifestSnapshot();
       const res = await (kind === 'undo' ? api.cssUndo(true) : api.cssRedo(true));
       setInfo(res);
-      setStatus({ kind, state: 'done', text: kind === 'undo' ? 'Desfeito' : 'Refeito' });
       // O arquivo mudou: troca o CSS da página quando o npm run dev recompilar, sem recarregar
-      // (o Inspector, a janela de edição e o rascunho continuam abertos)
-      reloadCss(before).catch(() => {});
+      // (o Inspector, a janela de edição e o rascunho continuam abertos). Os botões ficam travados até lá.
+      await reloadCss(before).catch(() => {});
+      setStatus({ kind, state: 'done', text: kind === 'undo' ? 'Desfeito' : 'Refeito' });
     } catch (e) {
       setStatus({ kind, state: 'error', text: e.message });
+    } finally {
+      setTimeout(() => { running.current = false; }, 400); // duplo clique não dispara a próxima ação
+    }
+  };
+  // Bolinha do Refazer: descarta o que foi desfeito (os arquivos ficam como estão agora)
+  const discardRedo = async () => {
+    if (running.current) return;
+    running.current = true;
+    try {
+      setInfo(await api.cssRedoClear());
+      setStatus(null);
+    } catch (e) {
+      setStatus({ kind: 'redo', state: 'error', text: e.message });
+    } finally {
+      setTimeout(() => { running.current = false; }, 400);
     }
   };
   useEffect(() => {
@@ -275,7 +279,8 @@ function CssHistoryButtons({ api, tick }) {
   }, [status]);
   const busy = status?.state === 'busy';
   const titleOf = (kind) => {
-    if (status?.kind === kind && status.state === 'done') return `${status.text}. O CSS da página é trocado assim que o npm run dev recompilar.`;
+    if (status?.kind === kind && status.state === 'busy') return kind === 'undo' ? 'Desfazendo… (esperando o npm run dev recompilar)' : 'Refazendo… (esperando o npm run dev recompilar)';
+    if (status?.kind === kind && status.state === 'done') return `${status.text}.`;
     if (kind === 'undo') {
       return count ? `Desfazer a última gravação de CSS (${count} no histórico): ${info.last.selector} — ${info.last.file} · ${fmtWhen(info.last.at)}` : 'Nada para desfazer';
     }
@@ -284,7 +289,8 @@ function CssHistoryButtons({ api, tick }) {
   const cls = (kind) => `inspector_classes__undo${status?.kind === kind && status.state === 'done' ? ' is-done' : ''}${status?.kind === kind && status.state === 'error' ? ' is-error' : ''}`;
   return (
     <>
-      {(count > 0 || status?.kind === 'undo') && (
+      {/* Desfazer fica no lugar enquanto houver Refazer: o Refazer nunca "anda" para baixo do cursor */}
+      {(count > 0 || redo > 0 || status) && (
         <button type="button" className={cls('undo')} onClick={() => run('undo')} disabled={!count || busy} title={titleOf('undo')} aria-label={titleOf('undo')}>
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
@@ -293,12 +299,20 @@ function CssHistoryButtons({ api, tick }) {
         </button>
       )}
       {(redo > 0 || status?.kind === 'redo') && (
-        <button type="button" className={cls('redo')} onClick={() => run('redo')} disabled={busy} title={titleOf('redo')} aria-label={titleOf('redo')}>
-          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 14l5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
-          </svg>
-          {redo > 0 && <span className="inspector_classes__undo-count">{redo}</span>}
-        </button>
+        // Botão Refazer: refaz (mantém as mudanças). Bolinha: descarta o que estava para refazer.
+        <span className="inspector_classes__slot">
+          <button type="button" className={cls('redo')} onClick={() => run('redo')} disabled={!redo || busy} title={titleOf('redo')} aria-label={titleOf('redo')}>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 14l5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+            </svg>
+          </button>
+          {redo > 0 && (
+            <button type="button" className="inspector_classes__undo-count inspector_classes__discard" onClick={discardRedo} disabled={busy}
+              title={`Descartar o Refazer (${redo}): as mudanças desfeitas não voltam mais`} aria-label={`Descartar o Refazer (${redo})`}>
+              {redo}
+            </button>
+          )}
+        </span>
       )}
       {status?.state === 'error' && <span className="inspector_classes__error" role="alert">{status.text}</span>}
     </>
@@ -359,7 +373,7 @@ function GitCommitPopup({ api, onClose, onCommitted }) {
   };
   return (
     <div className="ed-css-popup ed-git-popup" role="dialog" aria-label="Commit no git" onKeyDown={onKeyDown}>
-      <div className="ed-css-popup__head">
+      <div className="ed-css-popup__head" title="Arrastar janela" onPointerDown={startPopupDrag}>
         <strong className="ed-css-popup__title">Commit{status?.branch ? ` · ${status.branch}` : ''}</strong>
         <span className="ed-css-popup__hint">Ctrl+Enter faz o commit · Esc fecha</span>
       </div>
@@ -393,6 +407,10 @@ function GitCommitPopup({ api, onClose, onCommitted }) {
   );
 }
 
+/**
+ * Inspector Classes (.inspector_classes): canto inferior esquerdo. 3 classes em botões (pai › própria › filho);
+ * clicar copia aquela classe; Ctrl+C copia a própria (cor variante). "Copiado!" por 1,5 s.
+ */
 function InspectorClasses({ node, undo = null }) {
   const chain = node.chain ?? [{ name: node.name, self: true }];
   const selfIndex = Math.max(0, chain.findIndex((c) => c.self));

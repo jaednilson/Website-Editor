@@ -13,6 +13,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { WindowTool } from './WindowTool.jsx';
+import { WindowTitle } from '../ui/WindowTitle.jsx';
 
 const PREF = 'ed-window-detached';
 const POS = 'ed-window-pos';
@@ -204,7 +205,7 @@ export function WindowHost({ active, editing = false, children }) {
     return (
       <aside className="window_edit window_edit--empty" aria-label="Editar site">
         <div className="window_edit__head">
-          <h2 className="window_edit__title">Editar site</h2>
+          <WindowTitle title="Editar site" />
           <div className="window_edit__actions">
             <button type="button" className="window_edit__btn window_edit__btn--detach" onClick={toggle} aria-pressed="false"
               title="Destacar janela (abre numa janela própria para levar a outro monitor)" aria-label="Destacar janela">

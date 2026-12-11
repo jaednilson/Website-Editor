@@ -5,6 +5,7 @@ import { selKey } from './lib/headerDom.js';
 const UNDO_MAX = 50;
 const COALESCE_MS = 1000; // digitação contínua no mesmo campo = uma alteração só
 const SOCIAL_SELECTION = selKey('header', 'social');
+const SETTINGS = selKey('site', 'settings');
 
 /**
  * Estado do editor (vários componentes por página: header, home, ...).
@@ -17,6 +18,7 @@ const SOCIAL_SELECTION = selKey('header', 'social');
  *  device:         dispositivo selecionado para todas as janelas de edição
  *  undo:           alterações anteriores (Ctrl+Z)
  *  win:            o que a janela aberta alterou (botão Restaurar): { snap: { componente: rascunho ao abrir }, paths: [{ component, path }] }
+ *  settingsReturn: janela preservada enquanto as Configurações do site estão abertas
  */
 export function initState(boot) {
   return {
@@ -29,6 +31,8 @@ export function initState(boot) {
     device: 'desktop',
     undo: [],
     win: null,
+    settingsReturn: null,
+    deployOpen: false,
     socialModelPreview: null,
     versions: {},
     renderVersions: {},
@@ -39,7 +43,7 @@ export function initState(boot) {
   };
 }
 
-const CLOSED = { selected: null, tab: null, child: null, undo: [], win: null, socialModelPreview: null };
+const CLOSED = { selected: null, tab: null, child: null, undo: [], win: null, settingsReturn: null, socialModelPreview: null };
 const bump = (map, key) => ({ ...map, [key]: (map[key] ?? 0) + 1 });
 
 /** Componentes cujo rascunho difere do publicado. */
@@ -76,6 +80,29 @@ function setSocialModelPreview(state, socialModelPreview) {
 
 const dismissSocialModelPreview = (state) => state.socialModelPreview ? setSocialModelPreview(state, null) : state;
 
+function closeSettings(state) {
+  if (!state.settingsReturn) return state;
+  const { device, ...view } = state.settingsReturn;
+  if (device !== state.device) {
+    const tab = panelOf(view.selected)?.tabs.find((t) => t.id === view.tab);
+    if (tab) view.child = deviceChildId(tab, state.device, view.child);
+  }
+  return { ...state, ...view, settingsReturn: null };
+}
+
+function showView(state, view) {
+  if (view.selected === SETTINGS) {
+    const { selected, tab, child, win, device } = state;
+    return {
+      ...state, ...view, deployOpen: false,
+      settingsReturn: state.settingsReturn ?? { selected, tab, child, win, device },
+      win: selected === SETTINGS ? win : null,
+    };
+  }
+  state = closeSettings(state);
+  return { ...state, ...view, deployOpen: false, win: view.selected === state.selected ? state.win : null };
+}
+
 export function reducer(state, action) {
   switch (action.type) {
     case 'edit:start':
@@ -88,18 +115,26 @@ export function reducer(state, action) {
       if (state.selected !== SOCIAL_SELECTION || state.saving) return state;
       return setSocialModelPreview(state, { model: action.model, style: action.style });
 
-    case 'social:dismissModel':
-      return dismissSocialModelPreview(state);
+    case 'settings:toggle':
+      if (state.settingsReturn) return closeSettings(state);
+      return showView(dismissSocialModelPreview(state), initialView(SETTINGS, state.errors, state.device));
 
-    case 'select':
-      state = dismissSocialModelPreview(state);
-      // Mesmo elemento clicado de novo: só avisa (pick) — ex.: fecha o Deploy e mostra a janela dele
-      if (state.selected === action.selected) return action.selected ? { ...state, pick: (state.pick ?? 0) + 1 } : state;
-      // Outra janela: o Restaurar recomeça do zero (vale só para o que esta janela alterar).
+    case 'deploy:toggle':
+      return { ...closeSettings(dismissSocialModelPreview(state)), deployOpen: !state.deployOpen };
+
+    case 'select': {
+      const { selected } = action;
+      if (!selected && (state.settingsReturn || state.deployOpen)) return state;
+      state = closeSettings(dismissSocialModelPreview(state));
+      if (state.selected === selected) return state.deployOpen ? { ...state, deployOpen: false } : state;
       // A janela nova abre na mesma aba mãe/filha da anterior, quando existir (ex.: Estilo › Cor de fundo)
-      return { ...state, win: null, ...(action.selected ? initialView(action.selected, state.errors, state.device, state.selected ? { tab: state.tab, child: state.child } : null) : { selected: null, tab: null, child: null }) };
+      const view = selected ? initialView(selected, state.errors, state.device, state) : { selected: null, tab: null, child: null };
+      return showView(state, view);
+    }
 
     case 'close': {
+      if (state.deployOpen) return { ...state, deployOpen: false };
+      if (state.settingsReturn) return closeSettings(state);
       if (!state.selected) return state;
       state = dismissSocialModelPreview(state);
       // X / Esc: janela aberta dentro de outra (Header › Logotipo) volta para a mãe; senão, fecha.
@@ -164,15 +199,15 @@ export function reducer(state, action) {
       const next = { ...state, draft: last.draft, undo };
       const type = regionOfError(last.component, last.path);
       const key = type ? selKey(last.component, type) : null;
-      return {
+      const undone = {
         ...next,
         dirty: changedComponents(next).length > 0,
         versions: bump(state.versions, last.component),
         // o servidor redesenha o componente (inclusive textos editados na página)
         renderVersions: bump(state.renderVersions, last.component),
-        // Mostra o elemento que foi desfeito, se for outro.
-        ...(key && key !== state.selected ? { ...initialView(key, state.errors, state.device), win: null } : {}),
       };
+      // Mostra o elemento que foi desfeito, se for outro.
+      return key && key !== state.selected ? showView(undone, initialView(key, state.errors, state.device)) : undone;
     }
 
     case 'restore': {
@@ -211,6 +246,7 @@ export function reducer(state, action) {
         ...state,
         undo: [],
         win: null,
+        settingsReturn: state.settingsReturn ? { ...state.settingsReturn, win: null } : null,
         socialModelPreview: null,
         saved,
         draft: saved,
@@ -230,13 +266,13 @@ export function reducer(state, action) {
       const view = type ? initialView(selKey(component, type), errors, state.device) : null;
       if (view && view.selected !== SOCIAL_SELECTION) state = dismissSocialModelPreview(state);
       // Abre a janela do elemento com erro, já na aba do erro.
-      return {
+      const next = {
         ...state,
         saving: false,
         errors,
         notice: { type: 'error', text: action.message },
-        ...view,
       };
+      return view ? showView(next, view) : next;
     }
 
     case 'notice':

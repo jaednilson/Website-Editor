@@ -216,9 +216,26 @@
             "slides": [
                 {
                     "image": null,
+                    "video": null,
+                    "background": "#c2410c",
+                    "position": "bottom-left",
+                    "align": "left",
+                    "colors": {
+                        "title": "",
+                        "subtitle": "",
+                        "text": ""
+                    },
                     "title": "sdwaasds",
                     "subtitle": "asdwawdwsda",
                     "text": "tesasdawdte",
+                    "button": {
+                        "label": "",
+                        "href": "",
+                        "color": "",
+                        "hoverColor": "",
+                        "textColor": "",
+                        "hoverTextColor": ""
+                    },
                     "href": ""
                 }
             ]
@@ -234,6 +251,7 @@
         "contentWidth": 720,
         "css": {
             "banner": "",
+            "slider": "",
             "title": "",
             "subtitle": "",
             "button": "",

@@ -9,7 +9,7 @@ import { BANNER_BG, BannerBgColorPanel, BannerBgImagePanel } from './BannerBgPan
  *
  *  bg      onde ficam a imagem, a cor e a película do bloco (ver BANNER_BG / ABOUT_BG em BannerBgPanels.jsx)
  *  extras  abas filhas que só esse bloco tem, logo depois da Imagem de fundo (ex.: Sobre › Altura do bloco)
- *  css     { scope, label } do CSS do bloco inteiro (escopo em HomeSchema::*SCOPES)
+ *  css     escopo e rótulo do CSS do bloco inteiro; FieldComponent opcional escolhe a estrutura do campo
  */
 export function blockStyleTab({ block, bg, extras = [], css }) {
   return {
@@ -27,7 +27,8 @@ export function blockStyleTab({ block, bg, extras = [], css }) {
       { id: 'color', label: 'Cor de fundo', Component: BannerBgColorPanel, props: { cfg: bg }, errorPrefixes: [bg.colorPath, bg.overlayPath] },
       {
         id: 'css', label: 'CSS', Component: CssPanel,
-        props: { scope: css.scope, scopeLabel: css.label, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.${css.scope}`],
+        props: { scope: css.scope, scopeLabel: css.label, cssPath: `${block}.css`, FieldComponent: css.FieldComponent },
+        errorPrefixes: [`${block}.css.${css.scope}`],
       },
     ],
   };

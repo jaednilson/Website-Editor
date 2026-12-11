@@ -18,15 +18,19 @@ export function manifestSnapshot() {
 
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
+let generation = 0; // só a troca mais recente vale (uma anterior ainda esperando desiste)
+
 export async function reloadCss(before, { timeout = 10000 } = {}) {
+  const mine = ++generation;
   let raw = '';
   const until = Date.now() + timeout;
   // espera a recompilação (o manifest muda); sem npm run dev rodando, usa o que houver no fim do prazo
   do {
     await wait(300); // eslint-disable-line no-await-in-loop
+    if (mine !== generation) return false;
     raw = await readManifest().catch(() => ''); // eslint-disable-line no-await-in-loop
   } while ((!raw || raw === before) && Date.now() < until);
-  if (!raw) return false;
+  if (!raw || mine !== generation) return false;
   const manifest = JSON.parse(raw);
 
   // CSS do site (inline no <head>)

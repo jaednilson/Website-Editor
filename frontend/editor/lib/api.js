@@ -33,10 +33,14 @@ export function createApi({ csrf, endpoints }) {
     preview: (component, data, path, signal) => post(endpoints.preview, { json: { component, data, path }, signal }),
     /** Popup de CSS do Inspector Classes (só no npm run dev local): regras das classes e gravação. */
     cssRules: (classes, tags) => post('/api/css/rules', { json: { classes, tags } }),
+    cssClasses: () => post('/api/css/classes', { json: {} }),
+    cssCreate: (json) => post('/api/css/create', { json }),
+    cssDelete: (json) => post('/api/css/delete', { json }),
     cssSave: (json) => post('/api/css/save', { json }),
     cssHistory: () => post('/api/css/history', { json: {} }),
     cssUndo: (force = false) => post('/api/css/undo', { json: { force } }),
     cssRedo: (force = false) => post('/api/css/redo', { json: { force } }),
+    cssRedoClear: () => post('/api/css/redo-clear', { json: {} }),
     /** Botão Commit do Inspector Classes (só no npm run dev local). */
     gitStatus: () => post('/api/git/status', { json: {} }),
     gitCommit: (message, push) => post('/api/git/commit', { json: { message, push } }),

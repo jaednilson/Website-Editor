@@ -38,6 +38,11 @@ final class HomeSchema
         'sliderMax'     => BannerSlider::MAX_SLIDES,
         'sliderTextMax' => BannerSlider::TEXT_MAX,
         'sliderPreset'  => BannerSlider::PRESET,
+        'sliderUploadPreset' => MediaLibrary::BANNER_SLIDE_MEDIA,
+        'sliderVideo'   => [
+            'preset' => MediaLibrary::BANNER_VIDEO,
+            'types' => MediaLibrary::VIDEO_TYPES,
+        ],
         // bloco 2 — serviços
         'servicesTitleMax'    => 100,
         'servicesSubtitleMax' => 240,
@@ -252,6 +257,7 @@ final class HomeSchema
     /** CSS personalizado do banner: seletor de cada escopo. */
     public const SCOPES = [
         'banner'   => '.site-banner',
+        'slider'   => '.site-banner .site-banner__slider',
         'title'    => '.site-banner .site-banner__title',
         'subtitle' => '.site-banner .site-banner__subtitle',
         'button'   => '.site-banner .site-banner__btn',

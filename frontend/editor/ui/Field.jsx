@@ -1,18 +1,27 @@
 import { useId } from 'react';
 
-/** Estrutura padrão de campo: rótulo, controle, dica e erro (acessível). */
-export function Field({ label, hint, error, children }) {
+/**
+ * Estrutura padrão de campo: rótulo, controle, dica e erro (acessível).
+ * classes (opcional): { root, label, hint, error } — classes de componente (docs/doc_estilos.md) que TROCAM
+ *   as ed- (ed-field, ed-field__label, ed-field__hint, ed-field__error); o erro da raiz vira "<root>--invalid".
+ *   Sem classes, nada muda.
+ * extraClass (opcional): classe a mais na raiz (ex.: estado de uma parte embutida).
+ * after (opcional): conteúdo embutido depois do erro e da dica (ex.: a cor dentro do .edweb_tipografia).
+ */
+export function Field({ label, hint, error, children, classes = {}, extraClass = '', after = null }) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
+  const root = classes.root ?? 'ed-field';
 
   return (
-    <div className={`ed-field${error ? ' ed-field--invalid' : ''}`}>
-      <label className="ed-field__label" htmlFor={id}>{label}</label>
+    <div className={`${root}${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
+      <label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{label}</label>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
-      {error && <p className="ed-field__error" id={errorId}>{error}</p>}
-      {hint && <p className="ed-field__hint" id={hintId}>{hint}</p>}
+      {error && <p className={classes.error ?? 'ed-field__error'} id={errorId}>{error}</p>}
+      {hint && <p className={classes.hint ?? 'ed-field__hint'} id={hintId}>{hint}</p>}
+      {after}
     </div>
   );
 }
