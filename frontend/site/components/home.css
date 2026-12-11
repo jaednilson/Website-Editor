@@ -220,6 +220,8 @@
   max-block-size: 100%;
   overflow: auto;
   text-align: left;
+  position: relative;
+  margin-bottom: 100px;
 }
 .banner-slider__slide.is-current .banner_slider_textos.is-scrollable { pointer-events: auto; }
 .banner_slider_textos:focus-visible { outline-offset: -2px; }

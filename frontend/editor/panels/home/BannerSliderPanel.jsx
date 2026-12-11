@@ -6,7 +6,7 @@ import { PosicaoTexto } from '../../ui/PosicaoTexto.jsx';
 import { AlinhamentoTexto } from '../../ui/AlinhamentoTexto.jsx';
 import { TipografiaCampos } from '../../ui/TipografiaCampos.jsx';
 import { Abas } from '../../ui/WindowEdit.jsx';
-import { colorGroups } from '../../lib/colorGroups.js';
+import { automaticInk, colorGroups, contrastStatus, defaultAccent, textColorGroups } from '../../lib/colorGroups.js';
 import { ItemList } from '../about/AboutPagePanels.jsx';
 import TextPanel from './TextPanel.jsx';
 
@@ -114,17 +114,27 @@ function SlideButtonFields({ button, site, maxLength, change, error }) {
     </div>
   );
 
+  const textColorError = error('button.textColor');
+  // Contraste do texto com o fundo do botão (4,5:1, PageSpeed): só avisa
+  const buttonBg = button?.color || defaultAccent(site);
+  const buttonInk = contrastStatus(button?.textColor, buttonBg, automaticInk(buttonBg));
   return (
     <div className="ed-field" role="group" aria-label="Botão">
-      <TipografiaCampos fields={[
-        { key: 'label', label: 'Texto do botão', value: button?.label, maxLength, onChange: (label) => change('button.label', label) },
-      ]} />
-      {colorPair('Cor de fundo do botão', colorGroups(site), 'color', 'hoverColor')}
+      {/* Texto do botão: a cor do texto entra dentro dele (mesma lógica do Texto), com o Automático */}
+      <TipografiaCampos extraClass={textColorError ? 'edweb_tipografia--cor-invalid' : ''} fields={[
+        { key: 'label', label: 'Texto do botão', value: button?.label, maxLength, counter: true,
+          onChange: (label) => change('button.label', label) },
+      ]} after={
+        <ColorField embedded component="edweb_tipografia" label="Cor do texto do botão" value={button?.textColor}
+          groups={textColorGroups(site, buttonBg)} specials={AUTOMATIC_COLOR} error={textColorError}
+          hint={buttonInk.hint} hintTone={buttonInk.tone}
+          onChange={(color) => change('button.textColor', color)} />
+      } />
       <TipografiaCampos fields={[
         { key: 'href', label: 'Link do Botão', value: button?.href, inputMode: 'url', maxLength: 300, error: error('button.href'),
           onChange: (href) => change('button.href', href) },
       ]} />
-      {colorPair('Cor do texto do botão', TEXT_COLOR_GROUPS, 'textColor', 'hoverTextColor')}
+      {colorPair('Cor de fundo do botão', colorGroups(site), 'color', 'hoverColor')}
       <p className="ed-field__hint">O botão aparece no slider quando tem texto e link.</p>
     </div>
   );
@@ -134,6 +144,10 @@ function SlideTexts({ row, slide, ...props }) {
   const { update, limits, errors, site, images } = props;
   const change = (field, value) => update(`${row}.${field}`, value);
   const error = (field) => errors[`${row}.${field}`];
+  // Contraste dos textos com o fundo do slide (4,5:1, PageSpeed): só avisa. No Automático com imagem ou
+  // vídeo a cor do texto não é calculada aqui (o PHP só define --slider-text-default sem mídia).
+  const textBg = slide.background || props.draft?.banner?.background?.color;
+  const autoInk = !slide.image && !slide.video ? automaticInk(textBg) : '';
   return (
     <>
       <PosicaoTexto value={slide.position ?? 'bottom-left'} onChange={(position) => change('position', position)}
@@ -143,6 +157,7 @@ function SlideTexts({ row, slide, ...props }) {
         const colorLabel = `Cor de ${config.label.toLowerCase()}`;
         const colorError = error(`colors.${field}`);
         const setColor = (color) => change(`colors.${field}`, color);
+        const ink = contrastStatus(slide.colors?.[field], textBg, autoInk);
         // Componente .edweb_tipografia (Título): a cor entra dentro dele, com a paleta do Cor de fundo
         if (config.component) {
           return (
@@ -150,7 +165,8 @@ function SlideTexts({ row, slide, ...props }) {
               <TextPanel {...props} {...config} path={`${row}.${field}`} singleLine helpText=""
                 extraClass={colorError ? `${config.component}--cor-invalid` : ''}
                 after={<ColorField embedded component={config.component} label={colorLabel} value={slide.colors?.[field]}
-                  groups={colorGroups(site)} error={colorError} onChange={setColor} />} />
+                  groups={textColorGroups(site, textBg)} specials={AUTOMATIC_COLOR} error={colorError}
+                  hint={ink.hint} hintTone={ink.tone} onChange={setColor} />} />
             </div>
           );
         }

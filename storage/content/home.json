@@ -221,9 +221,9 @@
                     "position": "bottom-left",
                     "align": "left",
                     "colors": {
-                        "title": "",
-                        "subtitle": "",
-                        "text": ""
+                        "title": "#ffffff",
+                        "subtitle": "#ffffff",
+                        "text": "#ffffff"
                     },
                     "title": "sdwaasds",
                     "subtitle": "asdwawdwsda",

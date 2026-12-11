@@ -461,6 +461,8 @@
 .window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_posicao_texto, .window_edit--std .edweb_alinhamento_texto, .window_edit--std .edweb_tipografia { gap: 7px; }
 .window_edit--std .ed-field__label { font-weight: 700; }
 .ed-field__hint, .edweb_cores_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
+.edweb_cores_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
+.edweb_cores_hint--ok { color: #15803d; font-weight: 600; }           /* contraste atende 4,5:1 */
 .ed-field__error, .edweb_cores_error, .edweb_error { margin: 0; color: var(--ed-danger); font-size: 12px; font-weight: 600; }
 .ed-input, .edweb_input {
   width: 100%;
@@ -589,7 +591,7 @@
 .ed-color-pair .ed-color .ed-input { min-width: 0; height: 30px; font-size: 12px; }
 .ed-color-pair .ed-swatch-group__label { font-size: 11px; }
 
-.ed-chip {
+.ed-chip, .edweb_btn_automatico {
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid #d1d5db;
@@ -599,8 +601,8 @@
   font: 600 12px/1 var(--ed-font);
   cursor: pointer;
 }
-.ed-chip[aria-pressed="true"] { border-color: var(--ed-blue); background: var(--ed-blue-soft); color: var(--ed-blue); }
-.ed-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.ed-chip[aria-pressed="true"], .edweb_btn_automatico[aria-pressed="true"] { border-color: var(--ed-blue); background: var(--ed-blue-soft); color: var(--ed-blue); }
+.ed-chip:disabled, .edweb_btn_automatico:disabled { opacity: 0.4; cursor: not-allowed; }
 .ed-chip--sm { min-height: 30px; padding: 0 8px; }
 
 .ed-segmented, .edweb_segmented { display: flex; padding: 3px; border-radius: 10px; background: #f3f4f6; }
@@ -631,6 +633,11 @@
 .ed-code { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; tab-size: 2; }
 .edweb_css { display: grid; gap: 7px; }
 .ed-counter, .edweb_counter { justify-self: end; color: var(--ed-muted); font-size: 11px; }
+/* .edweb_tipografia: o contador sobe para a linha do rótulo (só CSS; a ordem do HTML não muda) */
+.edweb_tipografia { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
+.edweb_tipografia > * { grid-column: 1 / -1; }
+.edweb_tipografia > .edweb_rotulo { grid-column: 1; }
+.edweb_tipografia > .edweb_counter { grid-column: 2; align-self: end; }
 
 .ed-swatch-group, .edweb_cores_group { display: grid; gap: 6px; }
 .ed-swatch-group__label, .edweb_cores_group_label { color: var(--ed-muted); font-size: 12px; font-weight: 600; }
@@ -639,6 +646,7 @@
 .edweb_cores_nohover .edweb_cores_wrap, .edweb_tipografia .edweb_cores_wrap { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; }
 .edweb_cores_nohover .edweb_cores_wrap::before, .edweb_tipografia .edweb_cores_wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--ed-line); pointer-events: none; }
 .edweb_cores_nohover .edweb_cores_group, .edweb_tipografia .edweb_cores_group { min-width: 0; align-content: start; }
+.edweb_tipografia .edweb_cores_wrap > .edweb_cores_amostras { grid-column: 1 / -1; justify-self: start; } /* "Automático", em linha própria */
 .edweb_cores_nohover .edweb_cores_group:nth-last-child(2), .edweb_tipografia .edweb_cores_group:nth-last-child(2) { grid-column: 1; } /* Cores da marca */
 .edweb_cores_nohover .edweb_cores_group:last-child, .edweb_tipografia .edweb_cores_group:last-child { grid-column: 2; }        /* Cor personalizada */
 .edweb_cores_nohover .edweb_cores_group_label, .edweb_tipografia .edweb_cores_group_label { font-size: 11px; }

@@ -7,12 +7,13 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const ED = {
   label: 'ed-field__label', error: 'ed-field__error', hint: 'ed-field__hint',
   wrap: 'ed-color-wrap', group: 'ed-swatch-group', groupLabel: 'ed-swatch-group__label', swatches: 'ed-swatches',
-  swatch: 'ed-swatch', color: 'ed-color', selector: '', input: 'ed-input',
+  swatch: 'ed-swatch', color: 'ed-color', selector: '', input: 'ed-input', chip: 'ed-chip',
 };
 const EDWEB = {
   label: 'edweb_rotulo', error: 'edweb_cores_error', hint: 'edweb_cores_hint',
   wrap: 'edweb_cores_wrap', group: 'edweb_cores_group', groupLabel: 'edweb_cores_group_label', swatches: 'edweb_cores_amostras',
   swatch: 'edweb_cores_swatch', color: 'edweb_cores', selector: 'edweb_cores_selector', input: 'edweb_input',
+  chip: 'edweb_btn_automatico',
 };
 
 /**
@@ -26,8 +27,9 @@ const EDWEB = {
  * embedded (opcional, com component): sem raiz nem rótulo próprios — só .edweb_cores_wrap, .edweb_cores_error e
  *   .edweb_cores_hint, para entrar dentro de outro componente (ex.: a cor do título no .edweb_tipografia).
  *   O rótulo (label) fica só para leitores de tela, no código da cor.
+ * hintTone (opcional, com embedded): "low" | "ok" → .edweb_cores_hint--low (vermelho) / --ok (verde).
  */
-export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, component, embedded = false }) {
+export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, hintTone = '', component, embedded = false }) {
   const ownId = useId();
   const v = value ?? '';
   const c = component ? EDWEB : ED;
@@ -47,7 +49,7 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
           {specials.length > 0 && (
             <div className={c.swatches} role="group" aria-label="Opções">
               {specials.map((s) => (
-                <button key={s.value || 'auto'} type="button" className="ed-chip" aria-pressed={v === s.value}
+                <button key={s.value || 'auto'} type="button" className={c.chip} aria-pressed={v === s.value}
                   onClick={() => onChange(s.value)}>{s.name}</button>
               ))}
             </div>
@@ -94,7 +96,7 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
           'aria-describedby': [errorId, hintId].filter(Boolean).join(' ') || undefined,
         })}
         {error && <p className={c.error} id={errorId}>{error}</p>}
-        {hint && <p className={c.hint} id={hintId}>{hint}</p>}
+        {hint && <p className={`${c.hint}${hintTone ? ` ${c.hint}--${hintTone}` : ''}`} id={hintId}>{hint}</p>}
       </>
     );
   }
