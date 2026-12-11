@@ -85,7 +85,7 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
         {slide.image && <Button variant="ghost" disabled={busy} onClick={() => remove('image')}>Remover imagem</Button>}
         {slide.video && <Button variant="ghost" disabled={busy} onClick={() => remove('video')}>Remover vídeo</Button>}
       </div>
-      <ImageUploadDetails value={slide.image} />
+      <ImageUploadDetails value={slide.image} className="edweb_meta" />
       {active && slide.video && (
         <video className="ed-slide-video" src={slide.video.src} poster={slide.image?.variants.at(-1)?.src}
           aria-label="Prévia do vídeo" controls playsInline preload="metadata" />
@@ -94,9 +94,10 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
       {['image', 'video'].map((field) => errors[`${row}.${field}`] && (
         <p key={field} className="ed-field__error" role="alert">{errors[`${row}.${field}`]}</p>
       ))}
-      <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={slide.background || draft.banner.background.color}
+      <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={slide.background}
+        automaticColor={draft.banner.background.color} specials={AUTOMATIC_COLOR}
         groups={colorGroups(site)} error={errors[`${row}.background`]}
-        hint="Também é a cor da película sobre a imagem ou o vídeo."
+        hint="No automático, usa a cor de fundo do Banner. Também é a cor da película sobre a imagem ou o vídeo."
         onChange={(color) => update(`${row}.background`, color)} />
     </div>
   );

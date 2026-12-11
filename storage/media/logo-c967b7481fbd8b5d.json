@@ -1,0 +1,24 @@
+{
+    "id": "logo-c967b7481fbd8b5d",
+    "preset": "logo",
+    "width": 339,
+    "height": 88,
+    "variants": [
+        {
+            "w": 185,
+            "h": 48,
+            "src": "/uploads/logo-c967b7481fbd8b5d-185.webp",
+            "bytes": 3962
+        },
+        {
+            "w": 339,
+            "h": 88,
+            "src": "/uploads/logo-c967b7481fbd8b5d-339.webp",
+            "bytes": 8534
+        }
+    ],
+    "palette": [
+        "#b7021e",
+        "#fefdfe"
+    ]
+}

@@ -22,13 +22,41 @@
             .edweb_viewer_loaded                    (imagem, quando já existe)
             ou .edweb_placeholder                   (espaço vazio, quando não há imagem)
                 span                                (medida "1920 × 1080", sem classe)
+            ou span                                 (texto, quando não há imagem nem medida; ex.: logo em texto, "Edweb" em branco)
     .edweb_upload_button                            (+ is-busy enquanto envia)
         span                                        (sem classe)
             .edweb_upload_icon
         .edweb_upload_texto
         input                                       (campo de arquivo invisível, sem classe)
+    ou .edweb_upload_botoes                         (opcional: 2 botões na mesma linha, metade cada; sozinho, ocupa a linha)
+        .edweb_upload_button                        (envio, com ícone; ex.: "Enviar logo" / "Trocar logo")
+        .edweb_upload_button                        (sem ícone; ex.: "Usar texto"; só quando há imagem)
+            .edweb_upload_texto
+    .edweb_error                                    (só quando o envio falha)
     .edweb_recommend                                (só quando há resolução recomendada)
         .edweb_recommend_strong
+
+
+## 2. Preview Logo
+.edweb_preview
+    .edweb_rotulo
+    .edweb_viewer
+        .edweb_viewer_wrap
+            .edweb_viewer_loaded
+    .edweb_upload_botoes
+        .edweb_upload_button
+            .edweb_upload_icon
+            .edweb_upload_texto
+        .edweb_upload_button
+            .edweb_upload_texto
+    .edweb_error
+    .edweb_recommend
+        .edweb_recommend_strong
+    .edweb_meta
+
+
+
+
 
 
 ## 3. CSS Padrão;
@@ -46,6 +74,8 @@
 .edweb_cores_nohover                                (+ edweb_cores_nohover--invalid quando a cor é inválida)
     .edweb_rotulo
     .edweb_cores_wrap                               (grade de 2 colunas, com linha divisória)
+        .edweb_cores_amostras                       (linha própria, ocupa as 2 colunas)
+            .edweb_btn_automatico                   ("Automático")
         .edweb_cores_group                          (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
             .edweb_cores_group_label
             .edweb_cores_amostras
@@ -56,7 +86,7 @@
                 .edweb_cores_selector
                 .edweb_input
     .edweb_error                                    (só quando há erro)
-    .edweb_hint
+    .edweb_hint                                     (dica do campo; ex.: "No automático, usa a cor de fundo do Banner…")
 
 ## 4.1 Seleção de Cores de Fundo (Hover integrado);
 > Paleta de amostra de cores / Com paleta hover
@@ -171,3 +201,32 @@
     .edweb_rotulo                                   ("Link do Botão")
     .edweb_input                                    ("caixa de texto")
     .edweb_hint                                     (O link abre ao clicar...)
+
+## 11. Preview da Guia do Navegador (Favicon)
+> Prévia do favicon: ícone do atalho no celular (esquerda) e aba do navegador (direita); abaixo, enviar/trocar e remover
+.edweb_favicon
+    .edweb_rotulo                                   ("Preview da guia navegador")
+    .edweb_viewer                                   (moldura da prévia; aqui em linha: ícone | navegador)
+        .edweb_favicon_app                          (ícone 56×56 do atalho no celular; só quando há favicon)
+        .edweb_favicon_browser                      (a "janela" do navegador)
+            .edweb_favicon_tab                      (a aba; title = título da página)
+                img                                 (ícone 16×16, sem classe; quando há favicon ou ícone atual)
+                ou .edweb_favicon_none              (círculo tracejado, quando não há ícone)
+                .edweb_favicon_title                (título da página)
+                .edweb_favicon_x                    ("×" de fechar, decorativo)
+            .edweb_favicon_url                      (barra de endereço)
+                svg                                 (cadeado, sem classe)
+                texto                               (Domínio do projeto + caminho da página)
+    .edweb_favicon_botoes                           (mesma linha, metade cada; sozinho, ocupa a linha)
+        .edweb_upload_button                        ("Enviar favicon" / "Trocar favicon"; o mesmo do Preview Padrão, com ícone)
+            span                                    (sem classe)
+                .edweb_upload_icon
+            .edweb_upload_texto
+            input                                   (campo de arquivo invisível, sem classe)
+        .edweb_upload_button                        ("Remover favicon", sem ícone; só quando há favicon)
+            .edweb_upload_texto
+    .edweb_error                                    (só quando o envio falha)
+    .edweb_recommend                                (só quando há resolução recomendada)
+        .edweb_recommend_strong
+    .edweb_meta                                     ("Publicada em N tamanhos…"; só quando há favicon)
+    .edweb_hint                                     ("Aparece na aba do navegador…")

@@ -14,7 +14,7 @@ import { startPopupDrag } from '../lib/startPopupDrag.js';
 const WIDTH = 390;
 const HEIGHT = 844;
 // Partes do editor que não vão para a prévia
-const EDITOR_ONLY = '#ed-root, .ed-phone, .ed-rail, .ed-rail-notice, .window_edit, .ed-guides, .ed-center-guide, .ed-drag, .inspector_classes, .ed-dock, .ed-uploading, .ed-css-popup, script[type="application/json"]';
+const EDITOR_ONLY = '#ed-root, .ed-phone, .ed-rail, .ed-rail-notice, .window_edit, .ed-guides, .ed-center-guide, .ed-drag, .inspector_classes, .ed-dock, .ed-uploading, .cssview, .ed-css-popup, script[type="application/json"]';
 
 let box = null;
 let frame = null;

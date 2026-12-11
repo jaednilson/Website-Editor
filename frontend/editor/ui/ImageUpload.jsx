@@ -24,11 +24,12 @@ export function ImageUploadItem({
     : <Placeholder size={[previewWidth, previewHeight]} className="ed-upload__placeholder" />;
 }
 
-export function ImageUploadDetails({ value }) {
+/** className (opcional): "edweb_meta" nos componentes edweb_ (docs/doc_estilos.md); sem ela, "ed-meta". */
+export function ImageUploadDetails({ value, className = 'ed-meta' }) {
   const largest = value?.variants?.at(-1);
   if (!largest) return null;
   return (
-    <p className="ed-meta">
+    <p className={className}>
       Publicada em {value.variants.length} tamanhos ({/\.png$/.test(largest.src) ? 'PNG' : 'WebP'}): de {kb(value.variants[0].bytes)} no celular a {kb(largest.bytes)} na tela grande.
     </p>
   );
@@ -53,17 +54,10 @@ export function ImageUploadRecommendation({ policy, className = '' }) {
 }
 
 /**
- * Upload padrão de imagem para qualquer área do site.
- * O servidor aplica a política do preset (WebP, tamanhos, teto de KB) e recusa o que
- * prejudicaria o PageSpeed; aqui mostramos a recomendação e o resultado final.
- * previewTitle / uploadTitle: títulos opcionais acima da prévia e acima dos botões de envio.
+ * Envio de imagem (a mesma regra em todo o editor): confere o tamanho, envia ao preset e devolve a mídia.
+ * Usado pelo ImageUpload e por componentes edweb_ que montam a própria tela (ex.: Favicon com PreviewPadrao).
  */
-export function ImageUpload({
-  api, preset, policy, value, onChange, extra, error,
-  previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
-  sendLabel = 'Enviar imagem', replaceLabel = 'Trocar imagem',
-  previewTitle = null, uploadTitle = null, placeholderScale = 1, placeholderRatio = null,
-}) {
+export function useImageUpload({ api, preset, policy, extra, onChange }) {
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
@@ -85,6 +79,23 @@ export function ImageUpload({
       setBusy(false);
     }
   }
+
+  return { busy, uploadError, onFile };
+}
+
+/**
+ * Upload padrão de imagem para qualquer área do site.
+ * O servidor aplica a política do preset (WebP, tamanhos, teto de KB) e recusa o que
+ * prejudicaria o PageSpeed; aqui mostramos a recomendação e o resultado final.
+ * previewTitle / uploadTitle: títulos opcionais acima da prévia e acima dos botões de envio.
+ */
+export function ImageUpload({
+  api, preset, policy, value, onChange, extra, error,
+  previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
+  sendLabel = 'Enviar imagem', replaceLabel = 'Trocar imagem',
+  previewTitle = null, uploadTitle = null, placeholderScale = 1, placeholderRatio = null,
+}) {
+  const { busy, uploadError, onFile } = useImageUpload({ api, preset, policy, extra, onChange });
 
   const shownError = uploadError || error;
 

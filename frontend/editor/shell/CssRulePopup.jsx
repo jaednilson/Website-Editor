@@ -3,214 +3,18 @@ import { cssSuggestions, cssTokenAt } from '../lib/cssSuggest.js';
 import { classesOf, mainClass } from '../lib/mainClass.js';
 import { restorePopupPosition, startPopupDrag } from '../lib/startPopupDrag.js';
 import { Icon } from '../ui/Icon.jsx';
+import HtmlSourceButton from './HtmlSourceButton.jsx';
 
 /**
- * Popup de CSS do Inspector Classes (.ed-css-popup): duplo clique com o botão direito num elemento.
- * Mostra as regras do elemento e das tags próximas na hierarquia do HTML.
+ * Popup de CSS do Inspector Classes (.cssview): duplo clique com o botão direito num elemento.
+ * Mostra o CSS do elemento. O botão da regra abre o HTML do documento.
  *  - ao digitar: a regra muda na hora na folha de estilo já carregada (como o inspecionar do navegador)
  *  - OK (Ctrl+Enter): grava no arquivo de origem (o npm run dev recompila)
  *  - Cancelar (Esc): desfaz tudo o que foi mudado desde que o popup abriu
  */
 
 const tagLabel = (el) => `<${el.localName}>${mainClass(el) ? ` .${mainClass(el)}` : ''}`;
-const SKIP = 'style, script, template, link, meta, noscript, .ed-css-popup';
-const AROUND = 4; // linhas de HTML acima e abaixo da tag clicada
-
-/**
- * Trecho do HTML em volta da tag clicada: 4 tags acima (os pais) e 4 abaixo (as próximas tags na
- * ordem do documento: filhos primeiro, depois as irmãs), com a profundidade de cada uma para recuar.
- */
-function surroundingTags(target) {
-  const parents = [];
-  for (let el = target.parentElement; el && el !== document.documentElement && parents.length < AROUND; el = el.parentElement) parents.unshift(el);
-  const below = [];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT, {
-    acceptNode: (n) => (n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-  });
-  walker.currentNode = target;
-  for (let n = walker.nextNode(); n && below.length < AROUND; n = walker.nextNode()) below.push(n);
-  const top = parents[0] ?? target;
-  const depthOf = (el) => {
-    let d = 0;
-    for (let p = el; p && p !== top; p = p.parentElement) d++;
-    return top.contains(el) ? d : 0;
-  };
-  const elements = [...parents, target, ...below];
-  return { elements, depths: elements.map(depthOf), selected: parents.length };
-}
-
-/** Uma linha de HTML da tag (como no inspecionar do navegador), em partes para colorir. */
-const LINE_ATTRS = ['id', 'class', 'href', 'src', 'type', 'name', 'for', 'role'];
-const VOID = /^(img|input|br|hr|source|area|col|embed|wbr|track|param)$/;
-const cut = (s, max) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-function htmlLine(el) {
-  const tag = el.localName;
-  const attrs = LINE_ATTRS
-    .map((name) => [name, el.getAttribute(name)])
-    .filter(([, v]) => v !== null && v !== '')
-    .map(([name, v]) => ({ name, value: cut(v, 70) }));
-  const text = !el.firstElementChild && !VOID.test(tag) ? el.textContent.replace(/\s+/g, ' ').trim() : '';
-  return { tag, attrs, text: text && cut(text, 40), close: !VOID.test(tag) && (text || !el.firstElementChild) };
-}
-function HtmlLine({ el }) {
-  const { tag, attrs, text, close } = useMemo(() => htmlLine(el), [el]);
-  return (
-    <>
-      <span className="ed-css-tree__punct">&lt;</span><span className="ed-css-tree__name">{tag}</span>
-      {attrs.map(({ name, value }) => (
-        <span key={name}> <span className="ed-css-tree__attr">{name}</span><span className="ed-css-tree__punct">="</span><span className="ed-css-tree__value">{value}</span><span className="ed-css-tree__punct">"</span></span>
-      ))}
-      <span className="ed-css-tree__punct">&gt;</span>
-      {text}
-      {close && <><span className="ed-css-tree__punct">&lt;/</span><span className="ed-css-tree__name">{tag}</span><span className="ed-css-tree__punct">&gt;</span></>}
-    </>
-  );
-}
-
-/**
- * Escolha da regra (.ed-css-popup__rules): abre uma página branca com o trecho do HTML, a tag clicada
- * no meio (4 linhas acima, 4 abaixo) e, embaixo de cada tag, as regras de CSS dela.
- * Cada tag recolhe/expande (com as regras e os filhos); uma tag fechada carrega os filhos do HTML ao expandir.
- * Clicar dentro não fecha: só um clique fora ou o Esc.
- */
-const childrenOf = (el) => Array.from(el.children).filter((child) => !child.matches(SKIP));
-
-function RulePicker({ autoOpen, context, rules, bodies, selection, onPick, onLoad }) {
-  const [open, setOpen] = useState(autoOpen);
-  const [place, setPlace] = useState(null);
-  const [lines, setLines] = useState(() => context.elements.map((el, g) => ({ el, depth: context.depths[g] })));
-  const [collapsed, setCollapsed] = useState(() => new Set());
-  const btnRef = useRef(null);
-  const panelRef = useRef(null);
-  const centerRef = useRef(null);
-  const target = context.elements[context.selected];
-  const current = rules[selection.index];
-  const dirty = (i) => bodies[i] !== undefined && bodies[i] !== rules[i].body;
-  const cache = useMemo(() => new Map(), [rules]);
-  const indicesOf = (el) => {
-    if (!cache.has(el)) cache.set(el, ruleIndices(el, rules));
-    return cache.get(el);
-  };
-  const hasLineInside = (el) => lines.some((line) => line.el !== el && el.contains(line.el));
-  const hidden = (el) => [...collapsed].some((c) => c !== el && c.contains(el));
-
-  const toggleNode = (index) => {
-    const { el, depth } = lines[index];
-    const kids = childrenOf(el);
-    if (collapsed.has(el)) {
-      setCollapsed((s) => { const n = new Set(s); n.delete(el); return n; });
-    } else if (kids.length && !hasLineInside(el)) {
-      // fechada sem os filhos na lista: carrega os filhos do HTML
-      setLines((ls) => [...ls.slice(0, index + 1), ...kids.map((k) => ({ el: k, depth: depth + 1 })), ...ls.slice(index + 1)]);
-      onLoad(kids);
-    } else {
-      setCollapsed((s) => new Set(s).add(el));
-    }
-  };
-
-  useLayoutEffect(() => {
-    if (open) {
-      const r = btnRef.current.getBoundingClientRect();
-      const below = window.innerHeight - r.bottom - 12;
-      const above = r.top - 12;
-      const width = Math.min(Math.max(r.width, 560), window.innerWidth - r.left - 12);
-      const downward = below >= 320 || below >= above;
-      setPlace({
-        left: r.left,
-        width,
-        maxHeight: Math.min(460, downward ? below : above),
-        ...(downward ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 }),
-      });
-    }
-  }, [open]);
-
-  // A tag clicada fica bem no meio da página branca
-  useLayoutEffect(() => {
-    const panel = panelRef.current;
-    const line = panel?.querySelector('[aria-selected="true"]') ?? centerRef.current;
-    if (!open || !panel || !line) return;
-    panel.scrollTop += line.getBoundingClientRect().top - panel.getBoundingClientRect().top - (panel.clientHeight - line.offsetHeight) / 2;
-  }, [open, place]);
-
-  // Fecha só com clique fora da página branca ou Esc (mesmo com o foco no campo de texto)
-  useEffect(() => {
-    if (!open) return undefined;
-    const outside = (e) => {
-      if (!panelRef.current?.contains(e.target) && !btnRef.current?.contains(e.target)) setOpen(false);
-    };
-    const esc = (e) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-    };
-    document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('keydown', esc, true);
-    return () => {
-      document.removeEventListener('pointerdown', outside, true);
-      document.removeEventListener('keydown', esc, true);
-    };
-  }, [open]);
-
-  const pick = (el, i) => onPick({ el, index: i });
-
-  return (
-    <>
-      <button ref={btnRef} type="button" className="ed-css-popup__rules" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="ed-css-popup__rules-text">
-          {current ? (
-            <>
-              {dirty(selection.index) && '● '}
-              <ShortSelector el={selection.el} selector={current.selector} />
-              {current.media && `  [${current.media}]`}
-            </>
-          ) : 'Escolher regra…'}
-        </span>
-        <span aria-hidden="true">▾</span>
-      </button>
-      {open && place && (
-        <div ref={panelRef} className="ed-css-tree" role="listbox" aria-label="Trecho do HTML e regras" style={place}>
-          {lines.map(({ el, depth }, n) => {
-            if (hidden(el)) return null;
-            const indices = indicesOf(el);
-            const isTarget = el === target;
-            const closed = collapsed.has(el) || (childrenOf(el).length > 0 && !hasLineInside(el));
-            const canToggle = childrenOf(el).length > 0 || indices.length > 0;
-            const showRules = !collapsed.has(el);
-            return (
-              <div key={n} className={`ed-css-tree__node${isTarget ? ' is-target' : ''}`}>
-                <div className="ed-css-tree__row" style={{ paddingLeft: depth * 14 }}>
-                  {canToggle ? (
-                    <button type="button" className="ed-css-tree__twisty" aria-expanded={!closed}
-                      aria-label={closed ? 'Expandir' : 'Recolher'} onClick={() => toggleNode(n)}>
-                      {closed ? '▸' : '▾'}
-                    </button>
-                  ) : <span className="ed-css-tree__twisty" aria-hidden="true" />}
-                  <button type="button" ref={isTarget ? centerRef : null} className="ed-css-tree__tag"
-                    disabled={!indices.length} title={indices.length ? 'Abrir a primeira regra desta tag' : 'Sem regras nos arquivos CSS'}
-                    onClick={() => pick(el, indices[0])}>
-                    <HtmlLine el={el} />
-                  </button>
-                </div>
-                {showRules && indices.map((i) => {
-                  const active = selection.el === el && selection.index === i;
-                  return (
-                    <button key={i} type="button" role="option" aria-selected={active}
-                      className={`ed-css-tree__rule${active ? ' is-active' : ''}`}
-                      style={{ paddingLeft: 8 + (depth + 1) * 14 + 16 }} onClick={() => pick(el, i)}>
-                      {dirty(i) && '● '}<ShortSelector el={el} selector={rules[i].selector} />
-                      {rules[i].media && <span className="ed-css-tree__media"> {rules[i].media}</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </>
-  );
-}
+const SKIP = 'style, script, template, link, meta, noscript, .cssview, .ed-css-popup';
 
 /**
  * Busca de classe (acima da escolha da regra): varre todas as classes dos CSS do site e do editor e
@@ -387,7 +191,7 @@ function ClassSearch({ api, onOpen, onCreate, onPick }) {
  * Criar só abre a regra no campo (prévia ao vivo); o arquivo é gravado no OK.
  * Enter cria, Esc fecha o formulário.
  */
-const EDITOR_UI = '#ed-root, .ed-phone, .ed-css-popup, .inspector_classes';
+const EDITOR_UI = '#ed-root, .ed-phone, .cssview, .ed-css-popup, .inspector_classes';
 function validSelector(sel) {
   try { new CSSStyleSheet().insertRule(`${sel}{}`); return true; } catch { return false; }
 }
@@ -451,14 +255,14 @@ function NewRuleForm({ api, el, rule, rules, onCreate, onCancel }) {
   );
 }
 
-function ruleIndices(el, rules) {
+function ruleIndices(el, rules, matchingOnly = false) {
   const matches = [];
   const references = [];
   const classes = classesOf(el);
   rules.forEach((rule, i) => {
     if (appliesTo(el, rule.selector)) {
       matches.push(i);
-    } else if ([...rule.selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].some((match) => classes.includes(match[1]))) {
+    } else if (!matchingOnly && [...rule.selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].some((match) => classes.includes(match[1]))) {
       references.push(i);
     }
   });
@@ -626,8 +430,8 @@ function overrideStyle() {
 }
 
 export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
-  const [request, setRequest] = useState({ el: target, visit: 0 });
-  const [view, setView] = useState(() => ({ context: surroundingTags(target), visit: 0 }));
+  const [request, setRequest] = useState({ el: target });
+  const [shown, setShown] = useState(target);
   const [catalog, setCatalog] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [selection, setSelection] = useState({ el: target, index: -1 });
@@ -642,23 +446,30 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
   const fieldRef = useRef(null);
   // Sugestões (como no inspecionar do navegador): { items, active, token, x, y } ou null
   const [suggest, setSuggest] = useState(null);
-  const shown = view.context.elements[view.context.selected];
   const self = mainClass(shown) ?? shown.localName; // sem as genéricas (.container)
 
-  // Acompanha o clique no site sem consumir o evento usado pelo editor.
+  // Acompanha o clique no site (esquerdo ou direito) sem consumir o evento usado pelo editor:
+  // o .cssview mostra o CSS da tag e o .htmlview rola até ela.
+  // No próprio editor (.window_edit, barras…) só o clique direito: o esquerdo é para usar os campos.
   useEffect(() => {
     if (busy) return;
     const followClick = (event) => {
       const clicked = event.target;
-      if (event.button !== 0 || !(clicked instanceof Element) || clicked.closest('#ed-root, .ed-phone, .ed-css-popup, .inspector_classes')) return;
+      if (event.type === 'click' && event.button !== 0) return;
+      if (!(clicked instanceof Element) || clicked.closest('.htmlview, .ed-phone, .cssview, .ed-css-popup, .inspector_classes')) return;
+      if (event.type === 'click' && clicked.closest('#ed-root')) return;
       let el = clicked;
       while (el.classList.contains('container') && el.parentElement && el.parentElement !== document.body) el = el.parentElement;
       el = el.closest('[class]:not([class=""])') ?? el;
       setSuggest(null);
-      setRequest(previous => ({ el, visit: previous.visit + 1 }));
+      setRequest({ el });
     };
     document.addEventListener('click', followClick, true);
-    return () => document.removeEventListener('click', followClick, true);
+    document.addEventListener('contextmenu', followClick, true);
+    return () => {
+      document.removeEventListener('click', followClick, true);
+      document.removeEventListener('contextmenu', followClick, true);
+    };
   }, [busy]);
 
   // Acrescenta regras no fim para preservar os índices dos rascunhos.
@@ -681,32 +492,29 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
 
   useEffect(() => {
     let alive = true;
-    const { el, visit } = request;
-    const context = surroundingTags(el);
-    const classes = [...new Set(context.elements.flatMap(classesOf))];
-    const tags = [...new Set(context.elements.map(node => node.localName))];
+    const { el } = request;
     setLoadError('');
-    api.cssRules(classes, tags).then(({ rules: more }) => {
+    api.cssRules(classesOf(el), [el.localName]).then(({ rules: more }) => {
       if (!alive) return;
       const { rules } = mergeRules(more);
-      const indices = ruleIndices(el, rules);
+      const indices = ruleIndices(el, rules, request.matchingOnly);
+      // Clique na árvore HTML sem regra própria da tag: abre o "+ Nova regra" já preenchido
+      // (as regras que citam a classe continuam aparecendo acima).
+      if (request.fromTree) {
+        setCreating(!ruleIndices(el, rules, true).length);
+        setFormKey((k) => k + 1);
+      }
       const name = mainClass(el);
       const selector = name && '.' + CSS.escape(name);
       const exact = indices.find(i => !rules[i].media && rules[i].selector === selector)
         ?? indices.find(i => !rules[i].media && splitSelector(rules[i].selector).includes(selector));
       const related = name && indices.find(i => !rules[i].media && [...rules[i].selector.matchAll(/\.([-\w]+)/g)].some(m => m[1] === name));
-      setView({ context, visit });
+      setShown(el);
       setSelection({ el, index: exact ?? related ?? indices[0] ?? -1 });
     }).catch(e => { if (alive) setLoadError(e.message); });
     return () => { alive = false; };
   }, [api, request, mergeRules]);
 
-  const loadMore = (els) => {
-    const classes = [...new Set(els.flatMap(classesOf))];
-    const tags = [...new Set(els.map(el => el.localName))];
-    api.cssRules(classes, tags).then(({ rules }) => mergeRules(rules))
-      .catch(e => setMessage({ type: 'error', text: e.message }));
-  };
   const openClass = async (name) => mergeRules((await api.cssRules([name], [])).rules);
   // Regra nova (ainda não existe no arquivo: é criada no OK, perto das regras da mesma classe)
   const newRule = ({ selector, media = null, file }) => {
@@ -719,6 +527,7 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
     return c.rules.length;
   };
   const [creating, setCreating] = useState(false);
+  const [formKey, setFormKey] = useState(0); // novo formulário (seletor da tag nova) a cada clique na árvore
 
   // Desfaz a prévia (Cancelar, Esc, ou outro elemento aberto antes do OK)
   const revert = () => {
@@ -903,14 +712,14 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ok(); }
   };
 
-  useEffect(() => { if (document.activeElement?.closest('.ed-css-popup')) fieldRef.current?.focus(); }, [index, Boolean(rules)]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (document.activeElement?.closest('.cssview')) fieldRef.current?.focus(); }, [index, Boolean(rules)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Abre onde foi deixado da última vez (arrastado pela barra do topo)
   const popupRef = useRef(null);
   useLayoutEffect(() => { restorePopupPosition(popupRef.current); }, []);
 
   return (
-    <div ref={popupRef} className="ed-css-popup" data-drag-key="css" role="dialog" aria-label={`CSS de .${self}`} onKeyDown={onKeyDown}>
+    <div ref={popupRef} className="cssview" data-drag-key="css" role="dialog" aria-label={`CSS de .${self}`} onKeyDown={onKeyDown}>
       <div className="ed-css-popup__head ed-css-popup__head--css" title="Arrastar janela" onPointerDown={(e) => {
         setSuggest(null);
         startPopupDrag(e);
@@ -935,14 +744,24 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
       )}
       {catalog && (
         <div className="ed-css-popup__pick">
-          <RulePicker key={view.visit} autoOpen={view.visit > 0} context={view.context} rules={catalog.rules} bodies={bodies} selection={selection} onPick={setSelection} onLoad={loadMore} />
+          <HtmlSourceButton autoOpen target={selection.el ?? shown} onInspect={el => {
+            setSuggest(null);
+            // Sem regra própria, mostra as que citam a classe (como no clique no site)
+            setRequest({ el, fromTree: true });
+          }}>
+            {rule ? <>
+              {body !== rule.body && '● '}
+              <ShortSelector el={selection.el} selector={rule.selector} />
+              {rule.media && `  [${rule.media}]`}
+            </> : 'Escolher regra…'}
+          </HtmlSourceButton>
           <button type="button" className="ed-css-popup__new" disabled={!canEdit} aria-expanded={creating}
             title={canEdit ? 'Criar uma regra de CSS nova' : 'Desbloqueie (cadeado) para criar regras'}
             onClick={() => setCreating(!creating)}>+ Nova regra</button>
         </div>
       )}
       {catalog && creating && canEdit && (
-        <NewRuleForm api={api} el={selection.el ?? shown} rule={rule} rules={catalog.rules}
+        <NewRuleForm key={formKey} api={api} el={selection.el ?? shown} rule={rule} rules={catalog.rules}
           onCancel={() => setCreating(false)}
           onCreate={(spec) => { setSelection({ el: selection.el ?? shown, index: newRule(spec) }); setCreating(false); }} />
       )}

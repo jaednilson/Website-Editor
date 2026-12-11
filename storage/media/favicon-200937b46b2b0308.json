@@ -1,0 +1,32 @@
+{
+    "id": "favicon-200937b46b2b0308",
+    "preset": "favicon",
+    "width": 512,
+    "height": 512,
+    "variants": [
+        {
+            "w": 32,
+            "h": 32,
+            "src": "/uploads/favicon-200937b46b2b0308-32.png",
+            "bytes": 1202
+        },
+        {
+            "w": 180,
+            "h": 180,
+            "src": "/uploads/favicon-200937b46b2b0308-180.png",
+            "bytes": 14868
+        },
+        {
+            "w": 192,
+            "h": 192,
+            "src": "/uploads/favicon-200937b46b2b0308-192.png",
+            "bytes": 16147
+        },
+        {
+            "w": 512,
+            "h": 512,
+            "src": "/uploads/favicon-200937b46b2b0308-512.png",
+            "bytes": 65825
+        }
+    ]
+}

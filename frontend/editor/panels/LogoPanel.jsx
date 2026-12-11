@@ -1,39 +1,62 @@
-import { ImageUpload, RangeField, TextField } from '../ui/index.js';
+import { RangeField } from '../ui/index.js';
+import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
+import { PreviewPadrao, PreviewUploadButton } from '../ui/PreviewPadrao.jsx';
+import { TipografiaCampos } from '../ui/TipografiaCampos.jsx';
+
+const PREVIEW_ITEM_CLASSES = { img: 'edweb_viewer_loaded' }; // docs/doc_estilos.md §2
 
 /**
- * Logo image › Desktop: Logo atual (prévia) → Carregar Logo → Altura → Texto alternativo
- * (sem imagem: Texto do logotipo).
+ * Logo image › Desktop: Logo atual (Preview Padrão, §2) → Altura → Texto alternativo / Texto do logotipo.
+ * Regra:
+ * - sem logo, a prévia mostra o texto do logotipo; texto em branco → "Edweb";
+ * - com logo: botões "Trocar logo" (troca a imagem) e "Usar texto" (remove a logo e volta ao texto),
+ *   na mesma linha, metade cada (.edweb_upload_botoes); sem logo, só "Enviar logo".
  */
 export default function LogoPanel({ draft, update, api, errors, limits, images }) {
   const logo = draft.logo;
+  // Sem imagem no desktop, o celular também volta a usar o texto.
+  const setImage = (media) => update('logo', { ...logo, image: media, imageMobile: media ? logo.imageMobile : null });
+  const { busy, uploadError, onFile } = useImageUpload({ api, preset: 'logo', policy: images.logo, onChange: setImage });
+  const shownError = uploadError || errors['logo.image'];
 
   return (
     <>
-      <ImageUpload
-        api={api}
-        preset="logo"
-        policy={images.logo}
-        value={logo.image}
-        error={errors['logo.image']}
-        removeLabel="Usar texto"
-        previewTitle="Logo atual"
-        uploadTitle="Carregar Logo"
-        emptyPreview={<span>{logo.text || 'Sem logotipo'}</span>}
-        // Sem imagem no desktop, o celular também volta a usar o texto.
-        onChange={(media) => update('logo', { ...logo, image: media, imageMobile: media ? logo.imageMobile : null })}
-      />
+      <PreviewPadrao title="Logo atual" policy={images.logo} button={
+        <>
+          <div className="edweb_upload_botoes">
+            <PreviewUploadButton accept="image/png,image/jpeg,image/webp" busy={busy} onChange={onFile}>
+              {busy ? 'Otimizando…' : logo.image ? 'Trocar logo' : 'Enviar logo'}
+            </PreviewUploadButton>
+            {logo.image && (
+              <button type="button" className="edweb_upload_button" disabled={busy} onClick={() => setImage(null)}>
+                <span className="edweb_upload_texto">Usar texto</span>
+              </button>
+            )}
+          </div>
+          {shownError && <p className="edweb_error" role="alert">{shownError}</p>}
+        </>
+      }>
+        {/* Sem logo: o texto (não o retângulo de medida) */}
+        <ImageUploadItem value={logo.image} classes={PREVIEW_ITEM_CLASSES}
+          emptyPreview={<span>{logo.text?.trim() || 'Edweb'}</span>} />
+      </PreviewPadrao>
+      <ImageUploadDetails value={logo.image} className="edweb_meta" />
 
       <RangeField label="Altura" unit="px" min={limits.logoHeightMin} max={limits.logoHeightMax}
         value={logo.displayHeight} onChange={(v) => update('logo.displayHeight', v)} />
 
       {logo.image ? (
-        <TextField label="Texto alternativo" hint="Descreve a imagem para leitores de tela e Google. Vale para desktop e mobile."
-          value={logo.alt} maxLength={limits.altMax} error={errors['logo.alt']}
-          onChange={(v) => update('logo.alt', v)} />
+        <TipografiaCampos fields={[
+          { key: 'alt', label: 'Texto alternativo', value: logo.alt, maxLength: limits.altMax, error: errors['logo.alt'],
+            hint: 'Descreve a imagem para leitores de tela e Google. Vale para desktop e mobile.',
+            onChange: (v) => update('logo.alt', v) },
+        ]} />
       ) : (
-        <TextField label="Texto do logotipo" hint="Também pode ser editado direto no header."
-          value={logo.text} maxLength={limits.logoTextMax} error={errors['logo.text']}
-          onChange={(v) => update('logo.text', v)} />
+        <TipografiaCampos fields={[
+          { key: 'text', label: 'Texto do logotipo', value: logo.text, maxLength: limits.logoTextMax, error: errors['logo.text'],
+            hint: 'Também pode ser editado direto no header. Em branco, aparece "Edweb" na prévia.',
+            onChange: (v) => update('logo.text', v) },
+        ]} />
       )}
     </>
   );

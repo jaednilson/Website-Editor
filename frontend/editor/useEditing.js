@@ -156,11 +156,11 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
       while (el.classList?.contains('container') && el.parentElement && el.parentElement !== document.body) el = el.parentElement;
       inspectedElementRef.current = el;
       onInspectNode?.(inspectChain(el));
-      // 2 cliques com o botão direito no mesmo elemento em até 450 ms: abre o popup de CSS
+      // 2 cliques com o botão direito no mesmo elemento em até 450 ms: abre o popup de CSS (e o HTML do documento)
       const last = lastContextRef.current;
       const now = Date.now();
       lastContextRef.current = { at: now, el };
-      if (cssEditRef.current && last.el === el && now - last.at < 450 && !el.closest('.ed-css-popup')) {
+      if (cssEditRef.current && last.el === el && now - last.at < 450 && !el.closest('.cssview')) {
         lastContextRef.current = { at: 0, el: null };
         cssEditRef.current(classedSelf(el) ?? el);
       }
