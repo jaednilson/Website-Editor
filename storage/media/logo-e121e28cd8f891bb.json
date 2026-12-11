@@ -1,0 +1,38 @@
+{
+    "id": "logo-e121e28cd8f891bb",
+    "preset": "logo",
+    "width": 163,
+    "height": 192,
+    "variants": [
+        {
+            "w": 41,
+            "h": 48,
+            "src": "/uploads/logo-e121e28cd8f891bb-41.webp",
+            "bytes": 1270
+        },
+        {
+            "w": 75,
+            "h": 88,
+            "src": "/uploads/logo-e121e28cd8f891bb-75.webp",
+            "bytes": 2802
+        },
+        {
+            "w": 122,
+            "h": 144,
+            "src": "/uploads/logo-e121e28cd8f891bb-122.webp",
+            "bytes": 5552
+        },
+        {
+            "w": 163,
+            "h": 192,
+            "src": "/uploads/logo-e121e28cd8f891bb-163.webp",
+            "bytes": 8008
+        }
+    ],
+    "palette": [
+        "#871727",
+        "#590613",
+        "#0d131a",
+        "#d9a58b"
+    ]
+}

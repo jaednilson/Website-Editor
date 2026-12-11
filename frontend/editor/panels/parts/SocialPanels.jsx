@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ColorField, Field, ImageUpload, RangeField, TextField } from '../../ui/index.js';
+import { CoresHover } from '../../ui/CoresHover.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
 import { isDark } from '../../lib/color.js';
 import { getIn } from '../../lib/path.js';
@@ -174,11 +175,12 @@ function SocialIconsPanel(props) {
   const desktopBackground = getIn(draft, backgroundPath);
   const background = (device === 'mobile' && getIn(draft, `${backgroundPath}Mobile`)) || desktopBackground;
   const groups = colorGroups(site, { showContrast: false });
-  const colorField = (field, label, automatic, transparent = false) => {
+  // component (opcional): árvore de componente do ColorField (ex.: "edweb_cores_nohover", docs/doc_estilos.md)
+  const colorField = (field, label, automatic, transparent = false, component) => {
     const key = `${path}.style.${field}`;
     const specials = [{ value: '', name: automatic }];
     if (transparent) specials.push({ value: 'transparent', name: 'Transparente' });
-    return <ColorField label={label} value={style[field]} error={errors[key]} groups={groups}
+    return <ColorField component={component} label={label} value={style[field]} error={errors[key]} groups={groups}
       specials={specials} onChange={(value) => update(key, value)} />;
   };
   return (
@@ -191,21 +193,20 @@ function SocialIconsPanel(props) {
       <SocialRange {...props} field="size" label="Tamanho do Ícone" />
       <SocialRange {...props} field="gap" label="Gap" />
       <SocialRange {...props} field="padding" label="Padding" />
-      {colorField('background', 'Fundo Social', 'Do modelo', true)}
-      <div className="ed-field">
-        <span className="ed-field__label">Fundo Botões</span>
-        <div className="ed-color-pair">
-          {colorField('buttonBackground', 'Normal', 'Do modelo', true)}
-          {colorField('buttonHoverBackground', 'Hover', style.buttonBackground ? 'Mesmo do Normal' : 'Do modelo', true)}
-        </div>
-      </div>
-      <div className="ed-field">
-        <span className="ed-field__label">Cor do Ícone</span>
-        <div className="ed-color-pair">
-          {colorField('color', 'Normal', 'Do modelo')}
-          {colorField('hoverColor', 'Hover', 'Mesmo do Normal')}
-        </div>
-      </div>
+      {/* Cor do Ícone: .edweb_cores_hover, só "Automático" (sem "Do modelo"/"Mesmo do Normal") */}
+      <CoresHover label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
+        states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
+          key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],
+          onChange: (value) => update(`${path}.style.${field}`, value),
+        }))} />
+      {/* Cor dos botões (antes "Fundo Botões"): .edweb_cores_hover, só "Automático" + "Transparente" */}
+      <CoresHover label="Cor dos botões" groups={groups}
+        specials={[{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }]}
+        states={[['buttonBackground', 'Normal'], ['buttonHoverBackground', 'Hover']].map(([field, state]) => ({
+          key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],
+          onChange: (value) => update(`${path}.style.${field}`, value),
+        }))} />
+      {colorField('background', 'Cor de Fundo', 'Automático', true, 'edweb_cores_nohover')}
     </>
   );
 }

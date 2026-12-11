@@ -4,13 +4,17 @@ import { PreviewPadrao, PreviewUploadButton } from '../ui/PreviewPadrao.jsx';
 import { TipografiaCampos } from '../ui/TipografiaCampos.jsx';
 
 const PREVIEW_ITEM_CLASSES = { img: 'edweb_viewer_loaded' }; // docs/doc_estilos.md §2
+// Logo atual (.edweb_preview_90px): botões com os nomes genéricos .edweb_btn / .edweb_icon / .edweb_texto
+const BTN_CLASSES = { btn: 'edweb_btn', icon: 'edweb_icon', texto: 'edweb_texto', wrapIcon: false };
+// Altura: .edweb_altura > .edweb_rotulo + .edweb_range
+const ALTURA_CLASSES = { root: 'edweb_altura', label: 'edweb_rotulo', range: 'edweb_range' };
 
 /**
- * Logo image › Desktop: Logo atual (Preview Padrão, §2) → Altura → Texto alternativo / Texto do logotipo.
+ * Logo image › Desktop: Logo atual (Preview Padrão, §2) → Texto alternativo / Texto do logotipo → Altura.
  * Regra:
  * - sem logo, a prévia mostra o texto do logotipo; texto em branco → "Edweb";
  * - com logo: botões "Trocar logo" (troca a imagem) e "Usar texto" (remove a logo e volta ao texto),
- *   na mesma linha, metade cada (.edweb_upload_botoes); sem logo, só "Enviar logo".
+ *   na mesma linha, metade cada (.edweb_buttons); sem logo, só "Enviar logo".
  */
 export default function LogoPanel({ draft, update, api, errors, limits, images }) {
   const logo = draft.logo;
@@ -21,15 +25,16 @@ export default function LogoPanel({ draft, update, api, errors, limits, images }
 
   return (
     <>
-      <PreviewPadrao title="Logo atual" policy={images.logo} button={
+      <PreviewPadrao className="edweb_preview_90px" title="Logo atual" policy={images.logo}
+        after={<ImageUploadDetails value={logo.image} className="edweb_meta" />} button={
         <>
-          <div className="edweb_upload_botoes">
-            <PreviewUploadButton accept="image/png,image/jpeg,image/webp" busy={busy} onChange={onFile}>
+          <div className="edweb_buttons">
+            <PreviewUploadButton accept="image/png,image/jpeg,image/webp" busy={busy} onChange={onFile} classes={BTN_CLASSES}>
               {busy ? 'Otimizando…' : logo.image ? 'Trocar logo' : 'Enviar logo'}
             </PreviewUploadButton>
             {logo.image && (
-              <button type="button" className="edweb_upload_button" disabled={busy} onClick={() => setImage(null)}>
-                <span className="edweb_upload_texto">Usar texto</span>
+              <button type="button" className="edweb_btn" disabled={busy} onClick={() => setImage(null)}>
+                <span className="edweb_texto">Usar texto</span>
               </button>
             )}
           </div>
@@ -40,10 +45,6 @@ export default function LogoPanel({ draft, update, api, errors, limits, images }
         <ImageUploadItem value={logo.image} classes={PREVIEW_ITEM_CLASSES}
           emptyPreview={<span>{logo.text?.trim() || 'Edweb'}</span>} />
       </PreviewPadrao>
-      <ImageUploadDetails value={logo.image} className="edweb_meta" />
-
-      <RangeField label="Altura" unit="px" min={limits.logoHeightMin} max={limits.logoHeightMax}
-        value={logo.displayHeight} onChange={(v) => update('logo.displayHeight', v)} />
 
       {logo.image ? (
         <TipografiaCampos fields={[
@@ -58,6 +59,9 @@ export default function LogoPanel({ draft, update, api, errors, limits, images }
             onChange: (v) => update('logo.text', v) },
         ]} />
       )}
+
+      <RangeField classes={ALTURA_CLASSES} label="Altura" unit="px" min={limits.logoHeightMin} max={limits.logoHeightMax}
+        value={logo.displayHeight} onChange={(v) => update('logo.displayHeight', v)} />
     </>
   );
 }

@@ -29,6 +29,7 @@ const TEXT_COLOR_GROUPS = [
   { label: 'Cores sugeridas', items: COLORS.map(([value, name]) => ({ value, name })) },
 ];
 const AUTOMATIC_COLOR = [{ value: '', name: 'Automático' }];
+const AUTOMATIC_TRANSPARENT = [...AUTOMATIC_COLOR, { value: 'transparent', name: 'Transparente' }];
 const SLIDE_FIELDS = ['image', 'video', 'background'];
 
 function SlideMediaFields({ row, slide, draft, site, update, api, limits, images, errors, active }) {
@@ -95,7 +96,7 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
         <p key={field} className="ed-field__error" role="alert">{errors[`${row}.${field}`]}</p>
       ))}
       <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={slide.background}
-        automaticColor={draft.banner.background.color} specials={AUTOMATIC_COLOR}
+        automaticColor={draft.banner.background.color} specials={AUTOMATIC_TRANSPARENT}
         groups={colorGroups(site)} error={errors[`${row}.background`]}
         hint="No automático, usa a cor de fundo do Banner. Também é a cor da película sobre a imagem ou o vídeo."
         onChange={(color) => update(`${row}.background`, color)} />
@@ -109,7 +110,7 @@ function SlideButtonFields({ button, site, maxLength, change, error }) {
   const buttonBg = button?.color || defaultAccent(site);
   const buttonInk = contrastStatus(button?.textColor, buttonBg, automaticInk(buttonBg));
   return (
-    <div className="ed-field" role="group" aria-label="Botão">
+    <>
       {/* Texto do botão: a cor do texto entra dentro dele (mesma lógica do Texto), com o Automático */}
       <TipografiaCampos extraClass={textColorError ? 'edweb_tipografia--cor-invalid' : ''} fields={[
         { key: 'label', label: 'Texto do botão', value: button?.label, maxLength, counter: true,
@@ -125,13 +126,13 @@ function SlideButtonFields({ button, site, maxLength, change, error }) {
         { key: 'href', label: 'Link do Botão', value: button?.href, inputMode: 'url', maxLength: 300, error: error('button.href'),
           onChange: (href) => change('button.href', href) },
       ]} />
-      <CoresHover label="Cor de fundo do botão" groups={colorGroups(site)} specials={AUTOMATIC_COLOR}
+      <CoresHover label="Cor de fundo" groups={colorGroups(site)} specials={AUTOMATIC_TRANSPARENT}
         states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: button?.[field], error: error(`button.${field}`),
           onChange: (color) => change(`button.${field}`, color),
         }))} />
       <p className="ed-field__hint">O botão aparece no slider quando tem texto e link.</p>
-    </div>
+    </>
   );
 }
 

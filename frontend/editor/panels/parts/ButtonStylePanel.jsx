@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ColorField, CssField, RangeField, Segmented, Toggle } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
+import { CoresHover } from '../../ui/CoresHover.jsx';
 import { contrast } from '../../lib/color.js';
-import { colorGroups } from '../../lib/colorGroups.js';
+import { colorGroups, contrastStatus } from '../../lib/colorGroups.js';
+import { Status, statusHint } from '../../ui/Status.jsx';
 import { autoName, siteBrand } from '../../lib/brandColors.js';
 import { getIn } from '../../lib/path.js';
 import { NOT_FITTING_TEXT, useHeaderFits } from '../../lib/useHeaderFits.js';
 
+const AUTOMATICO = { value: '', name: 'Automático' };
 const MIN_TEXT_CONTRAST = 4.5; // WCAG AA (Acessibilidade no PageSpeed)
 
 // Mesmos valores de ButtonStyle::TRANSFORMS no PHP.
@@ -32,8 +35,9 @@ const TRANSFORMS = [
  *              cores com Normal e Hover lado a lado. O hover é conferido passando o mouse
  *              no botão do site (o editor não força mais o hover). Cor de fundo e Cor da fonte com Normal | Hover;
  *              Borda só Normal, por enquanto. section: 'colors' | 'borders' | 'size' (uma por aba filha).
+ *  coresHover  (com pair) Cor de fundo no componente .edweb_cores_hover (docs/doc_estilos.md); hoje só no Menu.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, section = 'colors' }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, section = 'colors' }) {
   const [state, setState] = useState('normal');
   const style = getIn(draft, path);
   const s = style[state];
@@ -87,6 +91,30 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     </div>
   );
 
+  // Normal e Hover no componente .edweb_cores_hover; só "Automático" (sem "Padrão" nem "(cor da logo)").
+  // ink (só na Cor da fonte): contraste por estado → .edweb_hint--low na largura toda, um por estado que reprova.
+  const coresHoverField = (label, key, specials, { labelBefore = null, ink = null } = {}) => (
+    <CoresHover label={label} groups={groups} specials={specials} labelBefore={labelBefore}
+      hints={ink ? ['normal', 'hover'].filter((st) => statusHint(ink[st])).map((st) => ({
+        key: st, tone: 'low', text: `${st === 'normal' ? 'Normal' : 'Hover'}: ${ink[st].hint}`,
+      })) : []}
+      states={['normal', 'hover'].map((st) => ({
+        key: st, label: st === 'normal' ? 'Normal' : 'Hover', value: style[st][key], error: errors[`${path}.${st}.${key}`],
+        onChange: (v) => update(`${path}.${st}.${key}`, v),
+      }))} />
+  );
+  // Contraste da Cor da fonte (4,5:1, PageSpeed), só avisa: uma bolinha .edweb_status no rótulo,
+  // vermelha se o Normal ou o Hover reprovar.
+  const ink = {
+    normal: contrastStatus(colors.normal.color, colors.normal.bg),
+    hover: contrastStatus(colors.hover.color, colors.hover.bg),
+  };
+  const inkLow = ink.normal.tone === 'low' || ink.hover.tone === 'low';
+  const inkStatus = (
+    <Status tone={inkLow ? 'low' : ink.normal.tone && ink.hover.tone ? 'ok' : ''}
+      title={`Normal: ${ink.normal.hint} Hover: ${ink.hover.hint}`} />
+  );
+
   const brandHint = brand.fromLogo && usesAuto && (
     <p className="ed-field__hint ed-brand-hint">
       <span className="ed-brand-hint__dot" style={{ background: brand.main }} aria-hidden="true" />
@@ -96,11 +124,21 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   const colorsSection = pair ? (
     <>
-      {pairField('Cor de fundo', 'bg', (a) => [{ value: '', name: a }, { value: 'transparent', name: 'Transparente' }])}
-      {pairField('Cor da fonte', 'color', (a) => [{ value: '', name: a }])}
+      {coresHover ? (
+        <>
+          {coresHoverField('Cor da fonte', 'color', [AUTOMATICO], { labelBefore: inkStatus, ink })}
+          {coresHoverField('Cor de fundo', 'bg', [AUTOMATICO, { value: 'transparent', name: 'Transparente' }])}
+        </>
+      ) : (
+        <>
+          {pairField('Cor de fundo', 'bg', (a) => [{ value: '', name: a }, { value: 'transparent', name: 'Transparente' }])}
+          {pairField('Cor da fonte', 'color', (a) => [{ value: '', name: a }])}
+        </>
+      )}
       <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>
       {brandHint}
-      {contrastNote}
+      {/* Com .edweb_cores_hover, o contraste fica na bolinha .edweb_status da Cor da fonte */}
+      {!coresHover && contrastNote}
     </>
   ) : (
     <>

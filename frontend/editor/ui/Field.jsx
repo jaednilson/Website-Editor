@@ -37,11 +37,15 @@ export function TextField({ label, hint, error, value, onChange, ...rest }) {
   );
 }
 
-export function RangeField({ label, value, onChange, min, max, step = 1, unit = '' }) {
+/**
+ * classes (opcional): { root, label, range } — classes de componente (ex.: .edweb_altura > .edweb_rotulo + .edweb_range).
+ *   Sem classes, continua .ed-field > .ed-field__label + .ed-range.
+ */
+export function RangeField({ label, value, onChange, min, max, step = 1, unit = '', classes = {} }) {
   return (
-    <Field label={`${label}: ${value}${unit}`}>
+    <Field label={`${label}: ${value}${unit}`} classes={classes}>
       {(a11y) => (
-        <input className="ed-range" type="range" min={min} max={max} step={step} value={value}
+        <input className={classes.range ?? 'ed-range'} type="range" min={min} max={max} step={step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} {...a11y} />
       )}
     </Field>

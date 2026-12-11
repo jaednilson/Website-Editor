@@ -422,7 +422,7 @@
 .window_tool__btn--save:hover:not(:disabled) { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
 
 /* ---------- Botões ---------- */
-.ed-btn, .edweb_upload_button {
+.ed-btn, .edweb_upload_button, .edweb_btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -438,27 +438,27 @@
   cursor: pointer;
   transition: background-color 0.12s, border-color 0.12s;
 }
-.ed-btn:disabled, .edweb_upload_button:disabled { opacity: 0.45; cursor: not-allowed; }
-.ed-btn:focus-visible, .edweb_upload_button:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
+.ed-btn:disabled, .edweb_upload_button:disabled, .edweb_btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ed-btn:focus-visible, .edweb_upload_button:focus-visible, .edweb_btn:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
 .ed-btn--primary { background: var(--ed-blue); color: #fff; }
 .ed-btn--primary:hover:not(:disabled) { background: #1d4ed8; }
-.ed-btn--secondary, .edweb_upload_button { border-color: var(--ed-line); background: #fff; }
-.ed-btn--secondary:hover:not(:disabled), .edweb_upload_button:hover:not(:disabled) { background: #f9fafb; border-color: #d1d5db; }
+.ed-btn--secondary, .edweb_upload_button, .edweb_btn { border-color: var(--ed-line); background: #fff; }
+.ed-btn--secondary:hover:not(:disabled), .edweb_upload_button:hover:not(:disabled), .edweb_btn:hover:not(:disabled) { background: #f9fafb; border-color: #d1d5db; }
 .ed-btn--ghost:hover:not(:disabled) { background: #f3f4f6; }
 .ed-btn--danger { color: var(--ed-danger); }
 .ed-btn--danger:hover:not(:disabled) { background: #fee2e2; }
 .ed-btn--icon { width: 32px; min-height: 32px; padding: 0; border-radius: 8px; }
-.ed-icon, .edweb_upload_icon { flex-shrink: 0; }
+.ed-icon, .edweb_upload_icon, .edweb_icon { flex-shrink: 0; }
 
-.ed-file, .edweb_upload_button { position: relative; overflow: hidden; }
-.ed-file input, .edweb_upload_button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.ed-file.is-busy, .edweb_upload_button.is-busy { opacity: 0.6; }
+.ed-file, .edweb_upload_button, .edweb_btn { position: relative; overflow: hidden; }
+.ed-file input, .edweb_upload_button input, .edweb_btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ed-file.is-busy, .edweb_upload_button.is-busy, .edweb_btn.is-busy { opacity: 0.6; }
 
 /* ---------- Campos ---------- */
-.ed-field, .edweb_cores_nohover, .edweb_posicao_texto, .edweb_alinhamento_texto, .edweb_tipografia, .edweb_cores_hover, .edweb_cores_estado { display: grid; gap: 4px; }
+.ed-field, .edweb_cores_nohover, .edweb_posicao_texto, .edweb_alinhamento_texto, .edweb_tipografia, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura { display: grid; gap: 4px; }
 .ed-field__label, .edweb_cores_estado_label { font-weight: 600; font-size: 13px; }
 /* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
-.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_posicao_texto, .window_edit--std .edweb_alinhamento_texto, .window_edit--std .edweb_tipografia, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado { gap: 7px; }
+.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_posicao_texto, .window_edit--std .edweb_alinhamento_texto, .window_edit--std .edweb_tipografia, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura { gap: 7px; }
 .window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label { font-weight: 700; }
 .ed-field__hint, .edweb_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
 .edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
@@ -485,8 +485,8 @@
   font: 14px/1.4 var(--ed-font);
 }
 .ed-input:focus, .edweb_input:focus { outline: 2px solid var(--ed-blue); outline-offset: 0; border-color: var(--ed-blue); }
-.ed-field--invalid .ed-input, .edweb_tipografia > .edweb_input[aria-invalid="true"], .edweb_cores_nohover--invalid .edweb_input, .edweb_tipografia--invalid > .edweb_input, .edweb_tipografia--cor-invalid .edweb_cores .edweb_input, .edweb_cores_estado--invalid .edweb_cores .edweb_input { border-color: var(--ed-danger); }
-.ed-range { width: 100%; accent-color: var(--ed-blue); }
+.ed-field--invalid .ed-input, .edweb_css > .edweb_input[aria-invalid="true"], .edweb_tipografia > .edweb_input[aria-invalid="true"], .edweb_cores_nohover--invalid .edweb_input, .edweb_tipografia--invalid > .edweb_input, .edweb_tipografia--cor-invalid .edweb_cores .edweb_input, .edweb_cores_estado--invalid .edweb_cores .edweb_input { border-color: var(--ed-danger); }
+.ed-range, .edweb_range { width: 100%; accent-color: var(--ed-blue); }
 
 .ed-toggle { position: relative; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
 .ed-toggle input { position: absolute; left: 0; top: 50%; opacity: 0; width: 1px; height: 1px; margin: 0; } /* fica dentro do próprio toggle */
@@ -505,12 +505,12 @@
 
 /* ---------- Conteúdo dos painéis ---------- */
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.edweb_preview { display: grid; gap: 7px; min-width: 0; width: 100%; }
+.edweb_preview, .edweb_preview_90px { display: grid; gap: 7px; min-width: 0; width: 100%; }
 .edweb_viewer_wrap { display: grid; place-items: center; width: 100%; min-width: 0; }
 .edweb_upload_button > span:has(> .edweb_upload_icon) { display: inline-flex; }
 .edweb_recommend { width: 100%; }
-.edweb_upload_button { justify-self: start; }
-.edweb_upload_button:focus-within { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
+.edweb_upload_button, .edweb_btn { justify-self: start; }
+.edweb_upload_button:focus-within, .edweb_btn:focus-within { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
 .ed-logo-preview, .edweb_viewer {
   display: grid;
   place-items: center;
@@ -640,8 +640,12 @@
 .ed-border-row__color { width: 36px; height: 32px; padding: 2px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
 .ed-border-row :disabled { opacity: 0.4; }
 
-.ed-code { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; tab-size: 2; }
-.edweb_css { display: grid; gap: 7px; }
+.ed-code, .edweb_css > .edweb_input { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; tab-size: 2; }
+.edweb_css { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr) auto; }
+/* .edweb_css: o contador fica na linha do rótulo (vem logo depois dele no HTML) */
+.edweb_css > * { grid-column: 1 / -1; }
+.edweb_css > .edweb_rotulo { grid-column: 1; }
+.edweb_css > .edweb_rotulo + .edweb_counter { grid-column: 2; align-self: end; }
 .ed-counter, .edweb_counter { justify-self: end; color: var(--ed-muted); font-size: 11px; }
 /* .edweb_tipografia: o contador sobe para a linha do rótulo (só CSS; a ordem do HTML não muda) */
 .edweb_tipografia { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
@@ -655,6 +659,8 @@
    divididas por uma linha; "Cores da marca" e "Cor personalizada" sempre juntas na última linha */
 .edweb_cores_nohover .edweb_cores_wrap, .edweb_tipografia .edweb_cores_wrap { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; }
 .edweb_cores_nohover .edweb_cores_wrap::before, .edweb_tipografia .edweb_cores_wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--ed-line); pointer-events: none; }
+/* Com a linha do "Automático" em cima, a divisória começa abaixo dela (botão de 28px + 12px de espaço) */
+.edweb_cores_nohover .edweb_cores_wrap:has(> .edweb_cores_amostras)::before, .edweb_tipografia .edweb_cores_wrap:has(> .edweb_cores_amostras)::before { top: 40px; }
 .edweb_cores_nohover .edweb_cores_group, .edweb_tipografia .edweb_cores_group { min-width: 0; align-content: start; }
 .edweb_cores_nohover .edweb_cores_wrap > .edweb_cores_amostras, .edweb_tipografia .edweb_cores_wrap > .edweb_cores_amostras { grid-column: 1 / -1; justify-self: start; } /* "Automático", em linha própria */
 .edweb_cores_nohover .edweb_cores_group:nth-last-child(2), .edweb_tipografia .edweb_cores_group:nth-last-child(2) { grid-column: 1; } /* Cores da marca */
@@ -1213,8 +1219,8 @@ a.ed-uploading__domain:hover { text-decoration: underline; }
 .edweb_favicon { display: grid; gap: 7px; margin-bottom: 14px; }
 .edweb_favicon .edweb_viewer { display: flex; align-items: center; gap: 16px; font-weight: 400; } /* a moldura vem do .edweb_viewer */
 /* Enviar/Trocar favicon + Remover favicon: na mesma linha, metade cada (sozinho, ocupa a linha) */
-.edweb_favicon_botoes, .edweb_upload_botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-.edweb_favicon_botoes > .edweb_upload_button, .edweb_upload_botoes > .edweb_upload_button { justify-self: stretch; justify-content: center; }
+.edweb_favicon_botoes, .edweb_buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.edweb_favicon_botoes > .edweb_upload_button, .edweb_buttons > .edweb_btn { justify-self: stretch; justify-content: center; }
 /* Mini navegador: faixa das abas + barra de endereço, com o título e o endereço reais da página */
 .edweb_favicon_browser { flex: 1; min-width: 0; padding: 8px 8px 0; border: 1px solid #dfe3e8; border-radius: 10px; background: #e8ebef; overflow: hidden; }
 .edweb_favicon_tab {

@@ -17,21 +17,22 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   const bg = draft.background;
   const mobile = device === 'mobile';
   const palette = draft.logo.image?.palette;
-  const groups = useMemo(() => logoSuggestions(palette) ?? [{ label: 'Cores da marca', items: BRAND_SWATCHES }], [palette]);
+  // Padrão das amostras (.edweb_cores_nohover): cores do logotipo + "Cores da marca" (+ "Cor personalizada" no fim)
+  const groups = useMemo(() => [...(logoSuggestions(palette) ?? []), { label: 'Cores da marca', items: BRAND_SWATCHES }], [palette]);
   const own = mobile ? (bg.colorMobile ?? '') : bg.color;
   const shown = own || bg.color;
   const logoHidden = palette?.length > 0 && contrast(shown, mainColor(palette)) < LOGO_MIN_CONTRAST;
 
   return (
     <>
-      <h3 className="ed-subtitle">Cor de fundo {mobile ? 'Mobile' : 'Desktop'}</h3>
+      {mobile && <h3 className="ed-subtitle">Cor de fundo Mobile</h3>}
       {mobile ? (
         <ColorField label="Cor de fundo no celular" value={own} automaticColor={bg.color} groups={groups}
           specials={[{ value: '', name: 'Mesma do Desktop' }]} error={errors['background.colorMobile']}
           hint="A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura."
           onChange={(v) => update('background.colorMobile', v)} />
       ) : (
-        <ColorField label="Cor de fundo" value={bg.color} groups={groups} error={errors['background.color']}
+        <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={bg.color} groups={groups} error={errors['background.color']}
           hint="A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura."
           onChange={(v) => update('background.color', v)} />
       )}

@@ -1,0 +1,46 @@
+## Titulo principal das propriedades
+.edweb_rotulo 
+
+## Nome de range
+.edweb_range
+
+
+
+## Botão branco para uso em body de .window_edit
+> Header › Logotipo > Logo Image
+
+.edweb_buttons
+    .edweb_btn
+        .edweb_icon
+        .edweb_texto
+    .edweb_btn
+        .edweb_texto
+
+
+## Texto de erro exibindo mensagem de erro em vermelho
+> Header › Logotipo > Logo Image   
+
+.edweb_error            
+
+
+## Texto informativo em azul de paramentros de imagem para upload
+> Header › Logotipo > Logo Image  
+
+.edweb_recommend
+    .edweb_recommend_strong
+
+"Resolução ideal
+PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."    
+
+
+## Texto informativo em azul de paramentros de imagem para upload
+> Header › Logotipo > Logo Image 
+
+.edweb_meta
+
+"Publicada em 4 tamanhos (WebP): de 2 KB no celular a 10 KB na tela grande."    
+
+
+## Texto informativo em azul de paramentros de imagem para upload
+> Header › Logotipo > Logo Image  
+

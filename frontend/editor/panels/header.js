@@ -145,7 +145,6 @@ export const HEADER_PANELS = {
             errorPrefixes: ['navStyle.width', 'navStyle.fontSize', 'navStyle.transform'],
           },
           cssTab('nav', 'no menu', {
-            tip: 'Para estilizar os botões, escreva as regras dentro de & a { … } (e & a:hover { … } para o hover).',
             placeholder: 'gap: 8px;\n\n& a {\n  letter-spacing: .03em;\n}\n\n& a:hover {\n  opacity: .85;\n}',
           }),
         ],
@@ -174,7 +173,6 @@ export const HEADER_PANELS = {
     defaultTab: 'content',
     tabs: socialTabs('social', {
       extraStyleTabs: [cssTab('social', 'no Social (.social_icons)', {
-        tip: 'Use & .social_icons__link { … } para estilizar os botões do Social.',
         placeholder: 'border-radius: 8px;\n\n& .social_icons__link {\n  border: 1px solid currentColor;\n}',
       })],
     }),

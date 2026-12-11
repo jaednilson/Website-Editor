@@ -1,0 +1,38 @@
+{
+    "id": "header-bg-561d929b498990d7",
+    "preset": "header-bg",
+    "width": 2560,
+    "height": 640,
+    "variants": [
+        {
+            "w": 640,
+            "h": 160,
+            "src": "/uploads/header-bg-561d929b498990d7-640.webp",
+            "bytes": 8832
+        },
+        {
+            "w": 1024,
+            "h": 256,
+            "src": "/uploads/header-bg-561d929b498990d7-1024.webp",
+            "bytes": 14612
+        },
+        {
+            "w": 1600,
+            "h": 400,
+            "src": "/uploads/header-bg-561d929b498990d7-1600.webp",
+            "bytes": 24576
+        },
+        {
+            "w": 1920,
+            "h": 480,
+            "src": "/uploads/header-bg-561d929b498990d7-1920.webp",
+            "bytes": 30336
+        },
+        {
+            "w": 2560,
+            "h": 640,
+            "src": "/uploads/header-bg-561d929b498990d7-2560.webp",
+            "bytes": 42846
+        }
+    ]
+}

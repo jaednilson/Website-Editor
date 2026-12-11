@@ -11,6 +11,8 @@
 .edweb_input
 .edweb_counter
 .edweb_error
+.edweb_hint
+.edweb_meta
 
 
 ## 2. Preview Padrão;
@@ -36,68 +38,66 @@
     .edweb_recommend                                (só quando há resolução recomendada)
         .edweb_recommend_strong
 
-
-## 2. Preview Logo
-.edweb_preview
-    .edweb_rotulo
+## Preview 90px
+> Header › Logotipo > Logo Image
+.edweb_preview_90px
+    .edweb_rotulo                                   ("Logo atual")
     .edweb_viewer
         .edweb_viewer_wrap
-            .edweb_viewer_loaded
-    .edweb_upload_botoes
-        .edweb_upload_button
-            .edweb_upload_icon
-            .edweb_upload_texto
-        .edweb_upload_button
-            .edweb_upload_texto
-    .edweb_error
-    .edweb_recommend
+            .edweb_viewer_loaded                    (imagem do logo, quando já existe)
+            ou span                                 (texto do logotipo, quando não há logo; em branco: "Edweb")
+    .edweb_buttons                                  (mesma linha, metade cada; sozinho, ocupa a linha)
+        .edweb_btn                                  ("Enviar logo" / "Trocar logo"; + is-busy enquanto envia)
+            .edweb_icon
+            .edweb_texto
+            input                                   (campo de arquivo invisível, sem classe)
+        .edweb_btn                                  ("Usar texto"; só quando há logo)
+            .edweb_texto
+    .edweb_error                                    (só quando o envio falha)
+    .edweb_recommend                                (só quando há resolução recomendada)
         .edweb_recommend_strong
-    .edweb_meta
-
-
-
-
+    .edweb_meta                                     ("Publicada em N tamanhos…"; só quando há logo)
 
 
 ## 3. CSS Padrão;
 > Estrutura html:
 .edweb_css
-    .edweb_rotulo
-        "CSS"
-    .edweb_css_area
-    .edweb_css_caracter_limit
-    .edweb_css_hint
-
+    .edweb_rotulo                                   ("CSS")
+    .edweb_counter                                  ("0/3000"; na mesma linha do .edweb_rotulo)
+    .edweb_input                                    (textarea, fonte de código; vermelha com erro)
+    .edweb_error                                    (só quando o CSS é recusado ao salvar)
+    .edweb_hint                                     ("Aplicado somente no logotipo, somente no desktop…")
 
 ## 4.0 Seleção de Cores de Fundo (Sem hover);
 > Paleta de amostra de cores / Sem paleta hover
-.edweb_cores_nohover                                (+ edweb_cores_nohover--invalid quando a cor é inválida)
-    .edweb_rotulo
-    .edweb_cores_wrap                               (grade de 2 colunas, com linha divisória)
-        .edweb_cores_amostras                       (linha própria, ocupa as 2 colunas)
+.edweb_cores_nohover                                (+ --invalid quando a cor é inválida)
+    .edweb_rotulo                                   ("Fundo Social")
+    .edweb_cores_wrap
+        .edweb_cores_amostras
             .edweb_btn_automatico                   ("Automático")
-        .edweb_cores_group                          (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
+            .edweb_btn_automatico                   ("Transparente")
+        .edweb_cores_group                          (cores do logotipo, da marca)
             .edweb_cores_group_label
             .edweb_cores_amostras
-                .edweb_cores_swatch                 (+ --low / --original)
+                .edweb_cores_swatch
         .edweb_cores_group                          ("Cor personalizada")
             .edweb_cores_group_label
             .edweb_cores
                 .edweb_cores_selector
                 .edweb_input
     .edweb_error                                    (só quando há erro)
-    .edweb_hint                                     (dica do campo; ex.: "No automático, usa a cor de fundo do Banner…")
 
 ## 4.1 Seleção de Cores de Fundo (Hover integrado);
 > Paleta de amostra de cores / Com paleta hover
-.edweb_cores_hover                                  (role="group", aria-label="Cor de fundo do botão")
-    .edweb_rotulo                                   ("Cor de fundo do botão")
+.edweb_cores_hover                                  (role="group", aria-label="Cor de fundo")
+    .edweb_rotulo                                   ("Cor de fundo")
     .edweb_cores_estados                            (grade de 2 colunas: Normal | Hover)
         .edweb_cores_estado                         ("Normal"; + --invalid quando a cor é inválida)
             .edweb_cores_estado_label               ("Normal")
             .edweb_cores_wrap                       (a paleta, em 1 coluna)
                 .edweb_cores_amostras               (linha própria)
                     .edweb_btn_automatico           ("Automático")
+                    .edweb_btn_automatico           ("Transparente")
                 .edweb_cores_group                  (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
                     .edweb_cores_group_label
                     .edweb_cores_amostras
@@ -114,6 +114,7 @@
             .edweb_cores_wrap                       (a paleta, em 1 coluna)
                 .edweb_cores_amostras               (linha própria)
                     .edweb_btn_automatico           ("Automático")
+                    .edweb_btn_automatico           ("Transparente")
                 .edweb_cores_group                  (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
                     .edweb_cores_group_label
                     .edweb_cores_amostras
@@ -123,6 +124,8 @@
                     .edweb_cores
                         .edweb_cores_selector
                         .edweb_input
+            .edweb_error                            (só quando a cor é inválida)
+            .edweb_hint                             (só se houver ajuda; hoje não há)
 
 
 ## 5. Seletor de posição do texto

@@ -58,7 +58,7 @@ function CurrentPage({ draft, update, errors, limits, groups }) {
 export default function NavButtonsPanel(props) {
   return (
     <ButtonStylePanel {...props} path="navStyle" previewKey="nav" colorsFor={navColors}
-      noun="Os botões do menu" fitCheck pair
+      noun="Os botões do menu" fitCheck pair coresHover
       extra={({ groups }) => <CurrentPage {...props} groups={groups} />} />
   );
 }
