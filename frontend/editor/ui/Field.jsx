@@ -7,8 +7,9 @@ import { useId } from 'react';
  *   Sem classes, nada muda.
  * extraClass (opcional): classe a mais na raiz (ex.: estado de uma parte embutida).
  * after (opcional): conteúdo embutido depois do erro e da dica (ex.: a cor dentro do .edweb_tipografia).
+ * labelBefore (opcional): conteúdo dentro do rótulo, antes do texto (ex.: o marcador .edweb_status).
  */
-export function Field({ label, hint, error, children, classes = {}, extraClass = '', after = null }) {
+export function Field({ label, hint, error, children, classes = {}, extraClass = '', after = null, labelBefore = null }) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -17,7 +18,7 @@ export function Field({ label, hint, error, children, classes = {}, extraClass =
 
   return (
     <div className={`${root}${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
-      <label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{label}</label>
+      <label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {error && <p className={classes.error ?? 'ed-field__error'} id={errorId}>{error}</p>}
       {hint && <p className={classes.hint ?? 'ed-field__hint'} id={hintId}>{hint}</p>}

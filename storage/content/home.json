@@ -229,8 +229,8 @@
                     "subtitle": "asdwawdwsda",
                     "text": "tesasdawdte",
                     "button": {
-                        "label": "",
-                        "href": "",
+                        "label": "Acessar Agora!",
+                        "href": "https://caseart.com.br/",
                         "color": "",
                         "hoverColor": "",
                         "textColor": "",

@@ -10,7 +10,7 @@ const ED = {
   swatch: 'ed-swatch', color: 'ed-color', selector: '', input: 'ed-input', chip: 'ed-chip',
 };
 const EDWEB = {
-  label: 'edweb_rotulo', error: 'edweb_cores_error', hint: 'edweb_cores_hint',
+  label: 'edweb_rotulo', error: 'edweb_error', hint: 'edweb_hint',
   wrap: 'edweb_cores_wrap', group: 'edweb_cores_group', groupLabel: 'edweb_cores_group_label', swatches: 'edweb_cores_amostras',
   swatch: 'edweb_cores_swatch', color: 'edweb_cores', selector: 'edweb_cores_selector', input: 'edweb_input',
   chip: 'edweb_btn_automatico',
@@ -24,10 +24,10 @@ const EDWEB = {
  * component (opcional): classe da raiz do componente (ex.: "edweb_cores_nohover", §4 Cor de fundo Sem Hover).
  *   Com ela, TODAS as partes trocam as classes ed- pelas edweb_cores_* (o CSS delas é uma cópia do das ed-:
  *   o visual não muda). Sem ela, nada muda.
- * embedded (opcional, com component): sem raiz nem rótulo próprios — só .edweb_cores_wrap, .edweb_cores_error e
- *   .edweb_cores_hint, para entrar dentro de outro componente (ex.: a cor do título no .edweb_tipografia).
+ * embedded (opcional, com component): sem raiz nem rótulo próprios — só .edweb_cores_wrap, .edweb_error e
+ *   .edweb_hint, para entrar dentro de outro componente (ex.: a cor do título no .edweb_tipografia).
  *   O rótulo (label) fica só para leitores de tela, no código da cor.
- * hintTone (opcional, com embedded): "low" | "ok" → .edweb_cores_hint--low (vermelho) / --ok (verde).
+ * hintTone (opcional, com embedded): "low" | "ok" → .edweb_hint--low (vermelho) / --ok (verde).
  */
 export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, hintTone = '', component, embedded = false }) {
   const ownId = useId();

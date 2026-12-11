@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, ColorField, Icon, TextField } from '../../ui/index.js';
+import { Button, ColorField, Icon } from '../../ui/index.js';
 import { ImageUploadDetails, ImageUploadItem } from '../../ui/ImageUpload.jsx';
 import { PreviewPadrao, PreviewUploadButton } from '../../ui/PreviewPadrao.jsx';
 import { PosicaoTexto } from '../../ui/PosicaoTexto.jsx';
 import { AlinhamentoTexto } from '../../ui/AlinhamentoTexto.jsx';
 import { TipografiaCampos } from '../../ui/TipografiaCampos.jsx';
+import { CoresHover } from '../../ui/CoresHover.jsx';
+import { Status, statusHint } from '../../ui/Status.jsx';
 import { Abas } from '../../ui/WindowEdit.jsx';
 import { automaticInk, colorGroups, contrastStatus, defaultAccent, textColorGroups } from '../../lib/colorGroups.js';
 import { ItemList } from '../about/AboutPagePanels.jsx';
@@ -101,19 +103,6 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
 }
 
 function SlideButtonFields({ button, site, maxLength, change, error }) {
-  const colorPair = (label, groups, normalField, hoverField) => (
-    <div className="ed-field" role="group" aria-label={label}>
-      <span className="ed-field__label">{label}</span>
-      <div className="ed-color-pair">
-        {[['Normal', normalField], ['Hover', hoverField]].map(([state, field]) => (
-          <ColorField key={field} label={state} value={button?.[field]} groups={groups}
-            specials={AUTOMATIC_COLOR} error={error(`button.${field}`)}
-            onChange={(color) => change(`button.${field}`, color)} />
-        ))}
-      </div>
-    </div>
-  );
-
   const textColorError = error('button.textColor');
   // Contraste do texto com o fundo do botão (4,5:1, PageSpeed): só avisa
   const buttonBg = button?.color || defaultAccent(site);
@@ -123,18 +112,23 @@ function SlideButtonFields({ button, site, maxLength, change, error }) {
       {/* Texto do botão: a cor do texto entra dentro dele (mesma lógica do Texto), com o Automático */}
       <TipografiaCampos extraClass={textColorError ? 'edweb_tipografia--cor-invalid' : ''} fields={[
         { key: 'label', label: 'Texto do botão', value: button?.label, maxLength, counter: true,
+          labelBefore: <Status tone={buttonInk.tone} title={buttonInk.hint} />,
           onChange: (label) => change('button.label', label) },
       ]} after={
         <ColorField embedded component="edweb_tipografia" label="Cor do texto do botão" value={button?.textColor}
           groups={textColorGroups(site, buttonBg)} specials={AUTOMATIC_COLOR} error={textColorError}
-          hint={buttonInk.hint} hintTone={buttonInk.tone}
+          hint={statusHint(buttonInk)} hintTone={buttonInk.tone}
           onChange={(color) => change('button.textColor', color)} />
       } />
       <TipografiaCampos fields={[
         { key: 'href', label: 'Link do Botão', value: button?.href, inputMode: 'url', maxLength: 300, error: error('button.href'),
           onChange: (href) => change('button.href', href) },
       ]} />
-      {colorPair('Cor de fundo do botão', colorGroups(site), 'color', 'hoverColor')}
+      <CoresHover label="Cor de fundo do botão" groups={colorGroups(site)} specials={AUTOMATIC_COLOR}
+        states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
+          key: field, label: state, value: button?.[field], error: error(`button.${field}`),
+          onChange: (color) => change(`button.${field}`, color),
+        }))} />
       <p className="ed-field__hint">O botão aparece no slider quando tem texto e link.</p>
     </div>
   );
@@ -158,15 +152,18 @@ function SlideTexts({ row, slide, ...props }) {
         const colorError = error(`colors.${field}`);
         const setColor = (color) => change(`colors.${field}`, color);
         const ink = contrastStatus(slide.colors?.[field], textBg, autoInk);
+        // O contraste vira a bolinha .edweb_status ao lado do rótulo (verde/vermelha);
+        // a mensagem só aparece quando há problema.
+        const status = <Status tone={ink.tone} title={ink.hint} />;
         // Componente .edweb_tipografia (Título): a cor entra dentro dele, com a paleta do Cor de fundo
         if (config.component) {
           return (
             <div className="ed-slide-field" key={field}>
               <TextPanel {...props} {...config} path={`${row}.${field}`} singleLine helpText=""
-                extraClass={colorError ? `${config.component}--cor-invalid` : ''}
+                extraClass={colorError ? `${config.component}--cor-invalid` : ''} labelBefore={status}
                 after={<ColorField embedded component={config.component} label={colorLabel} value={slide.colors?.[field]}
                   groups={textColorGroups(site, textBg)} specials={AUTOMATIC_COLOR} error={colorError}
-                  hint={ink.hint} hintTone={ink.tone} onChange={setColor} />} />
+                  hint={statusHint(ink)} hintTone={ink.tone} onChange={setColor} />} />
             </div>
           );
         }
@@ -179,8 +176,10 @@ function SlideTexts({ row, slide, ...props }) {
         );
       })}
       <SlideButtonFields button={slide.button} site={site} maxLength={limits.labelMax} change={change} error={error} />
-      <TextField label="Link (opcional)" hint="O link abre ao clicar no fundo do slide. Use /pagina, #secao ou https://…"
-        inputMode="url" maxLength={300} value={slide.href} error={error('href')} onChange={(href) => change('href', href)} />
+      <TipografiaCampos fields={[
+        { key: 'href', label: 'Link (opcional)', value: slide.href, inputMode: 'url', maxLength: 300, error: error('href'),
+          hint: 'O link abre ao clicar no fundo do slide. Use /pagina, #secao ou https://…', onChange: (href) => change('href', href) },
+      ]} />
     </>
   );
 }

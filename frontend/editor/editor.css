@@ -455,15 +455,25 @@
 .ed-file.is-busy, .edweb_upload_button.is-busy { opacity: 0.6; }
 
 /* ---------- Campos ---------- */
-.ed-field, .edweb_cores_nohover, .edweb_posicao_texto, .edweb_alinhamento_texto, .edweb_tipografia { display: grid; gap: 4px; }
-.ed-field__label { font-weight: 600; font-size: 13px; }
+.ed-field, .edweb_cores_nohover, .edweb_posicao_texto, .edweb_alinhamento_texto, .edweb_tipografia, .edweb_cores_hover, .edweb_cores_estado { display: grid; gap: 4px; }
+.ed-field__label, .edweb_cores_estado_label { font-weight: 600; font-size: 13px; }
 /* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
-.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_posicao_texto, .window_edit--std .edweb_alinhamento_texto, .window_edit--std .edweb_tipografia { gap: 7px; }
-.window_edit--std .ed-field__label { font-weight: 700; }
-.ed-field__hint, .edweb_cores_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
-.edweb_cores_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
-.edweb_cores_hint--ok { color: #15803d; font-weight: 600; }           /* contraste atende 4,5:1 */
-.ed-field__error, .edweb_cores_error, .edweb_error { margin: 0; color: var(--ed-danger); font-size: 12px; font-weight: 600; }
+.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_posicao_texto, .window_edit--std .edweb_alinhamento_texto, .window_edit--std .edweb_tipografia, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado { gap: 7px; }
+.window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label { font-weight: 700; }
+.ed-field__hint, .edweb_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
+.edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
+.edweb_hint--ok { color: #15803d; font-weight: 600; }           /* contraste atende 4,5:1 */
+/* Marcador de status ao lado do .edweb_rotulo (ex.: contraste do Título): verde = ok, vermelho = problema */
+.edweb_status {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.edweb_status--ok { background: #15803d; }
+.edweb_status--low { background: var(--ed-danger); }
+.ed-field__error, .edweb_error { margin: 0; color: var(--ed-danger); font-size: 12px; font-weight: 600; }
 .ed-input, .edweb_input {
   width: 100%;
   min-height: 36px;
@@ -475,7 +485,7 @@
   font: 14px/1.4 var(--ed-font);
 }
 .ed-input:focus, .edweb_input:focus { outline: 2px solid var(--ed-blue); outline-offset: 0; border-color: var(--ed-blue); }
-.ed-field--invalid .ed-input, .edweb_tipografia > .edweb_input[aria-invalid="true"], .edweb_cores_nohover--invalid .edweb_input, .edweb_tipografia--invalid > .edweb_input, .edweb_tipografia--cor-invalid .edweb_cores .edweb_input { border-color: var(--ed-danger); }
+.ed-field--invalid .ed-input, .edweb_tipografia > .edweb_input[aria-invalid="true"], .edweb_cores_nohover--invalid .edweb_input, .edweb_tipografia--invalid > .edweb_input, .edweb_tipografia--cor-invalid .edweb_cores .edweb_input, .edweb_cores_estado--invalid .edweb_cores .edweb_input { border-color: var(--ed-danger); }
 .ed-range { width: 100%; accent-color: var(--ed-blue); }
 
 .ed-toggle { position: relative; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
@@ -580,16 +590,16 @@
 .ed-cta-preview { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 10px; border-radius: 8px; border: 1px solid #e3e7ec; }
 .ed-cta-sample { display: inline-block; padding: 7px 14px; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .ed-model__warn { color: var(--ed-danger); }
-.ed-color-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-.ed-color-pair > .ed-field { min-width: 0; margin: 0; }
-.ed-color-pair .ed-color-wrap { gap: 8px; }
-.ed-color-pair .ed-swatches { gap: 5px; }
-.ed-color-pair .ed-swatch { width: 18px; height: 18px; }
-.ed-color-pair .ed-swatch--original { margin-right: 8px; }
-.ed-color-pair .ed-chip { padding: 3px 8px; font-size: 11px; }
-.ed-color-pair .ed-color input[type="color"] { width: 32px; height: 30px; flex-shrink: 0; }
-.ed-color-pair .ed-color .ed-input { min-width: 0; height: 30px; font-size: 12px; }
-.ed-color-pair .ed-swatch-group__label { font-size: 11px; }
+.ed-color-pair, .edweb_cores_estados { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.ed-color-pair > .ed-field, .edweb_cores_estados > .edweb_cores_estado { min-width: 0; margin: 0; }
+.ed-color-pair .ed-color-wrap, .edweb_cores_hover .edweb_cores_wrap { gap: 8px; }
+.ed-color-pair .ed-swatches, .edweb_cores_hover .edweb_cores_amostras { gap: 5px; }
+.ed-color-pair .ed-swatch, .edweb_cores_hover .edweb_cores_swatch { width: 18px; height: 18px; }
+.ed-color-pair .ed-swatch--original, .edweb_cores_hover .edweb_cores_swatch--original { margin-right: 8px; }
+.ed-color-pair .ed-chip, .edweb_cores_hover .edweb_btn_automatico { padding: 3px 8px; font-size: 11px; }
+.ed-color-pair .ed-color input[type="color"], .edweb_cores_hover .edweb_cores_selector { width: 32px; height: 30px; flex-shrink: 0; }
+.ed-color-pair .ed-color .ed-input, .edweb_cores_hover .edweb_cores .edweb_input { min-width: 0; height: 30px; font-size: 12px; }
+.ed-color-pair .ed-swatch-group__label, .edweb_cores_hover .edweb_cores_group_label { font-size: 11px; }
 
 .ed-chip, .edweb_btn_automatico {
   min-height: 28px;
