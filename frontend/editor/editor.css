@@ -1417,7 +1417,22 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
   color: #1b1f24;
   box-shadow: inset 0 0 0 1px #e2e2e2, 0 18px 40px rgba(49, 49, 49, 0.2);
 }
-.htmlview[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.htmlview[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+/* Pesquisa do .htmlview: árvore filtra as linhas; edição destaca no texto */
+.ed-html-search { display: flex; align-items: center; gap: 6px; padding: 6px 4px 4px; }
+.ed-html-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #e2e2e2;
+  border-radius: 999px;
+  font: 12px ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.ed-html-search__input:focus { outline: 2px solid #f59e0b; outline-offset: 0; border-color: transparent; }
+.ed-html-search__count { color: #58616c; font: 12px var(--ed-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ed-html-search__btn { height: 28px; padding: 0 9px; }
+.ed-css-tree__line.is-search-active { background: #fff3e0; box-shadow: inset 3px 0 0 #fb923c; }
 .htmlview[data-positioned] {
   inset: auto;
   margin: 0;
@@ -1432,6 +1447,39 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .ed-html-dialog__pin[aria-pressed="true"] { color: var(--cs-orange-ink); border-color: var(--cs-orange); background: var(--cs-peach); }
 .htmlview[data-pinned] .ed-html-dialog__head, .htmlview[data-pinned] .ed-html-dialog__head:active { cursor: default; }
 .htmlview[data-pinned] .ed-html-dialog__resize { display: none; }
+/* .htmlview com o cadeado do .cssview aberto: o template PHP inteiro, editável como texto */
+.ed-html-edit { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 4px; min-height: 0; padding: 4px 2px 0; }
+.ed-html-edit__file { margin: 0; color: #6b7280; font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+/* Campo e camada de destaque da pesquisa: mesma caixa, fonte e rolagem (a camada fica atrás, com o texto invisível) */
+.ed-html-edit__box { display: grid; min-height: 0; border-radius: 6px; background: #fff; }
+.ed-html-edit__field, .ed-html-edit__marks {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  font: 12px/18px ui-monospace, SFMono-Regular, Consolas, monospace;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.ed-html-edit__field {
+  position: relative;
+  background: transparent;
+  color: #1b1f24;
+  overscroll-behavior: contain;
+  resize: none;
+  cursor: text;
+}
+.ed-html-edit__marks { overflow: hidden; color: transparent; pointer-events: none; user-select: none; }
+.ed-html-edit__marks mark { border-radius: 2px; background: #fde68a; color: transparent; }
+.ed-html-edit__marks mark.is-active { background: #fb923c; }
+.ed-html-edit__field:focus { outline: 2px solid #f59e0b; outline-offset: 0; border-color: transparent; }
+.ed-html-edit__msg { padding: 8px; }
 .ed-html-dialog__heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
 .ed-html-dialog__size { color: #58616c; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ed-html-dialog__resize { position: absolute; width: 12px; height: 12px; touch-action: none; user-select: none; }
@@ -1527,6 +1575,9 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .ed-css-popup__btn:hover:not(:disabled) { border-color: #1b1f24; }
 .ed-css-popup__btn--ok { border-color: #b45309; background: #b45309; color: #fff; }
 .ed-css-popup__btn--ok:hover:not(:disabled) { background: #92400e; border-color: #92400e; }
+/* Com alteração (CSS ou template do .htmlview): OK vira Salvar, em verde; depois de gravar volta a OK */
+.ed-css-popup__btn--save { border-color: #15803d; background: #15803d; color: #fff; }
+.ed-css-popup__btn--save:hover:not(:disabled) { background: #166534; border-color: #166534; }
 .ed-css-popup__btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ed-css-popup__btn:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
 .ed-css-popup__lock { grid-area: 1 / 2 / span 2; align-self: start; display: grid; place-items: center; width: 32px; padding: 0; }

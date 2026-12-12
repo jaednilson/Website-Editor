@@ -120,6 +120,10 @@ $router->post('/api/css/history', [$cssInspect, 'history']);
 $router->post('/api/css/undo', [$cssInspect, 'undo']);
 $router->post('/api/css/redo', [$cssInspect, 'redo']);
 $router->post('/api/css/redo-clear', [$cssInspect, 'redoClear']);
+// .htmlview (cadeado aberto): templates PHP inteiros
+$router->post('/api/template/read', [$cssInspect, 'templateRead']);
+$router->post('/api/template/save', [$cssInspect, 'templateSave']);
+$router->post('/api/template/build', [$cssInspect, 'templateBuild']);
 $router->post('/api/git/status', [$cssInspect, 'gitStatus']);
 $router->post('/api/git/commit', [$cssInspect, 'gitCommit']);
 

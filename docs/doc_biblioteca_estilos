@@ -1,13 +1,10 @@
-## Titulo principal das propriedades
+## Nome dos controles
 .edweb_rotulo 
 
-## Nome de range
-.edweb_input_range
-    .edweb_rotulo
-    .edweb_range
+Esta classe é onde fica os nomes dos controles, exemplo: "Imagem de fundo Desktop";
+Para qualquer controle os tilulos ficam sempre em: .edweb_rotulo; 
 
-
-## Botão branco para uso em body de .window_edit
+## Botões
 .edweb_buttons
     .edweb_btn
         .edweb_icon
@@ -16,11 +13,11 @@
         .edweb_texto
 
 
-## Texto de erro exibindo mensagem de erro em vermelho
+## Erro em vermelho
 .edweb_error            
 
 
-## Texto informativo em azul de paramentros de imagem para upload
+## Texto de recomendações
 .edweb_recommend
     .edweb_recommend_strong
 
@@ -28,18 +25,24 @@
 PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."    
 
 
-## Texto informativo em azul de paramentros de imagem para upload
+## Texto informativo
 .edweb_meta
 
 "Publicada em 4 tamanhos (WebP): de 2 KB no celular a 10 KB na tela grande."    
 
-## Preview
+## Texto ajusda
+.edweb_hint
+
+"O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui." 
+
+## Preview 
 .edweb_preview
     .edweb_rotulo
     .edweb_viewer
         .edweb_viewer_wrap
             .edweb_viewer_loaded 
 
+## Preview com estolha de posição
 .edweb_preview_points
     .edweb_rotulo
     .edweb_viewer
@@ -52,7 +55,7 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 .edweb_botoes_segmentados
     .edweb_rotulo
     .edweb_segmented
-        .edweb_segmented_btn´
+        .edweb_segmented_btn
 
 ## Input Select
 .edweb_input_select
@@ -80,3 +83,8 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
     .edweb_rotulo 
         .edweb_input_switch
         .edweb_label
+
+## Input Range
+.edweb_input_range
+    .edweb_rotulo
+    .edweb_range

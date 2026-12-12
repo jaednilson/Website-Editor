@@ -82,7 +82,9 @@ function SocialLinksPanel({ path, draft, update, errors, limits, api, images }) 
 function SocialRange({ draft, update, limits, path, field, label }) {
   const [min, max] = limits.social.ranges[field];
   const key = `${path}.style.${field}`;
-  return <RangeField label={label} min={min} max={max} unit=" px" value={getIn(draft, key)} onChange={(v) => update(key, v)} />;
+  return <RangeField
+    classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range' }}
+    label={label} min={min} max={max} unit=" px" value={getIn(draft, key)} onChange={(v) => update(key, v)} />;
 }
 
 function SocialLivePreview({ social, networks, background, onReorder }) {

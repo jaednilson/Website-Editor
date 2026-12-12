@@ -117,6 +117,64 @@ final class CssInspectController
         }
     }
 
+    /** .htmlview (cadeado aberto): o template PHP ou .jsx do editor inteiro de onde veio a tag. { file, content, hash } */
+    public function templateRead(): void
+    {
+        if (!$this->guard()) {
+            return;
+        }
+        $b = Http::json() ?? [];
+        try {
+            Http::sendJson($this->source()->readTemplate((string) ($b['file'] ?? '')));
+        } catch (\RuntimeException $e) {
+            Http::sendJson(['message' => $e->getMessage()], 404);
+        }
+    }
+
+    /** Salvar do .cssview: grava o template editado no .htmlview (confere o hash e o php -l antes). { hash } */
+    public function templateSave(): void
+    {
+        if (!$this->guard()) {
+            return;
+        }
+        $b = Http::json() ?? [];
+        $content = (string) ($b['content'] ?? '');
+        if (strlen($content) > 1_000_000) {
+            Http::sendJson(['message' => 'Arquivo grande demais.'], 413);
+            return;
+        }
+        try {
+            $result = $this->source()->saveTemplate(
+                (string) ($b['file'] ?? ''),
+                (string) ($b['hash'] ?? ''),
+                $content,
+                $this->backupDir(),
+                (string) ($b['batch'] ?? ''),
+            );
+            Http::sendJson($result + ['message' => 'Template gravado.']);
+        } catch (\RuntimeException $e) {
+            Http::sendJson(['message' => $e->getMessage()], 409);
+        }
+    }
+
+    /**
+     * Build atual do editor (manifest do Vite): o .htmlview recarrega a página sozinho quando o
+     * npm run dev termina de gerar o editor depois de um .jsx salvo. { file, mtime }
+     */
+    public function templateBuild(): void
+    {
+        if (!$this->guard()) {
+            return;
+        }
+        $manifest = $this->app->path('public') . '/build/.vite/manifest.json';
+        clearstatcache(true, $manifest);
+        $data = is_file($manifest) ? json_decode((string) file_get_contents($manifest), true) : null;
+        Http::sendJson([
+            'file' => is_array($data) ? (string) ($data['frontend/editor/main.jsx']['file'] ?? '') : '',
+            'mtime' => is_file($manifest) ? (int) filemtime($manifest) : 0,
+        ]);
+    }
+
     /** Botão Desfazer do Inspector Classes: { count, last } */
     public function history(): void
     {

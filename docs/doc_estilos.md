@@ -90,22 +90,22 @@
 
 ## 4.0 Seleção de Cores de Fundo (Sem hover);
 > Paleta de amostra de cores / Sem paleta hover
-.edweb_cores_nohover                                (+ --invalid quando a cor é inválida)
-    .edweb_rotulo                                   ("Fundo Social")
+.edweb_cores_nohover
+    .edweb_rotulo
     .edweb_cores_wrap
         .edweb_cores_amostras
-            .edweb_btn_automatico                   ("Automático")
-            .edweb_btn_automatico                   ("Transparente")
-        .edweb_cores_group                          (cores do logotipo, da marca)
+            .edweb_btn_automatico
+            .edweb_btn_automatico
+        .edweb_cores_group
             .edweb_cores_group_label
             .edweb_cores_amostras
                 .edweb_cores_swatch
-        .edweb_cores_group                          ("Cor personalizada")
+        .edweb_cores_group
             .edweb_cores_group_label
             .edweb_cores
                 .edweb_cores_selector
                 .edweb_input
-    .edweb_error                                    (só quando há erro)
+    .edweb_error
 
 ## 4.1 Seleção de Cores de Fundo (Hover integrado);
 > Paleta de amostra de cores / Com paleta hover

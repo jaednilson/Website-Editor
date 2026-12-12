@@ -161,7 +161,10 @@ final class Deployer
     private function viteBuild(string $out): void
     {
         $cmd = ['node', $this->root . '/node_modules/vite/bin/vite.js', 'build', '--bypass-lock', '--emptyOutDir', '--outDir', $out];
-        $proc = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root);
+        // O editor publicado nunca leva as marcas de origem do .htmlview (data-ed-src, só do npm run dev)
+        $env = getenv();
+        unset($env['CASEART_SRC_MARKS']);
+        $proc = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $env);
         if (!is_resource($proc)) {
             throw new \RuntimeException('Não foi possível iniciar o build (o Node está instalado?).');
         }

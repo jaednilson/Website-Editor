@@ -184,7 +184,7 @@
         "down": {
             "visible": true,
             "href": "",
-            "size": 80,
+            "size": 63,
             "shadow": {
                 "visible": true,
                 "intensity": 0
@@ -204,6 +204,8 @@
                 }
             },
             "mobile": {
+                "size": 50,
+                "model": "circle",
                 "style": {
                     "hover": {
                         "bg": "transparent"
@@ -326,16 +328,19 @@
                 }
             ],
             "nav": {
-                "arrows": false,
+                "arrows": true,
                 "bullets": true,
                 "bulletsPosition": "bottom-right",
                 "arrowModel": "chevron",
                 "hoverArrowModel": "chevron",
                 "normalAnimation": "pulse",
                 "hoverAnimation": "advance",
-                "size": 65,
+                "size": 50,
                 "transition": "blur",
-                "interval": 5
+                "interval": 5,
+                "bulletSize": 13,
+                "bulletNormalAnimation": "pulse",
+                "bulletHoverAnimation": "grow"
             }
         },
         "titleSize": 56,

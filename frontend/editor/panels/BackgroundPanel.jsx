@@ -98,6 +98,7 @@ export function BackgroundImagePanel({ draft, update, api, errors, limits, image
         previewClass="ed-bg-preview"
         emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: somente cor</span>}
         onChange={(media) => update(`background.${imageField}`, media)}
+        buttonClasses
       />
 
       {(image || fallback) && (
@@ -107,7 +108,7 @@ export function BackgroundImagePanel({ draft, update, api, errors, limits, image
 
       {(image || fallback) && (
         <>
-          <RangeField label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+          <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range' }} label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
             value={bg.overlay} onChange={(v) => update('background.overlay', v)} />
           <p className="ed-field__hint">0% = imagem pura · 100% = só a cor de fundo. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.</p>
         </>

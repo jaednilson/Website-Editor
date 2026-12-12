@@ -10,7 +10,7 @@ import { DeployWindow } from './shell/DeployWindow.jsx';
 import { DetachProvider, WindowHost, useDetach } from './shell/DetachedWindow.jsx';
 import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
-import CssRulePopup from './shell/CssRulePopup.jsx';
+import CssRulePopup, { cssLive } from './shell/CssRulePopup.jsx';
 import DragHandle from './shell/DragHandle.jsx';
 import { FIXED_LAYOUT_MODELS, LOGO_ON_TOP } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
@@ -29,7 +29,62 @@ export default function EditorApp({ boot }) {
   const renderDraft = useMemo(() => withSocialModel(state.draft, state.socialModelPreview), [state.draft, state.socialModelPreview]);
   const [inspectedNode, setInspectedNode] = useState(null);
   // Popup de CSS (duplo clique com o botão direito): só no npm run dev local (boot.cssEdit)
-  const [cssTarget, setCssTarget] = useState(null); // { el, n }: n remonta o popup a cada abertura
+  // .jsx salvo no .htmlview: espera o npm run dev gerar o editor novo e recarrega a página sozinho
+  // (com alterações do editor ainda não salvas, não recarrega: avisa para salvar antes).
+  const dirtyRef = useRef(false);
+  dirtyRef.current = state.dirty;
+  const viewRef = useRef(null);
+  viewRef.current = { mode: state.mode, selected: state.selected, tab: state.tab, child: state.child, device: state.device };
+  const cssTargetRef = useRef(null);
+  const reloadWhenEditorBuilt = useCallback(async (before) => {
+    const loaded = document.querySelector('script[type="module"][src*="/build/"]')?.getAttribute('src') ?? '';
+    const until = Date.now() + 40000;
+    while (Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 700)); // eslint-disable-line no-await-in-loop
+      const now = await api.templateBuild().catch(() => null); // eslint-disable-line no-await-in-loop
+      if (!now?.file) continue;
+      if (!loaded.endsWith(`/${now.file}`) || (before && now.mtime > before.mtime)) {
+        await new Promise((r) => setTimeout(r, 400)); // eslint-disable-line no-await-in-loop -- o watch termina de gravar os arquivos
+        if (dirtyRef.current) {
+          dispatch({ type: 'notice', notice: { type: 'warning', text: 'O editor novo está pronto. Salve as alterações do editor e recarregue a página para ver o .jsx gravado.' } });
+        } else {
+          saveResume(viewRef.current, cssTargetRef.current);
+          window.location.reload();
+        }
+        return;
+      }
+    }
+    dispatch({ type: 'notice', notice: { type: 'error', text: 'O editor novo não ficou pronto em 40 s. Veja o terminal do npm run dev (pode haver erro no build).' } });
+  }, [api]);
+  const [cssTarget, setCssTarget] = useState(null); // { el, n, resume? }: n remonta o popup a cada abertura
+  cssTargetRef.current = cssTarget;
+
+  // Volta do recarregamento automático: modo edição, janela (elemento, aba, sub-aba), dispositivo,
+  // rolagem da página e .cssview/.htmlview (cadeado, arquivo, cursor, rolagem do texto, pesquisa).
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return undefined;
+    resumed.current = true;
+    const data = takeResume();
+    if (!data) return undefined;
+    const { view = {} } = data;
+    if (view.mode === 'edit') {
+      dispatch({ type: 'edit:start' });
+      if (view.device && view.device !== 'desktop') dispatch({ type: 'device', device: view.device });
+      if (view.selected) {
+        dispatch({ type: 'select', selected: view.selected });
+        if (view.tab) dispatch({ type: 'tab', tab: view.tab });
+        if (view.child) dispatch({ type: 'child', child: view.child });
+      }
+    }
+    // depois que a janela e a página montarem
+    const timer = setTimeout(() => {
+      window.scrollTo(0, data.scrollY ?? 0);
+      const el = data.css && boot.cssEdit ? findLocated(data.css.loc) : null;
+      if (el) setCssTarget((t) => ({ el, n: (t?.n ?? 0) + 1, resume: data.css }));
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [cssSaves, setCssSaves] = useState(0);       // cada OK do popup: o Desfazer do Inspector se atualiza
   const openCss = useCallback((el) => setCssTarget((t) => ({ el, n: (t?.n ?? 0) + 1 })), []);
   const { applyHtml, restoreSnapshot, updateSnapshot } = useEditing({
@@ -190,8 +245,16 @@ export default function EditorApp({ boot }) {
       <ScrollLock on={windowOpen} />
       {/* Inspector Classes: classe do elemento clicado com o botão direito; Ctrl+C copia ("Copiado!") */}
       {inspectedNode && <InspectorClasses node={inspectedNode} undo={boot.cssEdit ? { api, tick: cssSaves, dirty: state.dirty } : null} />}
-      {cssTarget && <CssRulePopup key={cssTarget.n} target={cssTarget.el} api={api} onClose={() => setCssTarget(null)}
-        onSaved={() => setCssSaves((n) => n + 1)} />}
+      {cssTarget && <CssRulePopup key={cssTarget.n} target={cssTarget.el} api={api} resume={cssTarget.resume ?? null} onClose={() => setCssTarget(null)}
+        onSaved={() => setCssSaves((n) => n + 1)}
+        // Template PHP gravado no .htmlview: o PHP renderiza de novo os componentes da página (com o rascunho)
+        onTemplatesSaved={(files, buildBefore) => {
+          document.querySelectorAll('[data-ed-component]').forEach((root) => {
+            const component = root.dataset.edComponent;
+            if (state.draft[component]) dispatch({ type: 'rerender', component });
+          });
+          if (files.some((f) => f.endsWith('.jsx'))) reloadWhenEditorBuilt(buildBefore);
+        }} />}
       <PageGuides />
       {/* Posição livre por arraste: elementos do header. */}
       <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
@@ -214,6 +277,59 @@ export default function EditorApp({ boot }) {
 }
 
 /** Janela de edição aberta no site: trava a rolagem da página (a janela rola por dentro). Destacada: não trava. */
+/* Recarregamento automático (.jsx salvo no .htmlview): guarda onde o editor estava e restaura ao carregar. */
+const RESUME_KEY = 'ed-resume';
+
+/** Posição de uma tag: dentro da .window_edit, do #ed-root ou do body (índices dos filhos, de cima para baixo). */
+function locate(el) {
+  if (!el?.isConnected || el.ownerDocument !== document) return null;
+  const rootSel = el.closest('.window_edit') ? '.window_edit' : el.closest('#ed-root') ? '#ed-root' : 'body';
+  const top = document.querySelector(rootSel);
+  const path = [];
+  for (let n = el; n && n !== top; n = n.parentElement) {
+    if (!n.parentElement) return null;
+    path.unshift(Array.prototype.indexOf.call(n.parentElement.children, n));
+  }
+  return { root: rootSel, path, tag: el.localName };
+}
+
+function findLocated(loc) {
+  if (!loc) return null;
+  let n = document.querySelector(loc.root);
+  for (const i of loc.path) n = n?.children[i];
+  return n?.localName === loc.tag ? n : null;
+}
+
+function saveResume(view, cssTarget) {
+  const field = document.querySelector('.htmlview .ed-html-edit__field');
+  const lock = document.querySelector('.cssview .ed-css-popup__lock');
+  const data = {
+    at: Date.now(),
+    path: location.pathname,
+    scrollY: window.scrollY,
+    view,
+    css: cssTarget ? {
+      loc: locate(cssLive.el ?? cssTarget.el),
+      unlocked: lock?.getAttribute('aria-pressed') === 'false',
+      file: field?.dataset.file ?? null,
+      cursor: field?.selectionStart ?? null,
+      scrollTop: field?.scrollTop ?? null,
+      query: document.querySelector('.htmlview .ed-html-search__input')?.value ?? '',
+    } : null,
+  };
+  try { sessionStorage.setItem(RESUME_KEY, JSON.stringify(data)); } catch { /* armazenamento indisponível */ }
+}
+
+/** Só vale para o recarregamento de agora (até 2 min, na mesma página); é apagado ao ler. */
+function takeResume() {
+  let data = null;
+  try {
+    data = JSON.parse(sessionStorage.getItem(RESUME_KEY) ?? 'null');
+    sessionStorage.removeItem(RESUME_KEY);
+  } catch { return null; }
+  return data && Date.now() - data.at < 120000 && data.path === location.pathname ? data : null;
+}
+
 function ScrollLock({ on }) {
   const { detached } = useDetach();
   const lock = on && !detached;

@@ -94,6 +94,7 @@ export function ImageUpload({
   previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
   sendLabel = 'Enviar imagem', replaceLabel = 'Trocar imagem',
   previewTitle = null, uploadTitle = null, placeholderScale = 1, placeholderRatio = null,
+  buttonClasses = null,
 }) {
   const { busy, uploadError, onFile } = useImageUpload({ api, preset, policy, extra, onChange });
 
@@ -105,13 +106,18 @@ export function ImageUpload({
         style={previewStyle} fallbackPreview={fallbackPreview} emptyPreview={emptyPreview} scale={placeholderScale} ratio={placeholderRatio} />
 
       {uploadTitle && <span className="ed-field__label ed-upload__title">{uploadTitle}</span>}
-      <div className="ed-row">
-        <label className={`ed-btn ed-btn--secondary ed-file${busy ? ' is-busy' : ''}`}>
-          <Icon name="upload" />
-          {busy ? 'Otimizando…' : value ? replaceLabel : sendLabel}
+      <div className={buttonClasses ? 'edweb_buttons' : 'ed-row'}>
+        <label className={buttonClasses ? 'edweb_upload_button edweb_btn' : `ed-btn ed-btn--secondary ed-file${busy ? ' is-busy' : ''}`}>
+          {buttonClasses && <span className="edweb_icon"><Icon name="upload" /></span>}
+          {!buttonClasses && <Icon name="upload" />}
+          <span className={buttonClasses ? 'edweb_texto' : undefined}>
+            {busy ? 'Otimizando…' : value ? replaceLabel : sendLabel}
+          </span>
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} disabled={busy} />
         </label>
-        {value && <Button variant="ghost" onClick={() => onChange(null)}>{removeLabel}</Button>}
+        {value && (buttonClasses
+          ? <button type="button" className="edweb_btn" onClick={() => onChange(null)}><span className="edweb_texto">{removeLabel}</span></button>
+          : <Button variant="ghost" onClick={() => onChange(null)}>{removeLabel}</Button>)}
       </div>
 
       {shownError && <p className="ed-field__error" role="alert">{shownError}</p>}

@@ -271,6 +271,16 @@
 .banner-slider__bullets > .banner-slider__bullet { pointer-events: auto; }
 .banner-slider__bullets[data-position="bottom-left"] { justify-content: flex-start; }
 .banner-slider__bullets[data-position="bottom-right"] { justify-content: flex-end; }
+/* Controles por dispositivo (Navegação › Controles): como o Scrow Down, só aparece o conjunto do dispositivo */
+:is(.banner-slider__arrow, .banner-slider__bullets)[data-nav-device="mobile"] { display: none; }
+:root[data-ed-device="mobile"] :is(.banner-slider__arrow, .banner-slider__bullets)[data-nav-device="desktop"] { display: none; }
+:root[data-ed-device="mobile"] .banner-slider__arrow[data-nav-device="mobile"] { display: grid; }
+:root[data-ed-device="mobile"] .banner-slider__bullets[data-nav-device="mobile"] { display: flex; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) :is(.banner-slider__arrow, .banner-slider__bullets)[data-nav-device="desktop"] { display: none; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__arrow[data-nav-device="mobile"] { display: grid; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__bullets[data-nav-device="mobile"] { display: flex; }
+}
 .banner-slider__bullet {
   display: grid;
   place-items: center;

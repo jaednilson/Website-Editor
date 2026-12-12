@@ -126,10 +126,39 @@ final class BannerSlider
         return ['visible' => $visible, 'slides' => $slides, 'nav' => self::normalizeNav($input['nav'] ?? null)];
     }
 
-    /** Navegação: valores fora da lista voltam ao padrão (sem erro: são só escolhas do editor). */
+    /** Campos de Controles com valor próprio no Mobile (transição e tempo valem para os dois). */
+    public const NAV_DEVICE_FIELDS = [
+        'arrows', 'bullets', 'bulletsPosition', 'arrowModel', 'hoverArrowModel', 'normalAnimation', 'hoverAnimation',
+        'size', 'bulletSize', 'bulletNormalAnimation', 'bulletHoverAnimation',
+    ];
+
+    /**
+     * Navegação: valores fora da lista voltam ao padrão (sem erro: são só escolhas do editor).
+     * "mobile" guarda só o que o Mobile mudou; o resto herda o Desktop (como o Scrow Down).
+     */
     public static function normalizeNav(mixed $input): array
     {
         $input = is_array($input) ? $input : [];
+        $desktop = self::normalizeNavProfile($input);
+        $mobile = is_array($input['mobile'] ?? null) ? $input['mobile'] : [];
+        $mobile = array_filter(array_intersect_key($mobile, array_flip(self::NAV_DEVICE_FIELDS)), static fn ($v) => $v !== null);
+        if (!$mobile) {
+            return $desktop + ['mobile' => []];
+        }
+        $resolved = self::normalizeNavProfile(array_replace($desktop, $mobile));
+        return $desktop + ['mobile' => array_intersect_key($resolved, $mobile)];
+    }
+
+    /** Navegação efetiva do Mobile: os campos que o Mobile não mudou herdam o Desktop. */
+    public static function navForMobile(array $nav): array
+    {
+        $mobile = is_array($nav['mobile'] ?? null) ? $nav['mobile'] : [];
+        unset($nav['mobile']);
+        return array_replace($nav, $mobile);
+    }
+
+    private static function normalizeNavProfile(array $input): array
+    {
         $model = $input['arrowModel'] ?? null;
         $hover = $input['hoverArrowModel'] ?? null; // '' = Mesmo do Normal
         $interval = is_numeric($input['interval'] ?? null) ? (int) $input['interval'] : self::NAV_DEFAULTS['interval'];

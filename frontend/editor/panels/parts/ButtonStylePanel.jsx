@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ColorField, CssField, RangeField, Segmented, Toggle } from '../../ui/index.js';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { ColorField, CssField, RangeField, Segmented } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
 import { CoresHover } from '../../ui/CoresHover.jsx';
 import { contrast } from '../../lib/color.js';
@@ -19,6 +19,22 @@ const TRANSFORMS = [
   { value: 'lowercase', label: 'minúsculas' },
   { value: 'capitalize', label: 'Primeira Letra' },
 ];
+const SIZE_RANGE_CLASSES = {
+  root: 'edweb_input_range',
+  label: 'edweb_rotulo',
+  range: 'edweb_range',
+  hint: 'edweb_hint',
+};
+const BORDER_RANGE_CLASSES = {
+  root: 'edweb_input_range',
+  label: 'edweb_rotulo',
+  range: 'edweb_range',
+  hint: 'edweb_hint',
+};
+const SIZE_SEGMENTED_CLASSES = {
+  bar: 'edweb_segmented',
+  btn: 'edweb_segmented_btn',
+};
 
 /**
  * Painel padrão de estilo de botão (mesmos parâmetros para todo botão do site):
@@ -39,6 +55,7 @@ const TRANSFORMS = [
  */
 export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, section = 'colors' }) {
   const [state, setState] = useState('normal');
+  const fixedWidthId = useId();
   const style = getIn(draft, path);
   const s = style[state];
   const statePath = `${path}.${state}`;
@@ -160,28 +177,30 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   const borderBlock = (
     <>
-      <h3 className="ed-subtitle">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</h3>
-      <BorderEditor key={state} value={s.border} onChange={(b) => update(`${statePath}.border`, b)} />
-      <p className="ed-field__hint">Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho.</p>
+      {/* Menu (coresHover): o título "Borda" fica na chave .edweb_toggle_switch do BorderEditor */}
+      {!(pair && coresHover) && <div className="edweb_rotulo">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</div>}
+      <BorderEditor key={state} value={s.border} onChange={(b) => update(`${statePath}.border`, b)}
+        title={pair && coresHover ? 'Borda' : null} />
+      <p className="edweb_hint">Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho.</p>
     </>
   );
 
   const textBlock = (
     <>
-      <h3 className="ed-subtitle">Texto</h3>
-      <RangeField label="Tamanho da fonte" unit="px" min={limits.btnFontMin} max={limits.btnFontMax}
+      <RangeField classes={SIZE_RANGE_CLASSES} label="Tamanho da fonte" unit="px" min={limits.btnFontMin} max={limits.btnFontMax}
         value={style.fontSize} onChange={(v) => update(`${path}.fontSize`, v)} />
       {style.fontSize < 14 && (
         <p className="ed-warning" role="status">
           Fonte pequena: difícil de ler no celular. Abaixo de 12 px o Google marca o texto como ilegível (nota de SEO).
         </p>
       )}
-      <div className="ed-field">
-        <span className="ed-field__label">Maiúsculas e minúsculas</span>
+      <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Maiúsculas e minúsculas</span>
         <Segmented label="Maiúsculas e minúsculas" value={style.transform}
           onChange={(v) => update(`${path}.transform`, v)}
-          options={TRANSFORMS} />
-        <p className="ed-field__hint">
+          options={TRANSFORMS}
+          classes={SIZE_SEGMENTED_CLASSES} />
+        <p className="edweb_hint">
           {style.transform === 'capitalize'
             ? 'Deixa maiúscula a primeira letra de cada palavra (não diminui letras já digitadas em maiúscula).'
             : 'Muda só a aparência: o texto continua salvo como foi digitado.'}
@@ -192,27 +211,27 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   const widthBlock = (
     <>
-      <h3 className="ed-subtitle">Largura</h3>
-      <Toggle label="Largura fixa" checked={fixedWidth}
-        onChange={(on) => update(`${path}.width`, on ? Math.max(limits.btnWidthMin, 120) : 0)} />
+      <div className="edweb_toggle_switch">
+        <div className="edweb_rotulo">
+          Largura
+          <input id={fixedWidthId} className="edweb_input_switch" type="checkbox" role="switch" checked={fixedWidth}
+            onChange={(e) => update(`${path}.width`, e.target.checked ? Math.max(limits.btnWidthMin, 120) : 0)} />
+          <label className="edweb_label" htmlFor={fixedWidthId}>Largura fixa</label>
+        </div>
+      </div>
       {fixedWidth ? (
-        <>
-          <RangeField label="Largura mínima" unit="px" min={limits.btnWidthMin} max={limits.btnWidthMax}
-            value={style.width} onChange={(v) => update(`${path}.width`, v)} />
-          <p className="ed-field__hint">
-            Texto centralizado. Se o texto for maior que a largura, o botão cresce para não cortar.
-          </p>
-        </>
+        <RangeField classes={SIZE_RANGE_CLASSES} label="Largura mínima" unit="px" min={limits.btnWidthMin} max={limits.btnWidthMax}
+          value={style.width} onChange={(v) => update(`${path}.width`, v)}
+          hint="Texto centralizado. Se o texto for maior que a largura, o botão cresce para não cortar." />
       ) : (
-        <p className="ed-field__hint">Automática: a largura acompanha o texto.</p>
+        <p className="edweb_hint">Automática: a largura acompanha o texto.</p>
       )}
     </>
   );
 
   const cornersBlock = (
     <>
-      <h3 className="ed-subtitle">Cantos</h3>
-      <RangeField label="Arredondamento (border-radius)" unit="px" min={0} max={40}
+      <RangeField classes={BORDER_RANGE_CLASSES} label="Cantos" unit="px" min={0} max={40}
         value={style.radius} onChange={(v) => update(`${path}.radius`, v)} />
     </>
   );

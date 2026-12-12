@@ -20,7 +20,9 @@ if (host !== local && !addresses.some((address) => address.family === 'IPv4' && 
 
 const procs = [];
 if (!serveOnly) {
-  procs.push(spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--watch'], { stdio: 'inherit' }));
+  // Só no computador local: as tags dos .jsx do editor levam a origem (data-ed-src) para o .htmlview editar
+  const viteEnv = host === local ? { ...process.env, CASEART_SRC_MARKS: '1' } : process.env;
+  procs.push(spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--watch'], { env: viteEnv, stdio: 'inherit' }));
 }
 // Limites de upload compatíveis com fotos de celular (a otimização acontece no servidor).
 const phpIni = ['-d', 'upload_max_filesize=10M', '-d', 'post_max_size=12M', '-d', 'memory_limit=512M'];

@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const VOID_TAG = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
@@ -70,9 +70,11 @@ function htmlSource(target) {
 
   function visit(node, depth, parent, preserveSpace = false) {
     if (node.nodeType !== Node.ELEMENT_NODE) {
+      // marcas de origem do PHP (só no npm run dev): não entram na árvore
+      if (node.nodeType === Node.COMMENT_NODE && /^\/?ed-src/.test(node.data.trim())) return;
       if (node.nodeType === Node.TEXT_NODE && !preserveSpace && !node.data.trim() && node.data.includes('\n')) return;
       const content = node.nodeType === Node.TEXT_NODE ? escapeText(node.data) : serializer.serializeToString(node);
-      rows.push({ depth, parent, content });
+      rows.push({ depth, parent, content, text: node.nodeType === Node.TEXT_NODE ? node.data : content });
       return;
     }
 
@@ -82,18 +84,20 @@ function htmlSource(target) {
     const children = node instanceof HTMLTemplateElement ? node.content : node;
     const opening = <>
       <span className="ed-css-tree__name">{`<${tag}`}</span>
-      {Array.from(node.attributes, ({ name, value }) => (
+      {Array.from(node.attributes, ({ name, value }) => name === 'data-ed-src' ? null : (
         <span key={name}> <span className="ed-css-tree__attr">{name}</span>="<span className="ed-css-tree__value">{escapeText(value).replaceAll('"', '&quot;')}</span>"</span>
       ))}
       <span className="ed-css-tree__name">{'>'}</span>
     </>;
-    const row = { id, depth, parent, opening, element: node };
+    const attrs = Array.from(node.attributes, ({ name, value }) => (name === 'data-ed-src' ? '' : ` ${name}="${value}"`)).join('');
+    const row = { id, depth, parent, opening, element: node, text: `<${tag}${attrs}>` };
     rows.push(row);
     if (node.namespaceURI === 'http://www.w3.org/1999/xhtml' && VOID_TAG.test(tag)) return;
 
     row.closing = <span className="ed-css-tree__name">{`</${tag}>`}</span>;
     if (!children.firstElementChild) {
       row.content = node.innerHTML;
+      row.text += row.content;
       if (row.content) row.end = id;
       return;
     }
@@ -109,7 +113,8 @@ function htmlSource(target) {
   return { rows, selected };
 }
 
-function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRefresh }) {
+// editor: com o cadeado do .cssview aberto, o template PHP inteiro (TemplateEditor) no lugar da árvore
+function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRefresh, editor = null, initialQuery = '' }) {
   const dialogRef = useRef(null);
   const treeRef = useRef(null);
   const sizeRef = useRef(null);
@@ -118,6 +123,18 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [reveal, setReveal] = useState({ index: source.selected, focus: true });
   const [pinned, setPinned] = useState(() => Boolean(readPin()));
+  // Pesquisa: na árvore só ficam as linhas que combinam; no modo edição os resultados ficam destacados.
+  // Enter = próximo, Shift+Enter = anterior; a linha do resultado atual fica no meio da janela.
+  const [query, setQuery] = useState(initialQuery);
+  const [active, setActive] = useState(0);
+  const [editCount, setEditCount] = useState(0);
+  const needle = query.toLowerCase();
+  const matches = !editor && needle
+    ? source.rows.flatMap((row, i) => (row.text && row.text.toLowerCase().includes(needle) ? [i] : []))
+    : null;
+  const count = editor ? (needle ? editCount : 0) : (matches?.length ?? 0);
+  const current = count ? Math.min(active, count - 1) : 0;
+  const step = (dir) => { if (count) setActive((current + dir + count) % count); };
   const togglePin = () => {
     const dialog = dialogRef.current;
     if (pinned) {
@@ -134,7 +151,12 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
   };
   const visible = [];
   const tags = [];
-  for (let i = 0; i < source.rows.length; i++) {
+  if (matches) {
+    for (const i of matches) {
+      visible.push(i);
+      if (source.rows[i].id !== undefined) tags.push(i);
+    }
+  } else for (let i = 0; i < source.rows.length; i++) {
     const row = source.rows[i];
     visible.push(i);
     if (row.id !== undefined) tags.push(i);
@@ -235,6 +257,14 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
     tree.scrollTop = line.offsetTop - (tree.clientHeight - lineHeight) / 2;
   }, [reveal]);
 
+  const activeRow = matches?.[current];
+  useLayoutEffect(() => {
+    const tree = treeRef.current;
+    const line = activeRow !== undefined && tree?.querySelector(`[data-row="${activeRow}"]`);
+    if (!line) return;
+    tree.scrollTop = line.offsetTop - (tree.clientHeight - line.offsetHeight) / 2;
+  }, [activeRow, needle]);
+
   const navigate = (event) => {
     const row = source.rows[focused];
     const at = tags.indexOf(focused);
@@ -266,7 +296,7 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
       }}>
       <header className="ed-html-dialog__head" title={pinned ? 'Janela fixada' : 'Arrastar janela'} onPointerDown={startDialogDrag}>
         <div className="ed-html-dialog__heading">
-          <strong id={`${id}-title`}>HTML do documento</strong>
+          <strong id={`${id}-title`}>{editor ? 'Arquivo de origem (edição)' : 'HTML do documento'}</strong>
           <span className="ed-html-dialog__size" ref={sizeRef} />
         </div>
         <div className="ed-html-dialog__actions">
@@ -281,7 +311,23 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
           <button type="button" className="ed-css-popup__btn" onClick={onClose}>Fechar</button>
         </div>
       </header>
-      <div ref={treeRef} className="ed-css-tree" role="tree" aria-labelledby={`${id}-title`} onKeyDown={navigate}>
+      <div className="ed-html-search" role="search">
+        <input type="search" className="ed-html-search__input" value={query} placeholder="Pesquisar…"
+          aria-label={editor ? 'Pesquisar no arquivo' : 'Pesquisar no HTML'}
+          onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+            if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); setQuery(''); }
+          }} />
+        <span className="ed-html-search__count" aria-live="polite">
+          {needle ? (count ? `${current + 1} de ${count}` : 'Nada encontrado') : ''}
+        </span>
+        <button type="button" className="ed-css-popup__btn ed-html-search__btn" disabled={!count} onClick={() => step(-1)}
+          aria-label="Resultado anterior" title="Anterior (Shift+Enter)">↑</button>
+        <button type="button" className="ed-css-popup__btn ed-html-search__btn" disabled={!count} onClick={() => step(1)}
+          aria-label="Próximo resultado" title="Próximo (Enter)">↓</button>
+      </div>
+      {editor ? cloneElement(editor, { query: needle ? query : '', active: current, onCount: setEditCount }) : <div ref={treeRef} className="ed-css-tree" role="tree" aria-labelledby={`${id}-title`} onKeyDown={navigate}>
         {visible.map(index => {
           const row = source.rows[index];
           const indent = { paddingInlineStart: `min(${8 + row.depth * 14}px, 35%)` };
@@ -290,8 +336,8 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
           const foldable = row.end !== undefined;
           const folded = collapsed.has(index);
           return (
-            <div key={index} className="ed-css-tree__line" role="presentation" style={indent}>
-              {foldable ? (
+            <div key={index} className={`ed-css-tree__line${index === activeRow ? ' is-search-active' : ''}`} role="presentation" style={indent} data-row={index}>
+              {foldable && !matches ? (
                 <button type="button" className="ed-css-tree__marker" tabIndex={-1} aria-expanded={!folded}
                   aria-label={`${folded ? 'Expandir' : 'Recolher'} <${row.element.localName}>`}
                   onClick={() => { focusTag(index); toggle(index); }}>{folded ? '▸' : '▾'}</button>
@@ -302,13 +348,13 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
                   aria-expanded={foldable ? !folded : undefined} aria-selected={isTag ? selected === index : undefined}
                   tabIndex={focused === index && isTag ? 0 : -1} onFocus={() => setFocused(owner)}
                   onClick={() => { setSelected(owner); onInspect(source.rows[owner].element); }}>
-                  {row.opening}{folded ? '…' : row.content}{(folded || row.end === index || !foldable) && row.closing}
+                  {row.opening}{folded && !matches ? '…' : row.content}{((folded && !matches) || row.end === index || !foldable) && row.closing}
                 </button>
               )}
             </div>
           );
         })}
-      </div>
+      </div>}
       {RESIZE_EDGES.map(edge => (
         <span key={edge} aria-hidden="true" className="ed-html-dialog__resize" data-edge={edge}
           style={{ cursor: `${edge}-resize` }} onPointerDown={startDialogDrag} />
@@ -318,7 +364,7 @@ function HtmlSourceDialog({ id, source, anchor, target, onClose, onInspect, onRe
 }
 
 // autoOpen: abre a janela junto (duplo clique direito abre o popup de CSS e o HTML do documento).
-export default function HtmlSourceButton({ target, children, onInspect, autoOpen = false }) {
+export default function HtmlSourceButton({ target, children, onInspect, autoOpen = false, editor = null, initialQuery = '' }) {
   const [source, setSource] = useState(null);
   const buttonRef = useRef(null);
   const id = useId();
@@ -335,7 +381,7 @@ export default function HtmlSourceButton({ target, children, onInspect, autoOpen
     </button>
     {source && createPortal(
       <HtmlSourceDialog id={id} source={source} anchor={buttonRef.current} target={target}
-        onClose={() => setSource(null)} onInspect={onInspect} onRefresh={() => setSource(htmlSource(target))} />,
+        onClose={() => setSource(null)} onInspect={onInspect} onRefresh={() => setSource(htmlSource(target))} editor={editor} initialQuery={initialQuery} />,
       document.getElementById('ed-root') ?? document.body,
     )}
   </>;

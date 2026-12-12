@@ -92,7 +92,7 @@ final class App
 
     public function view(): View
     {
-        return $this->services[__FUNCTION__] ??= new View($this->path('templates'));
+        return $this->services[__FUNCTION__] ??= new View($this->path('templates'), $this->isLocalDev());
     }
 
     public function assets(): Assets

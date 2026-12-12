@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { editorSourceMarks } from './scripts/jsx-source.mjs';
 
 /**
  * MPA: cada entrada vira um bundle independente.
@@ -8,7 +9,8 @@ import react from '@vitejs/plugin-react';
  * Novas páginas/recursos entram aqui como novas entradas.
  */
 export default defineConfig({
-  plugins: [react()],
+  // CASEART_SRC_MARKS=1 só no npm run dev local (scripts/dev.mjs): origem das tags para o .htmlview
+  plugins: [process.env.CASEART_SRC_MARKS === '1' && editorSourceMarks(), react()].filter(Boolean),
   publicDir: false,
   base: '/build/',
   build: {

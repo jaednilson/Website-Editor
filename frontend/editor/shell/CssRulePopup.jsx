@@ -4,6 +4,7 @@ import { classesOf, mainClass } from '../lib/mainClass.js';
 import { restorePopupPosition, startPopupDrag } from '../lib/startPopupDrag.js';
 import { Icon } from '../ui/Icon.jsx';
 import HtmlSourceButton from './HtmlSourceButton.jsx';
+import TemplateEditor, { offsetFor, templateOf } from './TemplateEditor.jsx';
 
 /**
  * Popup de CSS do Inspector Classes (.cssview): duplo clique com o botão direito num elemento.
@@ -429,14 +430,19 @@ function overrideStyle() {
   return el;
 }
 
-export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
+/** Tag atual do .cssview (o recarregamento automático depois de salvar um .jsx reabre nela). */
+export const cssLive = { el: null };
+
+// resume: volta do recarregamento automático { unlocked, file, cursor, scrollTop, query }
+export default function CssRulePopup({ target, api, onClose, onSaved = null, onTemplatesSaved = null, resume = null }) {
   const [request, setRequest] = useState({ el: target });
   const [shown, setShown] = useState(target);
   const [catalog, setCatalog] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [selection, setSelection] = useState({ el: target, index: -1 });
   const [bodies, setBodies] = useState({});  // texto editado por regra (índice)
-  const [locked, setLocked] = useState(true);
+  const [locked, setLocked] = useState(() => !resume?.unlocked);
+  const resumeRef = useRef(resume);
   const [busy, setBusy] = useState(false);
   const canEdit = !locked && !busy;
   const [message, setMessage] = useState(null);
@@ -447,6 +453,11 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
   // Sugestões (como no inspecionar do navegador): { items, active, token, x, y } ou null
   const [suggest, setSuggest] = useState(null);
   const self = mainClass(shown) ?? shown.localName; // sem as genéricas (.container)
+  // .htmlview com o cadeado aberto: templates PHP editados (arquivo → { original, text, hash })
+  const [templates, setTemplates] = useState({});
+  const templatesRef = useRef(templates);
+  templatesRef.current = templates;
+  const [tplView, setTplView] = useState(null); // { file, offset, n } ou { file: null, message }
 
   // Acompanha o clique no site (esquerdo ou direito) sem consumir o evento usado pelo editor:
   // o .cssview mostra o CSS da tag e o .htmlview rola até ela.
@@ -536,6 +547,8 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
     overrides.current.clear();
     document.getElementById(LIVE_STYLE_ID)?.remove();
   };
+  useEffect(() => { cssLive.el = selection.el ?? shown; }, [selection.el, shown]);
+  useEffect(() => () => { cssLive.el = null; }, []);
   useEffect(() => () => { if (!saved.current) revert(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rules = catalog?.rules;
@@ -664,12 +677,49 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
     setLocked(!locked);
   };
 
+  // Cadeado aberto: o .htmlview mostra o template PHP da tag atual, com o cursor nela
+  const tplEl = selection.el ?? shown;
+  useEffect(() => {
+    if (locked) return undefined;
+    const file = templateOf(tplEl);
+    if (!file) {
+      const name = tplEl?.localName ? `<${tplEl.localName}${mainClass(tplEl) ? ` class="${mainClass(tplEl)}"` : ''}>` : 'Esta tag';
+      setTplView({ file: null, message: `${name} é do editor, mas está sem a marca de origem. Reinicie o npm run dev (a marca dos .jsx entra no build) e recarregue a página.` });
+      return undefined;
+    }
+    let alive = true;
+    const go = (text) => {
+      const back = resumeRef.current?.file === file ? resumeRef.current : null; // volta do recarregamento: mesmo cursor e rolagem
+      resumeRef.current = null;
+      setTplView((v) => ({ file, offset: back?.cursor ?? offsetFor(text, tplEl), scrollTop: back?.scrollTop, n: (v?.n ?? 0) + 1 }));
+    };
+    const have = templatesRef.current[file];
+    if (have) go(have.text);
+    else {
+      setTplView((v) => ({ file, n: v?.n ?? 0 }));
+      api.templateRead(file).then((r) => {
+        if (!alive) return;
+        setTemplates((t) => (t[file] ? t : { ...t, [file]: { original: r.content, text: r.content, hash: r.hash } }));
+        go(templatesRef.current[file]?.text ?? r.content);
+      }).catch((e) => { if (alive) setTplView({ file: null, message: e.message }); });
+    }
+    return () => { alive = false; };
+  }, [locked, tplEl, api]);
+
+  const cssChanged = rules?.map((r, i) => ({ r, i })).filter(({ r, i }) => bodies[i] !== undefined && bodies[i] !== r.body) ?? [];
+  const tplChanged = Object.entries(templates).filter(([, t]) => t.text !== t.original);
+  const dirty = cssChanged.length > 0 || tplChanged.length > 0;
+
   const cancel = () => { revert(); onClose(); };
+  // Sem alteração: OK fecha. Com alteração: Salvar (verde) grava o CSS e os templates e o popup continua aberto.
   const ok = async () => {
-    if (!canEdit) return;
-    const changed = rules?.map((r, i) => ({ r, i })).filter(({ r, i }) => bodies[i] !== undefined && bodies[i] !== r.body) ?? [];
-    if (!changed.length) { onClose(); return; }
+    if (busy) return;
+    if (!dirty) { if (canEdit) onClose(); return; }
+    const changed = cssChanged;
     setBusy(true);
+    setMessage(null);
+    // .jsx: o build do editor de antes de gravar (para saber quando o npm run dev terminar o novo)
+    const buildBefore = tplChanged.some(([file]) => file.endsWith('.jsx')) ? await api.templateBuild().catch(() => null) : null;
     const batch = `ok-${Date.now()}`; // um OK = um passo do Desfazer (mesmo gravando várias regras)
     try {
       for (const { r, i } of changed) {
@@ -697,9 +747,30 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
         rules.forEach((o) => { if (o !== r && o.file === r.file && o.start > r.start) { o.start += delta; o.end += delta; } });
         Object.assign(r, { start: res.start, end: res.end, hash: res.hash, body: bodies[i] });
       }
-      saved.current = true; // a prévia fica: é o que foi gravado (o npm run dev recompila o CSS)
+      // Templates do .htmlview (o servidor confere o php -l antes; com erro, nada daquele arquivo é gravado)
+      const savedFiles = [];
+      for (const [file, t] of tplChanged) {
+        // eslint-disable-next-line no-await-in-loop
+        const res = await api.templateSave({ file, hash: t.hash, content: t.text, batch });
+        setTemplates((all) => ({ ...all, [file]: { ...all[file], original: t.text, hash: res.hash } }));
+        savedFiles.push(file);
+      }
+      // a prévia fica (é o que foi gravado; o npm run dev recompila o CSS): Cancelar depois não volta o que já foi gravado
+      touched.current.clear();
       onSaved?.();
-      onClose();
+      if (savedFiles.length) {
+        onTemplatesSaved?.(savedFiles, buildBefore);
+        const jsx = savedFiles.filter((f) => f.endsWith('.jsx'));
+        const reload = savedFiles.filter((f) => !f.endsWith('.jsx') && !f.startsWith('templates/components/'));
+        setMessage({ type: 'ok', text: jsx.length
+          ? 'Gravado. Gerando o editor de novo… a página recarrega sozinha quando ficar pronto.'
+          : reload.length
+            ? `Gravado. Recarregue a página para ver ${reload.join(', ')} (fora dos componentes do editor).`
+            : 'Gravado. A página foi atualizada com o template novo.' });
+      } else {
+        setMessage({ type: 'ok', text: 'Gravado.' });
+      }
+      setBusy(false);
     } catch (e) {
       setMessage({ type: 'error', text: e.message });
       setBusy(false);
@@ -744,7 +815,13 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
       )}
       {catalog && (
         <div className="ed-css-popup__pick">
-          <HtmlSourceButton autoOpen target={selection.el ?? shown} onInspect={el => {
+          <HtmlSourceButton autoOpen initialQuery={resume?.query ?? ''} target={selection.el ?? shown} editor={locked ? null : (
+            <TemplateEditor file={tplView?.file} text={tplView?.file ? templates[tplView.file]?.text : undefined}
+              changed={Boolean(tplView?.file && templates[tplView.file] && templates[tplView.file].text !== templates[tplView.file].original)}
+              focus={tplView} message={tplView?.message}
+              onChange={(text) => setTemplates((t) => ({ ...t, [tplView.file]: { ...t[tplView.file], text } }))}
+              onSave={ok} />
+          )} onInspect={el => {
             setSuggest(null);
             // Sem regra própria, mostra as que citam a classe (como no clique no site)
             setRequest({ el, fromTree: true });
@@ -816,8 +893,9 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null }) {
 
       <div className="ed-css-popup__actions">
         <button type="button" className="ed-css-popup__btn" onClick={cancel} disabled={busy}>Cancelar</button>
-        <button type="button" className="ed-css-popup__btn ed-css-popup__btn--ok" onClick={ok} disabled={!canEdit || !rule}>
-          {busy ? 'Gravando…' : 'OK'}
+        <button type="button" className={`ed-css-popup__btn ${dirty ? 'ed-css-popup__btn--save' : 'ed-css-popup__btn--ok'}`}
+          onClick={ok} disabled={busy || (!dirty && (!canEdit || !rule))}>
+          {busy ? 'Gravando…' : dirty ? 'Salvar' : 'OK'}
         </button>
       </div>
     </div>

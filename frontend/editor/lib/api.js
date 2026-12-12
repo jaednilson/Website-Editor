@@ -41,6 +41,10 @@ export function createApi({ csrf, endpoints }) {
     cssUndo: (force = false) => post('/api/css/undo', { json: { force } }),
     cssRedo: (force = false) => post('/api/css/redo', { json: { force } }),
     cssRedoClear: () => post('/api/css/redo-clear', { json: {} }),
+    /** .htmlview com o cadeado aberto: template PHP inteiro (ler / gravar com hash e php -l). */
+    templateRead: (file) => post('/api/template/read', { json: { file } }),
+    templateSave: (json) => post('/api/template/save', { json }),
+    templateBuild: () => post('/api/template/build', { json: {} }),
     /** Botão Commit do Inspector Classes (só no npm run dev local). */
     gitStatus: () => post('/api/git/status', { json: {} }),
     gitCommit: (message, push) => post('/api/git/commit', { json: { message, push } }),

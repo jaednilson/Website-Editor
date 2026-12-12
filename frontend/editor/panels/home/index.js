@@ -23,9 +23,7 @@ import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
 import { subtitleComponent, textComponent, textElementFields, titleComponent } from './textElement.js';
 import { ctaElementWindow } from './ctaElement.js';
-import SliderNavPanel, { SliderControlsPanel } from './SliderNavPanel.jsx';
-
-const EmptyPanel = () => null;
+import { SliderControlsPanel, SliderTransitionsPanel } from './SliderNavPanel.jsx';
 
 // Ícones da lista de Elementos
 export const I = {
@@ -187,9 +185,8 @@ export const HOME_PANELS = {
       {
         id: 'navigation', label: 'Navegação',
         children: [
-          { id: 'navigation', label: 'Setas e bolinhas', Component: SliderNavPanel, errorPrefixes: ['banner.slider.nav'] },
           { id: 'controls', label: 'Controles', Component: SliderControlsPanel, errorPrefixes: ['banner.slider.nav'] },
-          { id: 'transitions', label: 'Transições', Component: EmptyPanel },
+          { id: 'transitions', label: 'Transições', Component: SliderTransitionsPanel, errorPrefixes: ['banner.slider.nav'] },
         ],
       },
       {

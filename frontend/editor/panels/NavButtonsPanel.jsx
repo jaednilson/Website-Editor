@@ -1,5 +1,6 @@
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
-import { ColorField, RangeField, Toggle } from '../ui/index.js';
+import { ColorField, RangeField } from '../ui/index.js';
+import { useId } from 'react';
 import { contrast, mix } from '../lib/color.js';
 import { brandFromPalette } from '../lib/brandColors.js';
 
@@ -31,24 +32,31 @@ export function navColors(draft) {
 function CurrentPage({ draft, update, errors, limits, groups }) {
   const cur = draft.navCurrent;
   const on = cur.width > 0;
+  const id = useId();
   return (
     <>
-      <h3 className="ed-subtitle">Página atual</h3>
-      <p className="ed-field__hint">
+      <div className="edweb_toggle_switch">
+        <div className="edweb_rotulo">
+          Borda da Pagina Atual
+          <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
+            onChange={(e) => update('navCurrent.width', e.target.checked ? 2 : 0)} />
+          <label className="edweb_label" htmlFor={id}>Página atual</label>
+        </div>
+      </div>
+      <p className="edweb_hint">
         O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui.
       </p>
-      <Toggle label="Destacar o botão da página atual" checked={on}
-        onChange={(v) => update('navCurrent.width', v ? 2 : 0)} />
       {on ? (
         <>
-          <RangeField label="Espessura do sublinhado" unit="px" min={1} max={limits.currentMax}
+          <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }} label="Espessura do sublinhado" unit="px" min={1} max={limits.currentMax}
             value={cur.width} onChange={(v) => update('navCurrent.width', v)} />
           <ColorField label="Cor do sublinhado" value={cur.color} groups={groups} error={errors['navCurrent.color']}
             specials={[{ value: '', name: 'Automático (cor da logo)' }]}
+            component="edweb_cores_nohover"
             onChange={(v) => update('navCurrent.color', v)} />
         </>
       ) : (
-        <p className="ed-field__hint">Sem destaque visual. Leitores de tela continuam informando a página atual.</p>
+        <p className="edweb_hint">Sem destaque visual. Leitores de tela continuam informando a página atual.</p>
       )}
     </>
   );

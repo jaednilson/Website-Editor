@@ -44,6 +44,133 @@ final class CssSource
     }
 
     /**
+     * @return list<string> arquivos que o .htmlview edita inteiros: templates PHP do site (templates/**.php)
+     *   e componentes React do editor (frontend/editor/**.jsx)
+     */
+    public function templateFiles(): array
+    {
+        $out = [];
+        foreach (['templates' => 'php', 'frontend/editor' => 'jsx'] as $dir => $ext) {
+            $base = $this->root . '/' . $dir;
+            if (!is_dir($base)) {
+                continue;
+            }
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $file) {
+                if ($file->isFile() && strtolower($file->getExtension()) === $ext) {
+                    $out[] = $dir . '/' . str_replace('\\', '/', substr($file->getPathname(), strlen($base) + 1));
+                }
+            }
+        }
+        sort($out);
+        return $out;
+    }
+
+    /** Caminho absoluto de um template permitido, ou null. */
+    public function resolveTemplate(string $rel): ?string
+    {
+        $rel = str_replace('\\', '/', $rel);
+        return in_array($rel, $this->templateFiles(), true) ? $this->root . '/' . $rel : null;
+    }
+
+    /** CSS ou template (Desfazer/Refazer valem para os dois). */
+    private function resolveAny(string $rel): ?string
+    {
+        return $this->resolve($rel) ?? $this->resolveTemplate($rel);
+    }
+
+    /**
+     * Template inteiro para o .htmlview (linhas com \n; o hash é do arquivo como está no disco).
+     * @return array{file: string, content: string, hash: string}
+     */
+    public function readTemplate(string $rel): array
+    {
+        $path = $this->resolveTemplate($rel);
+        if ($path === null) {
+            throw new \RuntimeException('Template não permitido.');
+        }
+        $raw = (string) file_get_contents($path);
+        return ['file' => str_replace('\\', '/', $rel), 'content' => str_replace("\r\n", "\n", $raw), 'hash' => self::hash($raw)];
+    }
+
+    /**
+     * Grava o template inteiro (Salvar do .cssview). Só grava se o arquivo ainda é o que o .htmlview abriu
+     * (hash) e se o PHP novo passa no php -l. Guarda uma cópia antes e entra no Desfazer.
+     * @return array{hash: string}
+     */
+    public function saveTemplate(string $rel, string $hash, string $content, string $backupDir, string $batch = ''): array
+    {
+        $path = $this->resolveTemplate($rel);
+        if ($path === null) {
+            throw new \RuntimeException('Template não permitido.');
+        }
+        $raw = (string) file_get_contents($path);
+        if (self::hash($raw) !== $hash) {
+            throw new \RuntimeException("{$rel} mudou desde que foi aberto (foi editado em outro lugar). Feche e abra de novo.");
+        }
+        $out = str_replace("\r\n", "\n", $content);
+        if (str_contains($raw, "\r\n")) {
+            $out = str_replace("\n", "\r\n", $out); // mantém o fim de linha do arquivo
+        }
+        if ($out === $raw) {
+            return ['hash' => $hash];
+        }
+        str_ends_with($rel, '.jsx') ? $this->lintJsx($out, $rel) : self::lintPhp($out, $rel);
+        $this->write($rel, $path, $out, $backupDir, $rel, $batch);
+        return ['hash' => self::hash($out)];
+    }
+
+    /** .jsx: confere a sintaxe com o parser do próprio build (node scripts/jsx-source.mjs); com erro, não grava. */
+    private function lintJsx(string $code, string $rel): void
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'jsx');
+        if ($tmp === false || file_put_contents($tmp, $code) === false) {
+            throw new \RuntimeException('Não foi possível conferir o JSX (arquivo temporário).');
+        }
+        try {
+            $proc = @proc_open(['node', $this->root . '/scripts/jsx-source.mjs', $tmp], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes,
+                $this->root, null, ['bypass_shell' => true]);
+            if (!is_resource($proc)) {
+                throw new \RuntimeException('Não foi possível conferir o JSX (o Node está instalado?).');
+            }
+            $out = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            if (proc_close($proc) !== 0) {
+                $msg = trim(mb_substr($out, 0, 600));
+                throw new \RuntimeException("O JSX de {$rel} tem erro, nada foi gravado: " . ($msg !== '' ? $msg : 'erro de sintaxe.'));
+            }
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
+    /** php -l num arquivo temporário: com erro de sintaxe, não grava (a mensagem diz a linha). */
+    private static function lintPhp(string $code, string $rel): void
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'tpl');
+        if ($tmp === false || file_put_contents($tmp, $code) === false) {
+            throw new \RuntimeException('Não foi possível conferir o PHP (arquivo temporário).');
+        }
+        try {
+            $proc = @proc_open([PHP_BINARY, '-l', $tmp], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, null, ['bypass_shell' => true]);
+            if (!is_resource($proc)) {
+                throw new \RuntimeException('Não foi possível conferir o PHP (php -l).');
+            }
+            $out = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            if (proc_close($proc) !== 0) {
+                $msg = trim(str_replace($tmp, $rel, (string) preg_replace('/^Errors parsing.*$/m', '', $out)));
+                $msg = (string) preg_replace('/^(PHP )?Parse error:\s*/m', '', $msg);
+                throw new \RuntimeException('O PHP tem erro, nada foi gravado: ' . ($msg !== '' ? $msg : 'erro de sintaxe.'));
+            }
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
+    /**
      * Regras (de todos os arquivos permitidos) cujo seletor cita uma classe ou tag pedida.
      * @param list<string> $classes nomes sem o ponto
      * @param list<string> $tags nomes de tags HTML ou SVG
@@ -358,7 +485,7 @@ final class CssSource
         }
         $item = array_pop($stack);
         foreach ($item['current'] as $rel => $backup) {
-            $path = $this->resolve($rel);
+            $path = $this->resolveAny($rel);
             if ($path === null || !is_file($backupDir . '/' . $backup)) {
                 throw new \RuntimeException("A cópia de {$rel} não existe mais.");
             }
@@ -368,7 +495,7 @@ final class CssSource
         }
         $after = [];
         foreach ($item['current'] as $rel => $backup) {
-            $path = (string) $this->resolve($rel);
+            $path = (string) $this->resolveAny($rel);
             @copy($path, $backupDir . '/' . str_replace('/', '__', $rel) . '.redo-' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.bak');
             if (!copy($backupDir . '/' . $backup, $path)) {
                 throw new \RuntimeException("Não foi possível refazer {$rel}.");
@@ -412,7 +539,7 @@ final class CssSource
             $latest[$e['file']] ??= $e['after'];
         }
         foreach ($restore as $rel => $backup) {
-            $path = $this->resolve($rel);
+            $path = $this->resolveAny($rel);
             if ($path === null || !is_file($backupDir . '/' . $backup)) {
                 throw new \RuntimeException("A cópia de {$rel} não existe mais.");
             }
@@ -423,7 +550,7 @@ final class CssSource
         $current = [];  // arquivo => cópia do estado de antes do Desfazer (é o que o Refazer devolve)
         $restored = []; // arquivo => hash depois do Desfazer
         foreach ($restore as $rel => $backup) {
-            $path = (string) $this->resolve($rel);
+            $path = (string) $this->resolveAny($rel);
             $current[$rel] = str_replace('/', '__', $rel) . '.undo-' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.bak';
             if (!copy($path, $backupDir . '/' . $current[$rel])) {
                 throw new \RuntimeException("Não foi possível guardar a cópia de {$rel}.");

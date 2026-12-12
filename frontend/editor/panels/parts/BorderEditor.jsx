@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Toggle } from '../../ui/index.js';
 
 export const SIDES = [
@@ -39,17 +39,36 @@ function BorderRow({ label, value, onChange, max }) {
   );
 }
 
-/** Editor das 4 bordas (superior, direita, inferior, esquerda), com opção de vincular os lados. */
-export function BorderEditor({ value, onChange, max = 10 }) {
+/**
+ * Editor das 4 bordas (superior, direita, inferior, esquerda), com opção de vincular os lados.
+ * title: o título vai junto da chave, no padrão .edweb_toggle_switch (docs/doc_biblioteca_estilos):
+ * .edweb_toggle_switch
+ *     .edweb_rotulo            (title, ex.: "Borda")
+ *         .edweb_input_switch
+ *         .edweb_label         ("Mesma borda nos 4 lados")
+ */
+export function BorderEditor({ value, onChange, max = 10, title = null }) {
   const allSame = SIDES.every(([s]) => same(value[s], value.top));
   const [linked, setLinked] = useState(allSame);
+  const switchId = useId();
+  const setLinkedAll = (on) => { setLinked(on); if (on) setAll(value.top); };
 
   const setAll = (b) => onChange(Object.fromEntries(SIDES.map(([s]) => [s, b])));
 
   return (
     <div className="ed-border">
-      <Toggle label="Mesma borda nos 4 lados" checked={linked}
-        onChange={(on) => { setLinked(on); if (on) setAll(value.top); }} />
+      {title ? (
+        <div className="edweb_toggle_switch">
+          <div className="edweb_rotulo">
+            {title}
+            <input id={switchId} className="edweb_input_switch" type="checkbox" role="switch" checked={linked}
+              onChange={(e) => setLinkedAll(e.target.checked)} />
+            <label className="edweb_label" htmlFor={switchId}>Mesma borda nos 4 lados</label>
+          </div>
+        </div>
+      ) : (
+        <Toggle label="Mesma borda nos 4 lados" checked={linked} onChange={setLinkedAll} />
+      )}
       {linked ? (
         <BorderRow label="Todos" value={value.top} max={max} onChange={setAll} />
       ) : (

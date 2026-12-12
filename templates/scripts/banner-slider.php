@@ -98,8 +98,9 @@
       next.classList.add('is-current', 'is-entering');
       next.inert = false;
       this.index = nextIndex;
-      this.bullets.forEach((bullet, i) => {
-        if (i === nextIndex) bullet.setAttribute('aria-current', 'true');
+      // Pode haver dois conjuntos de bolinhas (Desktop e Mobile): vale o número do slide, não a ordem
+      this.bullets.forEach((bullet) => {
+        if (Number(bullet.dataset.sliderGo) === nextIndex) bullet.setAttribute('aria-current', 'true');
         else bullet.removeAttribute('aria-current');
       });
       const video = next.querySelector('video');
