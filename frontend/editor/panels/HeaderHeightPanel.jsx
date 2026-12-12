@@ -3,6 +3,19 @@ import { Field, RangeField, Segmented } from '../ui/index.js';
 // Mesmos limites de HeaderSchema::HEIGHT_MIN / HEIGHT_MAX no PHP (px)
 const MIN = 40;
 const MAX = 200;
+const HEIGHT_SEGMENTED_CLASSES = {
+  bar: 'edweb_segmented',
+  btn: 'edweb_segmented_btn',
+};
+const HEIGHT_FIELD_CLASSES = {
+  root: 'edweb_botoes_segmentados',
+  label: 'edweb_rotulo',
+};
+const HEIGHT_RANGE_CLASSES = {
+  root: 'edweb_input_range',
+  label: 'edweb_rotulo',
+  range: 'edweb_range',
+};
 
 /**
  * Header › Estilo › Altura (Desktop | Mobile): altura da barra do header.
@@ -19,17 +32,18 @@ export default function HeaderHeightPanel({ draft, update, device }) {
 
   return (
     <>
-      <Field label={`Altura do header (${mobile ? 'Mobile' : 'Desktop'})`}>
+      <Field classes={HEIGHT_FIELD_CLASSES} label={`Altura do header (${mobile ? 'Mobile' : 'Desktop'})`}>
         {() => (
           <Segmented label="Altura do header" value={custom ? 'custom' : 'auto'}
             onChange={(v) => update(key, v === 'custom' ? auto : null)}
+            classes={HEIGHT_SEGMENTED_CLASSES}
             options={[{ value: 'auto', label: `Automática (${auto} px)` }, { value: 'custom', label: 'Personalizada' }]} />
         )}
       </Field>
       {custom && (
-        <RangeField label="Altura" unit=" px" min={MIN} max={MAX} value={value} onChange={(v) => update(key, v)} />
+        <RangeField classes={HEIGHT_RANGE_CLASSES} label="Altura" unit=" px" min={MIN} max={MAX} value={value} onChange={(v) => update(key, v)} />
       )}
-      <p className="ed-field__hint">
+      <p className="edweb_hint">
         {custom
           ? `Nunca fica menor que o logo + 8 px (${floor} px), para o logo não ser cortado.`
           : 'Automática: acompanha a altura do logo.'}

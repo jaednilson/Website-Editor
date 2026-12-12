@@ -35,6 +35,7 @@ final class HeaderStyles
         // Botões do menu e botão de ação: mesmo componente de estilo (ButtonStyle).
         return ButtonStyle::css('.site-header .site-nav__link', $h['navStyle'], 'nav', 'nav-cmp')
             . self::currentPage($h['navCurrent'])
+            . self::navMobile($h, $bp)
             . ButtonStyle::css('.site-header .site-header__cta', $h['ctaStyle'], 'cta', 'btn-cmp')
             . self::custom($h['css'], $bp);
     }
@@ -46,6 +47,29 @@ final class HeaderStyles
             ? "inset 0 -{$c['width']}px 0 " . ($c['color'] !== '' && $c['color'] !== 'transparent' ? $c['color'] : 'var(--color-accent)')
             : 'none';
         return '.site-header .site-nav__link[aria-current="page"]{box-shadow:' . $value . '}';
+    }
+
+    /** Versão Mobile das Bordas do Menu (cantos, borda e página atual), só o que o Mobile mudou. */
+    private static function navMobile(array $h, int $bp): string
+    {
+        $style = $h['navStyle'];
+        $m = is_array($style['mobile'] ?? null) ? $style['mobile'] : [];
+        $cm = is_array($h['navCurrent']['mobile'] ?? null) ? $h['navCurrent']['mobile'] : [];
+        $out = '';
+        if ($m) {
+            $mobile = $style;
+            if (isset($m['radius'])) {
+                $mobile['radius'] = $m['radius'];
+            }
+            if (isset($m['normal']['border'])) {
+                $mobile['normal']['border'] = $m['normal']['border'];
+            }
+            $out .= ButtonStyle::bordersCss('.site-header .site-nav__link', $mobile, $style, 'nav', 'nav-cmp');
+        }
+        if ($cm) {
+            $out .= self::currentPage(array_replace($h['navCurrent'], $cm));
+        }
+        return $out === '' ? '' : '@media (max-width:' . ($bp - 0.02) . 'px){' . $out . '}';
     }
 
     private static function custom(array $css, int $bp): string

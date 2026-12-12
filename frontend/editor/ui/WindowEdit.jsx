@@ -9,6 +9,12 @@ const DEVICES = [
   { id: 'desktop', label: 'Desktop' },
   { id: 'mobile', label: 'Mobile' },
 ];
+// Seletor All | Desktop | Mobile (onDeviceMode): onde a mudança vale (lib/deviceSync.js)
+const MODES = [
+  { id: 'all', label: 'All', title: 'All: a mudança vale para Desktop e Mobile' },
+  { id: 'desktop', label: 'Desktop', title: 'Desktop: a mudança vale só para o computador' },
+  { id: 'mobile', label: 'Mobile', title: 'Mobile: a mudança vale só para o celular' },
+];
 
 /**
  * Padrão da janela de edição de qualquer elemento do site.
@@ -30,6 +36,7 @@ const DEVICES = [
  */
 export function WindowEdit({
   title, tabs, tabId, childId, onTab, onChild, device, onDevice, deviceErrors = [],
+  deviceMode = null, onDeviceMode = null, onDeviceReset = null, deviceAware = true,
   restoreLabel, onRestore, onClose, blockActive = null, onToggleBlock = null, children,
   keepOrder = false, plainSingle = false, showSingleTab = false, trail = null, onNavigate = null,
 }) {
@@ -59,6 +66,38 @@ export function WindowEdit({
               <Icon name={blockActive ? 'eye' : 'eyeOff'} size={16} />
             </button>
           )}
+          {onDeviceMode ? (
+            <div className="window_edit__devices" role="group" aria-label="Onde a mudança vale">
+              {MODES.map(({ id, label, title: tip }) => {
+                const hasError = id !== 'all' && deviceErrors.includes(id);
+                // Aba sem campo por dispositivo: All fixo (vale para os dois)
+                const fixed = !deviceAware;
+                const pressed = fixed ? id === 'all' : deviceMode === id;
+                return (
+                  <button key={id} type="button" className="window_edit__btn window_edit__btn--device"
+                    aria-label={label} aria-pressed={pressed} disabled={fixed && id !== 'all'}
+                    onClick={() => { if (fixed) return; onDeviceMode(id); if (id === 'mobile') openMobilePreview(); }}
+                    title={fixed ? 'Esta aba vale para Desktop e Mobile (All)' : hasError ? `${label} (há erros nas configurações)` : tip}
+                    aria-description={hasError ? 'Há erros nas configurações' : undefined}>
+                    <Icon name={id} />
+                    {hasError && <span className="window_edit__error window_edit__device-error" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+              {onDeviceReset && (
+                <>
+                  <span className="window_edit__devices-sep" aria-hidden="true" />
+                  <button type="button" className="window_edit__btn window_edit__btn--device window_edit__btn--reset"
+                    aria-label="Reset: Mobile igual ao Desktop" title="Reset: o Mobile deste elemento volta a ficar igual ao Desktop"
+                    onClick={() => {
+                      if (window.confirm(`O Mobile de "${title}" vai voltar a ficar igual ao Desktop. Continuar?`)) onDeviceReset();
+                    }}>
+                    <Icon name="reset" />
+                  </button>
+                </>
+              )}
+            </div>
+          ) : (
           <div className="window_edit__devices" role="group" aria-label="Configurações por dispositivo">
             {DEVICES.map(({ id, label }) => {
               const hasError = deviceErrors.includes(id);
@@ -75,6 +114,7 @@ export function WindowEdit({
               );
             })}
           </div>
+          )}
           {toggleDetach && (
             <button type="button" className="window_edit__btn window_edit__btn--detach" onClick={toggleDetach} aria-pressed={detached}
               title={detached ? 'Encaixar no site (a janela volta para dentro do site)' : 'Destacar janela (abre numa janela própria para levar a outro monitor)'}

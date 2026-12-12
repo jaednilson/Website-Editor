@@ -142,6 +142,8 @@ const HEADER_LABELS = [
   ['navStyle.fontSize', 'Tamanho da fonte do menu'],
   ['navStyle.width', 'Largura dos botões do menu'],
   ['navStyle.transform', 'Maiúsculas/minúsculas do menu'],
+  ['navStyle.mobile', 'Bordas do menu (Mobile)'],
+  ['navCurrent.mobile', 'Destaque da página atual (Mobile)'],
   ['navCurrent', 'Destaque da página atual'],
   ['navStyle', 'Estilo dos botões do menu'],
   ['ctaStyle.fontSize', 'Tamanho da fonte do botão'],

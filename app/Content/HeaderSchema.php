@@ -230,6 +230,16 @@ final class HeaderSchema
             'width' => max(0, min($L['currentMax'], (int) ($cur['width'] ?? $d['navCurrent']['width']))),
             'color' => ButtonStyle::color($cur['color'] ?? '', 'navCurrent.color', $errors),
         ];
+        // Versão Mobile das Bordas do Menu: só o que o Mobile mudou (o resto herda o Desktop).
+        $out['navStyle']['mobile'] = self::navStyleMobile($in['navStyle']['mobile'] ?? null, $errors);
+        $curMobile = is_array($cur['mobile'] ?? null) ? $cur['mobile'] : [];
+        $out['navCurrent']['mobile'] = [];
+        if (isset($curMobile['width'])) {
+            $out['navCurrent']['mobile']['width'] = max(0, min($L['currentMax'], (int) $curMobile['width']));
+        }
+        if (isset($curMobile['color'])) {
+            $out['navCurrent']['mobile']['color'] = ButtonStyle::color($curMobile['color'], 'navCurrent.mobile.color', $errors);
+        }
 
         // CSS personalizado por componente
         $out['css'] = [];
@@ -438,5 +448,21 @@ final class HeaderSchema
             return array_fill(0, count($space), 0);
         }
         return array_map(static fn ($v) => round($v * 100 / $sum, 3), array_values($space));
+    }
+
+    /** Mobile das Bordas do Menu: cantos e borda (Normal); só as chaves presentes. */
+    private static function navStyleMobile(mixed $in, array &$errors): array
+    {
+        $in = is_array($in) ? $in : [];
+        $out = [];
+        if (isset($in['radius'])) {
+            $out['radius'] = max(0, min(ButtonStyle::RADIUS_MAX, (int) $in['radius']));
+        }
+        $border = $in['normal']['border'] ?? null;
+        if (is_array($border)) {
+            $n = ButtonStyle::normalize(['normal' => ['border' => $border]], 'navStyle.mobile', 6, $errors);
+            $out['normal'] = ['border' => $n['normal']['border']];
+        }
+        return $out;
     }
 }

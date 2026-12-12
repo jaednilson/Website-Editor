@@ -1,8 +1,10 @@
 import { dropErrors, getIn, setIn } from './lib/path.js';
-import { deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
+import { PANELS, deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
+import { desktopPrefixes, registerItemPairs, resetMobile, syncMobile } from './lib/deviceSync.js';
 import { selKey } from './lib/headerDom.js';
 
 const UNDO_MAX = 50;
+registerItemPairs(PANELS); // visibilidade por dispositivo dos Elementos (path / mobilePath)
 const COALESCE_MS = 1000; // digitação contínua no mesmo campo = uma alteração só
 const SOCIAL_SELECTION = selKey('header', 'social');
 const SETTINGS = selKey('site', 'settings');
@@ -15,7 +17,8 @@ const SETTINGS = selKey('site', 'settings');
  *  renderVersions: muda quando a alteração exige nova prévia do servidor
  *                  (texto editado direto na página não exige: o DOM já mostra o texto)
  *  selected/tab/child: onde a janela de edição está ("componente:tipo", aba mãe, aba filha)
- *  device:         dispositivo selecionado para todas as janelas de edição
+ *  device:         dispositivo da prévia e dos painéis ('desktop' | 'mobile')
+ *  deviceMode:     seletor All | Desktop | Mobile: onde a mudança vale (lib/deviceSync.js). All mostra o Desktop.
  *  undo:           alterações anteriores (Ctrl+Z)
  *  win:            o que a janela aberta alterou (botão Restaurar): { snap: { componente: rascunho ao abrir }, paths: [{ component, path }] }
  *  settingsReturn: janela preservada enquanto as Configurações do site estão abertas
@@ -29,6 +32,7 @@ export function initState(boot) {
     tab: null,
     child: null,
     device: 'desktop',
+    deviceMode: 'all',
     undo: [],
     win: null,
     settingsReturn: null,
@@ -151,6 +155,40 @@ export function reducer(state, action) {
     case 'child':
       return { ...state, child: action.child };
 
+    // All | Desktop | Mobile: All e Desktop mostram o Desktop (a prévia e os painéis)
+    case 'deviceMode': {
+      const mode = ['all', 'desktop', 'mobile'].includes(action.mode) ? action.mode : 'all';
+      const next = reducer(state, { type: 'device', device: mode === 'mobile' ? 'mobile' : 'desktop' });
+      return { ...next, deviceMode: mode };
+    }
+
+    // Reset: o Mobile do elemento da janela aberta volta a ficar igual ao Desktop (um passo do Ctrl+Z)
+    case 'device:reset': {
+      const selected = state.selected;
+      if (!selected) return state;
+      const component = selected.split(':')[0];
+      if (!state.draft[component]) return state;
+      const { draft: compDraft, paths } = resetMobile(component, state.draft[component], desktopPrefixes(panelOf(selected)));
+      if (!paths.length || compDraft === state.draft[component]) {
+        return { ...state, notice: { type: 'warning', text: 'Nada para resetar: este elemento não tem configurações de Mobile.' } };
+      }
+      let win = state.win ?? { snap: {}, paths: [] };
+      win = {
+        snap: win.snap[component] ? win.snap : { ...win.snap, [component]: state.draft[component] },
+        paths: [...win.paths, ...paths.filter((p) => !win.paths.some((w) => w.component === component && w.path === p)).map((path) => ({ component, path }))],
+      };
+      return {
+        ...state,
+        draft: { ...state.draft, [component]: compDraft },
+        undo: [...state.undo, { draft: state.draft, component, path: paths[0], at: 0 }].slice(-UNDO_MAX),
+        win,
+        dirty: true,
+        versions: bump(state.versions, component),
+        renderVersions: bump(state.renderVersions, component),
+        notice: { type: 'success', text: 'Mobile igual ao Desktop neste elemento.' },
+      };
+    }
+
     case 'device': {
       const { device } = action;
       if (device === state.device) return state;
@@ -170,18 +208,21 @@ export function reducer(state, action) {
       const undo = sameEdit
         ? [...state.undo.slice(0, -1), { ...last, at }]
         : [...state.undo, { draft: state.draft, component, path, at }].slice(-UNDO_MAX);
+      // All / Desktop: o Mobile acompanha (All) ou fica como estava (Desktop) — lib/deviceSync.js
+      const synced = syncMobile(component, path, state.draft[component], setIn(state.draft[component], path, value), state.deviceMode);
       // Restaurar: guarda como cada componente estava antes da 1ª alteração feita nesta janela.
       let win = state.win;
       if (state.selected) {
         win = win ?? { snap: {}, paths: [] };
+        const add = [path, ...synced.paths].filter((p) => !win.paths.some((w) => w.component === component && w.path === p));
         win = {
           snap: win.snap[component] ? win.snap : { ...win.snap, [component]: state.draft[component] },
-          paths: win.paths.some((p) => p.component === component && p.path === path) ? win.paths : [...win.paths, { component, path }],
+          paths: [...win.paths, ...add.map((p) => ({ component, path: p }))],
         };
       }
       return {
         ...state,
-        draft: { ...state.draft, [component]: setIn(state.draft[component], path, value) },
+        draft: { ...state.draft, [component]: synced.draft },
         undo,
         win,
         dirty: true,

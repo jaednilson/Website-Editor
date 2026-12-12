@@ -25,15 +25,15 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
 
   return (
     <>
-      {mobile && <h3 className="ed-subtitle">Cor de fundo Mobile</h3>}
+      {/* Mesmo controle "Cor de Fundo" (.edweb_cores_nohover) no Desktop e no Mobile; uma dica .edweb_hint para cada */}
       {mobile ? (
-        <ColorField label="Cor de fundo no celular" value={own} automaticColor={bg.color} groups={groups}
+        <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={own} automaticColor={bg.color} groups={groups}
           specials={[{ value: '', name: 'Mesma do Desktop' }]} error={errors['background.colorMobile']}
-          hint="A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura."
+          hint="Cor do header no celular. Em “Mesma do Desktop”, segue a cor do Desktop. A cor do texto é ajustada automaticamente para manter a leitura."
           onChange={(v) => update('background.colorMobile', v)} />
       ) : (
         <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={bg.color} groups={groups} error={errors['background.color']}
-          hint="A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura."
+          hint="Cor do header no computador. A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura."
           onChange={(v) => update('background.color', v)} />
       )}
       {logoHidden && (
@@ -41,7 +41,6 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
           O logotipo fica pouco visível sobre esta cor. Prefira uma opção sem a bolinha laranja.
         </p>
       )}
-      {mobile && <p className="ed-field__hint">Para ver no site, deixe a janela do navegador estreita (largura de celular) ou abra no celular.</p>}
     </>
   );
 }

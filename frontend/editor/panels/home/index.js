@@ -185,7 +185,8 @@ export const HOME_PANELS = {
       {
         id: 'navigation', label: 'Navegação',
         children: [
-          { id: 'controls', label: 'Controles', Component: SliderControlsPanel, errorPrefixes: ['banner.slider.nav'] },
+          { id: 'controls', label: 'Controles', Component: SliderControlsPanel, errorPrefixes: ['banner.slider.nav'],
+            errorPrefixesByDevice: { desktop: ['banner.slider.nav'], mobile: ['banner.slider.nav.mobile'] } },
           { id: 'transitions', label: 'Transições', Component: SliderTransitionsPanel, errorPrefixes: ['banner.slider.nav'] },
         ],
       },

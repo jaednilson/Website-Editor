@@ -52,13 +52,20 @@ const SIZE_SEGMENTED_CLASSES = {
  *              no botão do site (o editor não força mais o hover). Cor de fundo e Cor da fonte com Normal | Hover;
  *              Borda só Normal, por enquanto. section: 'colors' | 'borders' | 'size' (uma por aba filha).
  *  coresHover  (com pair) Cor de fundo no componente .edweb_cores_hover (docs/doc_estilos.md); hoje só no Menu.
+ *  deviceBorders  Borda (Normal) e Cantos com versão Mobile em <path>.mobile (só o que o Mobile mudou); hoje só no Menu.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, section = 'colors' }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
   const [state, setState] = useState('normal');
   const fixedWidthId = useId();
   const style = getIn(draft, path);
   const s = style[state];
   const statePath = `${path}.${state}`;
+  // Mobile (deviceBorders): lê o valor efetivo (Mobile ou, se não mudou, o Desktop) e grava em <path>.mobile.
+  const mobileBorders = deviceBorders && device === 'mobile';
+  const bordersOf = mobileBorders ? (style.mobile?.normal?.border ?? s.border) : s.border;
+  const bordersPath = mobileBorders ? `${path}.mobile.normal.border` : `${statePath}.border`;
+  const radius = mobileBorders ? (style.mobile?.radius ?? style.radius) : style.radius;
+  const radiusPath = mobileBorders ? `${path}.mobile.radius` : `${path}.radius`;
 
   // Mostra o estado hover no botão real enquanto ele é editado.
   useEffect(() => {
@@ -179,7 +186,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     <>
       {/* Menu (coresHover): o título "Borda" fica na chave .edweb_toggle_switch do BorderEditor */}
       {!(pair && coresHover) && <div className="edweb_rotulo">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</div>}
-      <BorderEditor key={state} value={s.border} onChange={(b) => update(`${statePath}.border`, b)}
+      <BorderEditor key={`${state}-${mobileBorders ? 'm' : 'd'}`} value={bordersOf} onChange={(b) => update(bordersPath, b)}
         title={pair && coresHover ? 'Borda' : null} />
       <p className="edweb_hint">Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho.</p>
     </>
@@ -232,7 +239,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   const cornersBlock = (
     <>
       <RangeField classes={BORDER_RANGE_CLASSES} label="Cantos" unit="px" min={0} max={40}
-        value={style.radius} onChange={(v) => update(`${path}.radius`, v)} />
+        value={radius} onChange={(v) => update(radiusPath, v)} />
     </>
   );
 
@@ -240,7 +247,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   // Formato pair: uma seção por aba filha (Cores | Bordas | Largura e Texto).
   if (pair) {
-    if (section === 'borders') return <>{borderBlock}{extra?.({ groups })}{cornersBlock}</>;
+    if (section === 'borders') {
+      const current = mobileBorders ? { ...draft.navCurrent, ...(draft.navCurrent?.mobile ?? {}) } : draft.navCurrent;
+      const pageBorderOn = !(pair && coresHover) || (current?.width ?? 0) > 0;
+      return <>{borderBlock}{extra?.({ groups })}{pageBorderOn ? cornersBlock : null}</>;
+    }
     if (section === 'size') return <>{fitWarning}{widthBlock}{textBlock}</>;
     return colorsSection;
   }

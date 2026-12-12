@@ -23,6 +23,9 @@ const PATHS = {
   dock: 'M4 4h16v16H4zM14 4v16M8 9l3 3-3 3',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  // Seletor de dispositivo: All (computador + celular) e Reset (Mobile volta a ficar igual ao Desktop)
+  all: 'M2 5h13v9H2zM8.5 14v4M5.5 18h6M17 9h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z',
+  reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4',
   eyeOff: 'M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.5 17.5 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
 };
 

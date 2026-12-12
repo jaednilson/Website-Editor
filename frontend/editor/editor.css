@@ -322,6 +322,9 @@
 .window_edit__btn--device { position: relative; width: 30px; height: 28px; padding: 0; border-color: transparent; }
 .window_edit__btn--device:hover { background: var(--cs-gray); }
 .window_edit__btn--device[aria-pressed="true"] { border-color: var(--cs-orange); background: var(--cs-peach); color: var(--cs-orange-ink); }
+.window_edit__btn--device:disabled { opacity: .35; cursor: not-allowed; background: none; }
+/* Reset (Mobile igual ao Desktop): uma ação, separada dos modos All | Desktop | Mobile */
+.window_edit__devices-sep { width: 1px; height: 18px; margin-inline: 2px; background: #e2e2e2; }
 .window_edit__device-error { position: absolute; top: 2px; right: 2px; }
 
 /* Abas mãe */

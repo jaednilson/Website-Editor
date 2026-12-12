@@ -340,7 +340,8 @@
                 "interval": 5,
                 "bulletSize": 13,
                 "bulletNormalAnimation": "pulse",
-                "bulletHoverAnimation": "grow"
+                "bulletHoverAnimation": "grow",
+                "mobile": []
             }
         },
         "titleSize": 56,

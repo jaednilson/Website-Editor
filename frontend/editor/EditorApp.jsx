@@ -34,7 +34,7 @@ export default function EditorApp({ boot }) {
   const dirtyRef = useRef(false);
   dirtyRef.current = state.dirty;
   const viewRef = useRef(null);
-  viewRef.current = { mode: state.mode, selected: state.selected, tab: state.tab, child: state.child, device: state.device };
+  viewRef.current = { mode: state.mode, selected: state.selected, tab: state.tab, child: state.child, device: state.device, deviceMode: state.deviceMode };
   const cssTargetRef = useRef(null);
   const reloadWhenEditorBuilt = useCallback(async (before) => {
     const loaded = document.querySelector('script[type="module"][src*="/build/"]')?.getAttribute('src') ?? '';
@@ -70,7 +70,8 @@ export default function EditorApp({ boot }) {
     const { view = {} } = data;
     if (view.mode === 'edit') {
       dispatch({ type: 'edit:start' });
-      if (view.device && view.device !== 'desktop') dispatch({ type: 'device', device: view.device });
+      if (view.deviceMode) dispatch({ type: 'deviceMode', mode: view.deviceMode });
+      else if (view.device && view.device !== 'desktop') dispatch({ type: 'device', device: view.device });
       if (view.selected) {
         dispatch({ type: 'select', selected: view.selected });
         if (view.tab) dispatch({ type: 'tab', tab: view.tab });
@@ -212,6 +213,9 @@ export default function EditorApp({ boot }) {
       onChild={(child) => dispatch({ type: 'child', child })}
       device={state.device}
       onDevice={onDevice}
+      deviceMode={state.deviceMode}
+      onDeviceMode={(mode) => dispatch({ type: 'deviceMode', mode })}
+      onDeviceReset={() => dispatch({ type: 'device:reset' })}
       onClose={closeWindow}
       draft={comp ? state.draft[comp] : null}
       site={state.draft}

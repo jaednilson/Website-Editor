@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { childrenForDevice, errorDevicesFor, hasErrorIn, panelOf, parentTrail } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
+import { childHasDevices } from '../lib/deviceSync.js';
 import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
 
 /**
@@ -9,7 +10,7 @@ import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
  * e o rascunho de todos os componentes em `site` (ex.: cores do logotipo).
  */
 export default function Inspector({
-  selected, tab: tabId, child: childId, device, onDevice, restoreLabel, onRestore, onTab, onChild, onClose, ...panelProps
+  selected, tab: tabId, child: childId, device, onDevice, deviceMode = null, onDeviceMode = null, onDeviceReset = null, restoreLabel, onRestore, onTab, onChild, onClose, ...panelProps
 }) {
   const def = panelOf(selected);
   const preview = Boolean(def);
@@ -58,6 +59,10 @@ export default function Inspector({
       onChild={onChild}
       device={device}
       onDevice={onDevice}
+      deviceMode={deviceMode}
+      onDeviceMode={onDeviceMode}
+      onDeviceReset={onDeviceReset}
+      deviceAware={childHasDevices(child)}
       deviceErrors={[...deviceErrors]}
       restoreLabel={restoreLabel}
       onRestore={onRestore}

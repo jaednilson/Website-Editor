@@ -48,7 +48,7 @@ export const HEADER_PANELS = {
         children: [
           {
             id: 'image', label: 'Imagem de fundo', Component: BackgroundImagePanel,
-            errorPrefixes: ['background.overlay'], errorPrefixesByDevice: { desktop: ['background.image'], mobile: ['background.imageMobile'] },
+            errorPrefixes: ['background.overlay'], errorPrefixesByDevice: { desktop: ['background.image', 'background.posY'], mobile: ['background.imageMobile', 'background.posYMobile'] },
           },
           {
             id: 'color', label: 'Cor de fundo', Component: BackgroundColorPanel,
@@ -139,6 +139,10 @@ export const HEADER_PANELS = {
           {
             id: 'borders', label: 'Bordas', Component: NavButtonsPanel, props: { section: 'borders' },
             errorPrefixes: ['navStyle.normal.border', 'navStyle.hover.border', 'navStyle.radius', 'navCurrent'],
+            errorPrefixesByDevice: {
+              desktop: ['navStyle.normal.border', 'navStyle.radius', 'navCurrent'],
+              mobile: ['navStyle.mobile', 'navCurrent.mobile'],
+            },
           },
           {
             id: 'size', label: 'Largura e Texto', Component: NavButtonsPanel, props: { section: 'size' },

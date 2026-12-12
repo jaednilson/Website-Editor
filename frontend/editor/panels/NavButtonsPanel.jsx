@@ -29,8 +29,11 @@ export function navColors(draft) {
 }
 
 /** Destaque (sublinhado) do botão da página em que o visitante está. */
-function CurrentPage({ draft, update, errors, limits, groups }) {
-  const cur = draft.navCurrent;
+function CurrentPage({ draft, update, errors, limits, groups, device }) {
+  // Mobile: valor efetivo (Mobile ou, se não mudou, o Desktop); grava em navCurrent.mobile.
+  const mobile = device === 'mobile';
+  const base = mobile ? 'navCurrent.mobile' : 'navCurrent';
+  const cur = mobile ? { ...draft.navCurrent, ...(draft.navCurrent.mobile ?? {}) } : draft.navCurrent;
   const on = cur.width > 0;
   const id = useId();
   return (
@@ -39,7 +42,7 @@ function CurrentPage({ draft, update, errors, limits, groups }) {
         <div className="edweb_rotulo">
           Borda da Pagina Atual
           <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
-            onChange={(e) => update('navCurrent.width', e.target.checked ? 2 : 0)} />
+            onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
           <label className="edweb_label" htmlFor={id}>Página atual</label>
         </div>
       </div>
@@ -49,11 +52,11 @@ function CurrentPage({ draft, update, errors, limits, groups }) {
       {on ? (
         <>
           <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }} label="Espessura do sublinhado" unit="px" min={1} max={limits.currentMax}
-            value={cur.width} onChange={(v) => update('navCurrent.width', v)} />
-          <ColorField label="Cor do sublinhado" value={cur.color} groups={groups} error={errors['navCurrent.color']}
+            value={cur.width} onChange={(v) => update(`${base}.width`, v)} />
+          <ColorField label="Cor do sublinhado" value={cur.color} groups={groups} error={errors[`${base}.color`]}
             specials={[{ value: '', name: 'Automático (cor da logo)' }]}
             component="edweb_cores_nohover"
-            onChange={(v) => update('navCurrent.color', v)} />
+            onChange={(v) => update(`${base}.color`, v)} />
         </>
       ) : (
         <p className="edweb_hint">Sem destaque visual. Leitores de tela continuam informando a página atual.</p>
@@ -66,7 +69,7 @@ function CurrentPage({ draft, update, errors, limits, groups }) {
 export default function NavButtonsPanel(props) {
   return (
     <ButtonStylePanel {...props} path="navStyle" previewKey="nav" colorsFor={navColors}
-      noun="Os botões do menu" fitCheck pair coresHover
+      noun="Os botões do menu" fitCheck pair coresHover deviceBorders
       extra={({ groups }) => <CurrentPage {...props} groups={groups} />} />
   );
 }

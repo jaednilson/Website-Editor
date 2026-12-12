@@ -90,9 +90,30 @@ final class ButtonStyle
                 $decl[$state]['color'] = $s[$state]['color'];
             }
         }
+        self::borders($decl, $s, $cmpVar, null);
+        $hover = "{$selector}:hover,.ed-preview-hover--{$previewKey} {$selector}";
+        return self::rule($selector, $decl['normal']) . self::rule($hover, $decl['hover']);
+    }
+
+    /**
+     * Só cantos e bordas (versão Mobile das Bordas do Menu, dentro de um @media).
+     *  $base: estilo do Desktop; um lado com borda no Desktop e sem borda aqui volta a 0.
+     */
+    public static function bordersCss(string $selector, array $s, array $base, string $previewKey, string $cmpVar): string
+    {
+        $decl = ['normal' => ['border-radius' => $s['radius'] . 'px'], 'hover' => []];
+        self::borders($decl, $s, $cmpVar, $base);
+        $hover = "{$selector}:hover,.ed-preview-hover--{$previewKey} {$selector}";
+        return self::rule($selector, $decl['normal']) . self::rule($hover, $decl['hover']);
+    }
+
+    /** Bordas dos 4 lados + compensação do espaçamento interno (normal e hover). */
+    private static function borders(array &$decl, array $s, string $cmpVar, ?array $base): void
+    {
         foreach (self::SIDES as $side) {
             $max = max($s['normal']['border'][$side]['width'], $s['hover']['border'][$side]['width']);
-            if ($max === 0) {
+            $baseMax = $base ? max($base['normal']['border'][$side]['width'], $base['hover']['border'][$side]['width']) : 0;
+            if ($max === 0 && $baseMax === 0) {
                 continue;
             }
             foreach (['normal', 'hover'] as $state) {
@@ -103,8 +124,6 @@ final class ButtonStyle
                 $decl[$state]["--{$cmpVar}-{$side}"] = ($max - $b['width']) . 'px';
             }
         }
-        $hover = "{$selector}:hover,.ed-preview-hover--{$previewKey} {$selector}";
-        return self::rule($selector, $decl['normal']) . self::rule($hover, $decl['hover']);
     }
 
     /** Quanto o texto alarga com a transformação escolhida (maiúsculas ocupam mais espaço). */
