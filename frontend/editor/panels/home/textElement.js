@@ -16,7 +16,9 @@ import { textColorChild } from './TextColorPanel.jsx';
  * Campos no conteúdo do bloco (<block>.<field>*): <field>, <field>Size, <field>Weight, <field>Width
  * — normalizados por App\Content\HomeSchema::textElement().
  */
-export const textElementFields = (field) => [field, `${field}Size`, `${field}Weight`, `${field}Width`];
+export const textElementFields = (field) => [field, `${field}Size`, `${field}Weight`, `${field}Width`, ...TEXT_MOBILE.map((f) => `${field}${f}`)];
+/** Versão Mobile (2026-12-12): null = segue o Desktop. O texto é o mesmo nos dois (SEO). */
+const TEXT_MOBILE = ['SizeMobile', 'WeightMobile', 'WidthMobile'];
 
 const KINDS = {
   title:    { title: 'Título',    noun: 'título',    rows: 2, defWeight: 800 },
@@ -51,6 +53,10 @@ export function textElementWindow({ block, field, title, hint, rows, maxKey, siz
         children: [{
           id: 'text', label: 'Texto', Component: TextElementPanel, props: { cfg },
           errorPrefixes: textElementFields(field).map((f) => `${block}.${f}`),
+          errorPrefixesByDevice: {
+            desktop: ['Size', 'Weight', 'Width'].map((f) => `${block}.${field}${f}`),
+            mobile: TEXT_MOBILE.map((f) => `${block}.${field}${f}`),
+          },
         }],
       },
       { id: 'colors', label: 'Cores', children: [textColorChild(path, title, bgPath)] },

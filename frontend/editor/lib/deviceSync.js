@@ -14,7 +14,9 @@ import { getIn, setIn } from './path.js';
  *            não dá para copiar a imagem do Desktop para o Mobile        ex.: background.imageMobile
  *  - same:   campos independentes (o Mobile sempre tem valor próprio)    ex.: heightMobile
  *  - object: objeto de diferenças do Mobile (só o que mudou)             ex.: banner.down.mobile
- *  - font:   fonte do Mobile 'desktop' = usa a do Desktop (com a família) ex.: fonts.mobile.heading
+ *  font:   fonte do Mobile 'desktop' = usa a do Desktop (com a família) ex.: fonts.mobile.heading
+ *  auto:   Mobile vazio é automático (não é uma cópia do Desktop): no Desktop não congela
+ *                                                                      ex.: banner.titleSizeMobile (diminui sozinho)
  *
  * Configurações sem par valem para os dois (o seletor mostra All fixo nas abas sem campo por dispositivo).
  */
@@ -22,6 +24,13 @@ import { getIn, setIn } from './path.js';
 const SLIDER_NAV_FIELDS = [
   'arrows', 'bullets', 'bulletsPosition', 'arrowModel', 'hoverArrowModel', 'normalAnimation', 'hoverAnimation',
   'size', 'bulletSize', 'bulletNormalAnimation', 'bulletHoverAnimation',
+];
+
+/** Slides do Banner › Slider rotativo › Media: campos com Mobile em banner.slider.slides.N.mobile (objeto de diferenças). */
+const SLIDE_RE = /^(banner\.slider\.slides\.\d+)\.(.+)$/;
+const SLIDE_MOBILE_FIELDS = [
+  'visible', 'image', 'video', 'background', 'position', 'align',
+  'colors.title', 'colors.subtitle', 'colors.text', 'button.textColor',
 ];
 
 /** Pares com caminho fixo, por componente. */
@@ -38,6 +47,12 @@ const FIXED = {
   home: [
     { desktop: 'banner.down', mobile: 'banner.down.mobile', kind: 'object' },
     { desktop: 'banner.slider.nav', mobile: 'banner.slider.nav.mobile', kind: 'object', fields: SLIDER_NAV_FIELDS },
+    // Componentes Título / Subtítulo / Texto (Banner e Sobre)
+    ...[['banner', 'title'], ['banner', 'subtitle'], ['about', 'title'], ['about', 'text']].flatMap(([block, field]) => [
+      { desktop: `${block}.${field}Size`, mobile: `${block}.${field}SizeMobile`, kind: 'auto', empty: null },
+      { desktop: `${block}.${field}Weight`, mobile: `${block}.${field}WeightMobile`, kind: 'follow', empty: null },
+      { desktop: `${block}.${field}Width`, mobile: `${block}.${field}WidthMobile`, kind: 'follow', empty: null },
+    ]),
   ],
   site: [
     { desktop: 'colors', mobile: 'colors.mobile', kind: 'object' },
@@ -69,6 +84,13 @@ export function registerItemPairs(panels) {
 
 /** Par Desktop → Mobile do caminho alterado (no rascunho do componente), ou null. */
 export function pairFor(component, path, draft) {
+  if (component === 'home') {
+    const m = SLIDE_RE.exec(path);
+    if (m && m[2] !== 'mobile' && !m[2].startsWith('mobile.')
+      && SLIDE_MOBILE_FIELDS.some((f) => m[2] === f || m[2].startsWith(`${f}.`))) {
+      return { kind: 'object', desktop: m[1], mobile: `${m[1]}.mobile`, rel: m[2], desktopPath: path, mobilePath: `${m[1]}.mobile.${m[2]}` };
+    }
+  }
   for (const rule of FIXED[component] ?? []) {
     if (rule.kind === 'object') {
       if (path === rule.mobile || path.startsWith(`${rule.mobile}.`) || !path.startsWith(`${rule.desktop}.`)) continue;
@@ -107,8 +129,9 @@ export function pairFor(component, path, draft) {
 /** Remove a chave do caminho (objeto de diferenças do Mobile), sem mexer no resto. */
 function deleteIn(obj, path) {
   const [head, ...rest] = path.split('.');
-  if (!isObj(obj) || !(head in obj)) return obj;
-  const copy = { ...obj };
+  // listas também (ex.: banner.slider.slides.N.mobile)
+  if (!(isObj(obj) || Array.isArray(obj)) || !(head in obj)) return obj;
+  const copy = Array.isArray(obj) ? obj.slice() : { ...obj };
   if (rest.length) copy[head] = deleteIn(obj[head], rest.join('.'));
   else delete copy[head];
   return copy;
@@ -140,10 +163,10 @@ export function syncMobile(component, path, before, after, mode) {
   if (mode === 'all') {
     if (kind === 'same') return { draft: setIn(after, mobilePath, getIn(after, path)), paths: [mobilePath] };
     if (kind === 'object') return { draft: deleteIn(after, mobilePath), paths: [mobilePath] };
-    return { draft: setIn(after, mobilePath, pair.empty ?? null), paths: [mobilePath] }; // follow / media
+    return { draft: setIn(after, mobilePath, pair.empty ?? null), paths: [mobilePath] }; // follow / media / auto
   }
   // Desktop: o Mobile que seguia o Desktop fica com o valor de antes (imagem não: o corte é por dispositivo)
-  if (kind === 'same' || kind === 'media' || !isEmpty(mobileNow)) return { draft: after, paths: [] };
+  if (kind === 'same' || kind === 'media' || kind === 'auto' || !isEmpty(mobileNow)) return { draft: after, paths: [] };
   return { draft: setIn(after, mobilePath, getIn(before, path)), paths: [mobilePath] };
 }
 
@@ -215,6 +238,14 @@ export function resetMobile(component, draft, prefixes) {
       next = setIn(next, pair.mobilePath, pair.empty ?? null);
       paths.push(pair.mobilePath);
     }
+  }
+  // Slides do slider (lista): o Mobile de cada slide volta a ficar igual ao Desktop
+  if (component === 'home' && inside('banner.slider.slides')) {
+    (getIn(next, 'banner.slider.slides') ?? []).forEach((slide, i) => {
+      if (!isObj(slide?.mobile) || !Object.keys(slide.mobile).length) return;
+      next = setIn(next, `banner.slider.slides.${i}.mobile`, {});
+      paths.push(`banner.slider.slides.${i}.mobile`);
+    });
   }
   return { draft: next, paths };
 }

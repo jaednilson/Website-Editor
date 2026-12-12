@@ -19,12 +19,13 @@ export const POSICOES_TEXTO = [
  *                 .edweb_posicao_bolinha
  *             (overlay: camada decorativa opcional, sem clique, ex.: setas do slider)
  * size: [largura, altura] da imagem (proporção do retângulo); value: posição escolhida.
+ * exactPoints: bolinhas em medidas exatas da escala 1600 × 900 (Ø 100, a 80 das bordas), em vez da grade 3 × 3.
  */
-export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO, overlay = null }) {
+export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO, overlay = null, largePoints = false, exactPoints = false }) {
   const id = useId();
   const [w, h] = size;
   return (
-    <div className="edweb_preview_points">
+    <div className="edweb_preview_points" data-large-points={largePoints || undefined} data-points={exactPoints ? 'exact' : undefined}>
       <span className="edweb_rotulo" id={`${id}-label`}>{label}</span>
       <div className="edweb_viewer">
         <div className="edweb_viewer_wrap" style={{ aspectRatio: `${w} / ${h}`, '--ph-r': w / h }}

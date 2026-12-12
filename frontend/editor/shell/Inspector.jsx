@@ -25,7 +25,7 @@ export default function Inspector({
 
   // Erros de opções ocultas continuam sinalizados no respectivo dispositivo.
   const deviceErrors = new Set();
-  const tabs = def.tabs.map((t) => {
+  const tabs = def.tabs.filter((t) => !t.visible || t.visible(panelProps.draft)).map((t) => {
     const children = t.children.map((c) => {
       const errorsByDevice = errorDevicesFor(c, panelProps.errors);
       errorsByDevice.forEach((errorDevice) => deviceErrors.add(errorDevice));

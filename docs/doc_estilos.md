@@ -109,43 +109,43 @@
 
 ## 4.1 Seleção de Cores de Fundo (Hover integrado);
 > Paleta de amostra de cores / Com paleta hover
-.edweb_cores_hover                                  (role="group", aria-label="Cor de fundo")
-    .edweb_rotulo                                   ("Cor de fundo")
-    .edweb_cores_estados                            (grade de 2 colunas: Normal | Hover)
-        .edweb_cores_estado                         ("Normal"; + --invalid quando a cor é inválida)
-            .edweb_cores_estado_label               ("Normal")
-            .edweb_cores_wrap                       (a paleta, em 1 coluna)
-                .edweb_cores_amostras               (linha própria)
-                    .edweb_btn_automatico           ("Automático")
-                    .edweb_btn_automatico           ("Transparente")
-                .edweb_cores_group                  (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
+.edweb_cores_hover
+    .edweb_rotulo
+    .edweb_cores_estados
+        .edweb_cores_estado
+            .edweb_cores_estado_label
+            .edweb_cores_wrap
+                .edweb_cores_amostras
+                    .edweb_btn_automatico
+                    .edweb_btn_automatico
+                .edweb_cores_group
                     .edweb_cores_group_label
                     .edweb_cores_amostras
-                        .edweb_cores_swatch         (+ --low / --original)
-                .edweb_cores_group                  ("Cor personalizada")
+                        .edweb_cores_swatch
+                .edweb_cores_group
                     .edweb_cores_group_label
                     .edweb_cores
                         .edweb_cores_selector
                         .edweb_input
-            .edweb_error                            (só quando a cor é inválida)
-            .edweb_hint                             (só se houver ajuda; hoje não há)
-        .edweb_cores_estado                         ("Hover"; mesma estrutura do "Normal")
-            .edweb_cores_estado_label               ("Hover")
-            .edweb_cores_wrap                       (a paleta, em 1 coluna)
-                .edweb_cores_amostras               (linha própria)
-                    .edweb_btn_automatico           ("Automático")
-                    .edweb_btn_automatico           ("Transparente")
-                .edweb_cores_group                  (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
+            .edweb_error
+            .edweb_hint
+        .edweb_cores_estado
+            .edweb_cores_estado_label
+            .edweb_cores_wrap
+                .edweb_cores_amostras
+                    .edweb_btn_automatico
+                    .edweb_btn_automatico
+                .edweb_cores_group
                     .edweb_cores_group_label
                     .edweb_cores_amostras
-                        .edweb_cores_swatch         (+ --low / --original)
-                .edweb_cores_group                  ("Cor personalizada")
+                        .edweb_cores_swatch
+                .edweb_cores_group
                     .edweb_cores_group_label
                     .edweb_cores
                         .edweb_cores_selector
                         .edweb_input
-            .edweb_error                            (só quando a cor é inválida)
-            .edweb_hint                             (só se houver ajuda; hoje não há)
+            .edweb_error
+            .edweb_hint
 
 
 ## 5. Seletor de posição do texto
@@ -167,33 +167,33 @@
         .edweb_segmented_btn                        (×3: Esquerda, Centralizado, Direita; a apertada tem aria-selected="true")
 
 
-## 7. Tipografia Título/Sub titulo/Texto com Seleção de Cores
+## 7. Tipografia Título/Sub titulo/Texto com Seleção de Cores 
 > Tipografia de Titulo, Sub Titulo e Texto com paleta de amostra de cores / Sem paleta hover
-.edweb_tipografia                                   (+ --invalid quando há erro no texto; + --cor-invalid quando a cor é inválida)
-    .edweb_rotulo                                   ("Título" / "Subtítulo" / "Texto")
-        .edweb_status                               (bolinha do contraste: --ok verde / --low vermelha)
-    .edweb_input                                    (textarea; vermelha com --invalid)
-    .edweb_counter                                  (contador "12/80"; na mesma linha do .edweb_rotulo)
-    .edweb_error                                    (só quando há erro no texto)
-    .edweb_cores_wrap                               (grade de 2 colunas, com linha divisória)
-        .edweb_cores_amostras                       (linha própria, ocupa as 2 colunas)
-            .edweb_btn_automatico                   ("Automático")
-        .edweb_cores_group                          (Cor 1 do logotipo, Cor 2 do logotipo, …, Cores da marca)
+.edweb_texto_input
+    .edweb_rotulo
+        .edweb_status
+    .edweb_input
+    .edweb_counter
+    .edweb_error
+    .edweb_cores_wrap
+        .edweb_cores_amostras
+            .edweb_btn_automatico
+        .edweb_cores_group
             .edweb_cores_group_label
             .edweb_cores_amostras
-                .edweb_cores_swatch                 (+ --low / --original)
-        .edweb_cores_group                          ("Cor personalizada")
+                .edweb_cores_swatch
+        .edweb_cores_group
             .edweb_cores_group_label
             .edweb_cores
                 .edweb_cores_selector
                 .edweb_input
-    .edweb_error                                    (só quando a cor é inválida)
-    .edweb_hint                                     (só quando o contraste reprova; --low vermelho)
+    .edweb_error
+    .edweb_hint
 
 
 ## 8. Tipografia Texto do Botão
 > Tipografia de texto de botão, com paleta de amostra de cores / Sem paleta hover
-.edweb_tipografia                                   (+ --cor-invalid quando a cor é inválida)
+.edweb_texto_input                                   (+ --cor-invalid quando a cor é inválida)
     .edweb_rotulo                                   ("Texto do botão")
         .edweb_status                               (bolinha do contraste com o fundo do botão: --ok verde / --low vermelha)
     .edweb_input                                    (caixa de texto; vermelha com aria-invalid="true")
@@ -215,12 +215,12 @@
     .edweb_hint                                     (só quando o contraste reprova; --low vermelho)
 
 ## 9. Tipografia Texto do Link Botão
-.edweb_tipografia
+.edweb_texto_input
     .edweb_rotulo                                   ("Link do Botão")
     .edweb_input                                    ("caixa de texto")
 
 ## 10. Tipografia Link do Slide (opcional)
-.edweb_tipografia
+.edweb_texto_input
     .edweb_rotulo                                   ("Link do Botão")
     .edweb_input                                    ("caixa de texto")
     .edweb_hint                                     (O link abre ao clicar...)

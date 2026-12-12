@@ -136,8 +136,14 @@ final class PageController
     private function lcpPreload(array $data, array $sliderSlides): string
     {
         if ($sliderSlides) {
-            $slide = reset($sliderSlides);
-            return $slide['video'] ? '' : Img::backgroundPreload(['image' => $slide['image']]);
+            // Primeiro slide de cada dispositivo (o Mobile pode ter imagem própria ou outro slide primeiro)
+            $first = BannerSlider::firstSlides($sliderSlides);
+            $desktop = $first['desktop'] && !$first['desktop']['video'] ? $first['desktop']['image'] : null;
+            $mobile = $first['mobile'] && !$first['mobile']['video'] ? $first['mobile']['image'] : null;
+            if ($mobile === $desktop) {
+                return $desktop ? Img::backgroundPreload(['image' => $desktop]) : '';
+            }
+            return Img::backgroundPreload(['image' => $desktop, 'imageMobile' => $mobile]);
         }
         // Só se o bloco do topo estiver ativo (desativado não existe no HTML).
         $on = static fn (string $page, string $block): bool => isset($data[$page]) && !in_array($block, $data[$page]['blocks']['hidden'], true);

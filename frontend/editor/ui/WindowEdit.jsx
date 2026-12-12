@@ -152,10 +152,12 @@ export function WindowEdit({
 }
 
 /** Fileira de abas acessível (setas ← → / Home / End). Usada por .abas_mae e .abas_filhos. */
-export function Abas({ className, label, items, active, onSelect, controls, idBase }) {
+/** lead (opcional): conteúdo dentro do .abas_filhos, antes das abas (ex.: o item do slide em edição). */
+export function Abas({ className, label, items, active, onSelect, controls, idBase, lead = null }) {
   const refs = useRef({});
 
   const onKeyDown = (e) => {
+    if (e.target.getAttribute('role') !== 'tab') return; // teclas do lead (ex.: alça ⠿) não trocam de aba
     const i = items.findIndex((t) => t.id === active);
     const next = {
       ArrowRight: (i + 1) % items.length,
@@ -171,6 +173,7 @@ export function Abas({ className, label, items, active, onSelect, controls, idBa
 
   return (
     <div className={className} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+      {lead}
       {items.map((t) => (
         <button
           key={t.id}
@@ -178,7 +181,7 @@ export function Abas({ className, label, items, active, onSelect, controls, idBa
           type="button"
           role="tab"
           id={`${idBase}-${t.id}`}
-          className={`${className}__tab`}
+          className={`${className.split(" ")[0]}__tab`} /* só a classe principal (sem modificadores) */
           aria-selected={t.id === active}
           aria-controls={controls}
           tabIndex={t.id === active ? 0 : -1}

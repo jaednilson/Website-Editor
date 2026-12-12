@@ -94,7 +94,7 @@ export function ImageUpload({
   previewClass = '', previewStyle, fallbackPreview, emptyPreview = null, removeLabel = 'Remover imagem',
   sendLabel = 'Enviar imagem', replaceLabel = 'Trocar imagem',
   previewTitle = null, uploadTitle = null, placeholderScale = 1, placeholderRatio = null,
-  buttonClasses = null,
+  buttonClasses = null, preview = true,
 }) {
   const { busy, uploadError, onFile } = useImageUpload({ api, preset, policy, extra, onChange });
 
@@ -102,8 +102,11 @@ export function ImageUpload({
 
   return (
     <div className="ed-upload">
-      <ImageUploadPreview title={previewTitle} policy={policy} value={value} className={previewClass}
-        style={previewStyle} fallbackPreview={fallbackPreview} emptyPreview={emptyPreview} scale={placeholderScale} ratio={placeholderRatio} />
+      {/* preview={false}: a prévia fica com o painel (ex.: .edweb_preview_16x9); aqui só os detalhes */}
+      {preview ? (
+        <ImageUploadPreview title={previewTitle} policy={policy} value={value} className={previewClass}
+          style={previewStyle} fallbackPreview={fallbackPreview} emptyPreview={emptyPreview} scale={placeholderScale} ratio={placeholderRatio} />
+      ) : <ImageUploadDetails value={value} />}
 
       {uploadTitle && <span className="ed-field__label ed-upload__title">{uploadTitle}</span>}
       <div className={buttonClasses ? 'edweb_buttons' : 'ed-row'}>

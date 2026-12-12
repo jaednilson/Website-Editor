@@ -1,8 +1,8 @@
 import { useId } from 'react';
 
 /**
- * Vários campos de texto de uma linha num só .edweb_tipografia (docs/doc_estilos.md), ex.: Texto e Link do botão.
- * .edweb_tipografia
+ * Vários campos de texto de uma linha num só .edweb_texto_input (docs/doc_estilos.md), ex.: Texto e Link do botão.
+ * .edweb_texto_input
  *     .edweb_rotulo
  *     .edweb_input           (a caixa com erro fica vermelha: aria-invalid="true")
  *     .edweb_counter         (só com counter: true, ex.: "12/80")
@@ -12,12 +12,12 @@ import { useId } from 'react';
  *     after                  (opcional: conteúdo embutido no fim, ex.: a paleta da cor do texto do botão)
  * fields: [{ key, label, value, onChange, maxLength?, counter?, inputMode?, error?, hint?, labelBefore? }]
  *   labelBefore: conteúdo dentro do rótulo, antes do texto (ex.: o marcador .edweb_status).
- * extraClass (opcional): classe a mais na raiz (ex.: edweb_tipografia--cor-invalid).
+ * extraClass (opcional): classe a mais na raiz (ex.: edweb_texto_input--cor-invalid).
  */
 export function TipografiaCampos({ fields, after = null, extraClass = '' }) {
   const id = useId();
   return (
-    <div className={`edweb_tipografia${extraClass ? ` ${extraClass}` : ''}`}>
+    <div className={`edweb_texto_input${extraClass ? ` ${extraClass}` : ''}`}>
       {fields.map(({ key, label, value, onChange, error, counter = false, labelBefore = null, hint = '', ...input }) => {
         const inputId = `${id}-${key}`;
         const errorId = error ? `${inputId}-error` : undefined;

@@ -184,6 +184,8 @@ final class HomeSchema
      * Componente "Título" / "Subtítulo" (texto de bloco) — o mesmo para todo bloco que tiver um
      * (hoje: Banner › Título e Subtítulo; Sobre › Título e Texto; regra do usuário, 2026-12-08).
      * Normaliza <field>Size (limites do bloco), <field>Weight (self::WEIGHTS) e <field>Width (10–100, 50 = como é).
+     * Mobile (2026-12-12): <field>SizeMobile, <field>WeightMobile e <field>WidthMobile; null = segue o Desktop
+     * (no tamanho: diminui sozinho como antes; com valor, o celular usa exatamente aquele tamanho).
      * O próprio texto (<field>) fica com cada bloco (limite de caracteres e obrigatoriedade próprios).
      * Editor: frontend/editor/panels/home/textElement.js.
      */
@@ -195,7 +197,34 @@ final class HomeSchema
             "{$field}Size"   => $num($in["{$field}Size"] ?? null, $sizeMin, $sizeMax, $d["{$field}Size"]),
             "{$field}Weight" => in_array($weight, self::WEIGHTS, true) ? $weight : $d["{$field}Weight"],
             "{$field}Width"  => $num($in["{$field}Width"] ?? null, 10, 100, $d["{$field}Width"] ?? 50),
+            "{$field}SizeMobile"   => is_numeric($in["{$field}SizeMobile"] ?? null) ? max($sizeMin, min($sizeMax, (int) $in["{$field}SizeMobile"])) : null,
+            "{$field}WeightMobile" => in_array((int) ($in["{$field}WeightMobile"] ?? 0), self::WEIGHTS, true) ? (int) $in["{$field}WeightMobile"] : null,
+            "{$field}WidthMobile"  => is_numeric($in["{$field}WidthMobile"] ?? null) ? max(10, min(100, (int) $in["{$field}WidthMobile"])) : null,
         ];
+    }
+
+    /**
+     * Versão Mobile do componente de texto no site: variáveis --<var>-m-size/-m-weight/-m-f e as classes
+     * <cls>-m-size/-m-weight/-m-width (só do que o Mobile mudou). CSS: fim de frontend/site/components/home.css.
+     * @return array{0: string, 1: string} [estilo (começa com ";"), classes (começam com " ")]
+     */
+    public static function textElementMobile(array $data, string $field, string $var, string $cls): array
+    {
+        $style = '';
+        $classes = '';
+        if (($data["{$field}SizeMobile"] ?? null) !== null) {
+            $style .= ";--{$var}-m-size:" . (int) $data["{$field}SizeMobile"] . 'px';
+            $classes .= " {$cls}-m-size";
+        }
+        if (($data["{$field}WeightMobile"] ?? null) !== null) {
+            $style .= ";--{$var}-m-weight:" . (int) $data["{$field}WeightMobile"];
+            $classes .= " {$cls}-m-weight";
+        }
+        if (($data["{$field}WidthMobile"] ?? null) !== null) {
+            $style .= ";--{$var}-m-f:" . round(((int) $data["{$field}WidthMobile"]) / 50, 2);
+            $classes .= " {$cls}-m-width";
+        }
+        return [$style, $classes];
     }
 
     /**

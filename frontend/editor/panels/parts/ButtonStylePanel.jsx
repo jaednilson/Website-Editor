@@ -54,7 +54,7 @@ const SIZE_SEGMENTED_CLASSES = {
  *  coresHover  (com pair) Cor de fundo no componente .edweb_cores_hover (docs/doc_estilos.md); hoje só no Menu.
  *  deviceBorders  Borda (Normal) e Cantos com versão Mobile em <path>.mobile (só o que o Mobile mudou); hoje só no Menu.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
   const [state, setState] = useState('normal');
   const fixedWidthId = useId();
   const style = getIn(draft, path);
@@ -104,11 +104,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   // Normal e Hover lado a lado (formato pair).
   const pairField = (label, key, specials) => (
     <div className="ed-field">
-      <span className="ed-field__label">{label}</span>
+      <span className="ed-field__label">{backgroundCoresHover && key === 'color' && inkStatus}{label}</span>
       <div className="ed-color-pair">
         {['normal', 'hover'].map((st) => (
           <ColorField key={st} label={st === 'normal' ? 'Normal' : 'Hover'} value={style[st][key]} groups={groups}
-            error={errors[`${path}.${st}.${key}`]} specials={specials(autoName(brand, st === 'hover'))}
+            error={errors[`${path}.${st}.${key}`]} specials={specials(autoName(backgroundCoresHover ? { fromLogo: false } : brand, st === 'hover'))}
             onChange={(v) => update(`${path}.${st}.${key}`, v)} />
         ))}
       </div>
@@ -146,6 +146,12 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     </p>
   );
 
+  const pairColors = [
+    { label: 'Cor de fundo', key: 'bg', specials: (a) => [{ value: '', name: a }, { value: 'transparent', name: 'Transparente' }] },
+    { label: 'Cor da fonte', key: 'color', specials: (a) => [{ value: '', name: a }] },
+  ];
+  if (colorFontFirst) pairColors.reverse();
+
   const colorsSection = pair ? (
     <>
       {coresHover ? (
@@ -154,10 +160,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
           {coresHoverField('Cor de fundo', 'bg', [AUTOMATICO, { value: 'transparent', name: 'Transparente' }])}
         </>
       ) : (
-        <>
-          {pairField('Cor de fundo', 'bg', (a) => [{ value: '', name: a }, { value: 'transparent', name: 'Transparente' }])}
-          {pairField('Cor da fonte', 'color', (a) => [{ value: '', name: a }])}
-        </>
+        pairColors.map(({ label, key, specials: getSpecials }) => (
+          backgroundCoresHover && key === 'bg'
+            ? coresHoverField(label, key, getSpecials(AUTOMATICO.name))
+            : pairField(label, key, getSpecials)
+        ))
       )}
       <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>
       {brandHint}

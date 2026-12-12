@@ -446,6 +446,7 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
   const [busy, setBusy] = useState(false);
   const canEdit = !locked && !busy;
   const [message, setMessage] = useState(null);
+  const [treeOn, setTreeOn] = useState(false); // ícone Árvore: a árvore de classes no lugar do CSS (só visualização)
   const touched = useRef(new Map());          // CSSStyleRule → cssText original
   const overrides = useRef(new Map());        // índice → CSS por cima (quando a regra compilada não é achada)
   const saved = useRef(false);
@@ -667,6 +668,18 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
     }
   };
 
+  // Ícone Árvore: mostra a árvore de classes da tag (e das de dentro) no campo e já copia
+  const toggleTree = () => {
+    setSuggest(null);
+    if (treeOn) { setTreeOn(false); setMessage(null); return; }
+    const text = classTree(selection.el ?? shown);
+    setTreeOn(true);
+    navigator.clipboard?.writeText(text).then(
+      () => setMessage({ type: 'ok', text: 'Árvore copiada.' }),
+      () => setMessage({ type: 'error', text: 'Não foi possível copiar: selecione o texto e use Ctrl+C.' }),
+    );
+  };
+
   const toggleLock = () => {
     const field = fieldRef.current;
     if (!locked && field && field.selectionStart !== field.selectionEnd) {
@@ -799,6 +812,11 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
         <span className="ed-css-popup__hint">
           {locked ? 'Somente leitura' : 'ao vivo · Ctrl+Espaço sugere · Ctrl+Enter grava · Esc cancela'}
         </span>
+        <button type="button" className="ed-css-popup__btn ed-css-popup__tree" aria-pressed={treeOn}
+          title={treeOn ? 'Voltar ao CSS' : 'Árvore de classes (copia)'} aria-label="Árvore de classes"
+          onClick={toggleTree}>
+          <Icon name="tree" />
+        </button>
         <button type="button" className="ed-css-popup__btn ed-css-popup__lock" autoFocus disabled={busy}
           aria-label="Bloqueio de edição" aria-pressed={locked}
           title={locked ? 'Desbloquear edição' : 'Bloquear edição'}
@@ -846,7 +864,12 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
         <p className="ed-css-popup__msg">Nenhuma regra para <code>{tagLabel(selection.el)}</code> nos CSS do site e do editor.</p>
       )}
 
-      {rule && (
+      {treeOn && (
+        <textarea className="ed-css-popup__field" spellCheck="false" readOnly value={classTree(selection.el ?? shown)}
+          rows={Math.min(16, Math.max(4, classTree(selection.el ?? shown).split('\n').length + 1))}
+          aria-label="Árvore de classes" />
+      )}
+      {rule && !treeOn && (
         <>
           <code className="ed-css-popup__selector">
             {rule.media && <span className="ed-css-popup__media">{rule.media} {'{'}<br /></span>}
@@ -900,4 +923,25 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
       </div>
     </div>
   );
+}
+
+/**
+ * Árvore de classes da tag e das de dentro (ícone Árvore do .cssview), recuo de 4 espaços:
+ * a classe principal de cada tag (a primeira, sem modificadores -- e is-); sem classe, o nome da tag.
+ * Textos ficam de fora; o conteúdo de <svg> também.
+ */
+function classTree(root) {
+  if (!root || root.nodeType !== 1) return '';
+  const lines = [];
+  const name = (el) => {
+    const main = [...el.classList].find((c) => !c.includes('--') && !c.startsWith('is-'));
+    return main ? `.${main}` : el.localName;
+  };
+  const visit = (el, depth) => {
+    lines.push(`${'    '.repeat(depth)}${name(el)}`);
+    if (el.localName === 'svg') return;
+    for (const child of el.children) visit(child, depth + 1);
+  };
+  visit(root, 0);
+  return lines.join('\n');
 }

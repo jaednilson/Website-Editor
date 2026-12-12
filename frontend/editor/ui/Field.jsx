@@ -6,7 +6,7 @@ import { useId } from 'react';
  *   as ed- (ed-field, ed-field__label, ed-field__hint, ed-field__error); o erro da raiz vira "<root>--invalid".
  *   Sem classes, nada muda.
  * extraClass (opcional): classe a mais na raiz (ex.: estado de uma parte embutida).
- * after (opcional): conteúdo embutido depois do erro e da dica (ex.: a cor dentro do .edweb_tipografia).
+ * after (opcional): conteúdo embutido depois do erro e da dica (ex.: a cor dentro do .edweb_texto_input).
  * labelBefore (opcional): conteúdo dentro do rótulo, antes do texto (ex.: o marcador .edweb_status).
  */
 export function Field({ label, hint, error, children, classes = {}, extraClass = '', after = null, labelBefore = null }) {
@@ -27,11 +27,11 @@ export function Field({ label, hint, error, children, classes = {}, extraClass =
   );
 }
 
-export function TextField({ label, hint, error, value, onChange, ...rest }) {
+export function TextField({ label, hint, error, value, onChange, classes = {}, inputClass = 'ed-input', ...rest }) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} hint={hint} error={error} classes={classes}>
       {(a11y) => (
-        <input className="ed-input" type="text" value={value ?? ''} onChange={(e) => onChange(e.target.value)} {...a11y} {...rest} />
+        <input className={inputClass} type="text" value={value ?? ''} onChange={(e) => onChange(e.target.value)} {...a11y} {...rest} />
       )}
     </Field>
   );
@@ -41,9 +41,9 @@ export function TextField({ label, hint, error, value, onChange, ...rest }) {
  * classes (opcional): { root, label, range, hint } — classes de componente (ex.: .edweb_input_range > .edweb_rotulo + .edweb_range + .edweb_hint).
  *   Sem classes, continua .ed-field > .ed-field__label + .ed-range.
  */
-export function RangeField({ label, hint, value, onChange, min, max, step = 1, unit = '', classes = {} }) {
+export function RangeField({ label, hint, value, onChange, min, max, step = 1, unit = '', classes = {}, after = null }) {
   return (
-    <Field label={`${label}: ${value}${unit}`} hint={hint} classes={classes}>
+    <Field label={`${label}: ${value}${unit}`} hint={hint} classes={classes} after={after}>
       {(a11y) => (
         <input className={classes.range ?? 'ed-range'} type="range" min={min} max={max} step={step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} {...a11y} />

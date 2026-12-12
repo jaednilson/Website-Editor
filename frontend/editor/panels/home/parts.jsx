@@ -174,13 +174,17 @@ export function BlockColorPanel({ draft, site, update, errors, path }) {
 /** Botão › Texto e link (path = caminho do objeto { visible, label, href }). */
 export function BlockButtonPanel({ draft, update, errors, limits, path, where, hideToggle = false }) {
   const btn = getIn(draft, path);
+  const textFieldClasses = hideToggle
+    ? { root: 'edweb_texto_input', label: 'edweb_rotulo', error: 'edweb_error', hint: 'edweb_hint' }
+    : {};
+  const textInputClass = hideToggle ? 'edweb_input' : undefined;
   return (
     <>
       {/* hideToggle: o liga/desliga fica só em Elementos (Banner, como no Botão CTA do header) */}
       {!hideToggle && <Toggle label={`Mostrar botão ${where}`} checked={btn.visible} onChange={(v) => update(`${path}.visible`, v)} />}
-      <TextField label="Texto do botão" value={btn.label} maxLength={limits.labelMax}
+      <TextField classes={textFieldClasses} inputClass={textInputClass} label="Texto do botão" value={btn.label} maxLength={limits.labelMax}
         error={errors[`${path}.label`]} onChange={(v) => update(`${path}.label`, v)} />
-      <TextField label="Link" hint="/pagina, #secao ou https://..." value={btn.href}
+      <TextField classes={textFieldClasses} inputClass={textInputClass} label="Link" hint="/pagina, #secao ou https://..." value={btn.href}
         error={errors[`${path}.href`]} onChange={(v) => update(`${path}.href`, v)} />
     </>
   );
@@ -205,5 +209,6 @@ export function BlockButtonStylePanel({ path, bgPath, previewKey, noun, ...props
       },
     };
   };
-  return <ButtonStylePanel {...props} path={path} previewKey={previewKey} colorsFor={colorsFor} noun={noun} />;
+  return <ButtonStylePanel {...props} path={path} previewKey={previewKey} colorsFor={colorsFor} noun={noun}
+    colorFontFirst={path === 'banner.buttonStyle'} />;
 }

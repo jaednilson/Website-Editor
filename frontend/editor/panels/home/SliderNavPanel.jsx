@@ -114,6 +114,7 @@ export function SliderControlsPanel({ draft, update, limits, device }) {
     <>
       <PosicaoTexto
         label="Posição e preview de controles"
+        largePoints exactPoints size={[1600, 900]} /* prévia 16:9, bolinhas em medidas exatas */
         positions={BULLET_POSITIONS}
         value={nav.bulletsPosition}
         onChange={(v) => set('bulletsPosition', v)}

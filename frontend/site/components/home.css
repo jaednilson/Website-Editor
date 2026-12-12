@@ -400,6 +400,7 @@
   position: relative;
   margin-bottom: 100px;
 }
+.banner_slider_textos.fits-content { overflow: visible; }
 .banner-slider__slide.is-current .banner_slider_textos.is-scrollable { pointer-events: auto; }
 .banner_slider_textos:focus-visible { outline-offset: -2px; }
 .banner-slider__caption[data-align="center"] .banner_slider_textos { justify-items: center; text-align: center; }
@@ -1201,4 +1202,68 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
     width: max-content;
     overflow-wrap: anywhere;
   }
+}
+
+/* Componentes Título / Subtítulo / Texto › versão Mobile (2026-12-12; Banner e Sobre).
+   Classes e variáveis só existem quando o Mobile mudou (HomeSchema::textElementMobile); sem elas, segue o Desktop.
+   Tamanho do Mobile = exato no celular (não diminui sozinho). Prévia de celular do editor: data-ed-device="mobile". */
+:root[data-ed-device="mobile"] .site-banner--title-m-size :is(.site-banner__title, .banner-slider__title) { font-size: var(--banner-title-m-size); }
+:root[data-ed-device="mobile"] .site-banner--title-m-weight :is(.site-banner__title, .banner-slider__title) { font-weight: var(--banner-title-m-weight); }
+:root[data-ed-device="mobile"] .site-banner--title-m-width .site-banner__title { width: min(calc(var(--banner-w, 760px) * var(--banner-title-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-banner--sub-m-size :is(.site-banner__subtitle, .banner-slider__subtitle) { font-size: var(--banner-sub-m-size); }
+:root[data-ed-device="mobile"] .site-banner--sub-m-weight :is(.site-banner__subtitle, .banner-slider__subtitle) { font-weight: var(--banner-sub-m-weight); }
+:root[data-ed-device="mobile"] .site-banner--sub-m-width .site-banner__subtitle { width: min(calc(var(--banner-w, 760px) * var(--banner-sub-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .home-about--title-m-size .home-about__title { font-size: var(--about-title-m-size); }
+:root[data-ed-device="mobile"] .home-about--title-m-weight .home-about__title { font-weight: var(--about-title-m-weight); }
+:root[data-ed-device="mobile"] .home-about--title-m-width :is(.home-about__title, .container-element > .home-about__title) { width: min(calc(var(--about-base) * var(--about-title-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .home-about--text-m-size .home-about__text { font-size: var(--about-text-m-size); }
+:root[data-ed-device="mobile"] .home-about--text-m-weight .home-about__text { font-weight: var(--about-text-m-weight); }
+:root[data-ed-device="mobile"] .home-about--text-m-width :is(.home-about__text, .container-element > .home-about__text) { width: min(calc(var(--about-base) * var(--about-text-m-f, 1)), 100%); max-width: none; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-banner--title-m-size :is(.site-banner__title, .banner-slider__title) { font-size: var(--banner-title-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-banner--title-m-weight :is(.site-banner__title, .banner-slider__title) { font-weight: var(--banner-title-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-banner--title-m-width .site-banner__title { width: min(calc(var(--banner-w, 760px) * var(--banner-title-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-banner--sub-m-size :is(.site-banner__subtitle, .banner-slider__subtitle) { font-size: var(--banner-sub-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-banner--sub-m-weight :is(.site-banner__subtitle, .banner-slider__subtitle) { font-weight: var(--banner-sub-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-banner--sub-m-width .site-banner__subtitle { width: min(calc(var(--banner-w, 760px) * var(--banner-sub-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .home-about--title-m-size .home-about__title { font-size: var(--about-title-m-size); }
+  :root:not([data-ed-device="desktop"]) .home-about--title-m-weight .home-about__title { font-weight: var(--about-title-m-weight); }
+  :root:not([data-ed-device="desktop"]) .home-about--title-m-width :is(.home-about__title, .container-element > .home-about__title) { width: min(calc(var(--about-base) * var(--about-title-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .home-about--text-m-size .home-about__text { font-size: var(--about-text-m-size); }
+  :root:not([data-ed-device="desktop"]) .home-about--text-m-weight .home-about__text { font-weight: var(--about-text-m-weight); }
+  :root:not([data-ed-device="desktop"]) .home-about--text-m-width :is(.home-about__text, .container-element > .home-about__text) { width: min(calc(var(--about-base) * var(--about-text-m-f, 1)), 100%); max-width: none; }
+}
+
+/* Banner › Slider rotativo › Media › versão Mobile (2026-12-12): mídia, slides e posição/alinhamento por dispositivo.
+   As cores do Mobile vêm num <style> do próprio slider (variáveis com !important, templates/components/banner-slider.php). */
+.banner-slider__media { position: absolute; inset: 0; }
+.banner-slider__media[data-media-device="mobile"] { display: none; }
+.banner-slider__bullet[data-slide-device="mobile"] { display: none; }
+/* Só 1 slide no dispositivo: sem setas e bolinhas (o script marca data-single) */
+banner-slider[data-single] :is(.banner-slider__arrow, .banner-slider__bullets) { display: none !important; }
+:root[data-ed-device="mobile"] .banner-slider__media[data-media-device="desktop"] { display: none; }
+:root[data-ed-device="mobile"] .banner-slider__media[data-media-device="mobile"] { display: block; }
+:root[data-ed-device="mobile"] .banner-slider__bullet[data-slide-device="desktop"] { display: none; }
+:root[data-ed-device="mobile"] .banner-slider__bullet[data-slide-device="mobile"] { display: grid; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-position-mobile="top-left"] { place-items: start start; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-position-mobile="top-right"] { place-items: start end; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-position-mobile="center"] { place-items: center; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-position-mobile="bottom-left"] { place-items: end start; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-position-mobile="bottom-right"] { place-items: end end; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-align-mobile="left"] .banner_slider_textos { justify-items: start; text-align: left; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-align-mobile="center"] .banner_slider_textos { justify-items: center; text-align: center; }
+:root[data-ed-device="mobile"] .banner-slider__caption[data-align-mobile="right"] .banner_slider_textos { justify-items: end; text-align: right; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .banner-slider__media[data-media-device="desktop"] { display: none; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__media[data-media-device="mobile"] { display: block; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__bullet[data-slide-device="desktop"] { display: none; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__bullet[data-slide-device="mobile"] { display: grid; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-position-mobile="top-left"] { place-items: start start; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-position-mobile="top-right"] { place-items: start end; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-position-mobile="center"] { place-items: center; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-position-mobile="bottom-left"] { place-items: end start; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-position-mobile="bottom-right"] { place-items: end end; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-align-mobile="left"] .banner_slider_textos { justify-items: start; text-align: left; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-align-mobile="center"] .banner_slider_textos { justify-items: center; text-align: center; }
+  :root:not([data-ed-device="desktop"]) .banner-slider__caption[data-align-mobile="right"] .banner_slider_textos { justify-items: end; text-align: right; }
 }

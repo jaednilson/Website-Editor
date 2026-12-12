@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ColorField, ImageUpload, RangeField } from '../../ui/index.js';
+import { ColorField, Icon, ImageUpload, RangeField } from '../../ui/index.js';
+import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../../ui/ImageUpload.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
 import { getIn } from '../../lib/path.js';
 import ImagePosition, { parsePosition } from '../parts/ImagePosition.jsx';
@@ -30,7 +31,9 @@ function useBannerAspect(mobile, area = '.site-banner') {
 /** Estilo › Imagem de fundo (Desktop | Mobile) + Posicionamento da imagem (todas as direções). */
 export const ABOUT_BG = { imgPath: 'about.bg', colorPath: 'about.background', overlayPath: 'about.bg.overlay', area: '.home-about', presets: ['block-bg', 'block-bg-mobile'], where: 'no bloco', lcp: false };
 
-export function BannerBgImagePanel({ draft, update, api, errors, images, device, cfg = BANNER_BG }) {
+/** Estilo › Imagem de fundo: imagem (Desktop | Mobile) + Posicionamento; embaixo, Cor de fundo e Película (2026-12-12: a aba Cor de fundo saiu). */
+export function BannerBgImagePanel(props) {
+  const { draft, update, api, errors, images, device, cfg = BANNER_BG } = props;
   const PATH = cfg.imgPath;
   const bg = getIn(draft, PATH);
   const mobile = device === 'mobile';
@@ -42,12 +45,43 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device,
   const pos = parsePosition(focus);
   const preset = mobile ? cfg.presets[1] : cfg.presets[0];
   const aspect = useBannerAspect(mobile, cfg.area);
+  const policy = images[preset];
+  const setImage = (media) => update(`${PATH}.${imageField}`, media);
+  const upload = useImageUpload({ api, preset, policy, onChange: setImage }); // Desktop (o Mobile usa o ImageUpload)
+  const uploadError = upload.uploadError || errors[`${PATH}.${imageField}`];
 
   return (
     <>
-      <h3 className="ed-subtitle">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</h3>
+      {mobile && <h3 className="ed-subtitle">Imagem de fundo Mobile</h3>}
+      {/* Desktop: padrão .edweb_preview_16x9 (fundo de blocos: moldura 1600 × 900; o foco vai na imagem;
+          sem imagem, .edweb_placeholder cinza com a resolução recomendada) + .edweb_meta + .edweb_buttons + .edweb_recommend */}
+      {!mobile && (
+        <>
+          <div className="edweb_preview_16x9">
+            <span className="edweb_rotulo">Imagem de fundo Desktop</span>
+            <div className="edweb_viewer">
+              <div className="edweb_viewer_wrap" style={{ '--ed-image-focus': `${pos.x}% ${pos.y}%` }}>
+                <ImageUploadItem policy={policy} value={image} classes={{ img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }} />
+              </div>
+            </div>
+          </div>
+          <ImageUploadDetails value={image} className="edweb_meta" />
+          <div className="edweb_buttons">
+            <label className={`edweb_btn${upload.busy ? ' is-busy' : ''}`}>
+              <span className="edweb_icon"><Icon name="upload" /></span>
+              <span className="edweb_texto">{upload.busy ? 'Otimizando…' : image ? 'Trocar imagem' : 'Enviar imagem'}</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload.onFile} disabled={upload.busy} />
+            </label>
+            {image && <button type="button" className="edweb_btn" onClick={() => setImage(null)}><span className="edweb_texto">Remover imagem</span></button>}
+          </div>
+          {uploadError && <p className="edweb_error" role="alert">{uploadError}</p>}
+          {policy?.recommend && (
+            <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
+          )}
+        </>
+      )}
       {mobile && fallback && !image && <p className="ed-field__hint">Usando a imagem Desktop no celular. Envie uma foto em retrato para ter um fundo próprio.</p>}
-      <ImageUpload
+      {mobile && <ImageUpload
         key={preset}
         api={api}
         preset={preset}
@@ -55,11 +89,11 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device,
         value={image}
         error={errors[`${PATH}.${imageField}`]}
         fallbackPreview={fallback}
-        previewClass={`ed-banner-preview${mobile ? ' ed-banner-preview--mobile' : ''}`}
+        previewClass="ed-banner-preview ed-banner-preview--mobile"
         previewStyle={{ '--ed-image-focus': `${pos.x}% ${pos.y}%`, '--ed-image-ratio': '9 / 16' }}
         emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: somente cor</span>}
-        onChange={(media) => update(`${PATH}.${imageField}`, media)}
-      />
+        onChange={setImage}
+      />}
       {(image || fallback) && (
         <>
           <ImagePosition key={device} media={image || fallback} x={pos.x} y={pos.y} viewAspect={aspect} where={cfg.where} showStatus={false}
@@ -69,11 +103,13 @@ export function BannerBgImagePanel({ draft, update, api, errors, images, device,
             : <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima do bloco.</p>}
         </>
       )}
+      {/* Cor de fundo + Película (valem para Desktop e Mobile) */}
+      <BannerBgColorPanel {...props} cfg={cfg} />
     </>
   );
 }
 
-/** Estilo › Cor de fundo + Película de cor. */
+/** Cor de fundo + Película de cor (dentro de Estilo › Imagem de fundo). */
 export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = BANNER_BG }) {
   const img = getIn(draft, cfg.imgPath) ?? {};
   const color = getIn(draft, cfg.colorPath);
@@ -84,16 +120,15 @@ export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = 
 
   return (
     <>
-      <ColorField label="Cor de fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
+      <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
         hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
         onChange={(v) => update(cfg.colorPath, v)} />
-      <RangeField label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
-        value={overlay} onChange={(v) => update(cfg.overlayPath, v)} />
-      <p className="ed-field__hint">
-        {hasImage
+      <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
+        label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+        value={overlay} onChange={(v) => update(cfg.overlayPath, v)}
+        hint={hasImage
           ? '0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.'
-          : 'A película só aparece quando há imagem de fundo (Estilo › Imagem de fundo).'}
-      </p>
+          : 'A película só aparece quando há imagem de fundo (Estilo › Imagem de fundo).'} />
     </>
   );
 }

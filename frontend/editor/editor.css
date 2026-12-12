@@ -458,10 +458,10 @@
 .ed-file.is-busy, .edweb_upload_button.is-busy, .edweb_btn.is-busy { opacity: 0.6; }
 
 /* ---------- Campos ---------- */
-.ed-field, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_tipografia, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group { display: grid; gap: 4px; }
+.ed-field, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_texto_input, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group { display: grid; gap: 4px; }
 .ed-field__label, .edweb_cores_estado_label, .edweb_estado_label, .edweb_input_select_with_hover .edweb_label { font-weight: 600; font-size: 13px; }
 /* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
-.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_tipografia, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
+.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_texto_input, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
 .window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label, .window_edit--std .edweb_estado_label, .window_edit--std .edweb_input_select_with_hover .edweb_label { font-weight: 700; }
 .ed-field__hint, .edweb_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
 .edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
@@ -488,7 +488,7 @@
   font: 14px/1.4 var(--ed-font);
 }
 .ed-input:focus, .edweb_input:focus { outline: 2px solid var(--ed-blue); outline-offset: 0; border-color: var(--ed-blue); }
-.ed-field--invalid .ed-input, .edweb_css > .edweb_input[aria-invalid="true"], .edweb_tipografia > .edweb_input[aria-invalid="true"], .edweb_cores_nohover--invalid .edweb_input, .edweb_tipografia--invalid > .edweb_input, .edweb_tipografia--cor-invalid .edweb_cores .edweb_input, .edweb_cores_estado--invalid .edweb_cores .edweb_input { border-color: var(--ed-danger); }
+.ed-field--invalid .ed-input, .edweb_css > .edweb_input[aria-invalid="true"], .edweb_texto_input > .edweb_input[aria-invalid="true"], .edweb_cores_nohover--invalid .edweb_input, .edweb_texto_input--invalid > .edweb_input, .edweb_texto_input--cor-invalid .edweb_cores .edweb_input, .edweb_cores_estado--invalid .edweb_cores .edweb_input { border-color: var(--ed-danger); }
 .ed-range, .edweb_range { width: 100%; accent-color: var(--ed-blue); }
 
 .ed-toggle { position: relative; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
@@ -526,7 +526,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 
 /* ---------- Conteúdo dos painéis ---------- */
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.edweb_preview, .edweb_preview_90px { display: grid; gap: 7px; min-width: 0; width: 100%; }
+.edweb_preview, .edweb_preview_90px, .edweb_preview_16x9 { display: grid; gap: 7px; min-width: 0; width: 100%; }
 .edweb_viewer_wrap { display: grid; place-items: center; width: 100%; min-width: 0; }
 .edweb_upload_button > span:has(> .edweb_upload_icon) { display: inline-flex; }
 .edweb_recommend { width: 100%; }
@@ -668,33 +668,33 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_css > .edweb_rotulo { grid-column: 1; }
 .edweb_css > .edweb_rotulo + .edweb_counter { grid-column: 2; align-self: end; }
 .ed-counter, .edweb_counter { justify-self: end; color: var(--ed-muted); font-size: 11px; }
-/* .edweb_tipografia: o contador sobe para a linha do rótulo (só CSS; a ordem do HTML não muda) */
-.edweb_tipografia { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
-.edweb_tipografia > * { grid-column: 1 / -1; }
-.edweb_tipografia > .edweb_rotulo { grid-column: 1; }
-.edweb_tipografia > .edweb_counter { grid-column: 2; align-self: end; }
+/* .edweb_texto_input: o contador sobe para a linha do rótulo (só CSS; a ordem do HTML não muda) */
+.edweb_texto_input { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
+.edweb_texto_input > * { grid-column: 1 / -1; }
+.edweb_texto_input > .edweb_rotulo { grid-column: 1; }
+.edweb_texto_input > .edweb_counter { grid-column: 2; align-self: end; }
 
 .ed-swatch-group, .edweb_cores_group { display: grid; gap: 6px; }
 .ed-swatch-group__label, .edweb_cores_group_label { color: var(--ed-muted); font-size: 12px; font-weight: 600; }
 /* Paleta de amostras do .edweb_cores_nohover (Slider › Mídia › Cor de fundo): duas paletas lado a lado,
    divididas por uma linha; "Cores da marca" e "Cor personalizada" sempre juntas na última linha */
-.edweb_cores_nohover .edweb_cores_wrap, .edweb_tipografia .edweb_cores_wrap { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; }
-.edweb_cores_nohover .edweb_cores_wrap::before, .edweb_tipografia .edweb_cores_wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--ed-line); pointer-events: none; }
+.edweb_cores_nohover .edweb_cores_wrap, .edweb_texto_input .edweb_cores_wrap { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; }
+.edweb_cores_nohover .edweb_cores_wrap::before, .edweb_texto_input .edweb_cores_wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--ed-line); pointer-events: none; }
 /* Com a linha do "Automático" em cima, a divisória começa abaixo dela (botão de 28px + 12px de espaço) */
-.edweb_cores_nohover .edweb_cores_wrap:has(> .edweb_cores_amostras)::before, .edweb_tipografia .edweb_cores_wrap:has(> .edweb_cores_amostras)::before { top: 40px; }
-.edweb_cores_nohover .edweb_cores_group, .edweb_tipografia .edweb_cores_group { min-width: 0; align-content: start; }
-.edweb_cores_nohover .edweb_cores_wrap > .edweb_cores_amostras, .edweb_tipografia .edweb_cores_wrap > .edweb_cores_amostras { grid-column: 1 / -1; justify-self: start; } /* "Automático", em linha própria */
-.edweb_cores_nohover .edweb_cores_group:nth-last-child(2), .edweb_tipografia .edweb_cores_group:nth-last-child(2) { grid-column: 1; } /* Cores da marca */
-.edweb_cores_nohover .edweb_cores_group:last-child, .edweb_tipografia .edweb_cores_group:last-child { grid-column: 2; }        /* Cor personalizada */
-.edweb_cores_nohover .edweb_cores_group_label, .edweb_tipografia .edweb_cores_group_label { font-size: 11px; }
-.edweb_cores_nohover .edweb_cores_amostras, .edweb_tipografia .edweb_cores_amostras { gap: 5px; }
-.edweb_cores_nohover .edweb_cores_swatch, .edweb_tipografia .edweb_cores_swatch { width: 20px; height: 20px; }
-.edweb_cores_nohover .edweb_cores_swatch--low::after, .edweb_tipografia .edweb_cores_swatch--low::after { right: -2px; top: -2px; width: 8px; height: 8px; }
-.edweb_cores_nohover .edweb_cores_swatch--original, .edweb_tipografia .edweb_cores_swatch--original { margin-right: 8px; }
-.edweb_cores_nohover .edweb_cores_swatch--original + .edweb_cores_swatch::before, .edweb_tipografia .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -7px; }
-.edweb_cores_nohover .edweb_cores, .edweb_tipografia .edweb_cores { gap: 6px; }
-.edweb_cores_nohover .edweb_cores_selector, .edweb_tipografia .edweb_cores_selector { width: 32px; height: 30px; flex-shrink: 0; }
-.edweb_cores_nohover .edweb_cores .edweb_input, .edweb_tipografia .edweb_cores .edweb_input { min-width: 0; min-height: 30px; height: 30px; padding: 4px 8px; font-size: 12px; }
+.edweb_cores_nohover .edweb_cores_wrap:has(> .edweb_cores_amostras)::before, .edweb_texto_input .edweb_cores_wrap:has(> .edweb_cores_amostras)::before { top: 40px; }
+.edweb_cores_nohover .edweb_cores_group, .edweb_texto_input .edweb_cores_group { min-width: 0; align-content: start; }
+.edweb_cores_nohover .edweb_cores_wrap > .edweb_cores_amostras, .edweb_texto_input .edweb_cores_wrap > .edweb_cores_amostras { grid-column: 1 / -1; justify-self: start; } /* "Automático", em linha própria */
+.edweb_cores_nohover .edweb_cores_group:nth-last-child(2), .edweb_texto_input .edweb_cores_group:nth-last-child(2) { grid-column: 1; } /* Cores da marca */
+.edweb_cores_nohover .edweb_cores_group:last-child, .edweb_texto_input .edweb_cores_group:last-child { grid-column: 2; }        /* Cor personalizada */
+.edweb_cores_nohover .edweb_cores_group_label, .edweb_texto_input .edweb_cores_group_label { font-size: 11px; }
+.edweb_cores_nohover .edweb_cores_amostras, .edweb_texto_input .edweb_cores_amostras { gap: 5px; }
+.edweb_cores_nohover .edweb_cores_swatch, .edweb_texto_input .edweb_cores_swatch { width: 20px; height: 20px; }
+.edweb_cores_nohover .edweb_cores_swatch--low::after, .edweb_texto_input .edweb_cores_swatch--low::after { right: -2px; top: -2px; width: 8px; height: 8px; }
+.edweb_cores_nohover .edweb_cores_swatch--original, .edweb_texto_input .edweb_cores_swatch--original { margin-right: 8px; }
+.edweb_cores_nohover .edweb_cores_swatch--original + .edweb_cores_swatch::before, .edweb_texto_input .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -7px; }
+.edweb_cores_nohover .edweb_cores, .edweb_texto_input .edweb_cores { gap: 6px; }
+.edweb_cores_nohover .edweb_cores_selector, .edweb_texto_input .edweb_cores_selector { width: 32px; height: 30px; flex-shrink: 0; }
+.edweb_cores_nohover .edweb_cores .edweb_input, .edweb_texto_input .edweb_cores .edweb_input { min-width: 0; min-height: 30px; height: 30px; padding: 4px 8px; font-size: 12px; }
 .ed-warning { margin: -6px 0 0; padding: 8px 10px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 12px; }
 .ed-select, .edweb_select { min-height: 36px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: 14px var(--ed-font); }
 
@@ -900,6 +900,40 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_posicao_seta { width: 24px; height: 24px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%)); }
 .edweb_posicao_seta--prev { scale: -1 1; } /* o desenho é da seta "próximo" */
 .edweb_posicao_ponto { position: relative; display: grid; place-items: center; cursor: pointer; }
+.edweb_preview_points[data-large-points] .edweb_viewer_wrap {
+  padding: 0;
+  grid-template: repeat(3, 26.1%) / repeat(3, 19.6%);
+  align-content: space-between;
+  justify-content: space-between;
+  background: #b3b3b3;
+  border-radius: 0;
+}
+.edweb_preview_points[data-large-points] .edweb_posicao_bolinha {
+  width: 80%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #ff6900;
+}
+/* Prévia 16:9 (Slider › Media › Slide › Imagem ou capa do vídeo): moldura 1600 × 900 cinza, do tamanho das prévias de Posição;
+   a imagem enviada cobre a moldura; sem imagem, só o cinza (a resolução ideal fica no aviso embaixo) */
+.edweb_preview_16x9 .edweb_viewer_wrap { width: min(100%, calc(150px * 16 / 9)); aspect-ratio: 1600 / 900; place-items: stretch; overflow: hidden; background: #b3b3b3; }
+.edweb_preview_16x9 .edweb_viewer_wrap > .edweb_viewer_loaded { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: var(--ed-image-focus, center); }
+/* Sem imagem: .edweb_placeholder cinza ocupando a moldura, com a resolução recomendada escrita no meio (span) */
+.edweb_preview_16x9 .edweb_viewer_wrap > .edweb_placeholder { width: 100%; height: 100%; aspect-ratio: auto !important; background: #b3b3b3; color: #f5f5f5; }
+/* exactPoints (Navegação › Controles): medidas da escala 1600 × 900 em %, sem grade —
+   bolinha Ø 100 (6,25% da largura), a 80 das bordas (5% na horizontal, 8,889% na vertical) */
+.edweb_preview_points[data-points="exact"] .edweb_viewer_wrap { display: block; position: relative; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_bolinha { width: 100%; height: 100%; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position^="top-"] { top: 8.889%; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position^="bottom-"] { bottom: 8.889%; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position$="-left"] { left: 5%; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position$="-right"] { right: 5%; }
+.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position="center"] { left: 46.875%; top: 44.444%; }
+.edweb_posicao_ponto[data-position="top-center"] { grid-area: 1 / 2; }
+.edweb_posicao_ponto[data-position="middle-left"] { grid-area: 2 / 1; }
+.edweb_posicao_ponto[data-position="middle-right"] { grid-area: 2 / 3; }
+.edweb_posicao_ponto[data-position="bottom-center"] { grid-area: 3 / 2; }
 .edweb_posicao_ponto[data-position="top-left"] { grid-area: 1 / 1; }
 .edweb_posicao_ponto[data-position="top-right"] { grid-area: 1 / 3; }
 .edweb_posicao_ponto[data-position="center"] { grid-area: 2 / 2; }
@@ -1264,6 +1298,16 @@ a.ed-uploading__domain:hover { text-decoration: underline; }
 }
 .ed-uploading__close:hover { background: #e55a00; }
 .ed-uploading__close:focus-visible { outline: 3px solid #ffd2b0; outline-offset: 2px; }
+/* Popup de confirmação (ConfirmDialog.jsx) no padrão do popup do Deploy */
+.ed-uploading--confirm { cursor: default; }
+.ed-uploading--confirm .ed-uploading__card { border-top-color: var(--ed-danger, #b91c1c); }
+.ed-uploading__ok--danger { background: #fee2e2; color: var(--ed-danger, #b91c1c); }
+.ed-uploading__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.ed-uploading__actions .ed-uploading__close { margin-top: 0; }
+.ed-uploading__close--ghost { border: 1px solid #e2e2e2; background: #fff; color: #313131; }
+.ed-uploading__close--ghost:hover { background: #f6f7f9; }
+.ed-uploading__close--danger { background: var(--ed-danger, #b91c1c); }
+.ed-uploading__close--danger:hover { background: #991b1b; }
 @keyframes ed-uploading-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ed-uploading__spinner { animation-duration: 2.5s; } .ed-uploading { animation: none; } }
 
@@ -1378,7 +1422,7 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
   font: 13px/1.4 var(--ed-font, system-ui, sans-serif);
 }
 .ed-css-popup__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
-.ed-css-popup__head--css { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+.ed-css-popup__head--css { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; }
 .ed-css-popup__head--css .ed-css-popup__title { overflow-wrap: anywhere; }
 .ed-css-popup__title { color: #b45309; font: 700 13px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .ed-css-popup__hint { color: #6b7280; font-size: 11px; }
@@ -1583,8 +1627,10 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .ed-css-popup__btn--save:hover:not(:disabled) { background: #166534; border-color: #166534; }
 .ed-css-popup__btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ed-css-popup__btn:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
-.ed-css-popup__lock { grid-area: 1 / 2 / span 2; align-self: start; display: grid; place-items: center; width: 32px; padding: 0; }
-.ed-css-popup__lock[aria-pressed="true"] { color: var(--cs-orange-ink); border-color: var(--cs-orange); background: var(--cs-peach); }
+.ed-css-popup__lock { grid-area: 1 / 3 / span 2; align-self: start; display: grid; place-items: center; width: 32px; padding: 0; }
+/* Ícone Árvore (ao lado do cadeado): a árvore de classes no campo, já copiada */
+.ed-css-popup__tree { grid-area: 1 / 2 / span 2; align-self: start; display: grid; place-items: center; width: 32px; padding: 0; }
+.ed-css-popup__lock[aria-pressed="true"], .ed-css-popup__tree[aria-pressed="true"] { color: var(--cs-orange-ink); border-color: var(--cs-orange); background: var(--cs-peach); }
 /* Sugestões do campo de CSS (como no inspecionar do navegador): lista logo abaixo do cursor */
 .ed-css-suggest {
   position: fixed;
@@ -1626,3 +1672,12 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .ed-css-popup__msg.is-ok { color: #15803d; }
 .inspector_classes__undo:focus-visible { outline: 2px solid #3b2200; outline-offset: 2px; }
 .inspector_classes__undo-count { position: absolute; top: -6px; right: -6px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: #f59e0b; color: #3b2200; font: 700 9.5px/15px ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
+
+/* Banner › Slider rotativo › Media: clique no item abre/recolhe o slide (sem o botão Editar) */
+.ed-elements__item--open-toggle { cursor: pointer; }
+/* Slide em edição: .abas_filhos (com o .ed-elements__item dentro) fica fixa no topo da janela, sem se mover;
+   só o conteúdo do slide rola. Sem espaço acima dela (o padding de cima sai) para nada aparecer por cima. */
+.window_edit__body:has(.abas_filhos--fixa) { padding-top: 0; }
+.ed-card-item__body--fixa { padding: 0 0 14px; }
+.abas_filhos--fixa { position: sticky; top: 0; z-index: 3; margin-inline: -18px; padding-inline: 18px; background: #fff; } /* largura toda da janela (o padding do .window_edit__body) */
+.abas_filhos--fixa > .ed-elements__item { flex: 1 1 100%; }

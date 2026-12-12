@@ -11,6 +11,7 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
   video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+  image: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6',
   check: 'M5 12l5 5L20 7',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   back: 'M15 6l-6 6 6 6',
@@ -25,6 +26,7 @@ const PATHS = {
   doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
   // Seletor de dispositivo: All (computador + celular) e Reset (Mobile volta a ficar igual ao Desktop)
   all: 'M2 5h13v9H2zM8.5 14v4M5.5 18h6M17 9h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z',
+  tree: 'M4 4h6v4H4zM7 8v11h7M7 12h7M14 10h6v4h-6zM14 17h6v4h-6z',
   reset: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4',
   eyeOff: 'M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.5 17.5 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
 };

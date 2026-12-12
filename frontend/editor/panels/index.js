@@ -49,9 +49,10 @@ const containerWindow = (block, blockTitle) => {
   const banner = block === 'banner';
   // Padrão novo (Banner e Sobre, 2026-12-07): título "Container", sem a grade 8 x 8, Alinhamento de Texto na Posição
   const std = STD_BLOCKS.includes(block);
-  const positionTabs = GRIDS.filter(([id]) => !(std && id === 'g8')).map(([id, label, grid]) => ({
+  const positionTabs = banner ? [{
+    id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true }, device: 'desktop',
+  }] : GRIDS.filter(([id]) => !(std && id === 'g8')).map(([id, label, grid]) => ({
     id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: std },
-    device: block === 'banner' ? 'desktop' : undefined,
   }));
   if (block === 'banner') {
     positionTabs.push({

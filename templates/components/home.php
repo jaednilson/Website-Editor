@@ -61,6 +61,12 @@ $style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
     . ((int) ($b['subtitleWidth'] ?? 50) !== 50 ? ';--banner-sub-f:' . round(((int) $b['subtitleWidth']) / 50, 2) : '');
 $classes .= ((int) ($b['titleWidth'] ?? 50) !== 50 ? ' site-banner--title-w' : '')
     . ((int) ($b['subtitleWidth'] ?? 50) !== 50 ? ' site-banner--sub-w' : '');
+// Título / Subtítulo: versão Mobile (tamanho, espessura, largura), só o que o Mobile mudou
+foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
+    [$tStyleM, $tClassM] = \App\Content\HomeSchema::textElementMobile($b, $tf, "banner-{$tk}", "site-banner--{$tk}");
+    $style .= $tStyleM;
+    $classes .= $tClassM;
+}
 ?>
 <div class="home"<?= $ed(['component' => 'home']) ?>>
   <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
@@ -241,6 +247,10 @@ $classes .= ((int) ($b['titleWidth'] ?? 50) !== 50 ? ' site-banner--title-w' : '
           $aStyle .= ";--about-{$k}-f:" . round(((int) $a[$f]) / 50, 2);
           $aClasses .= " home-about--{$k}-w";
       }
+      // Versão Mobile do Título / Texto (tamanho, espessura, largura), só o que o Mobile mudou
+      [$tStyleM, $tClassM] = \App\Content\HomeSchema::textElementMobile($a, $k, "about-{$k}", "home-about--{$k}");
+      $aStyle .= $tStyleM;
+      $aClasses .= $tClassM;
   }
   // Imagem de fundo (Estilo › Imagem de fundo): foco e película como no Banner
   $aBg = $a['bg'] ?? null;

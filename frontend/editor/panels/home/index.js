@@ -5,7 +5,7 @@ import TextPanel from './TextPanel.jsx';
 import SizePanel from './SizePanel.jsx';
 import { listTextColorsTab, textColorChild } from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
-import { BannerBgColorPanel, BannerBgImagePanel } from './BannerBgPanels.jsx';
+import { BannerBgImagePanel } from './BannerBgPanels.jsx';
 import {
   BannerDownColorsPanel, BannerDownIconPanel, BannerDownLinkPanel, BannerDownModelsPanel,
 } from './BannerDownPanels.jsx';
@@ -159,16 +159,16 @@ export const HOME_PANELS = {
       // Cookie Banner (2026-12-08): a janela do aviso de cookies (global, todas as páginas), sempre por último, sem arrastar
       { id: 'cookies', name: 'Cookie Banner', desc: 'Aviso de consentimento de cookies (vale para todas as páginas).', icon: 'M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3zM8.5 11.5h.01M12 15.5h.01M15.5 13h.01', target: 'cookies:banner', eye: true },
     ],
-    // Estilo: Imagem de fundo | Cor de fundo | CSS (2026-12-07: o Layout saiu do editor; os valores salvos continuam)
+    // Estilo: Imagem de fundo (com Cor de fundo e Película embaixo) | CSS (2026-12-07: o Layout saiu do editor; os valores salvos continuam)
     blockChildren: [
       {
         id: 'image', label: 'Imagem de fundo', Component: BannerBgImagePanel,
+        errorPrefixes: ['banner.background.color', 'banner.background.overlay'],
         errorPrefixesByDevice: {
           desktop: ['banner.background.image', 'banner.background.focus'],
           mobile: ['banner.background.imageMobile', 'banner.background.focusMobile'],
         },
       },
-      { id: 'color', label: 'Cor de fundo', Component: BannerBgColorPanel, errorPrefixes: ['banner.background.color', 'banner.background.overlay'] },
     ],
     // SEO da Home, igual ao topo das outras páginas
     extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
@@ -179,11 +179,13 @@ export const HOME_PANELS = {
     tabs: [
       {
         id: 'slides', label: 'Media',
-        children: [{ id: 'items', label: 'Slides', Component: BannerSliderPanel, errorPrefixes: ['banner.slider'] }],
+        children: [{ id: 'items', label: 'Slides', Component: BannerSliderPanel, errorPrefixes: ['banner.slider'],
+          errorPrefixesByDevice: { desktop: ['banner.slider.slides'], mobile: ['banner.slider.slides'] } }],
       },
       // Navegação (2026-12-11): setas anterior/próximo (4 modelos) e bolinhas; cor automática
       {
         id: 'navigation', label: 'Navegação',
+        visible: (draft) => (draft.banner?.slider?.slides ?? []).filter((slide) => slide.visible !== false).length > 1,
         children: [
           { id: 'controls', label: 'Controles', Component: SliderControlsPanel, errorPrefixes: ['banner.slider.nav'],
             errorPrefixesByDevice: { desktop: ['banner.slider.nav'], mobile: ['banner.slider.nav.mobile'] } },

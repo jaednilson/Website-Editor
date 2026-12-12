@@ -5,17 +5,15 @@
   class BannerSlider extends HTMLElement {
     connectedCallback() {
       // Só os slides: setas e bolinhas também ficam dentro do <banner-slider>
-      this.slides = Array.from(this.querySelectorAll(':scope > .banner-slider__slide'));
+      this.all = Array.from(this.querySelectorAll(':scope > .banner-slider__slide'));
       this.bullets = Array.from(this.querySelectorAll('[data-slider-go]'));
-      if (!this.slides.length) return;
-      this.index = Math.max(0, this.slides.findIndex((slide) => slide.classList.contains('is-current')));
-      this.slides.forEach((slide, i) => {
-        slide.classList.remove('is-entering', 'is-leaving');
-        slide.classList.toggle('is-current', i === this.index);
-        slide.inert = i !== this.index;
-      });
+      if (!this.all.length) return;
       this.events = new AbortController();
       const options = { signal: this.events.signal };
+      // Slides por dispositivo (Media › Mobile): data-slide-device = só naquele dispositivo
+      this.mobileQuery = matchMedia('(max-width: 767.98px)');
+      this.mobileQuery.addEventListener('change', () => { this.pickSlides(); this.syncVideo(); this.schedule(); }, options);
+      this.pickSlides();
       this.motion = matchMedia('(prefers-reduced-motion: reduce)');
       this.motion.addEventListener('change', () => {
         if (this.motion.matches) this.slides.forEach((slide) => slide.classList.remove('is-entering', 'is-leaving'));
@@ -34,8 +32,9 @@
         if (control.hasAttribute('data-slider-prev')) this.show((this.index - 1 + total) % total, true);
         else if (control.hasAttribute('data-slider-next')) this.show((this.index + 1) % total, false);
         else {
-          const target = Number(control.dataset.sliderGo);
-          if (Number.isInteger(target) && target >= 0 && target < total) this.show(target, target < this.index);
+          // A bolinha aponta para o slide na ordem completa; vira a posição entre os slides do dispositivo
+          const target = this.slides.indexOf(this.all[Number(control.dataset.sliderGo)]);
+          if (target >= 0) this.show(target, target < this.index);
         }
       }, options);
       this.addEventListener('focusin', () => this.schedule(), options);
@@ -56,7 +55,45 @@
       clearTimeout(this.timer);
       this.events?.abort();
       this.captionObserver?.disconnect();
-      this.slides?.[this.index]?.querySelector('video')?.pause();
+      this.slides?.[this.index]?.querySelectorAll('video').forEach((video) => video.pause());
+    }
+
+    /** Dispositivo atual: o editor marca data-ed-device; no site, a largura da tela. */
+    isMobile() {
+      const device = this.ownerDocument.documentElement.dataset.edDevice;
+      return device ? device === 'mobile' : this.mobileQuery.matches;
+    }
+
+    /** Escolhe os slides do dispositivo e volta para o primeiro se o atual não existir nele. */
+    pickSlides() {
+      const device = this.isMobile() ? 'mobile' : 'desktop';
+      const current = this.slides?.[this.index] ?? this.all.find((slide) => slide.classList.contains('is-current'));
+      this.slides = this.all.filter((slide) => !slide.dataset.slideDevice || slide.dataset.slideDevice === device);
+      this.index = Math.max(0, this.slides.indexOf(current));
+      this.all.forEach((slide) => {
+        const on = slide === this.slides[this.index];
+        slide.classList.remove('is-entering', 'is-leaving');
+        slide.classList.toggle('is-current', on);
+        slide.inert = !on;
+        if (!on) slide.querySelectorAll('video').forEach((video) => video.pause());
+      });
+      this.toggleAttribute('data-single', this.slides.length < 2);
+      const shown = this.all.indexOf(this.slides[this.index]);
+      this.bullets.forEach((bullet) => {
+        if (Number(bullet.dataset.sliderGo) === shown) bullet.setAttribute('aria-current', 'true');
+        else bullet.removeAttribute('aria-current');
+      });
+    }
+
+    /** A imagem do slide no dispositivo atual (com uma camada por dispositivo, só a dele: a outra não é baixada). */
+    imageOf(slide) {
+      const layer = slide?.querySelector(`[data-media-device="${this.isMobile() ? 'mobile' : 'desktop'}"]`);
+      return (layer ?? slide)?.querySelector('img') ?? null;
+    }
+
+    /** O vídeo visível do slide (pode haver um por dispositivo). */
+    videoOf(slide) {
+      return Array.from(slide?.querySelectorAll('video') ?? []).find((video) => video.getClientRects().length) ?? null;
     }
 
     watchCaptionBounds() {
@@ -64,7 +101,12 @@
         const captions = new Set(entries.map(({ target }) => target.closest('.banner_slider_textos')));
         for (const caption of captions) {
           if (!caption) continue;
-          const scrollable = caption.scrollHeight > caption.clientHeight || caption.scrollWidth > caption.clientWidth;
+          const bounds = caption.getBoundingClientRect();
+          const scrollable = Array.from(caption.children).some((child) => {
+            const box = child.getBoundingClientRect();
+            return box.bottom > bounds.bottom + 1 || box.right > bounds.right + 1;
+          });
+          caption.classList.toggle('fits-content', !scrollable);
           caption.classList.toggle('is-scrollable', scrollable);
           if (scrollable) caption.tabIndex = 0;
           else caption.removeAttribute('tabindex');
@@ -76,7 +118,7 @@
     }
 
     syncVideo() {
-      const video = this.slides[this.index]?.querySelector('video');
+      const video = this.videoOf(this.slides[this.index]);
       if (!video) return;
       if (this.motion.matches || this.ownerDocument.hidden) video.pause();
       else video.play().catch(() => {});
@@ -87,10 +129,10 @@
       if (nextIndex === this.index || !this.slides[nextIndex]) return this.schedule();
       const current = this.slides[this.index];
       const next = this.slides[nextIndex];
-      const image = next.querySelector('img');
+      const image = this.imageOf(next);
       if (image) image.loading = 'eager';
       this.toggleAttribute('data-back', back);
-      current.querySelector('video')?.pause();
+      current.querySelectorAll('video').forEach((video) => video.pause());
       current.classList.remove('is-current', 'is-entering');
       current.classList.add('is-leaving');
       current.inert = true;
@@ -98,12 +140,13 @@
       next.classList.add('is-current', 'is-entering');
       next.inert = false;
       this.index = nextIndex;
-      // Pode haver dois conjuntos de bolinhas (Desktop e Mobile): vale o número do slide, não a ordem
+      // Pode haver dois conjuntos de bolinhas (Desktop e Mobile): vale o número do slide na ordem completa
+      const shown = this.all.indexOf(next);
       this.bullets.forEach((bullet) => {
-        if (Number(bullet.dataset.sliderGo) === nextIndex) bullet.setAttribute('aria-current', 'true');
+        if (Number(bullet.dataset.sliderGo) === shown) bullet.setAttribute('aria-current', 'true');
         else bullet.removeAttribute('aria-current');
       });
-      const video = next.querySelector('video');
+      const video = this.videoOf(next);
       if (video?.currentTime) video.currentTime = 0;
       this.syncVideo();
       this.schedule();
@@ -114,7 +157,7 @@
       // Pausa com o foco do teclado dentro do slider (o clique do mouse nas setas não pausa)
       if (!this.isConnected || this.slides.length < 2 || this.motion.matches || this.ownerDocument.hidden || this.querySelector(':focus-visible')) return;
       const nextIndex = (this.index + 1) % this.slides.length;
-      const image = this.slides[nextIndex].querySelector('img');
+      const image = this.imageOf(this.slides[nextIndex]);
       if (image) image.loading = 'eager';
       // Tempo de cada slide (Slider rotativo › Navegação), em ms; padrão 3 s
       const interval = Number(this.dataset.interval) || 3000;

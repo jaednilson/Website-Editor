@@ -24,7 +24,7 @@ export default function TextColorPanel({ draft, site, update, errors, path, bgPa
   const ratio = HEX.test(effective ?? '') && HEX.test(bg ?? '') ? contrast(effective, bg) : null;
   return (
     <>
-      <ColorField key={devicePath} label={label} value={value} groups={groups}
+      <ColorField key={devicePath} component="edweb_cores_nohover" label={label} value={value} groups={groups}
         specials={[{ value: '', name: mobile ? 'Usar cor do Desktop' : 'Automático' }]} error={errors[devicePath]}
         automaticColor={mobile ? desktopColor : undefined}
         onChange={(v) => update(devicePath, v)} />

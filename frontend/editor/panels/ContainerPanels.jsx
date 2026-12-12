@@ -8,6 +8,7 @@ import { CssField, Field, Segmented } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 import { BannerImagePositionPanel } from './home/BannerImagePanel.jsx';
 import BlockBoxPanel from './BlockBoxPanel.jsx';
+import { PosicaoTexto } from '../ui/PosicaoTexto.jsx';
 
 export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', text: 'Texto', stats: 'Números', button: 'Botão' };
 const EMPTY = { members: [], position: { x: 0, y: 25 }, align: 'left', css: '' };
@@ -33,12 +34,37 @@ function TextAlign({ cel, save }) {
   );
 }
 
-/** Container › Posição: as mesmas grades da imagem do Banner (+ Alinhamento de Texto, com withAlign). */
+const POINTS = [
+  ['top-left', 'Superior esquerdo', 0, 0], ['top-center', 'Superior central', 50, 0], ['top-right', 'Superior direito', 100, 0],
+  ['middle-left', 'Meio esquerdo', 0, 50], ['center', 'Centro', 50, 50], ['middle-right', 'Meio direito', 100, 50],
+  ['bottom-left', 'Inferior esquerdo', 0, 100], ['bottom-center', 'Inferior central', 50, 100], ['bottom-right', 'Inferior direito', 100, 100],
+];
+
+function anchorPoint(value, anchor) {
+  if (anchor === 'center') return 50;
+  if (anchor === 'start') return 0;
+  if (anchor === 'end') return 100;
+  return value <= 30 ? 0 : value >= 70 ? 100 : 50;
+}
+
+function BannerContainerPoints({ position, onPick }) {
+  const x = anchorPoint(position.x, position.ax);
+  const y = anchorPoint(position.y, position.ay);
+  return <PosicaoTexto label="Posição do container" largePoints size={[765, 578]} positions={POINTS}
+    value={POINTS.find((point) => point[2] === x && point[3] === y)[0]}
+    onChange={(key) => {
+      const [, , x, y] = POINTS.find(([id]) => id === key);
+      onPick({ x, y });
+    }} />;
+}
+
 export function ContainerPositionPanel({ draft, update, block, grid, withAlign = false }) {
   const [cel, save] = useContainer(draft, update, block);
   return (
     <>
-      <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
+      {block === 'banner'
+        ? <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })} />
+        : <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />}
       <p className="ed-field__hint">
         {block === 'banner'
           ? 'Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular.'

@@ -60,43 +60,12 @@
     },
     "banner": {
         "background": {
-            "color": "#1b1f24",
-            "image": {
-                "id": "banner-bg-45e3ccdb8a3d4976",
-                "preset": "banner-bg",
-                "width": 1600,
-                "height": 900,
-                "variants": [
-                    {
-                        "w": 640,
-                        "h": 360,
-                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-640.webp",
-                        "bytes": 11676
-                    },
-                    {
-                        "w": 960,
-                        "h": 540,
-                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-960.webp",
-                        "bytes": 19202
-                    },
-                    {
-                        "w": 1280,
-                        "h": 720,
-                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-1280.webp",
-                        "bytes": 26980
-                    },
-                    {
-                        "w": 1600,
-                        "h": 900,
-                        "src": "/uploads/banner-bg-45e3ccdb8a3d4976-1600.webp",
-                        "bytes": 40190
-                    }
-                ]
-            },
+            "color": "#c2410c",
+            "image": null,
             "imageMobile": null,
             "overlay": 55,
-            "focus": "center center",
-            "focusMobile": "60% 40%"
+            "focus": "50% 100%",
+            "focusMobile": null
         },
         "image": null,
         "imageVisible": false,
@@ -129,8 +98,8 @@
             "width": 0,
             "transform": "none",
             "normal": {
-                "bg": "#ff6600",
-                "color": "#ffffff",
+                "bg": "#ffffff",
+                "color": "#c2410c",
                 "border": {
                     "top": {
                         "width": 0,
@@ -155,8 +124,8 @@
                 }
             },
             "hover": {
-                "bg": "#ffffff",
-                "color": "#ff6600",
+                "bg": "#8c3800",
+                "color": "#ffffff",
                 "border": {
                     "top": {
                         "width": 0,
@@ -217,6 +186,7 @@
             "visible": true,
             "slides": [
                 {
+                    "visible": true,
                     "image": {
                         "id": "banner-bg-640d8b684e887a20",
                         "preset": "banner-bg",
@@ -250,7 +220,7 @@
                         ]
                     },
                     "video": null,
-                    "background": "#c2410c",
+                    "background": "#8c3800",
                     "position": "bottom-left",
                     "align": "left",
                     "colors": {
@@ -269,41 +239,12 @@
                         "textColor": "",
                         "hoverTextColor": ""
                     },
-                    "href": ""
+                    "href": "",
+                    "mobile": []
                 },
                 {
-                    "image": {
-                        "id": "banner-bg-f0c42c1c5920f4db",
-                        "preset": "banner-bg",
-                        "width": 1600,
-                        "height": 900,
-                        "variants": [
-                            {
-                                "w": 640,
-                                "h": 360,
-                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-640.webp",
-                                "bytes": 13010
-                            },
-                            {
-                                "w": 960,
-                                "h": 540,
-                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-960.webp",
-                                "bytes": 22116
-                            },
-                            {
-                                "w": 1280,
-                                "h": 720,
-                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-1280.webp",
-                                "bytes": 31464
-                            },
-                            {
-                                "w": 1600,
-                                "h": 900,
-                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-1600.webp",
-                                "bytes": 47172
-                            }
-                        ]
-                    },
+                    "visible": false,
+                    "image": null,
                     "video": null,
                     "background": "",
                     "position": "bottom-left",
@@ -313,7 +254,7 @@
                         "subtitle": "",
                         "text": ""
                     },
-                    "title": "",
+                    "title": "teste",
                     "subtitle": "",
                     "text": "",
                     "button": {
@@ -324,7 +265,8 @@
                         "textColor": "",
                         "hoverTextColor": ""
                     },
-                    "href": ""
+                    "href": "",
+                    "mobile": []
                 }
             ],
             "nav": {
@@ -335,21 +277,31 @@
                 "hoverArrowModel": "chevron",
                 "normalAnimation": "pulse",
                 "hoverAnimation": "advance",
-                "size": 50,
+                "size": 74,
                 "transition": "blur",
                 "interval": 5,
-                "bulletSize": 13,
+                "bulletSize": 24,
                 "bulletNormalAnimation": "pulse",
                 "bulletHoverAnimation": "grow",
-                "mobile": []
+                "mobile": {
+                    "bullets": false,
+                    "size": 50,
+                    "bulletSize": 16
+                }
             }
         },
         "titleSize": 56,
         "titleWeight": 800,
         "titleWidth": 55,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
         "subtitleSize": 20,
         "subtitleWeight": 400,
         "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "align": "left",
         "valign": "center",
         "contentWidth": 720,
@@ -557,9 +509,15 @@
         "titleSize": 40,
         "titleWeight": 800,
         "titleWidth": 51,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
         "textSize": 17,
         "textWeight": 400,
         "textWidth": 53,
+        "textSizeMobile": null,
+        "textWeightMobile": null,
+        "textWidthMobile": null,
         "textVisible": true,
         "statsVisible": false,
         "stats": [

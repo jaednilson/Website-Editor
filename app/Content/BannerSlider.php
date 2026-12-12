@@ -99,6 +99,7 @@ final class BannerSlider
             $position = $row['position'] ?? '';
             $align = $row['align'] ?? '';
             $slides[] = [
+                'visible' => (bool) ($row['visible'] ?? true),
                 'image' => $image,
                 'video' => $video,
                 'background' => ButtonStyle::color($row['background'] ?? '', "{$path}.background", $errors),
@@ -121,6 +122,7 @@ final class BannerSlider
                     'hoverTextColor' => ButtonStyle::color($button['hoverTextColor'] ?? '', "{$path}.button.hoverTextColor", $errors),
                 ],
                 'href' => self::optionalHref($row['href'] ?? '', "{$path}.href", $errors),
+                'mobile' => self::slideMobile($row['mobile'] ?? null, $media, $path, $errors),
             ];
         }
         return ['visible' => $visible, 'slides' => $slides, 'nav' => self::normalizeNav($input['nav'] ?? null)];
@@ -198,9 +200,85 @@ final class BannerSlider
         return $href ?? '';
     }
 
-    /** Slides sem mídia também fazem parte da rotação. */
+    /**
+     * Versão Mobile do slide (2026-12-12): só o que o Mobile mudou; o resto herda o Desktop.
+     * Campos: visible, image, video, background, position, align, colors.{title,subtitle,text}, button.textColor.
+     * Textos, links e cores de fundo do botão são os mesmos nos dois. Cor vazia = segue o Desktop.
+     */
+    private static function slideMobile(mixed $in, MediaLibrary $media, string $path, array &$errors): array
+    {
+        $in = is_array($in) ? $in : [];
+        $p = "{$path}.mobile";
+        $out = [];
+        if (isset($in['visible'])) {
+            $out['visible'] = (bool) $in['visible'];
+        }
+        foreach (['image' => self::PRESET, 'video' => MediaLibrary::BANNER_VIDEO] as $field => $preset) {
+            if (empty($in[$field])) {
+                continue;
+            }
+            $found = $media->find($in[$field], $preset);
+            if ($found === null) {
+                $errors["{$p}.{$field}"] = $field === 'image'
+                    ? 'Imagem inválida ou inexistente. Envie novamente ou remova a imagem.'
+                    : 'Vídeo inválido ou inexistente. Envie novamente ou remova o vídeo.';
+                continue;
+            }
+            $out[$field] = $found;
+        }
+        if (($in['background'] ?? '') !== '' && $in['background'] !== null) {
+            $out['background'] = ButtonStyle::color($in['background'], "{$p}.background", $errors);
+        }
+        if (in_array($in['position'] ?? '', self::POSITIONS, true)) {
+            $out['position'] = $in['position'];
+        }
+        if (in_array($in['align'] ?? '', self::ALIGNMENTS, true)) {
+            $out['align'] = $in['align'];
+        }
+        $colors = is_array($in['colors'] ?? null) ? $in['colors'] : [];
+        foreach (['title', 'subtitle', 'text'] as $key) {
+            if (($colors[$key] ?? '') !== '' && $colors[$key] !== null) {
+                $out['colors'][$key] = ButtonStyle::color($colors[$key], "{$p}.colors.{$key}", $errors);
+            }
+        }
+        $textColor = $in['button']['textColor'] ?? '';
+        if ($textColor !== '' && $textColor !== null) {
+            $out['button']['textColor'] = ButtonStyle::color($textColor, "{$p}.button.textColor", $errors);
+        }
+        return array_filter($out, static fn ($v) => $v !== '' && $v !== []);
+    }
+
+    /** O slide como aparece no celular (Desktop + diferenças do Mobile). */
+    public static function slideForMobile(array $slide): array
+    {
+        $m = is_array($slide['mobile'] ?? null) ? $slide['mobile'] : [];
+        unset($slide['mobile']);
+        foreach (['visible', 'image', 'video', 'background', 'position', 'align'] as $key) {
+            if (array_key_exists($key, $m)) {
+                $slide[$key] = $m[$key];
+            }
+        }
+        $slide['colors'] = array_replace($slide['colors'] ?? [], $m['colors'] ?? []);
+        $slide['button'] = array_replace($slide['button'] ?? [], $m['button'] ?? []);
+        return $slide;
+    }
+
+    /** Slides sem mídia também fazem parte da rotação. Ficam os ligados no Desktop e/ou no Mobile. */
     public static function visibleSlides(array $slider): array
     {
-        return empty($slider['visible']) ? [] : $slider['slides'];
+        return empty($slider['visible']) ? [] : array_filter($slider['slides'], static fn (array $slide): bool
+            => ($slide['visible'] ?? true) || self::slideForMobile($slide)['visible']);
+    }
+
+    /** Primeiro slide exibido em cada dispositivo (para o preload da imagem do topo). */
+    public static function firstSlides(array $slides): array
+    {
+        $first = ['desktop' => null, 'mobile' => null];
+        foreach ($slides as $slide) {
+            $mobile = self::slideForMobile($slide);
+            $first['desktop'] ??= ($slide['visible'] ?? true) ? $slide : null;
+            $first['mobile'] ??= $mobile['visible'] ? $mobile : null;
+        }
+        return $first;
     }
 }

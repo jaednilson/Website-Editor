@@ -8,6 +8,8 @@ const WEIGHTS = [
   { value: 700, label: 'Negrito' },
   { value: 800, label: 'Extra' },
 ];
+const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+const SEGMENTED_CLASSES = { root: 'edweb_botoes_segmentados', label: 'edweb_rotulo', bar: 'edweb_segmented', btn: 'edweb_segmented_btn', hint: 'edweb_hint' };
 
 const get = (draft, path) => path.split('.').reduce((o, k) => o?.[k], draft);
 
@@ -17,34 +19,60 @@ const get = (draft, path) => path.split('.').reduce((o, k) => o?.[k], draft);
  * cfg: { block, field, label, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight }
  */
 export default function TextElementPanel(props) {
-  const { draft, update, limits, cfg } = props;
+  const { draft, update, limits, cfg, device } = props;
   const base = `${cfg.block}.${cfg.field}`;
-  const weightPath = `${base}Weight`;
-  const widthPath = `${base}Width`;
-  const sizePath = `${base}Size`;
-  const weight = get(draft, weightPath) ?? cfg.defWeight;
-  const width = get(draft, widthPath) ?? 50;
+  // Mobile: mostra o valor efetivo (o do Mobile ou, se não mudou, o do Desktop) e grava em <campo>Mobile.
+  // O texto é o mesmo nos dois.
+  const mobile = device === 'mobile';
+  const sfx = mobile ? 'Mobile' : '';
+  const weightPath = `${base}Weight${sfx}`;
+  const widthPath = `${base}Width${sfx}`;
+  const sizePath = `${base}Size${sfx}`;
+  const weight = (mobile ? get(draft, weightPath) : null) ?? get(draft, `${base}Weight`) ?? cfg.defWeight;
+  const width = (mobile ? get(draft, widthPath) : null) ?? get(draft, `${base}Width`) ?? 50;
+  const sizeAuto = mobile && get(draft, sizePath) == null;
+  const size = (mobile ? get(draft, sizePath) : null) ?? get(draft, `${base}Size`);
   return (
     <>
-      <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint} singleLine />
+      <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint} singleLine
+        component={cfg.block === 'banner' && ['title', 'subtitle'].includes(cfg.field) ? 'edweb_texto_input' : undefined} />
 
-      <h3 className="ed-subtitle">Personalização de div</h3>
-      <RangeField label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}
-        onChange={(v) => update(widthPath, v)} />
-      <p className="ed-field__hint">
-        50% = largura atual. Mais = o {cfg.noun} ocupa mais largura e quebra em menos linhas (o container cresce junto);
-        menos = mais linhas. Só o {cfg.noun} muda: {cfg.others} continuam com a largura de sempre.
-        {width !== 50 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update(widthPath, 50)}>Voltar para 50%</button></>}
-      </p>
+      <RangeField classes={RANGE_CLASSES} label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}
+        onChange={(v) => update(widthPath, v)}
+        hint={`50% = largura atual. Mais = o ${cfg.noun} ocupa mais largura e quebra em menos linhas (o container cresce junto); menos = mais linhas. Só o ${cfg.noun} muda: ${cfg.others} continuam com a largura de sempre.`}
+        after={width !== 50 && <>
+          <span className="edweb_buttons">
+            <button type="button" className="edweb_btn" onClick={() => update(widthPath, 50)}>
+              <span className="edweb_texto">Voltar para 50%</span>
+            </button>
+          </span>
+        </>} />
 
-      <div className="ed-field">
-        <span className="ed-field__label">Espessura da letra</span>
-        <Segmented label="Espessura da letra" value={weight} onChange={(v) => update(weightPath, v)} options={WEIGHTS} />
-        <p className="ed-field__hint">Do mais fino (Normal) ao mais grosso (Extra). São as espessuras que o site carrega de cada fonte.</p>
+      <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Espessura da letra</span>
+        <Segmented label="Espessura da letra" value={weight} onChange={(v) => update(weightPath, v)} options={WEIGHTS}
+          classes={SEGMENTED_CLASSES} />
+        <p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). São as espessuras que o site carrega de cada fonte.</p>
       </div>
-      <RangeField label="Tamanho da fonte" unit="px" min={limits[cfg.sizeMin]} max={limits[cfg.sizeMax]}
-        value={get(draft, sizePath)} onChange={(v) => update(sizePath, v)} />
-      <p className="ed-field__hint">Tamanho no computador. Em telas menores o {cfg.noun} diminui sozinho, proporcional à largura.</p>
+      {cfg.block === 'banner' && ['title', 'subtitle'].includes(cfg.field) ? (
+        <RangeField classes={RANGE_CLASSES} label="Tamanho da fonte" unit="px" min={limits[cfg.sizeMin]} max={limits[cfg.sizeMax]}
+          value={size} onChange={(v) => update(sizePath, v)}
+          hint={<>
+            {!mobile && <>Tamanho no computador. Em telas menores o {cfg.noun} diminui sozinho, proporcional à largura.</>}
+            {sizeAuto && <>Automático: no celular o {cfg.noun} diminui sozinho, proporcional à largura. Ao mover, o celular usa exatamente o tamanho escolhido.</>}
+            {mobile && !sizeAuto && <>Tamanho exato no celular.</>}
+          </>} />
+      ) : (
+        <>
+          <RangeField label="Tamanho da fonte" unit="px" min={limits[cfg.sizeMin]} max={limits[cfg.sizeMax]}
+            value={size} onChange={(v) => update(sizePath, v)} />
+          <p className="edweb_hint">
+            {!mobile && <>Tamanho no computador. Em telas menores o {cfg.noun} diminui sozinho, proporcional à largura.</>}
+            {sizeAuto && <>Automático: no celular o {cfg.noun} diminui sozinho, proporcional à largura. Ao mover, o celular usa exatamente o tamanho escolhido.</>}
+            {mobile && !sizeAuto && <>Tamanho exato no celular.</>}
+          </p>
+        </>
+      )}
     </>
   );
 }

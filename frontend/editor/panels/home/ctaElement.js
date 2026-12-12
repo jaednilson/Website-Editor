@@ -29,7 +29,7 @@ export function ctaElementWindow({ block, bgPath, where }) {
       {
         id: 'style', label: 'Estilo',
         children: [
-          { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...style, section: 'colors' },
+          { id: 'colors', label: 'Cores', Component: BlockButtonStylePanel, props: { ...style, section: 'colors', backgroundCoresHover: block === 'banner' },
             errorPrefixes: [`${s}.normal.bg`, `${s}.normal.color`, `${s}.hover.bg`, `${s}.hover.color`] },
           { id: 'borders', label: 'Bordas', Component: BlockButtonStylePanel, props: { ...style, section: 'borders' },
             errorPrefixes: [`${s}.normal.border`, `${s}.hover.border`, `${s}.radius`] },

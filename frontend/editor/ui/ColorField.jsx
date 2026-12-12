@@ -25,7 +25,7 @@ const EDWEB = {
  *   Com ela, TODAS as partes trocam as classes ed- pelas edweb_cores_* (o CSS delas é uma cópia do das ed-:
  *   o visual não muda). Sem ela, nada muda.
  * embedded (opcional, com component): sem raiz nem rótulo próprios — só .edweb_cores_wrap, .edweb_error e
- *   .edweb_hint, para entrar dentro de outro componente (ex.: a cor do título no .edweb_tipografia).
+ *   .edweb_hint, para entrar dentro de outro componente (ex.: a cor do título no .edweb_texto_input).
  *   O rótulo (label) fica só para leitores de tela, no código da cor.
  * hintTone (opcional, com embedded): "low" | "ok" → .edweb_hint--low (vermelho) / --ok (verde).
  */
