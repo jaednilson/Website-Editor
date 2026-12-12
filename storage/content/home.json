@@ -60,10 +60,10 @@
     },
     "banner": {
         "background": {
-            "color": "#c2410c",
+            "color": "#ff6600",
             "image": null,
             "imageMobile": null,
-            "overlay": 55,
+            "overlay": 45,
             "focus": "50% 100%",
             "focusMobile": null
         },
@@ -85,7 +85,11 @@
         "imageAspectMobile": "",
         "title": "Designa, sites e marketing digital para sua empresa crescer",
         "subtitle": "Da logomarca ao site no ar e às redes sociais em dia: a Caseart cuida da presença digital da sua marca, no Brasil e nos EUA.",
-        "textColors": [],
+        "textColors": {
+            "title": {
+                "desktop": "#ffffff"
+            }
+        },
         "subtitleVisible": true,
         "button": {
             "visible": true,
@@ -153,19 +157,19 @@
         "down": {
             "visible": true,
             "href": "",
-            "size": 63,
+            "size": 83,
             "shadow": {
                 "visible": true,
                 "intensity": 0
             },
-            "model": "double",
-            "hoverModel": "chevron",
+            "model": "mouse",
+            "hoverModel": "mouse",
             "normal": "bounce",
             "hover": "drop",
             "style": {
                 "normal": {
                     "bg": "transparent",
-                    "color": ""
+                    "color": "#ffffff"
                 },
                 "hover": {
                     "bg": "",
@@ -173,8 +177,6 @@
                 }
             },
             "mobile": {
-                "size": 50,
-                "model": "circle",
                 "style": {
                     "hover": {
                         "bg": "transparent"
@@ -221,6 +223,7 @@
                     },
                     "video": null,
                     "background": "#8c3800",
+                    "overlay": 80,
                     "position": "bottom-left",
                     "align": "left",
                     "colors": {
@@ -243,10 +246,11 @@
                     "mobile": []
                 },
                 {
-                    "visible": false,
+                    "visible": true,
                     "image": null,
                     "video": null,
                     "background": "",
+                    "overlay": null,
                     "position": "bottom-left",
                     "align": "left",
                     "colors": {
@@ -266,7 +270,40 @@
                         "hoverTextColor": ""
                     },
                     "href": "",
-                    "mobile": []
+                    "mobile": {
+                        "image": {
+                            "id": "banner-bg-06ff9d1c77cef4ac",
+                            "preset": "banner-bg",
+                            "width": 1600,
+                            "height": 900,
+                            "variants": [
+                                {
+                                    "w": 640,
+                                    "h": 360,
+                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-640.webp",
+                                    "bytes": 13010
+                                },
+                                {
+                                    "w": 960,
+                                    "h": 540,
+                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-960.webp",
+                                    "bytes": 22116
+                                },
+                                {
+                                    "w": 1280,
+                                    "h": 720,
+                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-1280.webp",
+                                    "bytes": 31464
+                                },
+                                {
+                                    "w": 1600,
+                                    "h": 900,
+                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-1600.webp",
+                                    "bytes": 47172
+                                }
+                            ]
+                        }
+                    }
                 }
             ],
             "nav": {

@@ -352,7 +352,7 @@
 .banner-slider__slide--media > .banner-slider__surface::after {
   content: "";
   background: inherit;
-  opacity: var(--banner-overlay, 0.55);
+  opacity: var(--slider-overlay, var(--banner-overlay, 0.55));
   pointer-events: none;
 }
 .banner-slider__link { z-index: 1; }

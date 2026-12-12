@@ -19,6 +19,8 @@ $slideVars = static function (array $slide) use ($onColor): array {
     $button = $slide['button'];
     return array_filter([
         '--slider-background' => $slide['background'],
+        // Película do slide (sem valor próprio, o CSS usa a do Banner)
+        '--slider-overlay' => isset($slide['overlay']) ? (string) ($slide['overlay'] / 100) : '',
         '--slider-text-default' => !$slide['image'] && !$slide['video'] ? $onColor($slide['background']) : '',
         '--slider-title-color' => $slide['colors']['title'],
         '--slider-subtitle-color' => $slide['colors']['subtitle'],
@@ -27,7 +29,7 @@ $slideVars = static function (array $slide) use ($onColor): array {
         '--slider-button-hover' => $button['hoverColor'],
         '--slider-button-ink' => $button['textColor'] ?: $onColor($button['color']),
         '--slider-button-hover-ink' => $button['hoverTextColor'] ?: $onColor($button['hoverColor']),
-    ]);
+    ], static fn ($v): bool => $v !== '');
 };
 // Imagem ou vídeo de um dispositivo (o vídeo usa a imagem como capa)
 $mediaHtml = static function (?array $image, ?array $video, bool $priority): string {

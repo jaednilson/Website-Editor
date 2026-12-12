@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ColorField, ImageUpload, RangeField } from '../ui/index.js';
+import { ColorField, Icon, RangeField } from '../ui/index.js';
+import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
 import ImagePosition from './parts/ImagePosition.jsx';
 import { LOGO_MIN_CONTRAST, contrast, logoSuggestions, mainColor } from '../lib/color.js';
 
@@ -12,7 +13,7 @@ const BRAND_SWATCHES = [
   { name: 'Laranja', value: '#c2410c' },
 ];
 
-/** Header › Estilo › Cor de fundo (Desktop | Mobile: o Mobile pode usar a mesma cor do Desktop). */
+/** Header › Estilo › Imagem de fundo › Cor de fundo, no fim do painel (Desktop | Mobile: o Mobile pode usar a mesma cor do Desktop). */
 export function BackgroundColorPanel({ draft, update, errors, device }) {
   const bg = draft.background;
   const mobile = device === 'mobile';
@@ -72,8 +73,9 @@ function HeaderImagePosition({ media, value, onChange, mobile }) {
   );
 }
 
-/** Header › Estilo › Imagem de fundo (Desktop | Mobile) + posicionamento + película da cor. */
-export function BackgroundImagePanel({ draft, update, api, errors, limits, images, device }) {
+/** Header › Estilo › Imagem de fundo (Desktop | Mobile) + posicionamento + película + cor de fundo. */
+export function BackgroundImagePanel(props) {
+  const { draft, update, api, errors, limits, images, device } = props;
   const bg = draft.background;
   const mobile = device === 'mobile';
   const preset = mobile ? 'header-bg-mobile' : 'header-bg';
@@ -81,36 +83,53 @@ export function BackgroundImagePanel({ draft, update, api, errors, limits, image
   const posField = mobile ? 'posYMobile' : 'posY';
   const image = bg[imageField];
   const fallback = mobile ? bg.image : null;
+  const policy = images[preset];
+  const setImage = (media) => update(`background.${imageField}`, media);
+  const upload = useImageUpload({ api, preset, policy, onChange: setImage });
+  const uploadError = upload.uploadError || errors[`background.${imageField}`];
 
   return (
     <>
-      <h3 className="ed-subtitle">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</h3>
-      {mobile && fallback && !image && <p className="ed-field__hint">Usando a imagem Desktop no celular. Envie uma foto para ter um fundo próprio.</p>}
-      <ImageUpload
-        key={preset}
-        api={api}
-        preset={preset}
-        policy={images[preset]}
-        value={image}
-        fallbackPreview={fallback}
-        error={errors[`background.${imageField}`]}
-        previewClass="ed-bg-preview"
-        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: somente cor</span>}
-        onChange={(media) => update(`background.${imageField}`, media)}
-        buttonClasses
-      />
+      {/* .edweb_preview_header (fundo do header): faixa larga e baixa; a imagem cobre a faixa com o foco ↑ ↓;
+          sem imagem, .edweb_placeholder cinza com a resolução recomendada */}
+      <div className="edweb_preview_header">
+        <span className="edweb_rotulo">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</span>
+        <div className="edweb_viewer">
+          <div className="edweb_viewer_wrap" style={{ '--ed-image-focus': `50% ${bg[posField] ?? 50}%` }}>
+            <ImageUploadItem policy={policy} value={image} fallbackPreview={fallback}
+              classes={{ img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }} />
+          </div>
+        </div>
+      </div>
+      {mobile && fallback && !image && <p className="edweb_hint">Usando a imagem Desktop no celular. Envie uma foto para ter um fundo próprio.</p>}
+      <ImageUploadDetails value={image} className="edweb_meta" />
+      <div className="edweb_buttons">
+        <label className={`edweb_btn${upload.busy ? ' is-busy' : ''}`}>
+          <span className="edweb_icon"><Icon name="upload" /></span>
+          <span className="edweb_texto">{upload.busy ? 'Otimizando…' : image ? 'Trocar imagem' : 'Enviar imagem'}</span>
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload.onFile} disabled={upload.busy} />
+        </label>
+        {image && <button type="button" className="edweb_btn" onClick={() => setImage(null)}><span className="edweb_texto">Remover imagem</span></button>}
+      </div>
+      {uploadError && <p className="edweb_error" role="alert">{uploadError}</p>}
+      {policy?.recommend && (
+        <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
+      )}
 
       {(image || fallback) && (
         <HeaderImagePosition key={device} media={image || fallback} mobile={mobile} value={bg[posField] ?? 50}
           onChange={(v) => update(`background.${posField}`, v)} />
       )}
 
+      {/* Cor de fundo (.edweb_cores_nohover) passou para cá (antes era Estilo › Cor de fundo) */}
+      <BackgroundColorPanel {...props} />
+
+      {/* Película de cor por último */}
       {(image || fallback) && (
-        <>
-          <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range' }} label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
-            value={bg.overlay} onChange={(v) => update('background.overlay', v)} />
-          <p className="ed-field__hint">0% = imagem pura · 100% = só a cor de fundo. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.</p>
-        </>
+        <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
+          label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+          value={bg.overlay} onChange={(v) => update('background.overlay', v)}
+          hint="0% = imagem pura · 100% = só a cor de fundo. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem." />
       )}
     </>
   );

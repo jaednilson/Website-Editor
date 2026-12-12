@@ -103,6 +103,10 @@ final class BannerSlider
                 'image' => $image,
                 'video' => $video,
                 'background' => ButtonStyle::color($row['background'] ?? '', "{$path}.background", $errors),
+                // Película de cor do slide (Desktop e Mobile), 0–100; null = segue a película do Banner
+                'overlay' => is_numeric($row['overlay'] ?? null)
+                    ? max(HomeSchema::LIMITS['overlayMin'], min(HomeSchema::LIMITS['overlayMax'], (int) $row['overlay']))
+                    : null,
                 'position' => in_array($position, self::POSITIONS, true) ? $position : 'bottom-left',
                 'align' => in_array($align, self::ALIGNMENTS, true) ? $align : 'left',
                 'colors' => [

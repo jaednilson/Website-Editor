@@ -123,12 +123,13 @@ export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = 
       <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
         hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
         onChange={(v) => update(cfg.colorPath, v)} />
-      <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
-        label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
-        value={overlay} onChange={(v) => update(cfg.overlayPath, v)}
-        hint={hasImage
-          ? '0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem.'
-          : 'A película só aparece quando há imagem de fundo (Estilo › Imagem de fundo).'} />
+      {/* Película de cor: só com imagem de fundo (Desktop ou Mobile); sem imagem ela não tem efeito */}
+      {hasImage && (
+        <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
+          label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+          value={overlay} onChange={(v) => update(cfg.overlayPath, v)}
+          hint="0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem." />
+      )}
     </>
   );
 }

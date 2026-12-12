@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, ColorField, Icon, Toggle } from '../../ui/index.js';
+import { Button, ColorField, Icon, RangeField, Toggle } from '../../ui/index.js';
 import { ImageUploadDetails, ImageUploadItem } from '../../ui/ImageUpload.jsx';
 import { PreviewPadrao } from '../../ui/PreviewPadrao.jsx';
 import { PosicaoTexto } from '../../ui/PosicaoTexto.jsx';
@@ -18,6 +18,7 @@ const TEXT_FIELDS = [
   { field: 'subtitle', label: 'Subtítulo', maxKey: 'subtitleMax', rows: 2, component: 'edweb_texto_input' },
   { field: 'text', label: 'Texto', maxKey: 'sliderTextMax', rows: 3, component: 'edweb_texto_input' },
 ];
+const SLIDE_RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
 const PREVIEW_ITEM_CLASSES = { img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }; // docs/doc_estilos.md §2
 const COLORS = [
   ['#ffffff', 'Branco'],
@@ -141,6 +142,14 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
           ? 'Em “Mesma do Desktop”, o celular usa a cor do Desktop. Também é a cor da película sobre a imagem ou o vídeo.'
           : 'No automático, usa a cor de fundo do Banner. Também é a cor da película sobre a imagem ou o vídeo.'}
         onChange={(color) => update(`${base}.background`, color)} />
+      {/* Película de cor do slide (um valor para Desktop e Mobile); sem valor próprio, segue a do Banner */}
+      <RangeField classes={SLIDE_RANGE_CLASSES} label="Película de cor (Desktop e Mobile)" unit="%"
+        min={limits.overlayMin} max={limits.overlayMax}
+        value={slide.overlay ?? draft.banner.background.overlay}
+        onChange={(v) => update(`${row}.overlay`, v)}
+        hint={slide.overlay == null
+          ? 'Segue a película do Banner (Estilo › Imagem de fundo). 0% = imagem pura · 100% = só a cor.'
+          : '0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem ou o vídeo.'} />
     </div>
   );
 }

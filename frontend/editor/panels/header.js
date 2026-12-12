@@ -5,7 +5,7 @@ import NavPanel from './NavPanel.jsx';
 import NavButtonsPanel from './NavButtonsPanel.jsx';
 import PhonePanel from './PhonePanel.jsx';
 import CtaPanel from './CtaPanel.jsx';
-import { BackgroundColorPanel, BackgroundImagePanel } from './BackgroundPanel.jsx';
+import { BackgroundImagePanel } from './BackgroundPanel.jsx';
 import ThemePanel from './ThemePanel.jsx';
 import CssPanel from './CssPanel.jsx';
 import ElementsPanel from './ElementsPanel.jsx';
@@ -48,11 +48,9 @@ export const HEADER_PANELS = {
         children: [
           {
             id: 'image', label: 'Imagem de fundo', Component: BackgroundImagePanel,
-            errorPrefixes: ['background.overlay'], errorPrefixesByDevice: { desktop: ['background.image', 'background.posY'], mobile: ['background.imageMobile', 'background.posYMobile'] },
-          },
-          {
-            id: 'color', label: 'Cor de fundo', Component: BackgroundColorPanel,
-            errorPrefixesByDevice: { desktop: ['background.color'], mobile: ['background.colorMobile'] },
+            // a Cor de fundo fica no fim deste painel (2026-12-12)
+            errorPrefixes: ['background.overlay'],
+            errorPrefixesByDevice: { desktop: ['background.image', 'background.posY', 'background.color'], mobile: ['background.imageMobile', 'background.posYMobile', 'background.colorMobile'] },
           },
           // Estilo › Altura (2026-12-08): altura da barra, Desktop e Mobile
           {
