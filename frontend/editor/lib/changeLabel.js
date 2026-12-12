@@ -27,6 +27,7 @@ const HOME_LABELS = [
   ['banner.button.visible', 'Botão no banner'],
   ['banner.button', 'Botão do banner'],
   ['banner.slider.visible', 'Slider rotativo no banner'],
+  ['banner.slider.nav', 'Navegação do slider (setas e bolinhas)'],
   ['banner.slider', 'Slides do banner'],
   ['banner.down.href', 'Destino do Down'],
   ['banner.down.model', 'Modelo do Down'],

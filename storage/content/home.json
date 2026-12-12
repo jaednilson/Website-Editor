@@ -215,7 +215,38 @@
             "visible": true,
             "slides": [
                 {
-                    "image": null,
+                    "image": {
+                        "id": "banner-bg-640d8b684e887a20",
+                        "preset": "banner-bg",
+                        "width": 1600,
+                        "height": 900,
+                        "variants": [
+                            {
+                                "w": 640,
+                                "h": 360,
+                                "src": "/uploads/banner-bg-640d8b684e887a20-640.webp",
+                                "bytes": 11676
+                            },
+                            {
+                                "w": 960,
+                                "h": 540,
+                                "src": "/uploads/banner-bg-640d8b684e887a20-960.webp",
+                                "bytes": 19202
+                            },
+                            {
+                                "w": 1280,
+                                "h": 720,
+                                "src": "/uploads/banner-bg-640d8b684e887a20-1280.webp",
+                                "bytes": 26980
+                            },
+                            {
+                                "w": 1600,
+                                "h": 900,
+                                "src": "/uploads/banner-bg-640d8b684e887a20-1600.webp",
+                                "bytes": 40190
+                            }
+                        ]
+                    },
                     "video": null,
                     "background": "#c2410c",
                     "position": "bottom-left",
@@ -237,8 +268,75 @@
                         "hoverTextColor": ""
                     },
                     "href": ""
+                },
+                {
+                    "image": {
+                        "id": "banner-bg-f0c42c1c5920f4db",
+                        "preset": "banner-bg",
+                        "width": 1600,
+                        "height": 900,
+                        "variants": [
+                            {
+                                "w": 640,
+                                "h": 360,
+                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-640.webp",
+                                "bytes": 13010
+                            },
+                            {
+                                "w": 960,
+                                "h": 540,
+                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-960.webp",
+                                "bytes": 22116
+                            },
+                            {
+                                "w": 1280,
+                                "h": 720,
+                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-1280.webp",
+                                "bytes": 31464
+                            },
+                            {
+                                "w": 1600,
+                                "h": 900,
+                                "src": "/uploads/banner-bg-f0c42c1c5920f4db-1600.webp",
+                                "bytes": 47172
+                            }
+                        ]
+                    },
+                    "video": null,
+                    "background": "",
+                    "position": "bottom-left",
+                    "align": "left",
+                    "colors": {
+                        "title": "",
+                        "subtitle": "",
+                        "text": ""
+                    },
+                    "title": "",
+                    "subtitle": "",
+                    "text": "",
+                    "button": {
+                        "label": "",
+                        "href": "",
+                        "color": "",
+                        "hoverColor": "",
+                        "textColor": "",
+                        "hoverTextColor": ""
+                    },
+                    "href": ""
                 }
-            ]
+            ],
+            "nav": {
+                "arrows": false,
+                "bullets": true,
+                "bulletsPosition": "bottom-right",
+                "arrowModel": "chevron",
+                "hoverArrowModel": "chevron",
+                "normalAnimation": "pulse",
+                "hoverAnimation": "advance",
+                "size": 65,
+                "transition": "blur",
+                "interval": 5
+            }
         },
         "titleSize": 56,
         "titleWeight": 800,

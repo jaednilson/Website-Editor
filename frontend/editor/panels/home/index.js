@@ -23,6 +23,9 @@ import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
 import { subtitleComponent, textComponent, textElementFields, titleComponent } from './textElement.js';
 import { ctaElementWindow } from './ctaElement.js';
+import SliderNavPanel, { SliderControlsPanel } from './SliderNavPanel.jsx';
+
+const EmptyPanel = () => null;
 
 // Ícones da lista de Elementos
 export const I = {
@@ -179,6 +182,15 @@ export const HOME_PANELS = {
       {
         id: 'slides', label: 'Media',
         children: [{ id: 'items', label: 'Slides', Component: BannerSliderPanel, errorPrefixes: ['banner.slider'] }],
+      },
+      // Navegação (2026-12-11): setas anterior/próximo (4 modelos) e bolinhas; cor automática
+      {
+        id: 'navigation', label: 'Navegação',
+        children: [
+          { id: 'navigation', label: 'Setas e bolinhas', Component: SliderNavPanel, errorPrefixes: ['banner.slider.nav'] },
+          { id: 'controls', label: 'Controles', Component: SliderControlsPanel, errorPrefixes: ['banner.slider.nav'] },
+          { id: 'transitions', label: 'Transições', Component: EmptyPanel },
+        ],
       },
       {
         id: 'css', label: 'CSS',

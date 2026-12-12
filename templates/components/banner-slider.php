@@ -1,11 +1,16 @@
 <?php
 /** @var array $slides Slides ativos, com as chaves originais no conteúdo. */
+/** @var array $nav    Navegação (BannerSlider::normalizeNav): setas e bolinhas. */
+use App\Content\BannerSlider;
 use App\Media\Img;
+
+$nav ??= BannerSlider::NAV_DEFAULTS;
+$count = count($slides);
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $first = array_key_first($slides);
 ?>
-<banner-slider class="site-banner__slider"<?= $ed(['type' => 'banner-slider', 'label' => 'Slider rotativo']) ?>>
+<banner-slider class="site-banner__slider" data-interval="<?= (int) $nav['interval'] * 1000 ?>" data-transition="<?= e($nav['transition']) ?>" style="--slider-arrow-size:<?= (int) $nav['size'] ?>px;--slider-bullet-size:<?= (int) $nav['bulletSize'] ?>px"<?= $ed(['type' => 'banner-slider', 'label' => 'Slider rotativo']) ?>>
   <?php foreach ($slides as $i => $slide): ?>
     <?php
     $active = $i === $first;
@@ -66,4 +71,33 @@ $first = array_key_first($slides);
       <?php endif; ?>
     </div>
   <?php endforeach; ?>
+  <?php // Navegação: só com 2 slides ou mais. Ficam depois dos slides (o script conta só .banner-slider__slide) ?>
+  <?php if ($count > 1 && $nav['arrows']): ?>
+    <?php
+    // Modelo Normal e, se diferente, o do Hover (troca no :hover/:focus-visible, como no Scrow Down)
+    $arrowModels = ['normal' => $nav['arrowModel']];
+    if ($nav['hoverArrowModel'] !== '' && $nav['hoverArrowModel'] !== $nav['arrowModel']) {
+        $arrowModels['hover'] = $nav['hoverArrowModel'];
+    }
+    ?>
+    <?php foreach (['prev' => 'Previous slide', 'next' => 'Next slide'] as $dir => $label): ?>
+      <button type="button" class="banner-slider__arrow banner-slider__arrow--<?= $dir ?>" data-slider-<?= $dir ?> aria-label="<?= e($label) ?>"
+        data-arrow-normal="<?= e($nav['normalAnimation']) ?>" data-arrow-hover="<?= e($nav['hoverAnimation']) ?>"<?= isset($arrowModels['hover']) ? ' data-arrow-swap' : '' ?>>
+        <?php foreach ($arrowModels as $state => $id): ?>
+          <?php $arrow = BannerSlider::ARROW_MODELS[$id] ?? BannerSlider::ARROW_MODELS['chevron']; ?>
+          <svg class="banner-slider__arrow-icon banner-slider__arrow-icon--<?= $state ?>" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<?= e($arrow['path']) ?>"/></svg>
+        <?php endforeach; ?>
+      </button>
+    <?php endforeach; ?>
+  <?php endif; ?>
+  <?php if ($count > 1 && $nav['bullets']): ?>
+    <?php $bulletsPos = $nav['bulletsPosition'] ?? ''; ?>
+    <div class="banner-slider__bullets"<?= $bulletsPos !== '' ? ' data-position="' . e($bulletsPos) . '"' : '' ?>
+      data-bullet-normal="<?= e($nav['bulletNormalAnimation']) ?>" data-bullet-hover="<?= e($nav['bulletHoverAnimation']) ?>" role="group" aria-label="Slides">
+      <?php for ($n = 0; $n < $count; $n++): ?>
+        <button type="button" class="banner-slider__bullet" data-slider-go="<?= $n ?>" aria-label="Go to slide <?= $n + 1 ?>"<?= $n === 0 ? ' aria-current="true"' : '' ?>></button>
+      <?php endfor; ?>
+    </div>
+  <?php endif; ?>
 </banner-slider>

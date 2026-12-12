@@ -197,7 +197,7 @@ function SlideFields({ row, slide, ...props }) {
   ];
 
   return (
-    <div className="ed-slide-style">
+    <div>
       <Abas className="abas_filhos" label="Configurações do slide" items={items} active={tab}
         onSelect={setTab} controls={`${id}-panel`} idBase={id} />
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>

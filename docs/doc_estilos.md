@@ -58,6 +58,26 @@
         .edweb_recommend_strong
     .edweb_meta                                     ("Publicada em N tamanhos…"; só quando há logo)
 
+## Preview 90px
+> Header › Logotipo > Logo Image
+.edweb_preview_90px
+    .edweb_rotulo                                   ("Logo atual")
+    .edweb_viewer
+        .edweb_viewer_wrap
+            .edweb_viewer_loaded                    (imagem do logo, quando já existe)
+            ou span                                 (texto do logotipo, quando não há logo; em branco: "Edweb")
+    .edweb_buttons                                  (mesma linha, metade cada; sozinho, ocupa a linha)
+        .edweb_btn                                  ("Enviar logo" / "Trocar logo"; + is-busy enquanto envia)
+            .edweb_icon
+            .edweb_texto
+            input                                   (campo de arquivo invisível, sem classe)
+        .edweb_btn                                  ("Usar texto"; só quando há logo)
+            .edweb_texto
+    .edweb_error                                    (só quando o envio falha)
+    .edweb_recommend                                (só quando há resolução recomendada)
+        .edweb_recommend_strong
+    .edweb_meta                                     ("Publicada em N tamanhos…"; só quando há logo)    
+
 
 ## 3. CSS Padrão;
 > Estrutura html:
@@ -130,18 +150,18 @@
 
 ## 5. Seletor de posição do texto
 > Seletor para configurar o posicionamento de uma Texto(s) na tela
-.edweb_posicao_texto
+.edweb_preview_points
     .edweb_rotulo
     .edweb_viewer
-        .edweb_placeholder
+        .edweb_viewer_wrap
             .edweb_posicao_ponto                    (×5; data-position: top-left, top-right, center, bottom-left, bottom-right)
-                input                               (escolha invisível, sem classe)
+                input.sr-only                      (escolha invisível)
                 .edweb_posicao_bolinha
     
 
 ## 6. Alinhamento de Texto
 > Ajuste de alinhamento de texto: Left, Center e Right
-.edweb_alinhamento_texto
+.edweb_botoes_segmentados
     .edweb_rotulo
     .edweb_segmented
         .edweb_segmented_btn                        (×3: Esquerda, Centralizado, Direita; a apertada tem aria-selected="true")

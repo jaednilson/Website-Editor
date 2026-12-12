@@ -8,7 +8,21 @@
             "faq"
         ],
         "hidden": [],
-        "box": []
+        "box": [],
+        "container": {
+            "list": {
+                "members": [
+                    "title",
+                    "subtitle"
+                ],
+                "position": {
+                    "x": 50,
+                    "y": 25
+                },
+                "align": "left",
+                "css": ""
+            }
+        }
     },
     "seo": {
         "title": "Criação de Sites, Logomarca e Tráfego Pago em MS | Caseart",
@@ -18,8 +32,10 @@
         "background": {
             "color": "#0f2a44",
             "image": null,
+            "imageMobile": null,
             "overlay": 60,
-            "focus": "center center"
+            "focus": "center center",
+            "focusMobile": null
         },
         "title": "Serviços de design, sites e marketing digital",
         "subtitle": "Arte visual, sites, hospedagem e redes sociais para pequenas e médias empresas, com orçamento sem compromisso.",
@@ -31,18 +47,20 @@
             "hero": "",
             "title": "",
             "subtitle": ""
-        }
+        },
+        "textColors": []
     },
     "list": {
         "background": "#ffffff",
         "title": "O que fazemos",
         "subtitle": "Escolha um serviço ou combine vários: cuidamos de tudo com a mesma identidade visual.",
+        "textColors": [],
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "imageRadius": 16,
         "button": {
-            "visible": true,
+            "visible": false,
             "label": "Chamar no WhatsApp",
             "href": "https://wa.me/5567991239531"
         },
@@ -118,7 +136,8 @@
                     "Arquivos finais para impressão e produção (PDF, PNG e vetor)"
                 ],
                 "image": null,
-                "alt": ""
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "shield",
@@ -133,7 +152,8 @@
                     "Aplicação na foto de perfil das redes sociais"
                 ],
                 "image": null,
-                "alt": ""
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "ruler",
@@ -148,7 +168,8 @@
                     "Publicação, manutenção e atualizações do site"
                 ],
                 "image": null,
-                "alt": ""
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "home",
@@ -163,7 +184,8 @@
                     "Atualização do perfil e acompanhamento de resultados"
                 ],
                 "image": null,
-                "alt": ""
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "paint",
@@ -178,12 +200,11 @@
                     "Suporte técnico direto com a Caseart"
                 ],
                 "image": null,
-                "alt": ""
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "home",
-                "image": null,
-                "alt": "",
                 "title": "Manutenção da Presença Online",
                 "text": "Mantemos todos os canais digitais da sua empresa atualizados, seguros e funcionando, para que seus clientes sempre encontrem informações corretas e uma marca bem cuidada.",
                 "features": [
@@ -193,12 +214,13 @@
                     "Resposta às avaliações de clientes no Google",
                     "Verificação de links, botões, formulários, domínio e e-mails",
                     "Suporte para pequenos ajustes e correções"
-                ]
+                ],
+                "image": null,
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "ruler",
-                "image": null,
-                "alt": "",
                 "title": "Registro de Domínio",
                 "text": "Registramos o endereço oficial da sua empresa na internet, como www.suaempresa.com.br, garantindo uma presença digital profissional e fácil de lembrar.",
                 "features": [
@@ -207,12 +229,13 @@
                     "Configuração de DNS e apontamento para o site",
                     "Configuração para uso com e-mail profissional",
                     "Acompanhamento e aviso de renovação anual"
-                ]
+                ],
+                "image": null,
+                "alt": "",
+                "textColors": []
             },
             {
                 "icon": "truck",
-                "image": null,
-                "alt": "",
                 "title": "Tráfego Pago",
                 "text": "Criamos e gerenciamos anúncios estratégicos para levar sua empresa até as pessoas certas, atraindo mais clientes e aumentando suas vendas.",
                 "features": [
@@ -222,7 +245,10 @@
                     "Criação das artes e dos textos dos anúncios",
                     "Acompanhamento diário e otimização das campanhas",
                     "Relatório de resultados"
-                ]
+                ],
+                "image": null,
+                "alt": "",
+                "textColors": []
             }
         ],
         "css": {
@@ -237,6 +263,7 @@
         "background": "#f3f5f8",
         "title": "Por que escolher a Caseart",
         "subtitle": "Um parceiro só para cuidar da imagem e da presença digital da sua empresa.",
+        "textColors": [],
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -246,22 +273,26 @@
             {
                 "icon": "ruler",
                 "title": "Orçamento sem compromisso",
-                "text": "Você conta o que precisa e recebe uma proposta clara, sem custo e sem obrigação de fechar."
+                "text": "Você conta o que precisa e recebe uma proposta clara, sem custo e sem obrigação de fechar.",
+                "textColors": []
             },
             {
                 "icon": "truck",
                 "title": "Empresas brasileiras nos EUA",
-                "text": "Atendemos empresas brasileiras nos Estados Unidos, em português e com tudo feito a distância."
+                "text": "Atendemos empresas brasileiras nos Estados Unidos, em português e com tudo feito a distância.",
+                "textColors": []
             },
             {
                 "icon": "tools",
                 "title": "Tudo em um só lugar",
-                "text": "Logomarca, artes, site, hospedagem, redes sociais e anúncios com o mesmo time e a mesma identidade."
+                "text": "Logomarca, artes, site, hospedagem, redes sociais e anúncios com o mesmo time e a mesma identidade.",
+                "textColors": []
             },
             {
                 "icon": "home",
                 "title": "Atendimento próximo",
-                "text": "Você fala direto com quem faz o trabalho, pelo WhatsApp ou por e-mail, de segunda a sexta."
+                "text": "Você fala direto com quem faz o trabalho, pelo WhatsApp ou por e-mail, de segunda a sexta.",
+                "textColors": []
             }
         ],
         "css": {
@@ -275,6 +306,7 @@
         "background": "#ffffff",
         "title": "Onde atendemos",
         "subtitle": "Com sede em Campo Grande, MS, atendemos empresas em todo o Brasil e nos Estados Unidos, incluindo:",
+        "textColors": [],
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
@@ -301,37 +333,45 @@
         "background": "#f3f5f8",
         "title": "Perguntas frequentes",
         "subtitle": "Respostas rápidas sobre orçamento, prazos e como trabalhamos.",
+        "textColors": [],
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
         "items": [
             {
                 "q": "O orçamento é gratuito?",
-                "a": "Sim. Conte o que a sua empresa precisa pelo WhatsApp ou pelo formulário e enviamos uma proposta sem compromisso."
+                "a": "Sim. Conte o que a sua empresa precisa pelo WhatsApp ou pelo formulário e enviamos uma proposta sem compromisso.",
+                "textColors": []
             },
             {
                 "q": "Vocês atendem fora de Campo Grande?",
-                "a": "Sim. Atendemos empresas em todo o Brasil e empresas brasileiras nos Estados Unidos. Todo o trabalho pode ser feito a distância."
+                "a": "Sim. Atendemos empresas em todo o Brasil e empresas brasileiras nos Estados Unidos. Todo o trabalho pode ser feito a distância.",
+                "textColors": []
             },
             {
                 "q": "Posso contratar só um serviço?",
-                "a": "Pode. Você escolhe um serviço, como a logomarca ou o site, ou combina vários para manter toda a comunicação com a mesma identidade."
+                "a": "Pode. Você escolhe um serviço, como a logomarca ou o site, ou combina vários para manter toda a comunicação com a mesma identidade.",
+                "textColors": []
             },
             {
                 "q": "Quanto tempo leva para ficar pronto?",
-                "a": "Depende do serviço e do tamanho do projeto. O prazo é informado na proposta, e você acompanha cada etapa até a entrega."
+                "a": "Depende do serviço e do tamanho do projeto. O prazo é informado na proposta, e você acompanha cada etapa até a entrega.",
+                "textColors": []
             },
             {
                 "q": "Vocês cuidam do domínio, da hospedagem e do e-mail?",
-                "a": "Sim. Registramos o domínio, hospedamos o site com certificado SSL e configuramos o e-mail profissional com o domínio da sua empresa."
+                "a": "Sim. Registramos o domínio, hospedamos o site com certificado SSL e configuramos o e-mail profissional com o domínio da sua empresa.",
+                "textColors": []
             },
             {
                 "q": "Como funciona a gestão de redes sociais?",
-                "a": "Fazemos um planejamento mensal, criamos as artes e legendas, publicamos nos melhores horários e acompanhamos os resultados para ajustar a estratégia."
+                "a": "Fazemos um planejamento mensal, criamos as artes e legendas, publicamos nos melhores horários e acompanhamos os resultados para ajustar a estratégia.",
+                "textColors": []
             },
             {
                 "q": "Qual é o horário de atendimento?",
-                "a": "De segunda a sexta, das 10h às 17h, pelo WhatsApp +55 67 99123-9531 ou pela página de contato."
+                "a": "De segunda a sexta, das 10h às 17h, pelo WhatsApp +55 67 99123-9531 ou pela página de contato.",
+                "textColors": []
             }
         ],
         "css": {

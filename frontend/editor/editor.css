@@ -455,11 +455,11 @@
 .ed-file.is-busy, .edweb_upload_button.is-busy, .edweb_btn.is-busy { opacity: 0.6; }
 
 /* ---------- Campos ---------- */
-.ed-field, .edweb_cores_nohover, .edweb_posicao_texto, .edweb_alinhamento_texto, .edweb_tipografia, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura { display: grid; gap: 4px; }
-.ed-field__label, .edweb_cores_estado_label { font-weight: 600; font-size: 13px; }
+.ed-field, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_tipografia, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group { display: grid; gap: 4px; }
+.ed-field__label, .edweb_cores_estado_label, .edweb_estado_label, .edweb_input_select_with_hover .edweb_label { font-weight: 600; font-size: 13px; }
 /* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
-.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_posicao_texto, .window_edit--std .edweb_alinhamento_texto, .window_edit--std .edweb_tipografia, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura { gap: 7px; }
-.window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label { font-weight: 700; }
+.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_tipografia, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
+.window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label, .window_edit--std .edweb_estado_label, .window_edit--std .edweb_input_select_with_hover .edweb_label { font-weight: 700; }
 .ed-field__hint, .edweb_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
 .edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
 .edweb_hint--ok { color: #15803d; font-weight: 600; }           /* contraste atende 4,5:1 */
@@ -495,6 +495,12 @@
 .ed-toggle input:checked + .ed-toggle__track { background: var(--ed-blue); }
 .ed-toggle input:checked + .ed-toggle__track::after { transform: translateX(16px); }
 .ed-toggle input:focus-visible + .ed-toggle__track { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
+label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.edweb_input_switch { appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 20px; margin: 0; border: 0; border-radius: 999px; background: #d1d5db; cursor: pointer; transition: background-color 0.15s; }
+.edweb_input_switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform 0.15s; }
+.edweb_input_switch:checked { background: var(--ed-blue); }
+.edweb_input_switch:checked::after { transform: translateX(16px); }
+.edweb_input_switch:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
 
 /* ---------- Folha CSS global para componentes (docs/doc_estilos.md §1) ---------- */
 .sistema_titulo, .edweb_rotulo {
@@ -502,6 +508,18 @@
   font-size: 13px;
   margin: 10px 0 0 0;
 }
+.edweb_rotulo_line {
+  font-weight: bold;
+  font-size: 13px;
+}
+/* .edweb_toggle_switch: título "Exibição de controles" alinhado à esquerda e, abaixo, cada switch na sua linha
+   com o texto ao lado. Switch e .edweb_label são irmãos dentro do .edweb_rotulo: o texto fica no fluxo (recuado
+   46 px = switch 36 + 10) e o switch é posicionado na altura do seu texto (linhas de 20 px, 10 px entre elas). */
+.edweb_toggle_switch > .edweb_rotulo { position: relative; line-height: 20px; }
+.edweb_toggle_switch .edweb_input_switch { position: absolute; left: 0; }
+.edweb_toggle_switch .edweb_input_switch:nth-of-type(1) { top: 30px; } /* título 20 + 10 */
+.edweb_toggle_switch .edweb_input_switch:nth-of-type(2) { top: 60px; } /* + texto 20 + 10 */
+.edweb_toggle_switch .edweb_label { display: block; margin-top: 10px; padding-left: 46px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 
 /* ---------- Conteúdo dos painéis ---------- */
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -590,8 +608,8 @@
 .ed-cta-preview { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 10px; border-radius: 8px; border: 1px solid #e3e7ec; }
 .ed-cta-sample { display: inline-block; padding: 7px 14px; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .ed-model__warn { color: var(--ed-danger); }
-.ed-color-pair, .edweb_cores_estados { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-.ed-color-pair > .ed-field, .edweb_cores_estados > .edweb_cores_estado { min-width: 0; margin: 0; }
+.ed-color-pair, .edweb_cores_estados, .edweb_estados, .edweb_input_select_with_hover > .edweb_wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.ed-color-pair > .ed-field, .edweb_cores_estados > .edweb_cores_estado, .edweb_estados > .edweb_estado, .edweb_input_select_with_hover > .edweb_wrap > .edweb_group { min-width: 0; margin: 0; }
 .ed-color-pair .ed-color-wrap, .edweb_cores_hover .edweb_cores_wrap { gap: 8px; }
 .ed-color-pair .ed-swatches, .edweb_cores_hover .edweb_cores_amostras { gap: 5px; }
 .ed-color-pair .ed-swatch, .edweb_cores_hover .edweb_cores_swatch { width: 18px; height: 18px; }
@@ -675,7 +693,7 @@
 .edweb_cores_nohover .edweb_cores_selector, .edweb_tipografia .edweb_cores_selector { width: 32px; height: 30px; flex-shrink: 0; }
 .edweb_cores_nohover .edweb_cores .edweb_input, .edweb_tipografia .edweb_cores .edweb_input { min-width: 0; min-height: 30px; height: 30px; padding: 4px 8px; font-size: 12px; }
 .ed-warning { margin: -6px 0 0; padding: 8px 10px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 12px; }
-.ed-select { min-height: 36px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: 14px var(--ed-font); }
+.ed-select, .edweb_select { min-height: 36px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: 14px var(--ed-font); }
 
 .ed-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ed-list__item { display: flex; gap: 8px; padding: 10px; border: 1px solid var(--ed-line); border-radius: 8px; background: #fafafa; }
@@ -775,7 +793,27 @@
   height: max(56px, calc(var(--banner-down-size, 44px) + 12px));
   border-radius: 8px;
 }
-.ed-down-preview .site-banner__down { position: static; flex-shrink: 0; margin: 0; z-index: auto; }
+.ed-down-preview .site-banner__down, .edweb_viewer_wrap > .site-banner__down { position: static; flex-shrink: 0; margin: 0; z-index: auto; }
+/* Scrow Down › Icone SVG no Preview Padrão: a superfície (cor do Banner) mantém o tamanho da prévia antiga */
+.edweb_viewer_wrap:has(> .site-banner__down) {
+  width: max(56px, calc(var(--banner-down-size, 44px) + 12px));
+  height: max(56px, calc(var(--banner-down-size, 44px) + 12px));
+  border-radius: 8px;
+}
+.edweb_viewer .edweb_viewer_loaded.site-banner__down { max-height: none; width: var(--banner-down-size, 44px); } /* o tamanho vem do site, não do logo */
+.edweb_viewer:has(.site-banner__down) > .edweb_hint { font-weight: 400; }
+
+/* Slider rotativo › Navegação: faixa com a cor do Banner, setas nas pontas e bolinhas embaixo (cor automática) */
+.edweb_viewer:has(> .edweb_slider_nav) { gap: 8px; font-weight: 400; }
+.edweb_viewer_wrap.edweb_slider_nav { position: relative; height: 90px; border-radius: 8px; overflow: hidden; }
+.edweb_slider_nav > .edweb_viewer_loaded { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+.edweb_slider_seta { width: 50px; height: 50px; color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 55%)); }
+.edweb_slider_seta--prev { scale: -1 1; } /* o desenho é da seta "próximo" */
+.edweb_slider_bullets { position: absolute; inset-inline: 0; bottom: 8px; display: flex; justify-content: center; gap: 8px; }
+.edweb_slider_bullet { width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 55%); opacity: .5; }
+.edweb_slider_bullet.is-active { opacity: 1; scale: 1.2; }
+.edweb_select:disabled { opacity: .45; cursor: not-allowed; }
+
 
 /* Miniaturas do telefone (imitam o visual do site) */
 .ed-phone-demo { display: inline-flex; align-items: center; gap: 8px; color: #0f2a44; font-weight: 600; font-size: 14px; white-space: nowrap; }
@@ -842,11 +880,22 @@
 .ed-card-item.is-open { border-color: var(--ed-blue); background: #fff; }
 .ed-card-item__body { display: grid; gap: 12px; padding: 4px 12px 14px; }
 
-.ed-slide-style { display: grid; gap: 10px; }
-.ed-slide-style > .abas_filhos { padding: 0 0 8px; }
 .ed-slide-texts { display: grid; gap: 12px; }
-/* Posição do texto (ui/PosicaoTexto.jsx): 5 bolinhas de dado sobre o .edweb_placeholder (grade 3 × 3) */
-.edweb_posicao_texto .edweb_placeholder { grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: stretch; padding: 6px; box-sizing: border-box; }
+/* Posição do texto (ui/PosicaoTexto.jsx): 5 bolinhas sobre o .edweb_viewer_wrap (grade 3 × 3) */
+.edweb_preview_points .edweb_viewer_wrap {
+  width: min(100%, calc(150px * var(--ph-r, 1)));
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: stretch;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #cccccc;
+  border-radius: 8px;
+}
+.edweb_preview_points .edweb_viewer_wrap:has(> .edweb_posicao_overlay) { position: relative; }
+/* Camada decorativa (ex.: setas do slider em Controles): só ilustra, não recebe clique */
+.edweb_posicao_overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; pointer-events: none; }
+.edweb_posicao_seta { width: 24px; height: 24px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%)); }
+.edweb_posicao_seta--prev { scale: -1 1; } /* o desenho é da seta "próximo" */
 .edweb_posicao_ponto { position: relative; display: grid; place-items: center; cursor: pointer; }
 .edweb_posicao_ponto[data-position="top-left"] { grid-area: 1 / 1; }
 .edweb_posicao_ponto[data-position="top-right"] { grid-area: 1 / 3; }

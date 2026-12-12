@@ -69,7 +69,7 @@ $classes .= ((int) ($b['titleWidth'] ?? 50) !== 50 ? ' site-banner--title-w' : '
   <section class="<?= e($classes) ?>" style="<?= e($style) ?>" aria-labelledby="banner-title"<?= $ed(['type' => 'banner', 'label' => 'Banner']) ?>>
     <style><?= HomeSchema::css($b) ?></style>
     <?php if ($slides): ?>
-      <?= $view->render('components/banner-slider', ['slides' => $slides, 'editable' => $editable]) ?>
+      <?= $view->render('components/banner-slider', ['slides' => $slides, 'editable' => $editable, 'nav' => BannerSlider::normalizeNav($b['slider']['nav'] ?? null)]) ?>
     <?php else: ?>
       <?= Img::background($bg, 'site-banner__bg', priority: true) ?>
     <?php endif; ?>

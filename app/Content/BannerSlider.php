@@ -11,7 +11,66 @@ final class BannerSlider
     public const MAX_SLIDES = 8;
     public const TEXT_MAX = 280;
     public const PRESET = MediaLibrary::BANNER_SLIDE_IMAGE;
-    public const DEFAULTS = ['visible' => false, 'slides' => []];
+    /** Navegação: setas anterior/próximo e bolinhas (ligadas por padrão; cor automática) e tempo de cada slide. */
+    public const NAV_DEFAULTS = [
+        'arrows' => true, 'bullets' => true, 'bulletsPosition' => '', 'arrowModel' => 'chevron', 'hoverArrowModel' => '',
+        'normalAnimation' => 'none', 'hoverAnimation' => 'none', 'size' => 50, 'interval' => 3, 'transition' => 'slide',
+        'bulletSize' => 10, 'bulletNormalAnimation' => 'none', 'bulletHoverAnimation' => 'none',
+    ];
+    public const BULLET_POSITIONS = ['bottom-left', 'bottom-right'];
+    /** Transição entre os slides (CSS em home.css, [data-transition]); "slide" é a original. */
+    public const TRANSITIONS = [
+        'slide' => 'Deslizar',
+        'slide-fade' => 'Deslizar suave',
+        'slide-up' => 'Deslizar para cima',
+        'slide-down' => 'Deslizar para baixo',
+        'cover' => 'Cobrir',
+        'reveal' => 'Revelar',
+        'fade' => 'Esmaecer',
+        'zoom-in' => 'Aproximar',
+        'zoom-out' => 'Afastar',
+        'ken-burns' => 'Zoom lento',
+        'blur' => 'Desfocar',
+        'flip-x' => 'Virar na horizontal',
+        'flip-y' => 'Virar na vertical',
+        'rotate' => 'Girar',
+        'squeeze' => 'Espremer',
+        'skew' => 'Inclinar',
+        'wipe-left' => 'Cortina para a esquerda',
+        'wipe-right' => 'Cortina para a direita',
+        'wipe-up' => 'Cortina para cima',
+        'wipe-down' => 'Cortina para baixo',
+        'split' => 'Abrir do centro',
+        'circle' => 'Círculo',
+        'diamond' => 'Losango',
+    ];
+    /** Animações das setas (as mesmas do Scrow Down, na horizontal: o movimento vai para o lado da seta). */
+    public const ARROW_ANIMATIONS = [
+        'normal' => ['none' => 'Nenhuma', 'float' => 'Flutuar', 'bounce' => 'Quicar', 'pulse' => 'Pulsar'],
+        'hover' => ['none' => 'Nenhuma', 'advance' => 'Avançar', 'bounce' => 'Quicar', 'grow' => 'Ampliar', 'tilt' => 'Inclinar'],
+    ];
+    /** Animações das bolinhas (Normal só na bolinha do slide atual; Hover na bolinha sob o mouse). Movimento na vertical. */
+    public const BULLET_ANIMATIONS = [
+        'normal' => ['none' => 'Nenhuma', 'float' => 'Flutuar', 'bounce' => 'Quicar', 'pulse' => 'Pulsar'],
+        'hover' => ['none' => 'Nenhuma', 'bounce' => 'Quicar', 'grow' => 'Ampliar'],
+    ];
+    /** Tamanho do desenho da seta, em px (a área de clique tem 16 px a mais). */
+    public const ARROW_SIZE_MIN = 50;
+    public const ARROW_SIZE_MAX = 150;
+    /** Tamanho da bolinha, em px (a área de toque tem 14 px a mais e cresce junto). */
+    public const BULLET_SIZE_MIN = 10;
+    public const BULLET_SIZE_MAX = 50;
+    /** Tempo de apresentação de cada slide, em segundos (o mesmo para todos). */
+    public const INTERVAL_MIN = 2;
+    public const INTERVAL_MAX = 15;
+    /** Modelos das setas: o desenho é da seta "próximo" (→); a "anterior" é espelhada no CSS. */
+    public const ARROW_MODELS = [
+        'chevron' => ['label' => 'Chevron', 'path' => 'M9 5l7 7-7 7'],
+        'arrow' => ['label' => 'Seta com haste', 'path' => 'M5 12h14M13 6l6 6-6 6'],
+        'circle' => ['label' => 'Chevron no círculo', 'path' => 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM10.5 8l4 4-4 4'],
+        'square' => ['label' => 'Chevron no quadrado', 'path' => 'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM10.5 8l4 4-4 4'],
+    ];
+    public const DEFAULTS = ['visible' => false, 'slides' => [], 'nav' => self::NAV_DEFAULTS];
     private const POSITIONS = ['top-left', 'top-right', 'center', 'bottom-left', 'bottom-right'];
     private const ALIGNMENTS = ['left', 'center', 'right'];
 
@@ -64,7 +123,40 @@ final class BannerSlider
                 'href' => self::optionalHref($row['href'] ?? '', "{$path}.href", $errors),
             ];
         }
-        return ['visible' => $visible, 'slides' => $slides];
+        return ['visible' => $visible, 'slides' => $slides, 'nav' => self::normalizeNav($input['nav'] ?? null)];
+    }
+
+    /** Navegação: valores fora da lista voltam ao padrão (sem erro: são só escolhas do editor). */
+    public static function normalizeNav(mixed $input): array
+    {
+        $input = is_array($input) ? $input : [];
+        $model = $input['arrowModel'] ?? null;
+        $hover = $input['hoverArrowModel'] ?? null; // '' = Mesmo do Normal
+        $interval = is_numeric($input['interval'] ?? null) ? (int) $input['interval'] : self::NAV_DEFAULTS['interval'];
+        $size = is_numeric($input['size'] ?? null) ? (int) $input['size'] : self::NAV_DEFAULTS['size'];
+        $bulletSize = is_numeric($input['bulletSize'] ?? null) ? (int) $input['bulletSize'] : self::NAV_DEFAULTS['bulletSize'];
+        $animation = static function (string $state, string $prefix = '', array $table = self::ARROW_ANIMATIONS) use ($input): string {
+            $value = $input[$prefix === '' ? $state . 'Animation' : $prefix . ucfirst($state) . 'Animation'] ?? null;
+            return is_string($value) && isset($table[$state][$value]) ? $value : 'none';
+        };
+        $bulletsPosition = $input['bulletsPosition'] ?? null;
+        return [
+            'arrows' => (bool) ($input['arrows'] ?? self::NAV_DEFAULTS['arrows']),
+            'bullets' => (bool) ($input['bullets'] ?? self::NAV_DEFAULTS['bullets']),
+            'bulletsPosition' => is_string($bulletsPosition) && in_array($bulletsPosition, self::BULLET_POSITIONS, true)
+                ? $bulletsPosition : self::NAV_DEFAULTS['bulletsPosition'],
+            'arrowModel' => is_string($model) && isset(self::ARROW_MODELS[$model]) ? $model : self::NAV_DEFAULTS['arrowModel'],
+            'hoverArrowModel' => is_string($hover) && isset(self::ARROW_MODELS[$hover]) ? $hover : '',
+            'normalAnimation' => $animation('normal'),
+            'hoverAnimation' => $animation('hover'),
+            'size' => max(self::ARROW_SIZE_MIN, min(self::ARROW_SIZE_MAX, $size)),
+            'transition' => is_string($input['transition'] ?? null) && isset(self::TRANSITIONS[$input['transition']])
+                ? $input['transition'] : self::NAV_DEFAULTS['transition'],
+            'interval' => max(self::INTERVAL_MIN, min(self::INTERVAL_MAX, $interval)),
+            'bulletSize' => max(self::BULLET_SIZE_MIN, min(self::BULLET_SIZE_MAX, $bulletSize)),
+            'bulletNormalAnimation' => $animation('normal', 'bullet', self::BULLET_ANIMATIONS),
+            'bulletHoverAnimation' => $animation('hover', 'bullet', self::BULLET_ANIMATIONS),
+        ];
     }
 
     private static function optionalHref(mixed $value, string $path, array &$errors): string

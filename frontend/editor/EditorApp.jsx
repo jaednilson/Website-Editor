@@ -59,7 +59,8 @@ export default function EditorApp({ boot }) {
     device={state.device} onDevice={onDevice} onClose={closeWindow} />;
 
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
-  const updateIn = useCallback((comp) => (path, value) => dispatch({ type: 'update', component: comp, path, value, at: Date.now() }), []);
+  // opts.rerender === false: grava no rascunho sem pedir nova prévia ao PHP (o painel aplica na página sozinho).
+  const updateIn = useCallback((comp) => (path, value, opts = {}) => dispatch({ type: 'update', component: comp, path, value, rerender: opts.rerender, at: Date.now() }), []);
   const updates = useMemo(() => Object.fromEntries(Object.keys(boot.components).map((comp) => [comp, updateIn(comp)])), [boot.components, updateIn]);
 
   // "Aplicar no site" do questionário: aplica no RASCUNHO os componentes desta página;

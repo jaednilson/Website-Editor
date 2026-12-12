@@ -4,7 +4,9 @@
 
   class BannerSlider extends HTMLElement {
     connectedCallback() {
-      this.slides = Array.from(this.children);
+      // Só os slides: setas e bolinhas também ficam dentro do <banner-slider>
+      this.slides = Array.from(this.querySelectorAll(':scope > .banner-slider__slide'));
+      this.bullets = Array.from(this.querySelectorAll('[data-slider-go]'));
       if (!this.slides.length) return;
       this.index = Math.max(0, this.slides.findIndex((slide) => slide.classList.contains('is-current')));
       this.slides.forEach((slide, i) => {
@@ -24,13 +26,26 @@
         this.syncVideo();
         this.schedule();
       }, options);
+      // Setas (anterior/próximo) e bolinhas: a contagem de 3 s recomeça depois do clique
+      this.addEventListener('click', (event) => {
+        const control = event.target.closest('[data-slider-prev], [data-slider-next], [data-slider-go]');
+        if (!control || !this.contains(control)) return;
+        const total = this.slides.length;
+        if (control.hasAttribute('data-slider-prev')) this.show((this.index - 1 + total) % total, true);
+        else if (control.hasAttribute('data-slider-next')) this.show((this.index + 1) % total, false);
+        else {
+          const target = Number(control.dataset.sliderGo);
+          if (Number.isInteger(target) && target >= 0 && target < total) this.show(target, target < this.index);
+        }
+      }, options);
       this.addEventListener('focusin', () => this.schedule(), options);
       this.addEventListener('focusout', () => queueMicrotask(() => this.schedule()), options);
       this.addEventListener('animationend', (event) => {
         if (!event.target.matches('.banner-slider__surface')) return;
+        // Qualquer transição (Navegação › Transição dos slides): o slide atual terminou de entrar; o outro, de sair
         const slide = event.target.parentElement;
-        if (event.animationName === 'banner-slider-enter') slide.classList.remove('is-entering');
-        if (event.animationName === 'banner-slider-leave') slide.classList.remove('is-leaving');
+        if (slide.classList.contains('is-current')) slide.classList.remove('is-entering');
+        else slide.classList.remove('is-leaving');
       }, options);
       this.watchCaptionBounds();
       this.syncVideo();
@@ -67,28 +82,42 @@
       else video.play().catch(() => {});
     }
 
-    schedule() {
-      clearTimeout(this.timer);
-      if (!this.isConnected || this.slides.length < 2 || this.motion.matches || this.ownerDocument.hidden || this.matches(':focus-within')) return;
-      const nextIndex = (this.index + 1) % this.slides.length;
+    /** Vai para o slide nextIndex; back = true anima no sentido contrário (seta anterior). */
+    show(nextIndex, back = false) {
+      if (nextIndex === this.index || !this.slides[nextIndex]) return this.schedule();
+      const current = this.slides[this.index];
       const next = this.slides[nextIndex];
       const image = next.querySelector('img');
       if (image) image.loading = 'eager';
-      this.timer = setTimeout(() => {
-        const current = this.slides[this.index];
-        current.querySelector('video')?.pause();
-        current.classList.remove('is-current', 'is-entering');
-        current.classList.add('is-leaving');
-        current.inert = true;
-        next.classList.remove('is-leaving');
-        next.classList.add('is-current', 'is-entering');
-        next.inert = false;
-        this.index = nextIndex;
-        const video = next.querySelector('video');
-        if (video?.currentTime) video.currentTime = 0;
-        this.syncVideo();
-        this.schedule();
-      }, 3000);
+      this.toggleAttribute('data-back', back);
+      current.querySelector('video')?.pause();
+      current.classList.remove('is-current', 'is-entering');
+      current.classList.add('is-leaving');
+      current.inert = true;
+      next.classList.remove('is-leaving');
+      next.classList.add('is-current', 'is-entering');
+      next.inert = false;
+      this.index = nextIndex;
+      this.bullets.forEach((bullet, i) => {
+        if (i === nextIndex) bullet.setAttribute('aria-current', 'true');
+        else bullet.removeAttribute('aria-current');
+      });
+      const video = next.querySelector('video');
+      if (video?.currentTime) video.currentTime = 0;
+      this.syncVideo();
+      this.schedule();
+    }
+
+    schedule() {
+      clearTimeout(this.timer);
+      // Pausa com o foco do teclado dentro do slider (o clique do mouse nas setas não pausa)
+      if (!this.isConnected || this.slides.length < 2 || this.motion.matches || this.ownerDocument.hidden || this.querySelector(':focus-visible')) return;
+      const nextIndex = (this.index + 1) % this.slides.length;
+      const image = this.slides[nextIndex].querySelector('img');
+      if (image) image.loading = 'eager';
+      // Tempo de cada slide (Slider rotativo › Navegação), em ms; padrão 3 s
+      const interval = Number(this.dataset.interval) || 3000;
+      this.timer = setTimeout(() => this.show(nextIndex, false), interval);
     }
   }
 

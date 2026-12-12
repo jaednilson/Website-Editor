@@ -38,12 +38,12 @@ export function TextField({ label, hint, error, value, onChange, ...rest }) {
 }
 
 /**
- * classes (opcional): { root, label, range } — classes de componente (ex.: .edweb_altura > .edweb_rotulo + .edweb_range).
+ * classes (opcional): { root, label, range, hint } — classes de componente (ex.: .edweb_input_range > .edweb_rotulo + .edweb_range + .edweb_hint).
  *   Sem classes, continua .ed-field > .ed-field__label + .ed-range.
  */
-export function RangeField({ label, value, onChange, min, max, step = 1, unit = '', classes = {} }) {
+export function RangeField({ label, hint, value, onChange, min, max, step = 1, unit = '', classes = {} }) {
   return (
-    <Field label={`${label}: ${value}${unit}`} classes={classes}>
+    <Field label={`${label}: ${value}${unit}`} hint={hint} classes={classes}>
       {(a11y) => (
         <input className={classes.range ?? 'ed-range'} type="range" min={min} max={max} step={step} value={value}
           onChange={(e) => onChange(Number(e.target.value))} {...a11y} />
@@ -52,7 +52,19 @@ export function RangeField({ label, value, onChange, min, max, step = 1, unit = 
   );
 }
 
-export function Toggle({ label, checked, onChange }) {
+/**
+ * classes (opcional): { input, label } — exibe <label> com input.edweb_input_switch + span.edweb_rotulo_line na mesma linha.
+ *   Sem classes, mantém .ed-toggle > input + .ed-toggle__track + span.
+ */
+export function Toggle({ label, checked, onChange, classes = {} }) {
+  if (classes.input) {
+    return (
+      <label>
+        <input className={classes.input} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <span className={classes.label}>{label}</span>
+      </label>
+    );
+  }
   return (
     <label className="ed-toggle">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />

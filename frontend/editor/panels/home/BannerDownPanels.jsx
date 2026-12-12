@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ColorField, Field, RangeField, TextField } from '../../ui/index.js';
+import { ColorField, RangeField, TextField } from '../../ui/index.js';
 import { contrast } from '../../lib/color.js';
 import { colorGroups } from '../../lib/colorGroups.js';
+import { EstadosSelect } from '../../ui/EstadosSelect.jsx';
 
 const STATES = [{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover' }];
 
@@ -83,11 +84,39 @@ const sideBySide = (label, render) => (
 );
 const stateName = (st) => (st === 'hover' ? 'Hover' : 'Normal');
 
-/** Prévia interativa: passando o mouse, mostra o Hover (cores, ícone e animação do hover). */
-function LivePreview({ background, down, models }) {
+/**
+ * Prévia interativa: passando o mouse, mostra o Hover (cores, ícone e animação do hover).
+ * edweb: árvore do Preview Padrão (.edweb_viewer > .edweb_viewer_wrap > .edweb_viewer_loaded + .edweb_hint);
+ *   o botão e o svg mantêm .site-banner__down / .site-banner__down-icon (as animações vêm do CSS do site).
+ */
+function LivePreview({ background, down, models, edweb = false }) {
   const [hover, setHover] = useState(false);
   const colors = getPreviewColors(background, down.style);
   const model = (hover && down.hoverModel) || down.model;
+  const button = (className) => (
+    <span className={className} data-down-normal={down.normal} data-down-hover={down.hover}
+      data-down-preview-hover={hover ? '' : undefined}
+      data-down-shadow-off={down.shadow.visible ? undefined : ''}
+      style={{
+        '--down-bg': colors.normal.bg, '--down-color': colors.normal.color,
+        '--down-hover-bg': colors.hover.bg, '--down-hover-color': colors.hover.color,
+        '--down-shadow-opacity': `${down.shadow.intensity}%`,
+      }}>
+      <DownIcon key={`${hover}-${down.normal}-${down.hover}-${model}`} model={models[model]} />
+    </span>
+  );
+  const legend = hover ? 'Hover' : 'Normal — passe o mouse para ver o Hover';
+  if (edweb) {
+    return (
+      <div className="edweb_viewer">
+        <span className="edweb_viewer_wrap" style={{ backgroundColor: background, '--banner-down-size': `${PREVIEW_SIZE}px` }}
+          onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} aria-hidden="true">
+          {button('edweb_viewer_loaded site-banner__down')}
+        </span>
+        <p className="edweb_hint">{legend}</p>
+      </div>
+    );
+  }
   return (
     <div className="ed-down-preview ed-down-preview--live">
       <span className="ed-down-preview__surface" style={{ backgroundColor: background, '--banner-down-size': `${PREVIEW_SIZE}px` }}
@@ -108,42 +137,34 @@ function LivePreview({ background, down, models }) {
   );
 }
 
+const TAMANHO_CLASSES = { root: 'edweb_tamanho', label: 'edweb_rotulo', range: 'edweb_range' };
+
 /**
  * Scrow Down › Estilo › Icone SVG: Preview de icone (interativa) → Modelo do ícone → Animação
- * (Normal | Hover na mesma linha) → Tamanho.
+ * (Normal | Hover na mesma linha) → Tamanho. Tudo dentro do Preview Padrão (.edweb_preview_90px).
  */
 export function BannerDownIconPanel({ draft, device, update, limits }) {
   const { path, down } = downSettings(draft, device);
   return (
-    <>
-      <div className="ed-field">
-        <span className="ed-field__label">Preview de icone</span>
-        <LivePreview background={draft.banner.background.color} down={down} models={limits.downModels} />
-      </div>
-      {sideBySide('Modelo do ícone', (st) => (
-        <Field label={stateName(st)}>
-          {(a11y) => (
-            <select className="ed-select" value={down[st === 'hover' ? 'hoverModel' : 'model']} {...a11y}
-              onChange={(e) => update(`${path}.${st === 'hover' ? 'hoverModel' : 'model'}`, e.target.value)}>
-              {st === 'hover' && <option value="">Mesmo do Normal</option>}
-              {Object.entries(limits.downModels).map(([id, model]) => <option key={id} value={id}>{model.label}</option>)}
-            </select>
-          )}
-        </Field>
-      ))}
-      {sideBySide('Animação', (st) => (
-        <Field label={stateName(st)}>
-          {(a11y) => (
-            <select className="ed-select" value={down[st]} {...a11y} onChange={(e) => update(`${path}.${st}`, e.target.value)}>
-              {Object.entries(limits.downAnimations[st]).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-            </select>
-          )}
-        </Field>
-      ))}
-      <RangeField label="Tamanho" unit=" px" min={limits.downSizeMin} max={limits.downSizeMax}
+    <div className="edweb_preview_90px">
+      <span className="edweb_rotulo">Preview de icone</span>
+      <LivePreview edweb background={draft.banner.background.color} down={down} models={limits.downModels} />
+      <EstadosSelect label="Modelo do ícone" render={(st, id) => (
+        <select className="edweb_select" id={id} value={down[st === 'hover' ? 'hoverModel' : 'model']}
+          onChange={(e) => update(`${path}.${st === 'hover' ? 'hoverModel' : 'model'}`, e.target.value)}>
+          {st === 'hover' && <option value="">Mesmo do Normal</option>}
+          {Object.entries(limits.downModels).map(([key, model]) => <option key={key} value={key}>{model.label}</option>)}
+        </select>
+      )} />
+      <EstadosSelect label="Animação" render={(st, id) => (
+        <select className="edweb_select" id={id} value={down[st]} onChange={(e) => update(`${path}.${st}`, e.target.value)}>
+          {Object.entries(limits.downAnimations[st]).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
+      )} />
+      <RangeField classes={TAMANHO_CLASSES} label="Tamanho" unit=" px" min={limits.downSizeMin} max={limits.downSizeMax}
         value={down.size} onChange={(value) => update(`${path}.size`, value)} />
-      <p className="ed-field__hint">O tamanho vale para o site; a prévia fica sempre em {PREVIEW_SIZE} px.</p>
-    </>
+      <p className="edweb_hint">O tamanho vale para o site; a prévia fica sempre em {PREVIEW_SIZE} px.</p>
+    </div>
   );
 }
 

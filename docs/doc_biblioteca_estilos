@@ -2,13 +2,12 @@
 .edweb_rotulo 
 
 ## Nome de range
-.edweb_range
-
+.edweb_input_range
+    .edweb_rotulo
+    .edweb_range
 
 
 ## Botão branco para uso em body de .window_edit
-> Header › Logotipo > Logo Image
-
 .edweb_buttons
     .edweb_btn
         .edweb_icon
@@ -18,14 +17,10 @@
 
 
 ## Texto de erro exibindo mensagem de erro em vermelho
-> Header › Logotipo > Logo Image   
-
 .edweb_error            
 
 
 ## Texto informativo em azul de paramentros de imagem para upload
-> Header › Logotipo > Logo Image  
-
 .edweb_recommend
     .edweb_recommend_strong
 
@@ -34,13 +29,54 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 
 
 ## Texto informativo em azul de paramentros de imagem para upload
-> Header › Logotipo > Logo Image 
-
 .edweb_meta
 
 "Publicada em 4 tamanhos (WebP): de 2 KB no celular a 10 KB na tela grande."    
 
+## Preview
+.edweb_preview
+    .edweb_rotulo
+    .edweb_viewer
+        .edweb_viewer_wrap
+            .edweb_viewer_loaded 
 
-## Texto informativo em azul de paramentros de imagem para upload
-> Header › Logotipo > Logo Image  
+.edweb_preview_points
+    .edweb_rotulo
+    .edweb_viewer
+        .edweb_viewer_wrap
+            .edweb_posicao_ponto
+                input.sr-only
+                .edweb_posicao_bolinha
 
+## Botoes Segmentados
+.edweb_botoes_segmentados
+    .edweb_rotulo
+    .edweb_segmented
+        .edweb_segmented_btn´
+
+## Input Select
+.edweb_input_select
+    .edweb_rotulo
+    .edweb_label
+    .edweb_select
+        option  
+
+## Input Select com hover
+.edweb_input_select_with_hover
+    .edweb_rotulo
+    .edweb_wrap
+        .edweb_group
+            .edweb_label
+            .edweb_select
+                option
+        ..edweb_group
+            .edweb_label
+            .edweb_select
+                option
+
+
+## Toggle Switch em linha
+.edweb_toggle_switch
+    .edweb_rotulo 
+        .edweb_input_switch
+        .edweb_label
