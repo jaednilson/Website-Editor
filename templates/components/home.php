@@ -10,6 +10,7 @@ use App\Content\BannerSlider;
 use App\Content\HomeSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
+use App\Media\ImagePresets;
 use App\Media\Img;
 
 /**
@@ -84,7 +85,9 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
       // Imagem do Banner: tamanho real (até 1600 × 900, ver preset banner-image); o CSS só a reduz
       // quando não cabe e mantém as bordas dentro do Banner, seja qual for a posição escolhida.
       // Sem foto (só no editor): retângulo com a resolução ideal, para o elemento aparecer e ser clicável
-      $bi = $b['image'] ?? ['width' => 1600, 'height' => 900];
+      // Sem foto: a área tem o tamanho da referência do preset (o mesmo escrito no retângulo, ex.: 400 × 500)
+      [$phW, $phH] = ImagePresets::get('banner-image')['placeholder'];
+      $bi = $b['image'] ?? ['width' => $phW, 'height' => $phH];
       // Encaixe: posição de cima/baixo fica colada no topo/rodapé; coluna da ponta, na esquerda/direita;
       // as do meio ficam centralizadas no ponto escolhido.
       $biPos = $b['imagePosition'];
@@ -266,7 +269,8 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
     <?php if ($aImg || $aPlaceholder): ?>
       <?php
       // Imagem solta (clone da Imagem do Banner): tamanho real, reduzida só se não couber; posição pelas grades.
-      $ai = $aImg ?? ['width' => 1280, 'height' => 1280];
+      [$phW, $phH] = ImagePresets::get('block-image')['placeholder']; // sem foto: referência do preset (como no Banner)
+      $ai = $aImg ?? ['width' => $phW, 'height' => $phH];
       $aiPos = $a['imagePosition'] ?? ['x' => 78, 'y' => 50];
       $aiAx = $aiPos['ax'] ?? ($aiPos['x'] <= 30 ? 'start' : ($aiPos['x'] >= 70 ? 'end' : 'center'));
       $aiAy = $aiPos['ay'] ?? ($aiPos['y'] <= 30 ? 'start' : ($aiPos['y'] >= 70 ? 'end' : 'center'));

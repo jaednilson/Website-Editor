@@ -23,53 +23,65 @@ export function useContainer(draft, update, block) {
 }
 
 /** Alinhamento de Texto (dos elementos dentro do container): no Banner fica logo abaixo da Posição. */
-function TextAlign({ cel, save }) {
+function TextAlign({ cel, save, mobile = false }) {
+  // Mobile independente (alignMobile); sem valor próprio, mostra e segue o do Desktop
+  const value = mobile ? (cel.alignMobile ?? cel.align) : cel.align;
   return (
-    <Field label="Alinhamento de Texto">
-      {() => (
-        <Segmented label="Alinhamento de Texto" value={cel.align} onChange={(align) => save({ align })}
-          options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }]} />
+    <div className="edweb_botoes_segmentados">
+      <span className="edweb_rotulo">Alinhamento de Texto{mobile ? ' (Mobile)' : ''}</span>
+      <Segmented label="Alinhamento de Texto" value={value} onChange={(align) => save(mobile ? { alignMobile: align } : { align })}
+        classes={{ bar: 'edweb_segmented', btn: 'edweb_segmented_btn' }}
+        options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }]} />
+      {mobile && (
+        <p className="edweb_hint">
+          {cel.alignMobile ? 'Alinhamento próprio do celular.' : 'Segue o Desktop até você escolher um alinhamento para o celular.'}
+        </p>
       )}
-    </Field>
+    </div>
   );
 }
 
-const POINTS = [
-  ['top-left', 'Superior esquerdo', 0, 0], ['top-center', 'Superior central', 50, 0], ['top-right', 'Superior direito', 100, 0],
-  ['middle-left', 'Meio esquerdo', 0, 50], ['center', 'Centro', 50, 50], ['middle-right', 'Meio direito', 100, 50],
-  ['bottom-left', 'Inferior esquerdo', 0, 100], ['bottom-center', 'Inferior central', 50, 100], ['bottom-right', 'Inferior direito', 100, 100],
-];
+/**
+ * Banner › Container › Posição: .edweb_preview_position, grade 5 × 3 (prévia 1200 × 675, como a Imagem do Banner).
+ * O site põe o container em left: x% / top: y% da área (App\Content\ContainerElement): colunas 0/25/50/75/100,
+ * linhas topo/meio/base. Grava {x, y, ax, ay}; posições antigas (grade 3 × 3) continuam marcadas pelo encaixe efetivo.
+ */
+const CEL_COLS = [[0, 'start', 'à esquerda'], [25, 'center', '2ª coluna'], [50, 'center', 'no centro'], [75, 'center', '4ª coluna'], [100, 'end', 'à direita']];
+const CEL_ROWS = [[0, 'start', 'Em cima'], [50, 'center', 'No meio'], [100, 'end', 'Embaixo']];
+const CEL_POINTS = CEL_ROWS.flatMap(([y, ay, row], r) => CEL_COLS.map(([x, ax, col], c) => ({
+  key: `${r + 1}-${c + 1}`, name: `${row}, ${col}`, pos: { x, y, ax, ay }, style: { '--col': c, '--row': r },
+})));
+const CEL_POSITIONS = CEL_POINTS.map((p) => [p.key, p.name, p.style]);
 
-function anchorPoint(value, anchor) {
-  if (anchor === 'center') return 50;
-  if (anchor === 'start') return 0;
-  if (anchor === 'end') return 100;
-  return value <= 30 ? 0 : value >= 70 ? 100 : 50;
+/** Encaixe efetivo (o mesmo de ContainerElement::anchors no PHP): [horizontal 0–100, vertical 0/50/100]. */
+function effective(pos) {
+  const ax = pos.ax ?? (pos.x <= 30 ? 'start' : pos.x >= 70 ? 'end' : 'center');
+  const ay = pos.ay ?? (pos.y <= 30 ? 'start' : pos.y >= 70 ? 'end' : 'center');
+  return [ax === 'start' ? 0 : ax === 'end' ? 100 : pos.x, ay === 'start' ? 0 : ay === 'end' ? 100 : 50];
 }
 
-function BannerContainerPoints({ position, onPick }) {
-  const x = anchorPoint(position.x, position.ax);
-  const y = anchorPoint(position.y, position.ay);
-  return <PosicaoTexto label="Posição do container" largePoints size={[765, 578]} positions={POINTS}
-    value={POINTS.find((point) => point[2] === x && point[3] === y)[0]}
-    onChange={(key) => {
-      const [, , x, y] = POINTS.find(([id]) => id === key);
-      onPick({ x, y });
-    }} />;
+function BannerContainerPoints({ position, onPick, hint }) {
+  const [hx, vy] = effective(position);
+  const value = CEL_POINTS.find((p) => p.pos.x === hx && p.pos.y === vy)?.key ?? null;
+  return <PosicaoTexto component="edweb_preview_position" points="grid" largePoints size={[1200, 675]}
+    label="Posição do container" positions={CEL_POSITIONS} value={value} hint={hint}
+    onChange={(key) => onPick(CEL_POINTS.find((p) => p.key === key).pos)} />;
 }
 
 export function ContainerPositionPanel({ draft, update, block, grid, withAlign = false }) {
   const [cel, save] = useContainer(draft, update, block);
   return (
     <>
+      {/* Banner: .edweb_preview_position com a dica (.edweb_hint) dentro */}
       {block === 'banner'
-        ? <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })} />
-        : <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />}
-      <p className="ed-field__hint">
-        {block === 'banner'
-          ? 'Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular.'
-          : 'Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.'}
-      </p>
+        ? <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })}
+            hint="Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular." />
+        : (
+          <>
+            <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
+            <p className="ed-field__hint">Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.</p>
+          </>
+        )}
       {withAlign && <TextAlign cel={cel} save={save} />}
       {/* Sobre (2026-12-08): margem em cima e embaixo do Container, de 30 px (mínimo) até 30% da tela */}
       {block === 'about' && (
@@ -117,7 +129,7 @@ export function ContainerMobilePositionPanel({ draft, update, block, withAlign =
         </>
       )}
     </Field>
-    {withAlign && <TextAlign cel={cel} save={save} />}
+    {withAlign && <TextAlign cel={cel} save={save} mobile />}
     </>
   );
 }

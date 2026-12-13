@@ -1154,6 +1154,15 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
 .container-element > * + [data-cel="button"] { margin-top: var(--space-6); } /* botão: mais afastado */
 .container-element--center { align-items: center; text-align: center; }
 .container-element--right { align-items: flex-end; text-align: right; }
+/* Alinhamento de Texto do Container no Mobile (alignMobile; sem a classe, segue o Desktop) */
+:root[data-ed-device="mobile"] .container-element--m-left { align-items: flex-start; text-align: left; }
+:root[data-ed-device="mobile"] .container-element--m-center { align-items: center; text-align: center; }
+:root[data-ed-device="mobile"] .container-element--m-right { align-items: flex-end; text-align: right; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .container-element--m-left { align-items: flex-start; text-align: left; }
+  :root:not([data-ed-device="desktop"]) .container-element--m-center { align-items: center; text-align: center; }
+  :root:not([data-ed-device="desktop"]) .container-element--m-right { align-items: flex-end; text-align: right; }
+}
 
 /* Banner: área = largura do conteúdo × altura do Banner (a mesma da imagem do Banner) */
 .cel-area {

@@ -15,7 +15,7 @@
                 "bottom": 10
             },
             "about": {
-                "height": 79,
+                "height": 57,
                 "top": null,
                 "bottom": null
             }
@@ -28,13 +28,16 @@
                     "button"
                 ],
                 "position": {
-                    "x": 21,
-                    "y": 25
+                    "x": 0,
+                    "y": 0,
+                    "ax": "start",
+                    "ay": "start"
                 },
                 "align": "left",
+                "alignMobile": "center",
                 "css": "",
                 "positionMobile": {
-                    "x": "center",
+                    "x": "left",
                     "y": "top"
                 }
             },
@@ -50,6 +53,7 @@
                     "y": 50
                 },
                 "align": "left",
+                "alignMobile": null,
                 "css": ""
             }
         }
@@ -188,7 +192,7 @@
             "visible": true,
             "slides": [
                 {
-                    "visible": true,
+                    "visible": false,
                     "image": {
                         "id": "banner-bg-640d8b684e887a20",
                         "preset": "banner-bg",
@@ -243,10 +247,12 @@
                         "hoverTextColor": ""
                     },
                     "href": "",
-                    "mobile": []
+                    "mobile": {
+                        "visible": true
+                    }
                 },
                 {
-                    "visible": true,
+                    "visible": false,
                     "image": null,
                     "video": null,
                     "background": "",
@@ -271,6 +277,7 @@
                     },
                     "href": "",
                     "mobile": {
+                        "visible": true,
                         "image": {
                             "id": "banner-bg-06ff9d1c77cef4ac",
                             "preset": "banner-bg",
@@ -327,12 +334,12 @@
                 }
             }
         },
-        "titleSize": 56,
+        "titleSize": 39,
         "titleWeight": 800,
-        "titleWidth": 55,
-        "titleSizeMobile": null,
+        "titleWidth": 50,
+        "titleSizeMobile": 28,
         "titleWeightMobile": null,
-        "titleWidthMobile": null,
+        "titleWidthMobile": 23,
         "subtitleSize": 20,
         "subtitleWeight": 400,
         "subtitleWidth": 50,
@@ -532,7 +539,7 @@
         }
     },
     "about": {
-        "background": "#fefdfe",
+        "background": "#8c3800",
         "title": "Sua marca bem cuidada, do papel à internet",
         "text": "A Caseart Web nasceu em Campo Grande, MS, em 2023, para ser a parceira de design e tecnologia de pequenas e médias empresas. Reunimos arte visual, sites, hospedagem, redes sociais e anúncios em um só time, com atendimento próximo e direto, e também atendemos empresas brasileiras nos Estados Unidos.",
         "textColors": {
@@ -638,13 +645,15 @@
             }
         },
         "image": null,
-        "imageVisible": false,
+        "imageVisible": true,
         "imageMobile": false,
-        "imageScale": 28,
-        "imageAspect": "3:4",
+        "imageScale": 64,
+        "imageAspect": "9:16",
         "imagePosition": {
-            "x": 25,
-            "y": 50
+            "x": 90,
+            "y": 50,
+            "ax": "end",
+            "ay": "center"
         },
         "imagePositionMobile": {
             "x": 25,
@@ -656,9 +665,40 @@
         "imageSide": "right",
         "imageRadius": 16,
         "bg": {
-            "image": null,
+            "image": {
+                "id": "block-bg-1e8dcf9a9f268b94",
+                "preset": "block-bg",
+                "width": 1600,
+                "height": 900,
+                "variants": [
+                    {
+                        "w": 640,
+                        "h": 360,
+                        "src": "/uploads/block-bg-1e8dcf9a9f268b94-640.webp",
+                        "bytes": 12702
+                    },
+                    {
+                        "w": 960,
+                        "h": 540,
+                        "src": "/uploads/block-bg-1e8dcf9a9f268b94-960.webp",
+                        "bytes": 21278
+                    },
+                    {
+                        "w": 1280,
+                        "h": 720,
+                        "src": "/uploads/block-bg-1e8dcf9a9f268b94-1280.webp",
+                        "bytes": 30376
+                    },
+                    {
+                        "w": 1600,
+                        "h": 900,
+                        "src": "/uploads/block-bg-1e8dcf9a9f268b94-1600.webp",
+                        "bytes": 46556
+                    }
+                ]
+            },
             "imageMobile": null,
-            "focus": "center center",
+            "focus": "50% 0%",
             "focusMobile": null,
             "overlay": 55
         },

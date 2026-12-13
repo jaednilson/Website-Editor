@@ -120,7 +120,7 @@ final class ImagePresets
         // Imagem do Banner (elemento "Imagem"): resolução real, sem recorte, até 1600 × 900 px.
         // No site aparece no tamanho real e só encolhe quando não cabe no Banner.
         'banner-image' => [
-            'placeholder' => [1600, 900], // retângulo "1600 × 900" onde ainda falta a imagem
+            'placeholder' => [400, 500], // referência 400 × 500 (4:5): retângulo "400 × 500" onde ainda falta a imagem
             'mode'      => 'fit',
             'maxWidth'  => 1600,
             'maxHeight' => 900,
@@ -128,11 +128,11 @@ final class ImagePresets
             'minWidth'  => 120,
             'quality'   => 80,
             'budget'    => 350_000,
-            'recommend' => 'PNG (fundo transparente) ou JPG, até 1600 × 900 px: a imagem aparece no tamanho real. Maiores que isso são reduzidas, sem recorte.',
+            'recommend' => 'Referência: 400 × 500 px (retrato 4:5). Outras resoluções e proporções também valem: a imagem aparece inteira, sem recorte (no Aspecto Original), até 1600 × 900 px; maiores são reduzidas. PNG (fundo transparente) ou JPG.',
         ],
         // Imagem solta de um bloco (Sobre = clone do Banner): as mesmas regras da Imagem do Banner.
         'block-image' => [
-            'placeholder' => [1600, 900], // retângulo "1600 × 900" onde ainda falta a imagem
+            'placeholder' => [400, 500], // referência 400 × 500 (4:5): retângulo "400 × 500" onde ainda falta a imagem
             'mode'      => 'fit',
             'maxWidth'  => 1600,
             'maxHeight' => 900,
@@ -140,7 +140,7 @@ final class ImagePresets
             'minWidth'  => 120,
             'quality'   => 80,
             'budget'    => 350_000,
-            'recommend' => 'PNG (fundo transparente) ou JPG, até 1600 × 900 px: a imagem aparece no tamanho real. Maiores que isso são reduzidas, sem recorte.',
+            'recommend' => 'Referência: 400 × 500 px (retrato 4:5). Outras resoluções e proporções também valem: a imagem aparece inteira, sem recorte (no Aspecto Original), até 1600 × 900 px; maiores são reduzidas. PNG (fundo transparente) ou JPG.',
         ],
         // Imagem do bloco "Sobre": meia largura da página, abaixo da primeira tela (lazy).
         'about-img' => [

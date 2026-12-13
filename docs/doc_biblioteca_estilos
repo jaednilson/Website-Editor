@@ -63,7 +63,7 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 .edweb_preview_16x9     - será para ajuste de fundo dos blocos (e slider por exemplo);
 .edweb_preview_logo     - será o que ira tratar de preview da logo;
 .edweb_preview_position - é o que iremos para posicionar elemetos na tela;
-.edweb_preview_image    - para qualquer imagem, para criaação de conteudo;
+.edweb_preview_image    - para qualquer imagem, para criação de conteudo;
 
 .edweb_preview_16x9
     .edweb_rotulo

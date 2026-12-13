@@ -526,7 +526,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 
 /* ---------- Conteúdo dos painéis ---------- */
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.edweb_preview, .edweb_preview_90px, .edweb_preview_16x9, .edweb_preview_header { display: grid; gap: 7px; min-width: 0; width: 100%; }
+.edweb_preview, .edweb_preview_90px, .edweb_preview_16x9, .edweb_preview_header, .edweb_preview_image, .edweb_preview_position { display: grid; gap: 7px; min-width: 0; width: 100%; }
 .edweb_viewer_wrap { display: grid; place-items: center; width: 100%; min-width: 0; }
 .edweb_upload_button > span:has(> .edweb_upload_icon) { display: inline-flex; }
 .edweb_recommend { width: 100%; }
@@ -919,6 +919,15 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_preview_16x9 .edweb_viewer_wrap { width: min(100%, calc(150px * 16 / 9)); aspect-ratio: 1600 / 900; place-items: stretch; overflow: hidden; background: #b3b3b3; }
 .edweb_preview_16x9 .edweb_viewer_wrap > .edweb_viewer_loaded { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: var(--ed-image-focus, center); }
 /* Sem imagem: .edweb_placeholder cinza ocupando a moldura, com a resolução recomendada escrita no meio (span) */
+/* .edweb_preview_image (imagem solta do bloco: Banner › Imagem, Sobre › Imagem): moldura 4:5 com a mesma altura do .edweb_preview_16x9 (150 px → 120 × 150), referência 400 × 500.
+   Original: a foto inteira dentro da moldura (contain). Com Aspecto (data-fit + --ed-aspect): a foto recortada
+   na proporção escolhida (cover), encostando na largura (w) ou na altura (h). Sem foto: .edweb_placeholder "400 × 500". */
+.edweb_preview_image .edweb_viewer_wrap { width: min(100%, calc(150px * 4 / 5)); aspect-ratio: 4 / 5; place-items: center; overflow: hidden; background: #b3b3b3; }
+.edweb_preview_image .edweb_viewer_wrap > .edweb_viewer_loaded { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.edweb_preview_image .edweb_viewer_wrap[data-fit] > .edweb_viewer_loaded { aspect-ratio: var(--ed-aspect); object-fit: cover; }
+.edweb_preview_image .edweb_viewer_wrap[data-fit="w"] > .edweb_viewer_loaded { height: auto; }
+.edweb_preview_image .edweb_viewer_wrap[data-fit="h"] > .edweb_viewer_loaded { width: auto; }
+.edweb_preview_image .edweb_viewer_wrap > .edweb_placeholder { width: 100%; height: 100%; aspect-ratio: auto !important; background: #b3b3b3; color: #f5f5f5; }
 /* .edweb_preview_header (fundo do header): faixa da largura toda e 56 px de altura, como o header no site;
    a imagem cobre a faixa com o foco ↑ ↓ (--ed-image-focus); sem imagem, o .edweb_placeholder cinza ocupa a faixa */
 .edweb_preview_header .edweb_viewer { min-height: 0; padding: 0; overflow: hidden; }
@@ -937,6 +946,12 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position$="-left"] { left: 5%; }
 .edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position$="-right"] { right: 5%; }
 .edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position="center"] { left: 46.875%; top: 44.444%; }
+/* .edweb_preview_position (posicionar elementos; ex.: Imagem do Banner › Posição): grade 5 × 3 em medidas exatas da
+   prévia 1200 × 675 — bolinha Ø 75 (6,25% da largura), 1ª a 60 das bordas, passo de 251,25 (20,9375%) na horizontal;
+   linhas a 60 do topo (8,889%), no meio (44,444%) e a 60 do rodapé (80%). --col / --row vêm de cada ponto. */
+.edweb_preview_position .edweb_viewer_wrap { display: block; position: relative; width: min(100%, calc(150px * 16 / 9)); aspect-ratio: 1200 / 675; background: #b3b3b3; }
+.edweb_preview_position .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; left: calc(5% + var(--col, 0) * 20.9375%); top: calc(8.889% + var(--row, 0) * 35.5555%); }
+.edweb_preview_position .edweb_posicao_bolinha { width: 100%; height: 100%; background: #ff6900; }
 .edweb_posicao_ponto[data-position="top-center"] { grid-area: 1 / 2; }
 .edweb_posicao_ponto[data-position="middle-left"] { grid-area: 2 / 1; }
 .edweb_posicao_ponto[data-position="middle-right"] { grid-area: 2 / 3; }

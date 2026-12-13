@@ -20,18 +20,23 @@ export const POSICOES_TEXTO = [
  *             (overlay: camada decorativa opcional, sem clique, ex.: setas do slider)
  * size: [largura, altura] da imagem (proporção do retângulo); value: posição escolhida.
  * exactPoints: bolinhas em medidas exatas da escala 1600 × 900 (Ø 100, a 80 das bordas), em vez da grade 3 × 3.
+ * component (opcional): classe da raiz — "edweb_preview_position" para posicionar elementos (ex.: Imagem do Banner),
+ *   com points="grid" e cada posição [chave, nome, { '--col', '--row' }] (grade 5 × 3 em medidas exatas).
+ * hint (opcional): .edweb_hint dentro da raiz, depois do .edweb_viewer.
  */
-export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO, overlay = null, largePoints = false, exactPoints = false }) {
+export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO, overlay = null, largePoints = false, exactPoints = false, component = 'edweb_preview_points', points, hint = null }) {
   const id = useId();
   const [w, h] = size;
   return (
-    <div className="edweb_preview_points" data-large-points={largePoints || undefined} data-points={exactPoints ? 'exact' : undefined}>
+    <div className={component} data-large-points={largePoints || undefined} data-points={points ?? (exactPoints ? 'exact' : undefined)}>
       <span className="edweb_rotulo" id={`${id}-label`}>{label}</span>
       <div className="edweb_viewer">
         <div className="edweb_viewer_wrap" style={{ aspectRatio: `${w} / ${h}`, '--ph-r': w / h }}
           role="radiogroup" aria-labelledby={`${id}-label`}>
-          {positions.map(([position, name]) => (
-            <label key={position} className="edweb_posicao_ponto" data-position={position} title={name}>
+          {positions.map(([position, name, style]) => (
+            // style: só objeto (outros usos guardam números no 3º item, ex.: as coordenadas do Container)
+            <label key={position} className="edweb_posicao_ponto" data-position={position} title={name}
+              style={style && typeof style === 'object' ? style : undefined}>
               <input type="radio" name={id} aria-label={name} checked={value === position}
                 className="sr-only" onChange={() => onChange(position)} />
               <span className="edweb_posicao_bolinha" aria-hidden="true" />
@@ -40,6 +45,7 @@ export function PosicaoTexto({ label = 'Posição do texto', value, onChange, si
           {overlay && <div className="edweb_posicao_overlay" aria-hidden="true">{overlay}</div>}
         </div>
       </div>
+      {hint && <p className="edweb_hint">{hint}</p>}
     </div>
   );
 }

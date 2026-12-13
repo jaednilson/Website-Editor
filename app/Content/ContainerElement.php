@@ -52,6 +52,8 @@ final class ContainerElement
             'members'  => $members,
             'position' => $position,
             'align'    => in_array($in['align'] ?? '', self::ALIGN, true) ? $in['align'] : 'left',
+            // Alinhamento no celular (2026-12-12); null = segue o Desktop
+            'alignMobile' => in_array($in['alignMobile'] ?? null, self::ALIGN, true) ? $in['alignMobile'] : null,
             'css'      => $css,
         ];
         if ($isBanner) {
@@ -99,7 +101,8 @@ final class ContainerElement
 
         $box = $doc->createElement('div');
         [$hx, $ay, $vy] = self::anchors($c['position']);
-        $box->setAttribute('class', 'container-element container-element--' . $c['align']);
+        $alignM = $c['alignMobile'] ?? null;
+        $box->setAttribute('class', 'container-element container-element--' . $c['align'] . ($alignM ? ' container-element--m-' . $alignM : ''));
         $box->setAttribute('style', "--cel-x:{$hx}%;--cel-y:{$vy}%");
         if ($editable) {
             $box->setAttribute('data-ed-type', $id . '-container');

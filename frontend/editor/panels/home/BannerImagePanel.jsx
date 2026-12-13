@@ -1,4 +1,10 @@
-import { Field, ImageUpload, RangeField, Segmented, TextField, Toggle } from '../../ui/index.js';
+import { Field, Icon, RangeField, Segmented, TextField, Toggle } from '../../ui/index.js';
+import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../../ui/ImageUpload.jsx';
+import { PosicaoTexto } from '../../ui/PosicaoTexto.jsx';
+
+const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
+const FRAME_RATIO = 4 / 5; // moldura do .edweb_preview_image: 4:5, altura do .edweb_preview_16x9 (150 px); referência 400 × 500
 
 // Mesmos valores de HomeSchema::ASPECTS ('' = original: a proporção da própria foto)
 const ASPECTS = [
@@ -32,35 +38,56 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
     update(`${block}.imageVisible`, Boolean(image));
     update(`${block}.imageMobile`, Boolean(image));
   };
+  const policy = images[preset];
+  const upload = useImageUpload({ api, preset, policy, onChange: setImage });
+  const uploadError = upload.uploadError || errors[`${block}.image`];
+  // Prévia: moldura 4:5 (referência 400 × 500). Original = a foto inteira (contain);
+  // com Aspecto escolhido, a foto aparece recortada nele (cover), encostando na largura ou na altura da moldura
+  const fit = ratio ? (ratio >= FRAME_RATIO ? 'w' : 'h') : undefined;
   return (
     <>
-      <ImageUpload api={api} preset={preset} policy={images[preset]} value={banner.image}
-        error={errors[`${block}.image`]} removeLabel="Remover imagem" previewClass="ed-banner-preview"
-        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Envie uma imagem</span>}
-        placeholderScale={scale / 100} placeholderRatio={ratio}
-        onChange={setImage} />
+      <div className="edweb_preview_image">
+        <span className="edweb_rotulo">Imagem {mob ? 'Mobile' : 'Desktop'}</span>
+        <div className="edweb_viewer">
+          <div className="edweb_viewer_wrap" data-fit={fit} style={ratio ? { '--ed-aspect': ratio } : undefined}>
+            <ImageUploadItem policy={policy} value={banner.image} classes={{ img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }} />
+          </div>
+        </div>
+      </div>
+      <ImageUploadDetails value={banner.image} className="edweb_meta" />
+      <div className="edweb_buttons">
+        <label className={`edweb_btn${upload.busy ? ' is-busy' : ''}`}>
+          <span className="edweb_icon"><Icon name="upload" /></span>
+          <span className="edweb_texto">{upload.busy ? 'Otimizando…' : banner.image ? 'Trocar imagem' : 'Enviar imagem'}</span>
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload.onFile} disabled={upload.busy} />
+        </label>
+        {banner.image && <button type="button" className="edweb_btn" onClick={() => setImage(null)}><span className="edweb_texto">Remover imagem</span></button>}
+      </div>
+      {uploadError && <p className="edweb_error" role="alert">{uploadError}</p>}
+      {policy?.recommend && (
+        <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
+      )}
       {banner.image && <TextField label="Texto alternativo" hint="Descreva a imagem para leitores de tela."
         value={banner.imageAlt} maxLength={limits.imageAltMax} error={errors[`${block}.imageAlt`]}
         onChange={(value) => update(`${block}.imageAlt`, value)} />}
       {/* Sempre visível: sem foto, o tamanho vale para o retângulo "falta imagem" (e depois para a foto) */}
-      {(
-        <>
-          <h3 className="ed-subtitle">Personalizar tamanho</h3>
-          <RangeField label={`Tamanho (${mob ? 'Mobile' : 'Desktop'})`} unit="%" min={10} max={200} value={scale}
-            onChange={(v) => update(`${block}.${scaleKey}`, v)} />
-          <p className="ed-field__hint">
-            100% = tamanho real da imagem. No site: {sizeAt(banner.image ? [banner.image.width, banner.image.height] : images[preset]?.placeholder, scale, ratio)}. A imagem nunca passa das bordas do bloco: se não couber, para no limite.
-            {scale !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update(`${block}.${scaleKey}`, 100)}>Voltar para 100%</button></>}
-          </p>
-        </>
+      <RangeField classes={RANGE_CLASSES} label={`Tamanho (${mob ? 'Mobile' : 'Desktop'})`} unit="%" min={10} max={200} value={scale}
+        onChange={(v) => update(`${block}.${scaleKey}`, v)}
+        hint={`100% = tamanho real da imagem. No site: ${sizeAt(banner.image ? [banner.image.width, banner.image.height] : policy?.placeholder, scale, ratio)}. A imagem nunca passa das bordas do bloco: se não couber, para no limite.`} />
+      {scale !== 100 && (
+        <div className="edweb_buttons">
+          <button type="button" className="edweb_btn" onClick={() => update(`${block}.${scaleKey}`, 100)}><span className="edweb_texto">Voltar para 100%</span></button>
+        </div>
       )}
-      <h3 className="ed-subtitle">Aspecto ({mob ? 'Mobile' : 'Desktop'})</h3>
-      <Segmented label="Aspecto da imagem" value={aspect} options={ASPECTS}
-        onChange={(v) => update(`${block}.${aspectKey}`, v)} />
-      <p className="ed-field__hint">
-        Original = a proporção da própria foto. Nas outras, a foto é recortada no centro para caber na proporção escolhida.
-        Desktop e Mobile são independentes: o que muda aqui vale só para o {mob ? 'celular' : 'computador'}.
-      </p>
+      <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Aspecto ({mob ? 'Mobile' : 'Desktop'})</span>
+        <Segmented label="Aspecto da imagem" value={aspect} options={ASPECTS} classes={SEGMENTED_CLASSES}
+          onChange={(v) => update(`${block}.${aspectKey}`, v)} />
+        <p className="edweb_hint">
+          Original = a proporção da própria foto. Nas outras, a foto é recortada no centro para caber na proporção escolhida.
+          Desktop e Mobile são independentes: o que muda aqui vale só para o {mob ? 'celular' : 'computador'}.
+        </p>
+      </div>
     </>
   );
 }
@@ -108,6 +135,31 @@ function edgeGrid(n) {
     }
   });
   return { cols: n, rows: 2, cells };
+}
+
+/**
+ * Posição da Imagem (Banner › Imagem do Banner › Posição; Sobre também): .edweb_preview_position, grade 5 × 3
+ * em medidas exatas de uma prévia 1200 × 675. Colunas: a 1ª e a 5ª encostam nas bordas (ax start/end), as do meio
+ * ficam centralizadas no ponto (x 30/50/70). Linhas: em cima (ay start), no meio (center), embaixo (end).
+ */
+const IMG_COLS = [[10, 'start', 'à esquerda'], [30, 'center', '2ª coluna'], [50, 'center', 'no centro'], [70, 'center', '4ª coluna'], [90, 'end', 'à direita']];
+const IMG_ROWS = [[17, 'start', 'Em cima'], [50, 'center', 'No meio'], [83, 'end', 'Embaixo']];
+const IMG_POINTS = IMG_ROWS.flatMap(([y, ay, row], r) => IMG_COLS.map(([x, ax, col], c) => ({
+  key: `${r + 1}-${c + 1}`, name: `${row}, ${col}`, pos: { x, y, ax, ay }, style: { '--col': c, '--row': r },
+})));
+const IMG_POSITIONS = IMG_POINTS.map((p) => [p.key, p.name, p.style]);
+
+export function ImagePositionPanel({ draft, update, device, block = 'banner' }) {
+  const mobile = device === 'mobile';
+  const posKey = mobile ? 'imagePositionMobile' : 'imagePosition';
+  const cur = draft[block][posKey] ?? draft[block].imagePosition;
+  // Posição salva fora dos 15 pontos (grades antigas): nenhum marcado até escolher um
+  const value = IMG_POINTS.find((p) => p.pos.x === cur?.x && p.pos.y === cur?.y && p.pos.ax === cur?.ax && p.pos.ay === cur?.ay)?.key ?? null;
+  return (
+    <PosicaoTexto component="edweb_preview_position" points="grid" largePoints size={[1200, 675]}
+      label={`Posição da imagem (${mobile ? 'Mobile' : 'Desktop'})`} positions={IMG_POSITIONS} value={value}
+      onChange={(key) => update(`${block}.${posKey}`, IMG_POINTS.find((p) => p.key === key).pos)} />
+  );
 }
 
 /** value/onPick: usar a grade para outra coisa (ex.: o .container-element); sem eles, a imagem do Banner. */
