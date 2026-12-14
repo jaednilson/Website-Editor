@@ -13,6 +13,17 @@ npm run dev        # Vite em modo watch + PHP em http://127.0.0.1:8000
 
 Login do editor: `http://127.0.0.1:8000/login`
 
+### Configuração do projeto (/setup)
+
+Em `http://127.0.0.1:<porta>/setup` (só no computador local; também pela coluna do editor › "Configuração do projeto"):
+1. Projeto: nome da empresa, domínio, idioma padrão e porta local (cada projeto a sua, para abrir vários juntos);
+2. E-mails: quem recebe o formulário de contato e o SMTP (com "Enviar e-mail de teste");
+3. Subir projeto (cPanel): endereço, usuário, pastas, token e senha de upload (com "Testar conexão");
+4. Concluir: resumo.
+
+Projeto novo (sem `storage/project.json`): qualquer página leva ao `/setup`. Os dados ficam em `storage/` (fora do Git);
+senha do e-mail e token do cPanel ficam criptografados, como no editor.
+
 ### Versão e atualizações do Edweb
 
 - O Git guarda só o sistema; os dados de cada empresa (`storage/content`, `storage/media`, `public/uploads`...) ficam fora dele.

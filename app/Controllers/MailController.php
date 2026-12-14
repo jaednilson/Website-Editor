@@ -95,6 +95,10 @@ final class MailController
         $host = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
         $host = (string) preg_replace('/^www\./', '', (string) preg_replace('/[^a-z0-9.\-\[\]:]/', '', $host));
         if ($host === '' || in_array($host, ['127.0.0.1', 'localhost', '[::1]'], true)) {
+            $project = $this->app->project()->load()['domain']; // Configuração do projeto (/setup)
+            if ($project !== '') {
+                return $project;
+            }
             $file = $this->app->path('storage') . '/deploy/config.json';
             $cfg = is_file($file) ? (new DeployConfig($file))->load() : [];
             return (string) ($cfg['domain'] ?? '');

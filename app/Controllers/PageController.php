@@ -119,7 +119,7 @@ final class PageController
         $document = $this->app->view()->render('layouts/base', [
             'app'     => $this->app,
             'meta'    => $meta,
-            'lang'    => ($data['site']['lang'] ?? '') ?: $this->app->config['lang'], // idioma do Briefing; senão o padrão do projeto
+            'lang'    => ($data['site']['lang'] ?? '') ?: $this->app->lang(), // idioma do Briefing; senão o padrão do projeto
             'preload' => $this->lcpPreload($data, $sliderSlides),
             // No editor o script também precisa rodar se o slider for ligado depois que a página abriu.
             'bannerSlider' => (bool) $sliderSlides || ($canEdit && isset($data['home'])),

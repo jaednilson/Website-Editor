@@ -70,6 +70,21 @@ final class DeployConfig
         return $this->load();
     }
 
+    /**
+     * Troca só o domínio de uma conexão já salva (Configuração do projeto mudou o domínio).
+     * O token não depende do domínio, então não precisa da senha. Sem conexão salva: nada a fazer.
+     */
+    public function setDomain(string $domain): void
+    {
+        $raw = is_file($this->file) ? json_decode((string) file_get_contents($this->file), true) : null;
+        if (!is_array($raw) || ($raw['domain'] ?? '') === $domain) {
+            return;
+        }
+        $raw['domain'] = $domain;
+        file_put_contents($this->file, json_encode($raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        @chmod($this->file, 0600);
+    }
+
     /** Conexão completa com o token aberto pela senha. @throws \RuntimeException */
     public function unlock(string $password): array
     {

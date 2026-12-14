@@ -47,7 +47,7 @@ if (Http::isHttps()) {
 }
 header_remove('X-Powered-By'); // não revela a versão do PHP
 // Login, questionário e APIs nunca aparecem no Google.
-if (preg_match('#^/(login|logout|briefing|api)(/|$)#', Http::path())) {
+if (preg_match('#^/(login|logout|briefing|setup|api)(/|$)#', Http::path())) {
     header('X-Robots-Tag: noindex, nofollow');
 }
 
@@ -61,6 +61,14 @@ $contact = new ContactController($app, $pages);
 $captcha = new CaptchaController($app);
 $mail = new MailController($app);
 $users = new App\Controllers\UsersController($app);
+$setup = new App\Controllers\SetupController($app, $pages);
+
+// Instalação nova (sem storage/project.json) no computador local: toda página leva à Configuração do projeto.
+if ($app->isLocalDev() && !$app->project()->exists() && Http::method() === 'GET'
+    && !preg_match('#^/(setup|api)(/|$)#', Http::path())) {
+    Http::redirect('/setup');
+    return;
+}
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
@@ -118,6 +126,13 @@ $router->post('/api/mail/status', [$mail, 'status']);
 $router->post('/api/mail/save', [$mail, 'save']);
 $router->post('/api/mail/clear', [$mail, 'clear']);
 $router->post('/api/mail/test', [$mail, 'test']);
+// Configuração do projeto (/setup): só no computador local
+$router->get('/setup', [$setup, 'show']);
+$router->post('/api/setup/project', [$setup, 'project']);
+$router->post('/api/setup/mail', [$setup, 'mail']);
+$router->post('/api/setup/mail-test', [$setup, 'mailTest']);
+$router->post('/api/setup/deploy', [$setup, 'deploy']);
+$router->post('/api/setup/deploy-test', [$setup, 'deployTest']);
 $router->post('/api/deploy/status', [$deploy, 'status']);
 $router->post('/api/deploy/save', [$deploy, 'save']);
 $router->post('/api/deploy/test', [$deploy, 'test']);

@@ -28,6 +28,24 @@ final class App
         return $this->config['paths'][$key];
     }
 
+    /** Configuração do projeto/empresa (storage/project.json; tela /setup). */
+    public function project(): ProjectConfig
+    {
+        return $this->services[__FUNCTION__] ??= new ProjectConfig($this->path('storage') . '/project.json');
+    }
+
+    /** Nome da empresa/site: o da Configuração do projeto; senão o padrão do sistema. */
+    public function siteName(): string
+    {
+        return $this->project()->load()['name'] ?: (string) $this->config['site_name'];
+    }
+
+    /** Idioma padrão do site (quando Configurações do site › Idioma está vazio). */
+    public function lang(): string
+    {
+        return $this->project()->exists() ? $this->project()->load()['lang'] : (string) $this->config['lang'];
+    }
+
     /** Versão do Edweb (arquivo VERSION na raiz do projeto; vai junto no "Subir projeto"). */
     public function version(): string
     {
@@ -42,8 +60,10 @@ final class App
 
     public function session(): Session
     {
+        // Nome do cookie próprio de cada projeto: dois projetos abertos no mesmo computador (portas
+        // diferentes, mesmo 127.0.0.1) não derrubam o login um do outro. Base: a pasta do projeto (não muda).
         return $this->services[__FUNCTION__] ??= new Session(
-            $this->config['session'],
+            ['name' => 'edw_' . substr(hash('sha256', BASE_PATH), 0, 10)] + $this->config['session'],
             $this->path('storage') . '/sessions'
         );
     }

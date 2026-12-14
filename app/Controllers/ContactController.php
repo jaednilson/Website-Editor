@@ -116,7 +116,7 @@ final class ContactController
     {
         $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) ?? '');
         $host = preg_replace('/^www\./', '', preg_replace('/[^a-z0-9.\-]/', '', $host) ?? '') ?: 'localhost';
-        $site = $this->app->config['site_name'];
+        $site = $this->app->siteName();
         $subject = mb_encode_mimeheader('New message from the website — ' . $v['name'], 'UTF-8', 'B', "\r\n");
         $body = "New message sent from the contact form at {$host}/contact\n\n"
             . "Name: {$v['name']}\n"

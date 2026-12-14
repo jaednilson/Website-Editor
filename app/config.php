@@ -5,8 +5,9 @@ return [
     // Produção por padrão (erros nunca aparecem para o visitante). Desenvolvimento só no servidor
     // embutido do PHP (npm run dev) ou com APP_ENV=development.
     'env'       => getenv('APP_ENV') ?: (PHP_SAPI === 'cli-server' ? 'development' : 'production'),
-    'site_name' => 'Advantage Construction Group',
-    'lang'      => 'en',
+    // Nome e idioma de cada empresa ficam em storage/project.json (tela /setup); estes são só o padrão.
+    'site_name' => 'Site',
+    'lang'      => 'pt-BR',
 
     'paths' => [
         // APP_STORAGE permite rodar um servidor de teste com uma cópia isolada do conteúdo.
@@ -16,8 +17,8 @@ return [
         'uploads'   => BASE_PATH . '/public/uploads',
     ],
 
+    // Nome do cookie: gerado por projeto em App::session() (edw_ + hash da pasta do projeto).
     'session' => [
-        'name'         => 'acg_sid',
         'idle_timeout' => 8 * 3600,
     ],
 

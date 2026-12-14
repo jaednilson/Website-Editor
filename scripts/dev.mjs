@@ -62,7 +62,11 @@ await checkUpdate();
 const php =
   process.env.PHP_BIN ||
   (process.platform === 'win32' && existsSync('C:/php/php.exe') ? 'C:/php/php.exe' : 'php');
-const port = process.env.PORT || '8000';
+// Porta: a da Configuração do projeto (storage/project.json, tela /setup); PORT no ambiente tem prioridade.
+const projectPort = (() => {
+  try { return String(JSON.parse(readFileSync('storage/project.json', 'utf8')).port || ''); } catch { return ''; }
+})();
+const port = process.env.PORT || projectPort || '8000';
 const serveOnly = process.argv.includes('--serve-only');
 const local = '127.0.0.1';
 const hostIndex = process.argv.indexOf('--host');
