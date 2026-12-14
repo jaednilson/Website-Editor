@@ -18,3 +18,12 @@ storage/captcha-challenges/
 storage/mail/
 # Cópias dos CSS antes de cada OK do popup de CSS do Inspector Classes (só no computador local)
 storage/css-backups/
+
+# Dados de cada empresa: ficam só na pasta do projeto, nunca no Git do Edweb (o Git guarda só o sistema)
+/storage/content/
+/storage/media/
+/storage/routes.json
+/public/uploads/*
+# Exceções do sistema: catálogo de fontes e proteção da pasta de uploads
+!/public/uploads/fonts/
+!/public/uploads/.htaccess
