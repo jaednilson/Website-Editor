@@ -188,6 +188,9 @@ final class Deployer
                 $files['public/' . $f] = $this->root . '/public/' . $f;
             }
         }
+        if (is_file($this->root . '/VERSION')) { // versão do Edweb no servidor
+            $files['VERSION'] = $this->root . '/VERSION';
+        }
         $this->addTree($files, $buildDir, 'public/build');
         $this->addTree($files, $this->root . '/public/login-assets', 'public/login-assets');
         if ($withContent) {

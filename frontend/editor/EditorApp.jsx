@@ -215,7 +215,7 @@ export default function EditorApp({ boot }) {
       <>
       <ScrollLock on={windowOpen} />
       {deployWindow}
-      <AdminBar user={boot.user} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
+      <AdminBar user={boot.user} version={boot.version} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
         notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })}
         onSettings={toggleSettings}
         onDeploy={toggleDeploy} deployOpen={deployOpen} />

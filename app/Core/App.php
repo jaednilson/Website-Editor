@@ -28,6 +28,13 @@ final class App
         return $this->config['paths'][$key];
     }
 
+    /** Versão do Edweb (arquivo VERSION na raiz do projeto; vai junto no "Subir projeto"). */
+    public function version(): string
+    {
+        $v = @file_get_contents(BASE_PATH . '/VERSION');
+        return is_string($v) && trim($v) !== '' ? trim($v) : 'dev';
+    }
+
     public function store(): JsonStore
     {
         return $this->services[__FUNCTION__] ??= new JsonStore($this->path('storage'));

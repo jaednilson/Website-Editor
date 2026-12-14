@@ -97,6 +97,7 @@ final class PageController
         if ($canEdit) {
             $editor = [
                 'user'       => $auth->user()['username'],
+                'version'    => $this->app->version(), // Edweb x.y.z (coluna do editor)
                 'csrf'       => $this->app->csrf()->token(),
                 'path'       => $path,
                 'components' => $data,

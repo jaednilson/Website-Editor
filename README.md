@@ -13,6 +13,15 @@ npm run dev        # Vite em modo watch + PHP em http://127.0.0.1:8000
 
 Login do editor: `http://127.0.0.1:8000/login`
 
+### Versão e atualizações do Edweb
+
+- O Git guarda só o sistema; os dados de cada empresa (`storage/content`, `storage/media`, `public/uploads`...) ficam fora dele.
+- A versão fica no arquivo `VERSION` (aparece no editor, na coluna da esquerda: "Edweb x.y.z").
+- Publicar uma versão: troque o número em `VERSION` (ex.: 1.0.0 → 1.1.0), faça commit e push.
+- Ao abrir qualquer projeto com `npm run dev`, o Edweb confere o GitHub e pergunta "Atualizar agora? (s/n)".
+  Só o código é atualizado; se a pasta tiver mudanças do sistema ainda sem envio, ele avisa e não atualiza.
+  Para pular a verificação: `npm run dev -- --no-update`.
+
 Para acessar pelo celular na mesma rede, mantenha o `npm run dev` e, em outro terminal, execute
 `npm run serve -- --host 192.168.1.2`, trocando o IP pelo IPv4 deste computador na rede local.
 Abra `http://192.168.1.2:8000/` no celular. Se precisar liberar a porta 8000 no firewall, limite a regra à rede local.

@@ -4,7 +4,7 @@ import { RailInfo, RailItem, SideRail } from './SideRail.jsx';
  * Modo visualização (usuário logado): coluna flutuante à esquerda, centralizada na altura —
  * Editar site, Configurações do site, Subir projeto, Briefing, usuário e Sair (ver SideRail).
  */
-export default function AdminBar({ user, csrf, logoutUrl, notice, onEdit, onSettings, onDeploy, deployOpen }) {
+export default function AdminBar({ user, version, csrf, logoutUrl, notice, onEdit, onSettings, onDeploy, deployOpen }) {
   return (
     <>
       <SideRail label="Editor do site">
@@ -16,6 +16,7 @@ export default function AdminBar({ user, csrf, logoutUrl, notice, onEdit, onSett
         <RailItem icon="doc" label="Briefing" href="/briefing" />
         <span className="ed-rail__sep" aria-hidden="true" />
         <RailInfo icon="user" label={user} />
+        {version && <RailInfo icon="gear" label={`Edweb ${version}`} className="ed-rail__version" />}
         <form method="post" action={logoutUrl} className="ed-rail__form">
           <input type="hidden" name="_csrf" value={csrf} />
           <RailItem icon="logout" label="Sair" type="submit" />

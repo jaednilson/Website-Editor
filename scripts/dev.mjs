@@ -1,8 +1,63 @@
 // Ambiente local: Vite em modo watch + servidor embutido do PHP.
 // Uso: npm run dev (ou npm run serve para só o PHP)
-import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
+import { createInterface } from 'node:readline/promises';
+
+// Atualizações do Edweb (Etapa 2): o Git guarda só o sistema; os dados de cada empresa ficam fora dele.
+// Ao abrir, confere no GitHub se há versão nova e pergunta se quer atualizar (só código; dados intactos).
+// Pular: npm run dev -- --no-update
+async function checkUpdate() {
+  if (process.argv.includes('--no-update') || !existsSync('.git')) return;
+  const git = (args, timeout = 20000) => execFileSync('git', args, {
+    encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  }).trim();
+  const readVersion = () => { try { return readFileSync('VERSION', 'utf8').trim() || 'dev'; } catch { return 'dev'; } };
+  const local = readVersion();
+  try {
+    const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
+    const remote = `origin/${branch}`;
+    git(['fetch', '--quiet', 'origin', branch]);
+    const behind = Number(git(['rev-list', '--count', `HEAD..${remote}`]));
+    const ahead = Number(git(['rev-list', '--count', `${remote}..HEAD`]));
+    if (!behind) {
+      console.log(`\n  Edweb ${local}: versão mais recente.${ahead ? ` (${ahead} commit(s) desta pasta ainda sem envio ao GitHub)` : ''}`);
+      return;
+    }
+    let next = '?';
+    try { next = git(['show', `${remote}:VERSION`]); } catch { /* versão antiga sem VERSION */ }
+    console.log(`\n  Atualização do Edweb disponível: ${local} → ${next} (${behind} commit(s))`);
+    console.log(git(['log', '-n', '10', '--format=- %s', `HEAD..${remote}`]).split('\n').map((l) => `    ${l}`).join('\n'));
+    const changed = git(['status', '--porcelain', '--untracked-files=no']);
+    if (ahead || changed) {
+      console.log('  Não atualizei: esta pasta tem mudanças no sistema que ainda não foram para o GitHub.');
+      console.log('  Envie (commit + push) ou descarte essas mudanças e abra de novo.');
+      return;
+    }
+    if (!process.stdin.isTTY) {
+      console.log('  Para atualizar: git pull --ff-only');
+      return;
+    }
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = (await rl.question('  Atualizar agora? (s/n) ')).trim().toLowerCase();
+    rl.close();
+    if (!answer.startsWith('s')) return;
+    const lockBefore = git(['rev-parse', 'HEAD:package-lock.json']);
+    git(['pull', '--ff-only', '--quiet', 'origin', branch], 180000);
+    if (git(['rev-parse', 'HEAD:package-lock.json']) !== lockBefore) {
+      console.log('  Instalando dependências novas (npm install)...');
+      spawnSync('npm', ['install'], { stdio: 'inherit', shell: true });
+    }
+    console.log(`  Edweb atualizado para ${readVersion()}. Reabrindo...\n`);
+    // Reabre com o dev.mjs novo (ele também pode ter mudado)
+    const again = spawnSync(process.execPath, [process.argv[1], ...process.argv.slice(2), '--no-update'], { stdio: 'inherit' });
+    process.exit(again.status ?? 0);
+  } catch (e) {
+    console.log(`\n  Edweb ${local}: não foi possível verificar atualizações (${String(e.stderr || e.message).trim().split('\n')[0]}).`);
+  }
+}
+await checkUpdate();
 
 const php =
   process.env.PHP_BIN ||
