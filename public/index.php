@@ -64,10 +64,22 @@ $users = new App\Controllers\UsersController($app);
 
 $router = new Router();
 $router->get('/', [$pages, 'home']);
-$router->get('/about', [$pages, 'about']);
-$router->get('/services', [$pages, 'services']);
-$router->get('/contact', [$pages, 'contact']);
-$router->post('/contact', [$contact, 'send']); // formulário de contato (público)
+// Páginas internas: o endereço é o Nome do bloco do Topo da página (App\Content\PageRoutes; padrão /about, /services, /contact).
+// Endereço antigo (ou o padrão, depois de trocado) redireciona (301) para o atual.
+$pageRoutes = App\Content\PageRoutes::current($app->content());
+foreach ($pageRoutes as $page => $slug) {
+    $router->get('/' . $slug, [$pages, $page]);
+}
+$router->post('/' . $pageRoutes['contact'], [$contact, 'send']); // formulário de contato (público)
+foreach (App\Content\PageRoutes::redirects($app->store(), $pageRoutes) as $oldSlug => $page) {
+    $router->get('/' . $oldSlug, static function () use ($pageRoutes, $page): void {
+        $query = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+        Http::redirect('/' . $pageRoutes[$page] . ($query !== '' ? '?' . $query : ''), 301);
+    });
+    if ($page === 'contact') {
+        $router->post('/' . $oldSlug, [$contact, 'send']); // página aberta antes da troca ainda envia
+    }
+}
 // Captcha: público (visitante) e editor (imagem e prévia)
 $router->post('/api/captcha/new', [$captcha, 'create']);
 $router->post('/api/captcha/verify', [$captcha, 'verify']);

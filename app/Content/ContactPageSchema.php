@@ -28,6 +28,10 @@ final class ContactPageSchema
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
         'titleSizeMax'      => 64,
+        'navSizeMin'        => 10,  // Topo da página › Navegação › Tamanho da fonte (BlockText::NAV)
+        'navSizeMax'        => 24,
+        'subtitleSizeMin'   => 14,  // Subtítulo › Tamanho da fonte (BlockText)
+        'subtitleSizeMax'   => 32,
         'overlayMin'        => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
         'overlayMax'        => 100,
         'messageMax'        => 240,
@@ -50,7 +54,7 @@ final class ContactPageSchema
     ];
 
     public const SCOPES = [
-        'hero' => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle'],
+        'hero' => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs'],
         'form' => [
             'form' => '.page-contact', 'title' => '.page-contact .page-head__title', 'subtitle' => '.page-contact .page-head__subtitle',
             'fields' => '.page-contact .page-contact__form', 'button' => '.page-contact .page-contact__btn', 'info' => '.page-contact .page-contact__info',
@@ -147,7 +151,11 @@ final class ContactPageSchema
         ];
         $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
         $out['hero']['css'] = $this->css($h, 'hero', $errors);
-        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle'], 'hero', $errors);
+        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle', 'nav'], 'hero', $errors);
+        BlockText::nav($h, $out['hero']); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
+        // Título e Subtítulo = componentes do Banner (espessura, largura, tamanho e Mobile; App\Content\BlockText)
+        BlockText::normalize($h, $out['hero'], 'title', $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], BlockText::HERO_DEFAULTS);
+        BlockText::normalize($h, $out['hero'], 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax'], BlockText::HERO_DEFAULTS);
 
         // Formulário + informações
         $f = $blk('form');
@@ -231,6 +239,18 @@ final class ContactPageSchema
         }
         $out['form']['buttonStyle'] = ButtonStyle::normalize($f['buttonStyle'] ?? null, 'form.buttonStyle', 8, $errors);
         $out['form']['css'] = $this->css($f, 'form', $errors);
+
+        // Imagem de fundo de cada bloco (Estilo › Imagem de fundo; App\Content\BlockBg), como o Sobre da Home
+        foreach (['form'] as $k) {
+            $out[$k]['bg'] = BlockBg::normalize(is_array($in[$k] ?? null) ? ($in[$k]['bg'] ?? null) : null, $this->media, "{$k}.bg", $errors);
+        }
+        // Nome do bloco (Config ⚙, 2026-12-13): âncora e nome de cada bloco, como o Sobre da Home
+        BlockName::normalizeAll($in, $out, ['form'], $errors);
+        // Topo da página › Nome do bloco = endereço da página (2026-12-14; App\Content\PageRoutes): sem nome, o padrão
+        unset($out['hero']['blockName']);
+        if (($heroName = PageRoutes::normalizeName(is_array($in['hero'] ?? null) ? ($in['hero']['blockName'] ?? null) : null, 'contact', $errors)) !== null) {
+            $out['hero']['blockName'] = $heroName;
+        }
 
         return [$out, $errors];
     }

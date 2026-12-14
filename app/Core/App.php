@@ -112,7 +112,7 @@ final class App
             $this->headerSchema(),
             new HomeSchema($this->media()),
             new AboutPageSchema($this->media()),
-            new FooterSchema(),
+            new FooterSchema($this->media()),
             new ServicesPageSchema($this->media()),
             new ContactPageSchema($this->media(), $this->path('storage') . '/captcha'),
             new SiteSchema(new FontLibrary($this->store(), $this->path('uploads'))),

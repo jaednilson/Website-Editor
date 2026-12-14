@@ -32,6 +32,23 @@ export const PAGE_BLOCKS = {
   },
 };
 
+/**
+ * Nome de exibição de um .site-block (2026-12-14): sempre o Nome do bloco (Config ⚙), sem o "#" e com a primeira
+ * letra maiúscula; sem nome salvo, o id do bloco (story → "Story"). Os nomes fixos ("Nossa história"...) não aparecem.
+ * Banner, Topo da página e Footer não são .site-block (não têm blockName): ficam com o nome fixo (fallback).
+ */
+// Blocos de nome opcional (Topo da página, 2026-12-14): sem nome (ou vazio), fica o nome fixo
+const OPTIONAL_NAME = ['hero'];
+
+export function blockDisplayName(site, page, id, fallback) {
+  const raw = site?.[page]?.[id]?.blockName;
+  if (raw === undefined) return fallback;
+  const typed = typeof raw === 'string' ? raw.trim().replace(/^[#/]+/, '') : '';
+  if (!typed && OPTIONAL_NAME.includes(id)) return fallback;
+  const name = typed || id;
+  return name.charAt(0).toLocaleUpperCase('pt-BR') + name.slice(1);
+}
+
 /** Componente da página aberta (home, about...). */
 export const pageOf = (site) => Object.keys(site ?? {}).find((k) => PAGE_BLOCKS[k]);
 

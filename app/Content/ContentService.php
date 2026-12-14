@@ -120,11 +120,49 @@ final class ContentService
             }
             $valid[$name] = $data;
         }
+        // Endereço das páginas (Topo da página › Nome do bloco; PageRoutes): não pode repetir o de outra página
+        $routesBefore = PageRoutes::current($this);
+        $routesAfter = $routesBefore;
+        foreach (array_keys(PageRoutes::PAGES) as $page) {
+            if (isset($valid[$page])) {
+                $routesAfter[$page] = PageRoutes::slug($valid[$page]['hero'] ?? null, $page);
+            }
+        }
+        foreach ($routesAfter as $page => $slug) {
+            if (isset($valid[$page]) && count(array_keys($routesAfter, $slug, true)) > 1) {
+                $errors[$page]['hero.blockName'] = "O endereço \"/{$slug}\" já é de outra página. Escolha outro.";
+            }
+        }
         if ($errors) {
             throw new ValidationException($errors);
         }
+        // Página com endereço novo: o antigo redireciona para o novo e os links do conteúdo passam a apontar para ele
+        $extra = []; // componentes que não estavam no salvar, mas tinham links para o endereço antigo
+        $moved = array_filter(array_keys(PageRoutes::PAGES), static fn ($p) => $routesAfter[$p] !== $routesBefore[$p]);
+        foreach ($moved as $page) {
+            // Todos os endereços antigos da página (o de agora, os anteriores e o padrão) passam a ser o novo
+            $olds = array_keys(PageRoutes::redirects($this->store, $routesBefore), $page, true);
+            $olds = array_values(array_unique([$routesBefore[$page], ...$olds]));
+            $olds = array_filter($olds, static fn ($o) => $o !== $routesAfter[$page] && !in_array($o, $routesAfter, true));
+            PageRoutes::remember($this->store, $routesBefore[$page], $page);
+            foreach ($olds as $old) {
+                foreach ($valid as $name => $data) {
+                    $valid[$name] = PageRoutes::relink($data, $old, $routesAfter[$page])[0];
+                }
+                foreach (array_keys($this->schemas()) as $name) {
+                    $stored = isset($valid[$name]) ? null : ($extra[$name] ?? $this->store->read('content/' . $name));
+                    if (!is_array($stored)) {
+                        continue;
+                    }
+                    [$relinked, $changed] = PageRoutes::relink($stored, $old, $routesAfter[$page]);
+                    if ($changed) {
+                        $extra[$name] = $relinked; // grava junto (com revisão)
+                    }
+                }
+            }
+        }
 
-        foreach ($valid as $name => $data) {
+        foreach ($valid + $extra as $name => $data) {
             $current = $this->store->read('content/' . $name);
             if ($current !== null) {
                 $this->store->write("revisions/{$name}/" . date('Ymd-His') . '-' . bin2hex(random_bytes(3)), [

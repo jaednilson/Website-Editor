@@ -24,6 +24,15 @@
 }
 /* O espaço do bloco já são os 20vh: o conteúdo interno não soma espaçamento próprio. */
 .site-block > .container { padding-block: 0; }
+/* Imagem de fundo de qualquer .site-block (Estilo › Imagem de fundo; App\Content\BlockBg), o mesmo padrão do Sobre:
+   a imagem cobre o bloco com o foco escolhido e a película (cor de fundo do bloco) fica por cima. */
+.site-block--bg-image { isolation: isolate; overflow: hidden; }
+.site-block__bg { position: absolute; inset: 0; z-index: -1; }
+.site-block__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: var(--block-focus, center); }
+.site-block__bg::after { content: ""; position: absolute; inset: 0; background: var(--block-tint); opacity: var(--block-overlay, 0.55); }
+@media (max-width: 767.98px) {
+  .site-block__bg-img { object-position: var(--bg-mobile-focus, var(--block-focus, center)); }
+}
 
 /* Bloco 1 — banner principal */
 .site-banner {
@@ -970,6 +979,34 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner__down--to-footer { displa
 .home-about .cel-row, .home-about .cel-row > .container, .home-about__content { pointer-events: none; }
 .home-about .cel-row .container-element, .home-about__content > * { pointer-events: auto; }
 
+/* Sobre › Container = o do Banner (2026-12-12): .cel-area com a largura do conteúdo × a altura do bloco
+   (sem as margens), encaixe pela grade 5 × 3 (--cel-x / --cel-ay). Diferente do Banner (área solta por cima),
+   a área fica no fluxo, na mesma célula do conteúdo: o bloco continua com a altura do próprio conteúdo
+   quando tudo está no Container, e a Altura do bloco dá o espaço para o encaixe em cima / no meio / embaixo. */
+.home-about:has(> .cel-area) { display: grid; grid-template: auto / minmax(0, 1fr); align-content: stretch; }
+.home-about:has(> .cel-area) > :is(.home-about__inner, .cel-area) { grid-area: 1 / 1; }
+.home-about > .cel-area {
+  position: relative;
+  inset: auto;
+  display: grid;
+  align-self: stretch; /* o bloco centraliza os filhos: a área ocupa a altura e a largura toda */
+  margin-inline: max(var(--gutter), calc((100% - var(--container)) / 2));
+}
+.home-about > .cel-area > .container-element {
+  position: relative;
+  top: auto;
+  left: var(--cel-x);
+  transform: translateX(calc(-1 * var(--cel-x)));
+  align-self: var(--cel-ay, start);
+}
+/* Celular: como no Banner (no fluxo, acima do conteúdo; Posicionamento Mobile = encaixe no espaço livre) */
+@media (max-width: 767.98px) {
+  .home-about:has(> .cel-area) { display: flex; }
+  .home-about > .cel-area { display: block; min-width: 0; margin-inline: 0; padding: 0 var(--gutter); }
+  .home-about > .cel-area > .container-element { left: 0; transform: none; max-width: 100%; }
+  .home-about > .cel-area--mobile-positioned { display: flex; padding-block: 0; }
+}
+
 /* Bloco 4 — projetos (portfólio em grade) */
 .home-projects {
   --projects-text: var(--text-on-light);
@@ -1241,6 +1278,53 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
   :root:not([data-ed-device="desktop"]) .home-about--text-m-size .home-about__text { font-size: var(--about-text-m-size); }
   :root:not([data-ed-device="desktop"]) .home-about--text-m-weight .home-about__text { font-weight: var(--about-text-m-weight); }
   :root:not([data-ed-device="desktop"]) .home-about--text-m-width :is(.home-about__text, .container-element > .home-about__text) { width: min(calc(var(--about-base) * var(--about-text-m-f, 1)), 100%); max-width: none; }
+}
+
+/* Componentes Título / Subtítulo / Texto nos .site-block (2026-12-14): as mesmas funções de
+   Banner › Container › Título / Subtítulo — Largura da área, Espessura da letra, Tamanho da fonte e Mobile.
+   Classes e variáveis no <section> só existem fora do padrão (App\Content\BlockText); sem elas, nada muda.
+   --sb-base = a largura de sempre (50%): cabeçalho 720px, Container e Nossa história 760px (com foto: a coluna).
+   O tamanho do Título no Desktop continua o de sempre (--<bloco>-title / --block-title). Subtítulo/Texto: o tamanho
+   escolhido a partir de 1280px de tela; abaixo, diminui proporcional (--sb-<k>-n = o mesmo número, sem unidade).
+   Mobile: largura com min(…, 100%), como no Banner (nunca passa da tela). */
+.site-block { --sb-base: 720px; }
+.site-block .container-element, .page-story { --sb-base: 760px; }
+.page-story--has-image { --sb-base: 100%; }
+.site-block--title-weight [data-cel="title"] { font-weight: var(--sb-title-weight); }
+.site-block--sub-weight [data-cel="subtitle"] { font-weight: var(--sb-sub-weight); }
+.site-block--text-weight .page-story__text p { font-weight: var(--sb-text-weight); }
+.site-block--sub-size [data-cel="subtitle"] { font-size: clamp(min(1rem, var(--sb-sub-size)), var(--sb-sub-n) * (0.5px + 0.0390625vw), var(--sb-sub-size)); }
+.site-block--text-size .page-story__text p { font-size: clamp(min(1rem, var(--sb-text-size)), var(--sb-text-n) * (0.5px + 0.0390625vw), var(--sb-text-size)); }
+/* Largura: o cabeçalho/container cresce junto; os outros elementos ficam com a largura de sempre.
+   Largura fixa + max-width 100% (como no Sobre): assim o cabeçalho centralizado e o Container crescem juntos. */
+:is(.site-block--title-w, .site-block--sub-w, .site-block--text-w) { --sb-fmax: max(1, var(--sb-title-f, 1), var(--sb-sub-f, 1), var(--sb-text-f, 1)); }
+:is(.site-block--title-w, .site-block--sub-w, .site-block--text-w) :is(.page-head, .home-services__head, .home-projects__head, .home-testimonials__head, .page-story__content, .container-element) { max-width: min(100%, calc(var(--sb-base) * var(--sb-fmax))); }
+:is(.site-block--title-w, .site-block--sub-w, .site-block--text-w) :is(.page-head, .home-services__head, .home-projects__head, .home-testimonials__head, .page-story__content, .container-element) > * { max-width: var(--sb-base); }
+.site-block--title-w [data-cel="title"] { width: calc(var(--sb-base) * var(--sb-title-f, 1)); max-width: 100%; }
+.site-block--sub-w [data-cel="subtitle"] { width: calc(var(--sb-base) * var(--sb-sub-f, 1)); max-width: 100%; }
+.site-block--text-w .page-story__text { width: calc(var(--sb-base) * var(--sb-text-f, 1)); max-width: 100%; }
+/* cabeçalhos em grade (Home): a área mais estreita segue o alinhamento do cabeçalho */
+.site-block[class*="--head-center"] :is(.home-services__head, .home-projects__head, .home-testimonials__head) > * { justify-self: center; }
+.site-block[class*="--head-right"] :is(.home-services__head, .home-projects__head, .home-testimonials__head) > * { justify-self: end; }
+:root[data-ed-device="mobile"] .site-block--title-m-size [data-cel="title"] { font-size: var(--sb-title-m-size); }
+:root[data-ed-device="mobile"] .site-block--title-m-weight [data-cel="title"] { font-weight: var(--sb-title-m-weight); }
+:root[data-ed-device="mobile"] .site-block--title-m-width [data-cel="title"] { width: min(calc(var(--sb-base) * var(--sb-title-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-block--sub-m-size [data-cel="subtitle"] { font-size: var(--sb-sub-m-size); }
+:root[data-ed-device="mobile"] .site-block--sub-m-weight [data-cel="subtitle"] { font-weight: var(--sb-sub-m-weight); }
+:root[data-ed-device="mobile"] .site-block--sub-m-width [data-cel="subtitle"] { width: min(calc(var(--sb-base) * var(--sb-sub-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-block--text-m-size .page-story__text p { font-size: var(--sb-text-m-size); }
+:root[data-ed-device="mobile"] .site-block--text-m-weight .page-story__text p { font-weight: var(--sb-text-m-weight); }
+:root[data-ed-device="mobile"] .site-block--text-m-width .page-story__text { width: min(calc(var(--sb-base) * var(--sb-text-m-f, 1)), 100%); max-width: none; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-block--title-m-size [data-cel="title"] { font-size: var(--sb-title-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-block--title-m-weight [data-cel="title"] { font-weight: var(--sb-title-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-block--title-m-width [data-cel="title"] { width: min(calc(var(--sb-base) * var(--sb-title-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-block--sub-m-size [data-cel="subtitle"] { font-size: var(--sb-sub-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-block--sub-m-weight [data-cel="subtitle"] { font-weight: var(--sb-sub-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-block--sub-m-width [data-cel="subtitle"] { width: min(calc(var(--sb-base) * var(--sb-sub-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-block--text-m-size .page-story__text p { font-size: var(--sb-text-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-block--text-m-weight .page-story__text p { font-weight: var(--sb-text-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-block--text-m-width .page-story__text { width: min(calc(var(--sb-base) * var(--sb-text-m-f, 1)), 100%); max-width: none; }
 }
 
 /* Banner › Slider rotativo › Media › versão Mobile (2026-12-12): mídia, slides e posição/alinhamento por dispositivo.

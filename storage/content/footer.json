@@ -4,6 +4,7 @@
         "background": "#1b1f24",
         "title": "Pronto para fortalecer a sua marca?",
         "text": "Peça um orçamento sem compromisso.\nAtendemos de segunda a sexta, das 10h às 17h.",
+        "titleVisible": true,
         "textVisible": true,
         "titleSize": 44,
         "textColors": [],
@@ -15,6 +16,23 @@
         "textSize": 19,
         "align": "center",
         "model": "classic",
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "textWeight": 400,
+        "textWidth": 50,
+        "textSizeMobile": null,
+        "textWeightMobile": null,
+        "textWidthMobile": null,
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
         "button": {
             "visible": true,
             "label": "Chamar no WhatsApp",
@@ -83,22 +101,26 @@
             {
                 "type": "phone",
                 "label": "+55 67 99123-9531",
-                "value": "+5567991239531"
+                "value": "+5567991239531",
+                "textColors": []
             },
             {
                 "type": "email",
                 "label": "contato@caseart.com.br",
-                "value": "contato@caseart.com.br"
+                "value": "contato@caseart.com.br",
+                "textColors": []
             },
             {
                 "type": "area",
                 "label": "Atendemos todo o Brasil e os EUA",
-                "value": ""
+                "value": "",
+                "textColors": []
             },
             {
                 "type": "hours",
                 "label": "Segunda a sexta, das 10h às 17h",
-                "value": ""
+                "value": "",
+                "textColors": []
             }
         ],
         "css": {
@@ -107,6 +129,28 @@
             "text": "",
             "button": "",
             "info": ""
+        }
+    },
+    "blocks": {
+        "container": {
+            "contact": {
+                "members": [
+                    "title",
+                    "text",
+                    "button",
+                    "info"
+                ],
+                "position": {
+                    "x": 50,
+                    "y": 50,
+                    "ax": "center",
+                    "ay": "center"
+                },
+                "align": "center",
+                "alignMobile": null,
+                "css": "",
+                "positionMobile": null
+            }
         }
     }
 }

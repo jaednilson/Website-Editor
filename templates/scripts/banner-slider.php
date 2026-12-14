@@ -64,10 +64,31 @@
       return device ? device === 'mobile' : this.mobileQuery.matches;
     }
 
+    /**
+     * Editor (2026-12-12): slide aberto em Slider rotativo › Media (data-ed-slide no <html> do editor; na prévia
+     * de celular, o do editor). Fica parado nele, também depois de o editor redesenhar o Banner. No site: null.
+     */
+    edSlide() {
+      let value = this.ownerDocument.documentElement.dataset.edSlide;
+      try {
+        if (value === undefined && window.frameElement) value = window.parent.document.documentElement.dataset.edSlide;
+      } catch { /* outra origem */ }
+      return value === undefined ? null : Number(value);
+    }
+
+    /** O editor abriu ou fechou um slide no painel. */
+    edRefresh() {
+      if (!this.all?.length) return;
+      this.pickSlides();
+      this.syncVideo();
+      this.schedule();
+    }
+
     /** Escolhe os slides do dispositivo e volta para o primeiro se o atual não existir nele. */
     pickSlides() {
       const device = this.isMobile() ? 'mobile' : 'desktop';
-      const current = this.slides?.[this.index] ?? this.all.find((slide) => slide.classList.contains('is-current'));
+      const pin = this.edSlide();
+      const current = (pin === null ? null : this.all[pin]) ?? this.slides?.[this.index] ?? this.all.find((slide) => slide.classList.contains('is-current'));
       this.slides = this.all.filter((slide) => !slide.dataset.slideDevice || slide.dataset.slideDevice === device);
       this.index = Math.max(0, this.slides.indexOf(current));
       this.all.forEach((slide) => {
@@ -156,6 +177,7 @@
       clearTimeout(this.timer);
       // Pausa com o foco do teclado dentro do slider (o clique do mouse nas setas não pausa)
       if (!this.isConnected || this.slides.length < 2 || this.motion.matches || this.ownerDocument.hidden || this.querySelector(':focus-visible')) return;
+      if (this.edSlide() !== null) return; // editor: parado no slide aberto no painel
       const nextIndex = (this.index + 1) % this.slides.length;
       const image = this.imageOf(this.slides[nextIndex]);
       if (image) image.loading = 'eager';

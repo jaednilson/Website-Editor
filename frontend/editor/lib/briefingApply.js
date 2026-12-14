@@ -124,11 +124,13 @@ export function briefingUpdates(a, draft, only) {
   // Home: cards de serviços (só em português), com link para o serviço na página Services
   if (draft.home && pt && servicos.length) {
     const old = draft.home.services.items;
+    // Endereço atual da página Services (Topo da página › Nome do bloco; App\Content\PageRoutes)
+    const servicesPath = `/${String(draft.services?.hero?.blockName ?? '').replace(/^[#/]+/, '') || 'services'}`;
     push('home', 'services.items', servicos.slice(0, 8).map((s, i) => ({
       icon: old[i]?.icon ?? 'tools',
       title: clip(s.nome, 60),
       text: clip(s.descricao, 220),
-      href: `/services#${anchor(s.nome)}`,
+      href: `${servicesPath}#${anchor(s.nome)}`,
     })));
   }
   return out;

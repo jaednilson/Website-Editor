@@ -10,7 +10,7 @@ namespace App\Content;
  * Conteúdo (em <página>.blocks.container.<bloco>):
  *  members   ordem dos elementos dentro: subconjunto de MEMBERS (vazio = bloco como sempre)
  *  position  {x, y, ax?, ay?} — mesmas grades da imagem do Banner (1x1 … 10x10)
- *  positionMobile  {x, y} — encaixe no celular; null mantém o fluxo automático (só Banner)
+ *  positionMobile  {x, y} — encaixe no celular; null mantém o fluxo automático (Banner, Sobre e Topo da página)
  *  align     alinhamento interno: left | center | right
  *  css       CSS personalizado do container
  *
@@ -24,8 +24,9 @@ namespace App\Content;
  */
 final class ContainerElement
 {
-    /** text e stats: Texto e Números do bloco Sobre (2026-12-07). */
-    public const MEMBERS = ['title', 'subtitle', 'text', 'stats', 'button'];
+    /** text e stats: Subtítulo (about.text) e Números do bloco Sobre (2026-12-07); nav: Navegação do Topo da página (2026-12-14);
+     *  info: Contatos do Footer (2026-12-14). */
+    public const MEMBERS = ['title', 'subtitle', 'text', 'stats', 'button', 'nav', 'info'];
     public const ALIGN = ['left', 'center', 'right'];
     private const MOBILE_X = ['left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end'];
     private const MOBILE_Y = ['top' => 'flex-start', 'middle' => 'center', 'bottom' => 'flex-end'];
@@ -93,17 +94,23 @@ final class ContainerElement
         }
         $xp = new \DOMXPath($doc);
         $root = $xp->query('//*[@id="cel-root"]')->item(0);
-        $block = $root ? $xp->query('./*[self::section or self::div][1]', $root)->item(0) : null;
+        $block = $root ? $xp->query('./*[self::section or self::div or self::footer][1]', $root)->item(0) : null;
         if (!$block) {
             return $html;
         }
         $isBanner = str_contains(' ' . $block->getAttribute('class') . ' ', ' site-banner ');
+        // Sobre (2026-12-12): Container idêntico ao do Banner (área 5 × 3 + posição no celular)
+        $isAbout = str_contains(' ' . $block->getAttribute('class') . ' ', ' home-about ');
+        // Topo da página (.site-banner-small, 2026-12-14): o mesmo Container, com a área no fluxo como no Sobre
+        $isHero = str_contains(' ' . $block->getAttribute('class') . ' ', ' site-banner-small ');
+        // Footer (.site-footer, 2026-12-14): o mesmo Container, com a área no fluxo como no Topo da página
+        $isFooter = str_contains(' ' . $block->getAttribute('class') . ' ', ' site-footer ');
 
         $box = $doc->createElement('div');
         [$hx, $ay, $vy] = self::anchors($c['position']);
         $alignM = $c['alignMobile'] ?? null;
         $box->setAttribute('class', 'container-element container-element--' . $c['align'] . ($alignM ? ' container-element--m-' . $alignM : ''));
-        $box->setAttribute('style', "--cel-x:{$hx}%;--cel-y:{$vy}%");
+        $box->setAttribute('style', "--cel-x:{$hx}%;--cel-y:{$vy}%" . ($isAbout || $isHero || $isFooter ? ";--cel-ay:{$ay}" : ''));
         if ($editable) {
             $box->setAttribute('data-ed-type', $id . '-container');
             $box->setAttribute('data-ed-label', 'Container');
@@ -126,8 +133,8 @@ final class ContainerElement
             return $html;
         }
 
-        if ($isBanner) {
-            // Área = largura do conteúdo × altura do Banner (mesma da imagem do Banner)
+        if ($isBanner || $isAbout || $isHero || $isFooter) {
+            // Área = largura do conteúdo × altura do Banner (mesma da imagem do Banner); no Sobre, a do bloco
             $area = $doc->createElement('div');
             $area->setAttribute('class', 'cel-area');
             $mobile = $c['positionMobile'] ?? null;
@@ -158,7 +165,7 @@ final class ContainerElement
             $out .= $doc->saveHTML($node);
         }
         if ($c['css'] !== '') {
-            $scope = $isBanner ? '.site-banner' : '[data-block-id="' . e($id) . '"]';
+            $scope = $isBanner ? '.site-banner' : ($isHero ? '.site-banner-small' : ($isFooter ? '.site-footer' : '[data-block-id="' . e($id) . '"]'));
             $out = '<style>' . $scope . ' .container-element{' . $c['css'] . '}</style>' . $out;
         }
         return $out;

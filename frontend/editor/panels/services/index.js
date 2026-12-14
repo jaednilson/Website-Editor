@@ -11,6 +11,7 @@ const FAQ = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-
 export const SERVICES_PANELS = {
   // Topo da página: igual ao da About (h1, subtítulo, trilha, fundo, SEO)
   hero: ABOUT_PANELS.hero,
+  'hero-nav': ABOUT_PANELS['hero-nav'],
   'hero-title': ABOUT_PANELS['hero-title'],
   'hero-subtitle': ABOUT_PANELS['hero-subtitle'],
 
@@ -92,6 +93,11 @@ export const SERVICES_PANELS = {
 export function servicesRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'hero';
+  // Topo da página › Navegação (2026-12-14)
+  if (block === 'hero' && (/^nav(Size|Weight)(Mobile)?$/.test(field ?? '') || field === 'breadcrumbVisible' || (field === 'css' && sub === 'nav') || (field === 'textColors' && sub === 'nav'))) return 'hero-nav';
+  // Componentes Título / Subtítulo / Texto (App\\Content\\BlockText): <campo>Size/Weight/Width[Mobile]
+  const el = /^(title|subtitle|text)(Size|Weight|Width)(Mobile)?$/.exec(field ?? '');
+  if (el) return `${block}-${el[1]}`;
   if (field === 'css') {
     if (sub === block) return block;
     if (sub === 'item') return `${block}-items`;

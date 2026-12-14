@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { childrenForDevice, errorDevicesFor, hasErrorIn, panelOf, parentTrail } from '../panels/index.js';
+import { blockRename, childrenForDevice, errorDevicesFor, hasErrorIn, panelOf, parentTrail, renameProps, titleOf } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
 import { childHasDevices } from '../lib/deviceSync.js';
 import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
@@ -49,7 +49,7 @@ export default function Inspector({
 
   return (
     <WindowEdit
-      title={def.title}
+      title={titleOf(selected, panelProps.site) ?? def.title}
       blockActive={blockOn}
       onToggleBlock={blockOn === null ? null : () => setBlockOn(site, updateIn, page, blockId, !blockOn, pagePath)}
       tabs={tabs}
@@ -73,7 +73,8 @@ export default function Inspector({
       trail={parentTrail(selected, panelProps.site)}
       onNavigate={(key) => { const [comp, ...rest] = key.split(':'); panelProps.selectIn(comp, rest.join(':')); }}
     >
-      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} {...(child.props ?? {})} />
+      {/* Nome do bloco (Config ⚙): textos das propriedades com o nome digitado no lugar do fixo */}
+      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} {...(renameProps(child.props, blockRename(selected, panelProps.site)) ?? {})} />
     </WindowEdit>
   );
 }

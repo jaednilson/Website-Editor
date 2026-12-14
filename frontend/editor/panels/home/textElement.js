@@ -4,7 +4,7 @@ import { textColorChild } from './TextColorPanel.jsx';
 
 /**
  * Componentes de texto de bloco: "Título", "Subtítulo" e "Texto" — cada um é o mesmo em todo bloco que o tiver
- * (hoje: Banner › Título e Subtítulo; Sobre › Título e Texto). Toda mudança aqui vale para todos
+ * (Banner › Título e Subtítulo; Sobre › Título e Subtítulo; e, desde 2026-12-14, Título, Subtítulo e Texto dos .site-block). Toda mudança aqui vale para todos
  * (regra do usuário, 2026-12-08). Os três usam a mesma base (textElementWindow):
  *  - o campo recebe SÓ o texto (sem quebras de linha); a quebra no site é automática, pela largura
  *    ajustada na tela do editor (Personalização de div) — o servidor também tira as quebras (clean_line)
@@ -40,26 +40,33 @@ function kindWindow(kind, opts) {
   });
 }
 
-export function textElementWindow({ block, field, title, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noun, others, bgPath, cssScope, cssLabel }) {
-  const cfg = { block, field, label: title, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight };
+/**
+ * paragraphs: o texto aceita parágrafos (Nossa história › Texto) em vez de só uma linha.
+ * extraContent / extraColors: filhos a mais nas abas do conteúdo e Cores (ex.: a Chamada de Nossa história › Título).
+ */
+export function textElementWindow({ block, field, title, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noun, others, bgPath, cssScope, cssLabel, paragraphs = false, extraContent = [], extraColors = [] }) {
+  const cfg = { block, field, label: title, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight, paragraphs };
   const path = `${block}.${field}`;
   return {
     title,
     defaultTab: 'content',
+    // Abas na ordem <Título> | Cores | Estilo (senão a janela ordena por nome) e aba filha única sem botão — como no Banner
+    keepOrder: true,
+    plainSingle: true,
     tabs: [
       {
         id: 'content',
         label: title,
         children: [{
-          id: 'text', label: 'Texto', Component: TextElementPanel, props: { cfg },
+          id: 'text', label: title, Component: TextElementPanel, props: { cfg },
           errorPrefixes: textElementFields(field).map((f) => `${block}.${f}`),
           errorPrefixesByDevice: {
             desktop: ['Size', 'Weight', 'Width'].map((f) => `${block}.${field}${f}`),
             mobile: TEXT_MOBILE.map((f) => `${block}.${field}${f}`),
           },
-        }],
+        }, ...extraContent],
       },
-      { id: 'colors', label: 'Cores', children: [textColorChild(path, title, bgPath)] },
+      { id: 'colors', label: 'Cores', children: [textColorChild(path, title, bgPath), ...extraColors] },
       {
         id: 'style',
         label: 'Estilo',

@@ -109,7 +109,7 @@ final class ContactController
             Http::sendJson(['ok' => true, 'title' => $form['labels']['sentTitle'], 'message' => $form['successMessage']]);
             return;
         }
-        Http::redirect('/contact?sent=1#contact-form');
+        Http::redirect(\App\Content\PageRoutes::path($this->app->content()->get('contact')['hero'] ?? null, 'contact') . '?sent=1#contact-form');
     }
 
     private function mail(string $to, array $v): bool

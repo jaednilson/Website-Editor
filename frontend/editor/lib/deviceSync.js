@@ -33,6 +33,20 @@ const SLIDE_MOBILE_FIELDS = [
   'colors.title', 'colors.subtitle', 'colors.text', 'button.textColor',
 ];
 
+/** Componentes Título / Subtítulo / Texto: Tamanho (Mobile vazio = automático), Espessura e Largura. */
+const textPairs = (list) => list.flatMap(([block, field]) => [
+  { desktop: `${block}.${field}Size`, mobile: `${block}.${field}SizeMobile`, kind: 'auto', empty: null },
+  { desktop: `${block}.${field}Weight`, mobile: `${block}.${field}WeightMobile`, kind: 'follow', empty: null },
+  { desktop: `${block}.${field}Width`, mobile: `${block}.${field}WidthMobile`, kind: 'follow', empty: null },
+]);
+/** Topo da página › Navegação (2026-12-14): Tamanho e Espessura (Mobile vazio = segue o Desktop). */
+const navPairs = [
+  // Título e Subtítulo do Topo da página (componentes do Banner)
+  ...textPairs([['hero', 'title'], ['hero', 'subtitle']]),
+  { desktop: 'hero.navSize', mobile: 'hero.navSizeMobile', kind: 'follow', empty: null },
+  { desktop: 'hero.navWeight', mobile: 'hero.navWeightMobile', kind: 'follow', empty: null },
+];
+
 /** Pares com caminho fixo, por componente. */
 const FIXED = {
   header: [
@@ -48,12 +62,15 @@ const FIXED = {
     { desktop: 'banner.down', mobile: 'banner.down.mobile', kind: 'object' },
     { desktop: 'banner.slider.nav', mobile: 'banner.slider.nav.mobile', kind: 'object', fields: SLIDER_NAV_FIELDS },
     // Componentes Título / Subtítulo / Texto (Banner e Sobre)
-    ...[['banner', 'title'], ['banner', 'subtitle'], ['about', 'title'], ['about', 'text']].flatMap(([block, field]) => [
-      { desktop: `${block}.${field}Size`, mobile: `${block}.${field}SizeMobile`, kind: 'auto', empty: null },
-      { desktop: `${block}.${field}Weight`, mobile: `${block}.${field}WeightMobile`, kind: 'follow', empty: null },
-      { desktop: `${block}.${field}Width`, mobile: `${block}.${field}WidthMobile`, kind: 'follow', empty: null },
-    ]),
+    ...textPairs([['banner', 'title'], ['banner', 'subtitle'], ['about', 'title'], ['about', 'text']]),
+    // .site-block (2026-12-14; App\Content\BlockText)
+    ...textPairs(['services', 'projects', 'testimonials'].flatMap((b) => [[b, 'title'], [b, 'subtitle']])),
   ],
+  about: [...textPairs([['story', 'title'], ['story', 'text'], ...['values', 'process', 'team'].flatMap((b) => [[b, 'title'], [b, 'subtitle']])]), ...navPairs],
+  services: [...textPairs(['list', 'why', 'areas', 'faq'].flatMap((b) => [[b, 'title'], [b, 'subtitle']])), ...navPairs],
+  contact: [...textPairs([['form', 'title'], ['form', 'subtitle']]), ...navPairs],
+  // Footer (2026-12-14): Título e Subtítulo (o subtítulo fica em contact.text)
+  footer: textPairs([['contact', 'title'], ['contact', 'text']]),
   site: [
     { desktop: 'colors', mobile: 'colors.mobile', kind: 'object' },
     ...['heading', 'body', 'menu'].map((key) => ({ desktop: `fonts.${key}`, mobile: `fonts.mobile.${key}`, kind: 'font', key })),

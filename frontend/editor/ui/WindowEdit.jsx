@@ -45,18 +45,21 @@ export function WindowEdit({
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const child = tab.children.find((c) => c.id === childId) ?? tab.children[0];
   const single = tab.children.length === 1;
-  const showChildTabs = !single || !child.device;
-  const plainChild = plainSingle && single && !child.device;
+  // .abas_filhos só com mais de uma opção (2026-12-14): uma opção só (ex.: Testimonials › Subtítulo › Texto) não vira botão
+  const showChildTabs = !single;
+  const plainChild = single;
   const panelId = `${id}-panel`;
   const { detached, toggle: toggleDetach } = useDetach();
   const hideMae = plainSingle && tabs.length === 1 && !showSingleTab;
   // Aba filha única (plainSingle): sem nome nenhum, o painel começa direto nos controles.
-  const labelId = plainChild ? (hideMae ? null : `${id}-mae-${tab.id}`) : showChildTabs ? `${id}-filho-${child.id}` : `${id}-mae-${tab.id}`;
+  const labelId = showChildTabs ? `${id}-filho-${child.id}` : (hideMae ? null : `${id}-mae-${tab.id}`);
 
   return (
     <aside className={`window_edit${plainSingle ? ' window_edit--std' : ''}`} aria-label={`Editar ${title}`}>
       <div className="window_edit__head">
-        <WindowTitle title={title} trail={trail} onNavigate={onNavigate} />
+        {/* Bolinha: copia o caminho completo, com a aba mãe e a filha abertas (2026-12-14); o cabeçalho não muda */}
+        <WindowTitle title={title} trail={trail} onNavigate={onNavigate}
+          tabs={[...(hideMae ? [] : [tab.label]), ...(plainChild ? [] : [child.label])]} />
         <div className="window_edit__actions">
           {onToggleBlock && (
             <button type="button" className={`window_edit__btn window_edit__btn--active${blockActive ? ' is-on' : ' is-off'}`}
@@ -181,13 +184,16 @@ export function Abas({ className, label, items, active, onSelect, controls, idBa
           type="button"
           role="tab"
           id={`${idBase}-${t.id}`}
-          className={`${className.split(" ")[0]}__tab`} /* só a classe principal (sem modificadores) */
+          className={`${className.split(" ")[0]}__tab${t.icon ? ` ${className.split(" ")[0]}__tab--icon` : ''}`} /* só a classe principal (sem modificadores) */
+          title={t.icon ? t.label : undefined}
+          aria-label={t.icon ? t.label : undefined}
           aria-selected={t.id === active}
           aria-controls={controls}
           tabIndex={t.id === active ? 0 : -1}
           onClick={() => onSelect(t.id)}
         >
-          <span>{t.label}</span>
+          {/* icon: aba só com ícone (ex.: ⚙ Config do bloco), quadrada e sempre a primeira da direita */}
+          {t.icon ? <Icon name={t.icon} size={18} /> : <span>{t.label}</span>}
           {t.hasError && <span className="window_edit__error" title="Há erros aqui" aria-label="(com erro)" />}
         </button>
       ))}

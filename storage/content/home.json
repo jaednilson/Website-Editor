@@ -10,12 +10,12 @@
         "hidden": [],
         "box": {
             "services": {
-                "height": 91,
+                "height": 60,
                 "top": 10,
                 "bottom": 10
             },
             "about": {
-                "height": 57,
+                "height": 61,
                 "top": null,
                 "bottom": null
             }
@@ -49,8 +49,49 @@
                     "stats"
                 ],
                 "position": {
-                    "x": 25,
-                    "y": 50
+                    "x": 50,
+                    "y": 50,
+                    "ax": "center",
+                    "ay": "center"
+                },
+                "align": "center",
+                "alignMobile": null,
+                "css": "",
+                "positionMobile": null
+            },
+            "testimonials": {
+                "members": [],
+                "position": {
+                    "x": 0,
+                    "y": 25
+                },
+                "align": "left",
+                "alignMobile": null,
+                "css": ""
+            },
+            "services": {
+                "members": [
+                    "title",
+                    "subtitle"
+                ],
+                "position": {
+                    "x": 50,
+                    "y": 0,
+                    "ax": "center",
+                    "ay": "start"
+                },
+                "align": "left",
+                "alignMobile": null,
+                "css": ""
+            },
+            "projects": {
+                "members": [
+                    "title",
+                    "subtitle"
+                ],
+                "position": {
+                    "x": 0,
+                    "y": 25
                 },
                 "align": "left",
                 "alignMobile": null,
@@ -64,10 +105,10 @@
     },
     "banner": {
         "background": {
-            "color": "#ff6600",
+            "color": "#1b1f24",
             "image": null,
             "imageMobile": null,
-            "overlay": 45,
+            "overlay": 92,
             "focus": "50% 100%",
             "focusMobile": null
         },
@@ -92,11 +133,14 @@
         "textColors": {
             "title": {
                 "desktop": "#ffffff"
+            },
+            "subtitle": {
+                "desktop": "#ffffff"
             }
         },
         "subtitleVisible": true,
         "button": {
-            "visible": true,
+            "visible": false,
             "label": "Chamar no WhatsApp",
             "href": "https://wa.me/5567991239531"
         },
@@ -189,45 +233,19 @@
             }
         },
         "slider": {
-            "visible": true,
+            "visible": false,
             "slides": [
                 {
-                    "visible": false,
-                    "image": {
-                        "id": "banner-bg-640d8b684e887a20",
-                        "preset": "banner-bg",
-                        "width": 1600,
-                        "height": 900,
-                        "variants": [
-                            {
-                                "w": 640,
-                                "h": 360,
-                                "src": "/uploads/banner-bg-640d8b684e887a20-640.webp",
-                                "bytes": 11676
-                            },
-                            {
-                                "w": 960,
-                                "h": 540,
-                                "src": "/uploads/banner-bg-640d8b684e887a20-960.webp",
-                                "bytes": 19202
-                            },
-                            {
-                                "w": 1280,
-                                "h": 720,
-                                "src": "/uploads/banner-bg-640d8b684e887a20-1280.webp",
-                                "bytes": 26980
-                            },
-                            {
-                                "w": 1600,
-                                "h": 900,
-                                "src": "/uploads/banner-bg-640d8b684e887a20-1600.webp",
-                                "bytes": 40190
-                            }
-                        ]
+                    "visible": true,
+                    "image": null,
+                    "video": {
+                        "id": "banner-video-1db23ee543409546",
+                        "preset": "banner-video",
+                        "src": "/uploads/banner-video-1db23ee543409546.webm",
+                        "type": "video/webm"
                     },
-                    "video": null,
-                    "background": "#8c3800",
-                    "overlay": 80,
+                    "background": "#c2410c",
+                    "overlay": 76,
                     "position": "bottom-left",
                     "align": "left",
                     "colors": {
@@ -248,38 +266,8 @@
                     },
                     "href": "",
                     "mobile": {
-                        "visible": true
-                    }
-                },
-                {
-                    "visible": false,
-                    "image": null,
-                    "video": null,
-                    "background": "",
-                    "overlay": null,
-                    "position": "bottom-left",
-                    "align": "left",
-                    "colors": {
-                        "title": "",
-                        "subtitle": "",
-                        "text": ""
-                    },
-                    "title": "teste",
-                    "subtitle": "",
-                    "text": "",
-                    "button": {
-                        "label": "",
-                        "href": "",
-                        "color": "",
-                        "hoverColor": "",
-                        "textColor": "",
-                        "hoverTextColor": ""
-                    },
-                    "href": "",
-                    "mobile": {
-                        "visible": true,
                         "image": {
-                            "id": "banner-bg-06ff9d1c77cef4ac",
+                            "id": "banner-bg-640d8b684e887a20",
                             "preset": "banner-bg",
                             "width": 1600,
                             "height": 900,
@@ -287,26 +275,26 @@
                                 {
                                     "w": 640,
                                     "h": 360,
-                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-640.webp",
-                                    "bytes": 13010
+                                    "src": "/uploads/banner-bg-640d8b684e887a20-640.webp",
+                                    "bytes": 11676
                                 },
                                 {
                                     "w": 960,
                                     "h": 540,
-                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-960.webp",
-                                    "bytes": 22116
+                                    "src": "/uploads/banner-bg-640d8b684e887a20-960.webp",
+                                    "bytes": 19202
                                 },
                                 {
                                     "w": 1280,
                                     "h": 720,
-                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-1280.webp",
-                                    "bytes": 31464
+                                    "src": "/uploads/banner-bg-640d8b684e887a20-1280.webp",
+                                    "bytes": 26980
                                 },
                                 {
                                     "w": 1600,
                                     "h": 900,
-                                    "src": "/uploads/banner-bg-06ff9d1c77cef4ac-1600.webp",
-                                    "bytes": 47172
+                                    "src": "/uploads/banner-bg-640d8b684e887a20-1600.webp",
+                                    "bytes": 40190
                                 }
                             ]
                         }
@@ -321,14 +309,15 @@
                 "hoverArrowModel": "chevron",
                 "normalAnimation": "pulse",
                 "hoverAnimation": "advance",
-                "size": 74,
-                "transition": "blur",
+                "size": 79,
+                "transition": "zoom-out",
                 "interval": 5,
                 "bulletSize": 24,
                 "bulletNormalAnimation": "pulse",
                 "bulletHoverAnimation": "grow",
                 "mobile": {
                     "bullets": false,
+                    "bulletsPosition": "bottom-right",
                     "size": 50,
                     "bulletSize": 16
                 }
@@ -344,8 +333,8 @@
         "subtitleWeight": 400,
         "subtitleWidth": 50,
         "subtitleSizeMobile": null,
-        "subtitleWeightMobile": null,
-        "subtitleWidthMobile": null,
+        "subtitleWeightMobile": 400,
+        "subtitleWidthMobile": 57,
         "align": "left",
         "valign": "center",
         "contentWidth": 720,
@@ -436,6 +425,17 @@
                 "href": "/services#trafego-pago"
             }
         ],
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "card": {
             "bg": "#fefdfe",
             "radius": 12,
@@ -446,7 +446,7 @@
             "model": "frame",
             "columns": 4,
             "height": 260,
-            "radius": 26,
+            "radius": 0,
             "items": [
                 {
                     "image": null,
@@ -536,18 +536,27 @@
             "subtitle": "",
             "card": "",
             "parallax": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#services"
     },
     "about": {
         "background": "#8c3800",
+        "blockName": "#sobre",
         "title": "Sua marca bem cuidada, do papel à internet",
         "text": "A Caseart Web nasceu em Campo Grande, MS, em 2023, para ser a parceira de design e tecnologia de pequenas e médias empresas. Reunimos arte visual, sites, hospedagem, redes sociais e anúncios em um só time, com atendimento próximo e direto, e também atendemos empresas brasileiras nos Estados Unidos.",
         "textColors": {
             "title": {
-                "desktop": "#b7021e"
+                "desktop": "#ffffff"
             },
             "text": {
-                "desktop": "#1b1f24"
+                "desktop": "#ffffff"
             }
         },
         "titleSize": 40,
@@ -592,8 +601,8 @@
             "width": 0,
             "transform": "none",
             "normal": {
-                "bg": "",
-                "color": "",
+                "bg": "#ffffff",
+                "color": "#c2410c",
                 "border": {
                     "top": {
                         "width": 0,
@@ -618,7 +627,7 @@
                 }
             },
             "hover": {
-                "bg": "",
+                "bg": "#c2410c",
                 "color": "",
                 "border": {
                     "top": {
@@ -645,7 +654,7 @@
             }
         },
         "image": null,
-        "imageVisible": true,
+        "imageVisible": false,
         "imageMobile": false,
         "imageScale": 64,
         "imageAspect": "9:16",
@@ -698,9 +707,9 @@
                 ]
             },
             "imageMobile": null,
-            "focus": "50% 0%",
+            "focus": "50% 60%",
             "focusMobile": null,
-            "overlay": 55
+            "overlay": 91
         },
         "css": {
             "about": "",
@@ -747,6 +756,17 @@
                 "href": ""
             }
         ],
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "button": {
             "visible": true,
             "label": "Ver todos os projetos",
@@ -816,7 +836,15 @@
             "subtitle": "",
             "item": "",
             "button": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#projects"
     },
     "testimonials": {
         "background": "#ffffff",
@@ -852,11 +880,30 @@
                 "textColors": []
             }
         ],
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "css": {
             "testimonials": "",
             "title": "",
             "subtitle": "",
             "item": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#testimonials"
     }
 }

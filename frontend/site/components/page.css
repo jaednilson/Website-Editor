@@ -94,6 +94,67 @@
 .site-banner-small__crumbs li + li::before { content: "›"; margin-right: var(--space-2); opacity: 0.7; }
 .site-banner-small__crumbs a { color: inherit; opacity: 0.85; text-decoration: none; }
 .site-banner-small__crumbs a:hover { opacity: 1; text-decoration: underline; }
+/* Topo da página › Navegação (2026-12-14): Tamanho e Espessura do caminho (classes só fora do padrão: App\Content\BlockText::navAttrs) */
+.site-banner-small--nav-size .site-banner-small__crumbs ol { font-size: var(--nav-size); }
+.site-banner-small--nav-weight .site-banner-small__crumbs ol { font-weight: var(--nav-weight); }
+:root[data-ed-device="mobile"] .site-banner-small--nav-m-size .site-banner-small__crumbs ol { font-size: var(--nav-m-size); }
+:root[data-ed-device="mobile"] .site-banner-small--nav-m-weight .site-banner-small__crumbs ol { font-weight: var(--nav-m-weight); }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-banner-small--nav-m-size .site-banner-small__crumbs ol { font-size: var(--nav-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-banner-small--nav-m-weight .site-banner-small__crumbs ol { font-weight: var(--nav-m-weight); }
+}
+
+/* Topo da página › Título e Subtítulo = componentes do Banner (2026-12-14): Largura da área, Espessura, Tamanho e Mobile.
+   Classes/variáveis só fora do padrão (App\Content\BlockText::heroAttrs). 50% = a largura de sempre (22ch / 62ch).
+   O tamanho do Título no Desktop continua --hero-title; o do Subtítulo chega ao escolhido a partir de 1280px de tela. */
+.site-banner-small--title-weight .site-banner-small__title { font-weight: var(--hs-title-weight); }
+.site-banner-small--sub-weight .site-banner-small__subtitle { font-weight: var(--hs-sub-weight); }
+.site-banner-small--sub-size .site-banner-small__subtitle { font-size: clamp(min(1rem, var(--hs-sub-size)), var(--hs-sub-n) * (0.5px + 0.0390625vw), var(--hs-sub-size)); }
+.site-banner-small--title-w .site-banner-small__title { width: calc(22ch * var(--hs-title-f, 1)); max-width: 100%; }
+.site-banner-small--sub-w .site-banner-small__subtitle { width: calc(62ch * var(--hs-sub-f, 1)); max-width: 100%; }
+:is(.site-banner-small--title-w, .site-banner-small--sub-w) .container-element { max-width: 100%; } /* o Container cresce junto */
+:root[data-ed-device="mobile"] .site-banner-small--title-m-size .site-banner-small__title { font-size: var(--hs-title-m-size); }
+:root[data-ed-device="mobile"] .site-banner-small--title-m-weight .site-banner-small__title { font-weight: var(--hs-title-m-weight); }
+:root[data-ed-device="mobile"] .site-banner-small--title-m-width .site-banner-small__title { width: min(calc(22ch * var(--hs-title-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-banner-small--sub-m-size .site-banner-small__subtitle { font-size: var(--hs-sub-m-size); }
+:root[data-ed-device="mobile"] .site-banner-small--sub-m-weight .site-banner-small__subtitle { font-weight: var(--hs-sub-m-weight); }
+:root[data-ed-device="mobile"] .site-banner-small--sub-m-width .site-banner-small__subtitle { width: min(calc(62ch * var(--hs-sub-m-f, 1)), 100%); max-width: none; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-banner-small--title-m-size .site-banner-small__title { font-size: var(--hs-title-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-banner-small--title-m-weight .site-banner-small__title { font-weight: var(--hs-title-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-banner-small--title-m-width .site-banner-small__title { width: min(calc(22ch * var(--hs-title-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-banner-small--sub-m-size .site-banner-small__subtitle { font-size: var(--hs-sub-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-banner-small--sub-m-weight .site-banner-small__subtitle { font-weight: var(--hs-sub-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-banner-small--sub-m-width .site-banner-small__subtitle { width: min(calc(62ch * var(--hs-sub-m-f, 1)), 100%); max-width: none; }
+}
+
+/* Topo da página › Container (2026-12-14) = o do Banner, com a área no fluxo como no Sobre: .cel-area com a largura
+   do conteúdo × a altura do Topo (sem as margens), encaixe pela grade 5 × 3 (--cel-x / --cel-ay). O Topo continua
+   com a altura de sempre (mínima) e cresce se o conteúdo pedir. Celular: no fluxo; Posicionamento Mobile = encaixe. */
+.site-banner-small:has(> .cel-area) { display: grid; grid-template: auto / minmax(0, 1fr); align-content: stretch; }
+.site-banner-small:has(> .cel-area) > :is(.site-banner-small__inner, .cel-area) { grid-area: 1 / 1; }
+.site-banner-small > .cel-area {
+  position: relative;
+  inset: auto;
+  display: grid;
+  align-self: stretch;
+  margin-inline: max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding-block: var(--space-8);
+}
+.site-banner-small > .cel-area > .container-element {
+  position: relative;
+  top: auto;
+  left: var(--cel-x);
+  transform: translateX(calc(-1 * var(--cel-x)));
+  align-self: var(--cel-ay, start);
+}
+@media (max-width: 767.98px) {
+  .site-banner-small:has(> .cel-area) { display: flex; flex-direction: column; justify-content: center; }
+  .site-banner-small:has(> .cel-area) > .site-banner-small__inner { flex: 0 0 auto; }
+  .site-banner-small > .cel-area { display: block; min-width: 0; margin-inline: 0; padding: var(--space-8) var(--gutter); }
+  .site-banner-small > .cel-area > .container-element { left: 0; transform: none; max-width: 100%; }
+  .site-banner-small > .cel-area--mobile-positioned { display: flex; flex: 1 0 auto; }
+}
 
 /* Nossa história */
 .page-story__inner {

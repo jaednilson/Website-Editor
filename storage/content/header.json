@@ -164,7 +164,7 @@
     },
     "background": {
         "color": "#ffffff",
-        "colorMobile": "",
+        "colorMobile": "#c2410c",
         "image": null,
         "imageMobile": null,
         "overlay": 91,

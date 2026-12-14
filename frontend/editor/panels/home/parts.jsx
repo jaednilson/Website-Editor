@@ -33,13 +33,15 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
  * cel: { block, eligible, elementMember } — primeira linha "Container" (.container-element).
  *  Título, Subtítulo e Botão têm a alça ⠿ (antes do ícone):
  *   - arrastar para dentro da área do Container = entra (aparece dentro, menor, como filho)
- *   - arrastar para fora = sai
+ *   - arrastar para fora = sai (2026-12-14: solto em qualquer lugar fora do Container — outra linha, a dica,
+ *     o resto da janela ou a página —, o elemento sai dele)
  *   - arrastar entre os filhos = muda a ordem (de cima para baixo = ordem no site)
  *  Teclado (na alça): Enter entra/sai do Container · ↑ ↓ mudam a ordem dentro dele.
  */
 export function BlockElementsPanel({ draft, device, update, select, selectIn, items, cel = null }) {
   const [container, saveContainer] = useContainer(draft, update, cel?.block ?? '');
   const drag = useRef(null);             // membro sendo arrastado
+  const inside = useRef(false);          // o arraste terminou dentro do Container (na linha dele ou entre os filhos)?
   const [over, setOver] = useState(null); // destaque: 'cel' | `${membro}:top|bottom`
   const members = cel ? container.members.filter((m) => cel.eligible.includes(m)) : [];
   const memberOf = (el) => cel?.elementMember[el.id] ?? null;
@@ -54,6 +56,7 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
     if (!m) return;
     const rest = members.filter((x) => x !== m);
     const at = Math.max(0, Math.min(index ?? rest.length, rest.length));
+    inside.current = true;
     setMembers([...rest.slice(0, at), m, ...rest.slice(at)]);
   };
   const dropOutside = () => {
@@ -61,6 +64,11 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
     if (m && members.includes(m)) setMembers(members.filter((x) => x !== m));
   };
   const end = () => { drag.current = null; setOver(null); };
+  // Fim do arraste: sem ter caído dentro do Container, um elemento que estava nele sai (como soltar sobre outra linha)
+  const finish = () => {
+    if (drag.current && !inside.current) dropOutside();
+    end();
+  };
 
   const row = (el, child = false) => {
     const on = isOn(el);
@@ -104,8 +112,8 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
           <span className="ed-elements__drag" role="button" tabIndex={0} draggable
             aria-label={child ? `${el.name} no Container: arraste para fora para tirar ou para cima/baixo para ordenar (Enter tira, setas ordenam)` : `Arraste ${el.name} para o Container (Enter também põe)`}
             title={child ? 'Arraste para ordenar ou para fora do Container' : 'Arraste para o Container'}
-            onDragStart={(e) => { drag.current = m; e.dataTransfer.setData('text/plain', m); e.dataTransfer.effectAllowed = 'move'; }}
-            onDragEnd={end} onKeyDown={onKey}>⠿</span>
+            onDragStart={(e) => { drag.current = m; inside.current = false; e.dataTransfer.setData('text/plain', m); e.dataTransfer.effectAllowed = 'move'; }}
+            onDragEnd={finish} onKeyDown={onKey}>⠿</span>
         ) : null}
         <span className="ed-elements__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>

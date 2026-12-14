@@ -11,6 +11,7 @@ const FIELDS = 'M4 5h16v4H4zM4 12h16v7H4zM7 7h.01';
 export const CONTACT_PANELS = {
   // Topo da página: igual ao da About (h1, subtítulo, trilha, fundo, SEO)
   hero: ABOUT_PANELS.hero,
+  'hero-nav': ABOUT_PANELS['hero-nav'],
   'hero-title': ABOUT_PANELS['hero-title'],
   'hero-subtitle': ABOUT_PANELS['hero-subtitle'],
 
@@ -100,6 +101,11 @@ export const CONTACT_PANELS = {
 export function contactRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'hero';
+  // Topo da página › Navegação (2026-12-14)
+  if (block === 'hero' && (/^nav(Size|Weight)(Mobile)?$/.test(field ?? '') || field === 'breadcrumbVisible' || (field === 'css' && sub === 'nav') || (field === 'textColors' && sub === 'nav'))) return 'hero-nav';
+  // Componentes Título / Subtítulo / Texto (App\\Content\\BlockText): <campo>Size/Weight/Width[Mobile]
+  const el = /^(title|subtitle|text)(Size|Weight|Width)(Mobile)?$/.exec(field ?? '');
+  if (el) return `${block}-${el[1]}`;
   if (field === 'css') {
     if (sub === block) return block;
     return { title: `${block}-title`, subtitle: `${block}-subtitle`, fields: 'form-fields', button: 'form-button', info: 'form-info' }[sub] ?? block;

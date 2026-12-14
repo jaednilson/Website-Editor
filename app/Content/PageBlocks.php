@@ -36,16 +36,16 @@ final class PageBlocks
                 $box[$id] = $b;
             }
         }
-        // .container-element: 1 por bloco (o topo .site-banner-small das páginas internas não tem)
+        // .container-element: 1 por bloco (o Topo da página .site-banner-small também, desde 2026-12-14)
         $container = [];
         foreach ((is_array($in['container'] ?? null) ? $in['container'] : []) as $id => $c) {
-            if (in_array($id, $ids, true) && $id !== 'hero' && ($c = ContainerElement::normalize($c, $errors, "blocks.container.{$id}", $id === 'banner')) !== null) {
+            if (in_array($id, $ids, true) && ($c = ContainerElement::normalize($c, $errors, "blocks.container.{$id}", in_array($id, ['banner', 'about', 'hero'], true))) !== null) {
                 $container[$id] = $c;
             }
         }
         // Sobre = clone do Banner (2026-12-08): sem Container salvo, começa com Título, Texto e Botão dentro
         if (in_array('about', $ids, true) && !isset($container['about']) && !array_key_exists('about', (array) ($in['container'] ?? []))) {
-            $container['about'] = ContainerElement::normalize(['members' => ['title', 'text', 'button']], $errors, 'blocks.container.about');
+            $container['about'] = ContainerElement::normalize(['members' => ['title', 'text', 'button']], $errors, 'blocks.container.about', true);
         }
         return ['order' => $order, 'hidden' => $hidden, 'box' => $box, 'container' => $container];
     }

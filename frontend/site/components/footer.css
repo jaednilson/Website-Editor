@@ -166,3 +166,62 @@ a.site-footer__item:hover .site-footer__label > span { text-decoration: underlin
   .site-footer--m-tiles .site-footer__item,
   .site-footer--m-tiles.site-footer--center .site-footer__item { flex-direction: row; align-items: center; padding: var(--space-3) var(--space-4); text-align: start; }
 }
+
+/* Estilo › Imagem de fundo (2026-12-14; App\Content\BlockBg): a mesma camada dos .site-block (CSS em home.css) */
+.site-footer { position: relative; }
+
+/* Componentes "Título" e "Subtítulo" (2026-12-14; App\Content\BlockText::footerAttrs): os mesmos do Banner.
+   O tamanho continua em --contact-title / --contact-text-size; aqui: Espessura, Largura da área e a versão Mobile.
+   Classes site-footer--<title|text>-… (text = Subtítulo) só quando o valor foge do padrão. */
+.site-footer--title-weight .site-footer__title { font-weight: var(--sf-title-weight); }
+.site-footer--text-weight .site-footer__text { font-weight: var(--sf-text-weight); }
+.site-footer--title-w .site-footer__title { width: calc(18ch * var(--sf-title-f, 1)); max-width: 100%; }
+.site-footer--m-band.site-footer--title-w .site-footer__title { width: calc(22ch * var(--sf-title-f, 1)); }
+.site-footer--text-w .site-footer__text { width: calc(56ch * var(--sf-text-f, 1)); max-width: 100%; }
+:root[data-ed-device="mobile"] .site-footer--title-m-size .site-footer__title { font-size: var(--sf-title-m-size); }
+:root[data-ed-device="mobile"] .site-footer--title-m-weight .site-footer__title { font-weight: var(--sf-title-m-weight); }
+:root[data-ed-device="mobile"] .site-footer--title-m-width .site-footer__title { width: min(calc(18ch * var(--sf-title-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-footer--text-m-size .site-footer__text { font-size: var(--sf-text-m-size); }
+:root[data-ed-device="mobile"] .site-footer--text-m-weight .site-footer__text { font-weight: var(--sf-text-m-weight); }
+:root[data-ed-device="mobile"] .site-footer--text-m-width .site-footer__text { width: min(calc(56ch * var(--sf-text-m-f, 1)), 100%); max-width: none; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-footer--title-m-size .site-footer__title { font-size: var(--sf-title-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-footer--title-m-weight .site-footer__title { font-weight: var(--sf-title-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-footer--title-m-width .site-footer__title { width: min(calc(18ch * var(--sf-title-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-footer--text-m-size .site-footer__text { font-size: var(--sf-text-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-footer--text-m-weight .site-footer__text { font-weight: var(--sf-text-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-footer--text-m-width .site-footer__text { width: min(calc(56ch * var(--sf-text-m-f, 1)), 100%); max-width: none; }
+}
+
+/* Footer › Container (2026-12-14) = o do Banner, com a área no fluxo como no Topo da página (App\Content\ContainerElement):
+   .cel-area com a largura do conteúdo × a altura do Footer (menos a margem), encaixe pela grade 5 × 3 (--cel-x / --cel-ay).
+   O resto do Footer (modelo escolhido) continua no lugar. Celular: no fluxo; Posicionamento Mobile = encaixe. */
+.site-footer:has(> .cel-area) { display: grid; grid-template: auto / minmax(0, 1fr); align-content: stretch; }
+.site-footer:has(> .cel-area) > :is(.site-footer__inner, .cel-area) { grid-area: 1 / 1; }
+.site-footer > .cel-area {
+  position: relative;
+  inset: auto;
+  display: grid;
+  align-self: stretch;
+  margin-inline: max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding-top: var(--block-pt-vh, var(--space-8));
+  padding-top: var(--block-pt, var(--space-8));
+  padding-bottom: var(--block-pb-vh, var(--space-8));
+  padding-bottom: var(--block-pb, var(--space-8));
+}
+.site-footer > .cel-area > .container-element {
+  position: relative;
+  top: auto;
+  left: var(--cel-x);
+  transform: translateX(calc(-1 * var(--cel-x)));
+  align-self: var(--cel-ay, start);
+}
+:is(.site-footer--title-w, .site-footer--text-w) .container-element { max-width: 100%; } /* o Container cresce junto */
+.site-footer .container-element > .site-footer__info { width: 100%; }
+@media (max-width: 767.98px) {
+  .site-footer:has(> .cel-area) { display: flex; flex-direction: column; justify-content: center; }
+  .site-footer:has(> .cel-area) > .site-footer__inner { flex: 0 0 auto; }
+  .site-footer > .cel-area { display: block; min-width: 0; margin-inline: 0; padding: var(--space-8) var(--gutter); }
+  .site-footer > .cel-area > .container-element { left: 0; transform: none; max-width: 100%; }
+  .site-footer > .cel-area--mobile-positioned { display: flex; flex: 1 0 auto; }
+}

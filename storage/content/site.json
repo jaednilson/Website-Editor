@@ -2,9 +2,11 @@
     "colors": {
         "primary": "#0f2a44",
         "text": "#1b1f24",
+        "textDark": "#ffffff",
         "bg": "#ffffff",
         "surface": "#f3f5f8",
-        "accent": ""
+        "accent": "",
+        "mobile": []
     },
     "fonts": {
         "heading": "google",
@@ -29,5 +31,6 @@
     },
     "css": {
         "site": ""
-    }
+    },
+    "lang": ""
 }

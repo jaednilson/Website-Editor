@@ -29,6 +29,10 @@ final class ServicesPageSchema
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
         'titleSizeMax'      => 64,
+        'navSizeMin'        => 10,  // Topo da página › Navegação › Tamanho da fonte (BlockText::NAV)
+        'navSizeMax'        => 24,
+        'subtitleSizeMin'   => 14,  // Subtítulo › Tamanho da fonte (BlockText)
+        'subtitleSizeMax'   => 32,
         'overlayMin'        => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
         'overlayMax'        => 100,
         'servicesMax'       => 8,
@@ -56,7 +60,7 @@ final class ServicesPageSchema
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle'],
+        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs'],
         'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'button' => '.page-services .page-services__btn'],
         'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card'],
         'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item'],
@@ -189,7 +193,11 @@ final class ServicesPageSchema
         ];
         $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
         $out['hero']['css'] = $this->css($h, 'hero', $errors);
-        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle'], 'hero', $errors);
+        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle', 'nav'], 'hero', $errors);
+        BlockText::nav($h, $out['hero']); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
+        // Título e Subtítulo = componentes do Banner (espessura, largura, tamanho e Mobile; App\Content\BlockText)
+        BlockText::normalize($h, $out['hero'], 'title', $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], BlockText::HERO_DEFAULTS);
+        BlockText::normalize($h, $out['hero'], 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax'], BlockText::HERO_DEFAULTS);
 
         // Serviços em detalhe
         $l = $blk('list');
@@ -276,6 +284,18 @@ final class ServicesPageSchema
             $out['faq']['items'][] = $qa;
         }
         $out['faq']['css'] = $this->css($f, 'faq', $errors);
+
+        // Imagem de fundo de cada bloco (Estilo › Imagem de fundo; App\Content\BlockBg), como o Sobre da Home
+        foreach (['list', 'why', 'areas', 'faq'] as $k) {
+            $out[$k]['bg'] = BlockBg::normalize(is_array($in[$k] ?? null) ? ($in[$k]['bg'] ?? null) : null, $this->media, "{$k}.bg", $errors);
+        }
+        // Nome do bloco (Config ⚙, 2026-12-13): âncora e nome de cada bloco, como o Sobre da Home
+        BlockName::normalizeAll($in, $out, ['list', 'why', 'areas', 'faq'], $errors);
+        // Topo da página › Nome do bloco = endereço da página (2026-12-14; App\Content\PageRoutes): sem nome, o padrão
+        unset($out['hero']['blockName']);
+        if (($heroName = PageRoutes::normalizeName(is_array($in['hero'] ?? null) ? ($in['hero']['blockName'] ?? null) : null, 'services', $errors)) !== null) {
+            $out['hero']['blockName'] = $heroName;
+        }
 
         return [$out, $errors];
     }

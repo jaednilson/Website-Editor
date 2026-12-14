@@ -97,8 +97,8 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
     allRoots().forEach(enableInline);
 
     const onClick = (e) => {
-      // Cliques no próprio editor (janela, coluna, popup do celular) não desfazem a seleção
-      if (e.target.closest('#ed-root, .ed-phone')) return;
+      // Cliques no próprio editor (janela, coluna, popup do celular, popups de confirmação fora do #ed-root) não desfazem a seleção
+      if (e.target.closest('#ed-root, .ed-phone, .ed-uploading, [aria-modal="true"]')) return;
       // Botões do aviso de cookies (Accept all, Reject all, Salvar, Preferences): só a prévia do editor
       if (handleCookieClick(e, document)) return;
       const component = componentOf(e.target);

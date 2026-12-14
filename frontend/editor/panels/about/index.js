@@ -3,7 +3,9 @@ import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
 import BannerBackgroundPanel from '../home/BannerBackgroundPanel.jsx';
 import { BlockColorPanel } from '../home/parts.jsx';
 import { ColumnsLayoutPanel } from '../home/LayoutPanels.jsx';
-import { I, blockCss, blockWindow, textWindow } from '../home/index.js';
+import { I, blockCss, blockWindow } from '../home/index.js';
+import { subtitleComponent, textComponent, titleComponent } from '../home/textElement.js';
+import NavElementPanel from './NavElementPanel.jsx';
 import {
   EyebrowPanel, HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, StoryImagePanel,
   StoryLayoutPanel, TeamMembersPanel, ValuesItemsPanel,
@@ -22,14 +24,15 @@ export const headLayout = (block, itemsName, columns = true) => ({
   id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block, itemsName, columns },
   errorPrefixes: [`${block}.columns`, `${block}.headAlign`],
 });
+/** Título e Subtítulo de um .site-block: os mesmos componentes do Banner (textElement.js; site: App\Content\BlockText). */
 export const headTexts = (block) => ({
-  [`${block}-title`]: textWindow({
-    title: 'Título', path: `${block}.title`, maxKey: 'titleMax', rows: 2, block, cssScope: 'title',
-    hint: 'Título da seção (h2).', size: { path: `${block}.titleSize`, minKey: 'titleSizeMin', maxKey: 'titleSizeMax' },
+  [`${block}-title`]: titleComponent({
+    block, maxKey: 'titleMax', sizeMin: 'titleSizeMin', sizeMax: 'titleSizeMax',
+    hint: 'Título da seção (h2).', others: 'subtítulo e os demais elementos', bgPath: `${block}.background`,
   }),
-  [`${block}-subtitle`]: textWindow({
-    title: 'Subtítulo', path: `${block}.subtitle`, maxKey: 'subtitleMax', rows: 3, block, cssScope: 'subtitle',
-    hint: 'Frase de apoio abaixo do título da seção.',
+  [`${block}-subtitle`]: subtitleComponent({
+    block, maxKey: 'subtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
+    hint: 'Frase de apoio abaixo do título da seção.', others: 'título e os demais elementos', bgPath: `${block}.background`,
   }),
 });
 /** Janela de uma lista (cards, etapas, pessoas): conteúdo | Estilo (aparência + CSS). */
@@ -50,10 +53,13 @@ export const ABOUT_PANELS = {
       title: 'Topo da página',
       block: 'hero',
       box: null, // .site-banner-small: altura própria
+      // Container (2026-12-14): o mesmo do Banner — Navegação, Título e Subtítulo podem entrar (arrastar em Elementos)
+      container: ['nav', 'title', 'subtitle'],
       elements: [
         { id: 'hero-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
         { id: 'hero-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'hero.subtitleVisible', icon: I.subtitle },
-        { id: 'hero', name: 'Trilha (Home › About)', desc: 'Mostra onde o visitante está e ajuda o Google a entender o site.', path: 'hero.breadcrumbVisible', icon: ICON.crumbs },
+        // Navegação (2026-12-14; antes "Trilha"): o caminho Home › Página, com janela própria (Tamanho, Espessura, Cores, CSS)
+        { id: 'hero-nav', name: 'Navegação', desc: 'O caminho até a página (ex.: Home › About): mostra onde o visitante está e ajuda o Google.', path: 'hero.breadcrumbVisible', icon: ICON.crumbs },
       ],
       blockChildren: [
         { id: 'background', label: 'Fundo', Component: BannerBackgroundPanel, props: { path: 'hero.background', preset: 'page-banner-bg' }, errorPrefixes: ['hero.background'] },
@@ -63,14 +69,35 @@ export const ABOUT_PANELS = {
       extraTabs: [{ id: 'seo', label: 'SEO', children: [{ id: 'google', label: 'Google (título e descrição)', Component: SeoPanel, errorPrefixes: ['seo'] }] }],
     }),
   },
-  'hero-title': textWindow({
-    title: 'Título', path: 'hero.title', maxKey: 'titleMax', rows: 2, block: 'hero', cssScope: 'title',
+  // Topo da página › Navegação (2026-12-14): Navegação | Cores | Estilo
+  'hero-nav': {
+    title: 'Navegação',
+    defaultTab: 'content',
+    keepOrder: true,
+    plainSingle: true,
+    tabs: [
+      {
+        id: 'content', label: 'Navegação',
+        children: [{
+          id: 'nav', label: 'Navegação', Component: NavElementPanel,
+          errorPrefixes: ['hero.navSize', 'hero.navWeight'],
+          errorPrefixesByDevice: { desktop: ['hero.navSize', 'hero.navWeight'], mobile: ['hero.navSizeMobile', 'hero.navWeightMobile'] },
+        }],
+      },
+      { id: 'colors', label: 'Cores', children: [textColorChild('hero.nav', 'Navegação', 'hero.background.color')] },
+      { id: 'style', label: 'Estilo', children: [{ ...blockCss('hero', 'nav', 'na navegação'), label: 'CSS' }] },
+    ],
+  },
+  // Componentes "Título" e "Subtítulo" do Banner (2026-12-14; textElement.js; site: App\Content\BlockText::heroAttrs)
+  'hero-title': titleComponent({
+    block: 'hero', maxKey: 'titleMax', sizeMin: 'heroTitleSizeMin', sizeMax: 'heroTitleSizeMax',
     hint: 'É o título principal da página (h1): o Google usa para entender do que a página trata.',
-    size: { path: 'hero.titleSize', minKey: 'heroTitleSizeMin', maxKey: 'heroTitleSizeMax' },
+    others: 'subtítulo e navegação', bgPath: 'hero.background.color',
   }),
-  'hero-subtitle': textWindow({
-    title: 'Subtítulo', path: 'hero.subtitle', maxKey: 'subtitleMax', rows: 3, block: 'hero', cssScope: 'subtitle',
+  'hero-subtitle': subtitleComponent({
+    block: 'hero', maxKey: 'subtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
     hint: 'Frase de apoio abaixo do título.',
+    others: 'título e navegação', bgPath: 'hero.background.color',
   }),
 
   // ---------- Nossa história ----------
@@ -85,16 +112,16 @@ export const ABOUT_PANELS = {
     ],
     blockChildren: [colorChild('story'), { id: 'layout', label: 'Layout', Component: StoryLayoutPanel, errorPrefixes: ['story.imageSide'] }],
   }),
-  'story-title': textWindow({
-    title: 'Título', path: 'story.title', maxKey: 'titleMax', block: 'story', cssScope: 'title',
-    hint: 'Título da seção (h2).', rows: 2,
-    size: { path: 'story.titleSize', minKey: 'titleSizeMin', maxKey: 'titleSizeMax' },
+  // Componentes "Título" e "Texto": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
+  'story-title': titleComponent({
+    block: 'story', maxKey: 'titleMax', sizeMin: 'titleSizeMin', sizeMax: 'titleSizeMax',
+    hint: 'Título da seção (h2).', others: 'chamada, texto e números', bgPath: 'story.background',
     extraContent: [{ id: 'eyebrow', label: 'Chamada', Component: EyebrowPanel, errorPrefixes: ['story.eyebrow'] }],
     extraColors: [textColorChild('story.eyebrow', 'Chamada', 'story.background')],
   }),
-  'story-text': textWindow({
-    title: 'Texto', path: 'story.text', maxKey: 'storyTextMax', rows: 10, block: 'story', cssScope: 'text', paragraphs: true,
-    hint: 'Conte como a empresa começou, o que faz hoje e o que a diferencia.',
+  'story-text': textComponent({
+    block: 'story', maxKey: 'storyTextMax', sizeMin: 'storyTextSizeMin', sizeMax: 'storyTextSizeMax', rows: 10, paragraphs: true,
+    hint: 'Conte como a empresa começou, o que faz hoje e o que a diferencia.', others: 'título e números', bgPath: 'story.background',
   }),
   'story-stats': {
     title: 'Números',
@@ -179,6 +206,11 @@ export const ABOUT_PANELS = {
 export function aboutRegionOf(key) {
   const [block, field, sub] = key.split('.');
   if (block === 'seo') return 'hero';
+  // Topo da página › Navegação (2026-12-14)
+  if (block === 'hero' && (/^nav(Size|Weight)(Mobile)?$/.test(field ?? '') || field === 'breadcrumbVisible' || (field === 'css' && sub === 'nav') || (field === 'textColors' && sub === 'nav'))) return 'hero-nav';
+  // Componentes Título / Subtítulo / Texto (App\\Content\\BlockText): <campo>Size/Weight/Width[Mobile]
+  const el = /^(title|subtitle|text)(Size|Weight|Width)(Mobile)?$/.exec(field ?? '');
+  if (el) return `${block}-${el[1]}`;
   if (field === 'css') {
     if (sub === block) return block;
     const map = { title: `${block}-title`, subtitle: `${block}-subtitle`, text: `${block}-text`, stats: 'story-stats', image: 'story-image' };

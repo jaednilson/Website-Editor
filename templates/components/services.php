@@ -9,16 +9,20 @@ use App\Content\HomeSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
 use App\Content\ServicesPageSchema;
+use App\Content\BlockBg;
+use App\Content\BlockText;
+use App\Content\BlockName;
 use App\Media\Img;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
-$style = static fn (string $block, array $b): string => '<style>' . ServicesPageSchema::servicesCss($block, $b) . '</style>';
+// CSS do bloco + camada da imagem de fundo (BlockBg; sem "bg", como o Topo da página, nada muda)
+$style = static fn (string $block, array $b): string => '<style>' . ServicesPageSchema::servicesCss($block, $b) . '</style>' . BlockBg::html($b['bg'] ?? null);
 $head = static function (string $block, array $b) use ($ed): string {
     $html = '<div class="page-head page-head--' . e($b['headAlign']) . '">'
-        . '<h2 class="page-head__title" id="' . $block . '-title" data-cel="title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . '>' . e($b['title']) . '</h2>';
+        . '<h2 class="page-head__title" id="' . $block . '-title" data-cel="title"' . $ed(['type' => "{$block}-title", 'label' => 'Título', 'text' => "{$block}.title"]) . TextColors::attrs($b, 'title') . '>' . e($b['title']) . '</h2>';
     if ($b['subtitleVisible']) {
-        $html .= '<p class="page-head__subtitle" data-cel="subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . '>' . e($b['subtitle']) . '</p>';
+        $html .= '<p class="page-head__subtitle" data-cel="subtitle"' . $ed(['type' => "{$block}-subtitle", 'label' => 'Subtítulo', 'text' => "{$block}.subtitle"]) . TextColors::attrs($b, 'subtitle') . '>' . e($b['subtitle']) . '</p>';
     }
     return $html . '</div>';
 };
@@ -32,32 +36,32 @@ $hb = $h['background'];
 <div class="services-page"<?= $ed(['component' => 'services']) ?>>
   <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
   <?php $html = []; ob_start(); ?>
-  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
-    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
-    aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
+  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) . e(BlockText::heroAttrs($h)[1]) ?>"
+    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px" . BlockText::heroAttrs($h)[0]) ?>"
+    aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => BlockName::displayName($data, 'hero', 'Topo da página')]) ?>>
     <?= $style('hero', $h) ?>
     <?= Img::background($hb, 'site-banner-small__bg', priority: true) ?>
     <div class="container site-banner-small__inner">
       <?php if ($h['breadcrumbVisible']): ?>
-        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb">
+        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb" data-cel="nav"<?= $ed(['type' => 'hero-nav', 'label' => 'Navegação']) . TextColors::attrs($h, 'nav') ?>>
           <ol>
             <li><a href="/">Home</a></li>
             <li aria-current="page">Services</li>
           </ol>
         </nav>
       <?php endif; ?>
-      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
+      <h1 class="site-banner-small__title" id="hero-title" data-cel="title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
       <?php if ($h['subtitleVisible']): ?>
-        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
+        <p class="site-banner-small__subtitle" data-cel="subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
       <?php endif; ?>
     </div>
   </section>
   <?php $html['hero'] = ob_get_clean(); ob_start(); ?>
 
   <?php $l = $data['list']; // Serviços em detalhe: linhas alternadas (foto de um lado, texto do outro) ?>
-  <section class="site-block page-services<?= $dark($l['background']) ?>"
-    style="<?= e("--block-bg:{$l['background']};--block-title:{$l['titleSize']}px;--services-radius:{$l['imageRadius']}px") ?>"
-    aria-labelledby="list-title"<?= $ed(['type' => 'list', 'label' => 'Serviços em detalhe']) ?>>
+  <section id="<?= e(BlockName::anchor($data, 'list')) ?>" class="site-block page-services<?= $dark($l['background']) . BlockBg::cls($l['bg'] ?? null) . BlockText::cls($l, ['title', 'subtitle']) ?>"
+    style="<?= e("--block-bg:{$l['background']};--block-title:{$l['titleSize']}px;--services-radius:{$l['imageRadius']}px" . BlockBg::style($l['bg'] ?? null, $l['background']) . BlockText::style($l, ['title', 'subtitle'])) ?>"
+    aria-labelledby="list-title"<?= $ed(['type' => 'list', 'label' => BlockName::displayName($data, 'list', 'Serviços em detalhe')]) ?>>
     <?= $style('list', $l) ?>
     <div class="container site-block__inner">
       <?= $head('list', $l) ?>
@@ -102,9 +106,9 @@ $hb = $h['background'];
   <?php $html['list'] = ob_get_clean(); ob_start(); ?>
 
   <?php $w = $data['why']; // Por que nos escolher ?>
-  <section class="site-block page-why<?= $dark($w['background']) ?>"
-    style="<?= e("--block-bg:{$w['background']};--block-title:{$w['titleSize']}px;--cols:{$w['columns']};--card-radius:{$w['radius']}px") ?>"
-    aria-labelledby="why-title"<?= $ed(['type' => 'why', 'label' => 'Por que nos escolher']) ?>>
+  <section id="<?= e(BlockName::anchor($data, 'why')) ?>" class="site-block page-why<?= $dark($w['background']) . BlockBg::cls($w['bg'] ?? null) . BlockText::cls($w, ['title', 'subtitle']) ?>"
+    style="<?= e("--block-bg:{$w['background']};--block-title:{$w['titleSize']}px;--cols:{$w['columns']};--card-radius:{$w['radius']}px" . BlockBg::style($w['bg'] ?? null, $w['background']) . BlockText::style($w, ['title', 'subtitle'])) ?>"
+    aria-labelledby="why-title"<?= $ed(['type' => 'why', 'label' => BlockName::displayName($data, 'why', 'Por que nos escolher')]) ?>>
     <?= $style('why', $w) ?>
     <div class="container site-block__inner">
       <?= $head('why', $w) ?>
@@ -124,9 +128,9 @@ $hb = $h['background'];
   <?php $html['why'] = ob_get_clean(); ob_start(); ?>
 
   <?php $a = $data['areas']; // Áreas atendidas (SEO local) ?>
-  <section class="site-block page-areas<?= $dark($a['background']) ?>"
-    style="<?= e("--block-bg:{$a['background']};--block-title:{$a['titleSize']}px") ?>"
-    aria-labelledby="areas-title"<?= $ed(['type' => 'areas', 'label' => 'Áreas atendidas']) ?>>
+  <section id="<?= e(BlockName::anchor($data, 'areas')) ?>" class="site-block page-areas<?= $dark($a['background']) . BlockBg::cls($a['bg'] ?? null) . BlockText::cls($a, ['title', 'subtitle']) ?>"
+    style="<?= e("--block-bg:{$a['background']};--block-title:{$a['titleSize']}px" . BlockBg::style($a['bg'] ?? null, $a['background']) . BlockText::style($a, ['title', 'subtitle'])) ?>"
+    aria-labelledby="areas-title"<?= $ed(['type' => 'areas', 'label' => BlockName::displayName($data, 'areas', 'Áreas atendidas')]) ?>>
     <?= $style('areas', $a) ?>
     <div class="container site-block__inner">
       <?= $head('areas', $a) ?>
@@ -140,9 +144,9 @@ $hb = $h['background'];
   <?php $html['areas'] = ob_get_clean(); ob_start(); ?>
 
   <?php $q = $data['faq']; // Perguntas frequentes: <details> abre/fecha sem JavaScript ?>
-  <section class="site-block page-faq<?= $dark($q['background']) ?>"
-    style="<?= e("--block-bg:{$q['background']};--block-title:{$q['titleSize']}px") ?>"
-    aria-labelledby="faq-title"<?= $ed(['type' => 'faq', 'label' => 'Perguntas frequentes']) ?>>
+  <section id="<?= e(BlockName::anchor($data, 'faq')) ?>" class="site-block page-faq<?= $dark($q['background']) . BlockBg::cls($q['bg'] ?? null) . BlockText::cls($q, ['title', 'subtitle']) ?>"
+    style="<?= e("--block-bg:{$q['background']};--block-title:{$q['titleSize']}px" . BlockBg::style($q['bg'] ?? null, $q['background']) . BlockText::style($q, ['title', 'subtitle'])) ?>"
+    aria-labelledby="faq-title"<?= $ed(['type' => 'faq', 'label' => BlockName::displayName($data, 'faq', 'Perguntas frequentes')]) ?>>
     <?= $style('faq', $q) ?>
     <div class="container site-block__inner">
       <?= $head('faq', $q) ?>
@@ -166,5 +170,5 @@ $hb = $h['background'];
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
   </section>
   <?php $html['faq'] = ob_get_clean(); ?>
-  <?= PageBlocks::render($data['blocks'], $html, ['hero' => 'Topo da página', 'list' => 'Serviços em detalhe', 'why' => 'Por que nos escolher', 'areas' => 'Áreas atendidas', 'faq' => 'Perguntas frequentes'], $editable) ?>
+  <?= PageBlocks::render($data['blocks'], $html, ['hero' => BlockName::displayName($data, 'hero', 'Topo da página'), 'list' => BlockName::displayName($data, 'list', 'Serviços em detalhe'), 'why' => BlockName::displayName($data, 'why', 'Por que nos escolher'), 'areas' => BlockName::displayName($data, 'areas', 'Áreas atendidas'), 'faq' => BlockName::displayName($data, 'faq', 'Perguntas frequentes')], $editable) ?>
 </div>

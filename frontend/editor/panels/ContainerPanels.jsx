@@ -7,10 +7,11 @@
 import { CssField, Field, Segmented } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 import { BannerImagePositionPanel } from './home/BannerImagePanel.jsx';
-import BlockBoxPanel from './BlockBoxPanel.jsx';
 import { PosicaoTexto } from '../ui/PosicaoTexto.jsx';
 
-export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', text: 'Texto', stats: 'Números', button: 'Botão' };
+export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', text: 'Subtítulo', nav: 'Navegação', stats: 'Números', button: 'Botão', info: 'Contatos' };
+/** Blocos com o Container do Banner (área + Posicionamento 5 × 3 + Mobile): Banner, Sobre, Topo da página e Footer ('contact'). */
+export const BANNER_CEL = ['banner', 'about', 'hero', 'contact'];
 const EMPTY = { members: [], position: { x: 0, y: 25 }, align: 'left', css: '' };
 
 /** Container do bloco (sempre um objeto completo) + gravador. */
@@ -73,23 +74,21 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
   return (
     <>
       {/* Banner: .edweb_preview_position com a dica (.edweb_hint) dentro */}
-      {block === 'banner'
+      {BANNER_CEL.includes(block)
         ? <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })}
             hint="Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular." />
-        : (
+        : !grid ? (
+          // Demais .site-block (2026-12-14): o mesmo .edweb_preview_position do Sobre; no site, linha acima/abaixo do conteúdo
+          <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })}
+            hint="Linhas de cima e do meio: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. Use o ícone Mobile para o alinhamento no celular." />
+        ) : (
           <>
             <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
             <p className="ed-field__hint">Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.</p>
           </>
         )}
       {withAlign && <TextAlign cel={cel} save={save} />}
-      {/* Sobre (2026-12-08): margem em cima e embaixo do Container, de 30 px (mínimo) até 30% da tela */}
-      {block === 'about' && (
-        <>
-          <h3 className="ed-subtitle">Margem do Container</h3>
-          <BlockBoxPanel draft={draft} update={update} which="margin" block="about" maxMargin={30} startAt={2} defaultLabel="Padrão (30 px)" minNote="Nunca fica menor que 30 px, mesmo com a Altura do bloco reduzida." />
-        </>
-      )}
+      {/* Sobre: a margem (blocks.box.about) foi para Estilo › Layout (2026-12-12) */}
     </>
   );
 }
@@ -98,13 +97,13 @@ const MOBILE_COLUMNS = [['left', 'esquerda'], ['center', 'centro'], ['right', 'd
 const MOBILE_ROWS = [['top', 'Topo'], ['middle', 'Meio'], ['bottom', 'Base']];
 
 /** Container (Banner) › Posição, no modo Mobile. */
-export function ContainerMobilePositionPanel({ draft, update, block, withAlign = false }) {
+export function ContainerMobilePositionPanel({ draft, update, block, withAlign = false, where = 'do Banner' }) {
   const [cel, save] = useContainer(draft, update, block);
   const position = cel.positionMobile ?? null;
 
   return (
     <>
-    <Field label="Posição do container no celular" hint="Escolha onde o container fica no espaço livre do Banner em telas de até 767 px.">
+    <Field label="Posição do container no celular" hint={`Escolha onde o container fica no espaço livre ${where} em telas de até 767 px.`}>
       {({ id, 'aria-describedby': hintId }) => (
         <>
           <div className="ed-row">
@@ -130,6 +129,17 @@ export function ContainerMobilePositionPanel({ draft, update, block, withAlign =
       )}
     </Field>
     {withAlign && <TextAlign cel={cel} save={save} mobile />}
+    </>
+  );
+}
+
+/** Container › Posição no Mobile dos demais .site-block (2026-12-14): Alinhamento de Texto (Mobile), como no Sobre. */
+export function ContainerMobileAlignPanel({ draft, update, block }) {
+  const [cel, save] = useContainer(draft, update, block);
+  return (
+    <>
+      <p className="edweb_hint">No celular o container fica acima do conteúdo do bloco, na largura toda.</p>
+      <TextAlign cel={cel} save={save} mobile />
     </>
   );
 }

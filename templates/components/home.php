@@ -7,6 +7,8 @@
  */
 use App\Content\BannerDown;
 use App\Content\BannerSlider;
+use App\Content\BlockBg;
+use App\Content\BlockText;
 use App\Content\HomeSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
@@ -50,7 +52,7 @@ $mobileDown = BannerDown::forMobile($desktopDown);
 unset($desktopDown['mobile']);
 $downProfiles = ['desktop' => $desktopDown, 'mobile' => $mobileDown];
 $downVariants = $desktopDown === $mobileDown ? ['all' => $desktopDown] : $downProfiles;
-$nextDownTarget = BannerDown::nextHref($data['blocks']);
+$nextDownTarget = BannerDown::nextHref($data['blocks'], array_combine(['services', 'about', 'projects', 'testimonials'], array_map(static fn ($b) => HomeSchema::anchor($data, $b), ['services', 'about', 'projects', 'testimonials']))); // âncora pelo Nome do bloco
 $classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['valign']
     . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light') . color_tone($bg['color'])
     . ($slides ? ' site-banner--slider' : '');
@@ -170,8 +172,16 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   $sStyle = "--services-bg:{$s['background']};--services-cols:{$s['columns']};--services-title:{$s['titleSize']}px;--card-radius:{$card['radius']}px"
       . ($cardBg !== '' ? ";--card-bg:{$cardBg}" : '');
   ?>
-  <section id="services" class="<?= e($sClasses) ?>" style="<?= e($sStyle) ?>" aria-labelledby="services-title"<?= $ed(['type' => 'services', 'label' => 'Serviços']) ?>>
+  <?php // Imagem de fundo (Estilo › Imagem de fundo), o mesmo padrão do Sobre (App\Content\BlockBg)
+  $sClasses .= BlockBg::cls($s['bg'] ?? null);
+  $sStyle .= BlockBg::style($s['bg'] ?? null, $s['background']);
+  // Componentes "Título" e "Subtítulo" (espessura, largura, tamanho e Mobile; App\Content\BlockText)
+  $sClasses .= BlockText::cls($s, ['title', 'subtitle']);
+  $sStyle .= BlockText::style($s, ['title', 'subtitle']);
+  ?>
+  <section id="<?= e(HomeSchema::anchor($data, 'services')) ?>" class="<?= e($sClasses) ?>" style="<?= e($sStyle) ?>" aria-labelledby="services-title"<?= $ed(['type' => 'services', 'label' => HomeSchema::displayName($data, 'services', 'Serviços')]) ?>>
     <style><?= HomeSchema::servicesCss($s) ?></style>
+    <?= BlockBg::html($s['bg'] ?? null) ?>
     <div class="container home-services__inner">
       <div class="home-services__head">
         <h2 class="home-services__title" id="services-title" data-cel="title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) . TextColors::attrs($s, 'title') ?>><?= t($s['title']) ?></h2>
@@ -263,7 +273,8 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   }
 
   ?>
-  <section id="about" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => 'Sobre']) ?>>
+  <?php // id = Nome do bloco (Config do bloco; padrão "about") ?>
+  <section id="<?= e(HomeSchema::anchor($data, 'about')) ?>" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => HomeSchema::displayName($data, 'about', 'Sobre')]) ?>>
     <style><?= HomeSchema::aboutCss($a) ?></style>
     <?= $aBg ? Img::background($aBg, 'home-about__bg', false, true) : '' ?>
     <?php if ($aImg || $aPlaceholder): ?>
@@ -291,7 +302,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
       <div class="home-about__content">
         <h2 class="home-about__title" id="about-title" data-cel="title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) . TextColors::attrs($a, 'title') ?>><?= t($a['title']) ?></h2>
         <?php if ($a['textVisible'] ?? true): ?>
-          <p class="home-about__text" data-cel="text"<?= $ed(['type' => 'about-text', 'label' => 'Texto', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
+          <p class="home-about__text" data-cel="text"<?= $ed(['type' => 'about-text', 'label' => 'Subtítulo', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
         <?php endif; ?>
         <?php if ($a['statsVisible'] && $a['stats']): ?>
           <ul class="home-about__stats" role="list" data-cel="stats"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
@@ -323,8 +334,16 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   // largura real de cada foto conforme as colunas: o navegador baixa só o tamanho necessário
   $pSizes = '(min-width: 960px) ' . (int) ceil(1200 / $p['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
   ?>
-  <section id="projects" class="<?= e($pClasses) ?>" style="<?= e($pStyle) ?>" aria-labelledby="projects-title"<?= $ed(['type' => 'projects', 'label' => 'Projetos']) ?>>
+  <?php // Imagem de fundo (Estilo › Imagem de fundo), o mesmo padrão do Sobre (App\Content\BlockBg)
+  $pClasses .= BlockBg::cls($p['bg'] ?? null);
+  $pStyle .= BlockBg::style($p['bg'] ?? null, $p['background']);
+  // Componentes "Título" e "Subtítulo" (espessura, largura, tamanho e Mobile; App\Content\BlockText)
+  $pClasses .= BlockText::cls($p, ['title', 'subtitle']);
+  $pStyle .= BlockText::style($p, ['title', 'subtitle']);
+  ?>
+  <section id="<?= e(HomeSchema::anchor($data, 'projects')) ?>" class="<?= e($pClasses) ?>" style="<?= e($pStyle) ?>" aria-labelledby="projects-title"<?= $ed(['type' => 'projects', 'label' => HomeSchema::displayName($data, 'projects', 'Projetos')]) ?>>
     <style><?= HomeSchema::projectsCss($p) ?></style>
+    <?= BlockBg::html($p['bg'] ?? null) ?>
     <div class="container home-projects__inner">
       <div class="home-projects__head">
         <h2 class="home-projects__title" id="projects-title" data-cel="title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) . TextColors::attrs($p, 'title') ?>><?= t($p['title']) ?></h2>
@@ -377,8 +396,16 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   $tStyle = "--testimonials-bg:{$t['background']};--testimonials-cols:{$t['columns']};--testimonials-title:{$t['titleSize']}px;--testimonials-radius:{$t['radius']}px";
   $star = 'M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
   ?>
-  <section id="testimonials" class="<?= e($tClasses) ?>" style="<?= e($tStyle) ?>" aria-labelledby="testimonials-title"<?= $ed(['type' => 'testimonials', 'label' => 'Depoimentos']) ?>>
+  <?php // Imagem de fundo (Estilo › Imagem de fundo), o mesmo padrão do Sobre (App\Content\BlockBg)
+  $tClasses .= BlockBg::cls($t['bg'] ?? null);
+  $tStyle .= BlockBg::style($t['bg'] ?? null, $t['background']);
+  // Componentes "Título" e "Subtítulo" (espessura, largura, tamanho e Mobile; App\Content\BlockText)
+  $tClasses .= BlockText::cls($t, ['title', 'subtitle']);
+  $tStyle .= BlockText::style($t, ['title', 'subtitle']);
+  ?>
+  <section id="<?= e(HomeSchema::anchor($data, 'testimonials')) ?>" class="<?= e($tClasses) ?>" style="<?= e($tStyle) ?>" aria-labelledby="testimonials-title"<?= $ed(['type' => 'testimonials', 'label' => HomeSchema::displayName($data, 'testimonials', 'Depoimentos')]) ?>>
     <style><?= HomeSchema::testimonialsCss($t) ?></style>
+    <?= BlockBg::html($t['bg'] ?? null) ?>
     <div class="container home-testimonials__inner">
       <div class="home-testimonials__head">
         <h2 class="home-testimonials__title" id="testimonials-title" data-cel="title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) . TextColors::attrs($t, 'title') ?>><?= t($t['title']) ?></h2>
@@ -416,5 +443,5 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
     </div>
   </section>
   <?php $html['testimonials'] = ob_get_clean(); ?>
-  <?= PageBlocks::render($data['blocks'], $html, ['banner' => 'Banner', 'services' => 'Serviços', 'about' => 'Sobre', 'projects' => 'Projetos', 'testimonials' => 'Depoimentos'], $editable) ?>
+  <?= PageBlocks::render($data['blocks'], $html, ['banner' => 'Banner', 'services' => HomeSchema::displayName($data, 'services', 'Serviços'), 'about' => HomeSchema::displayName($data, 'about', 'Sobre'), 'projects' => HomeSchema::displayName($data, 'projects', 'Projetos'), 'testimonials' => HomeSchema::displayName($data, 'testimonials', 'Depoimentos')], $editable) ?>
 </div>

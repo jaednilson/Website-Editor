@@ -378,6 +378,7 @@ final class HomeSchema
                     'shadow' => true,
                 ],
                 'css' => array_fill_keys(array_keys(self::SERVICES_SCOPES), ''),
+                'blockName' => '#services', // Config do bloco › Nome do bloco (2026-12-13), como o Sobre
             ],
             'about' => [
                 'background'   => '#ffffff',
@@ -411,6 +412,7 @@ final class HomeSchema
                 // Imagem de fundo do bloco (Estilo › Imagem de fundo, como no Banner); a cor é 'background'.
                 'bg'           => ['image' => null, 'imageMobile' => null, 'focus' => 'center center', 'focusMobile' => null, 'overlay' => 55],
                 'imageRadius'  => 16,
+                'blockName'    => '#about', // Config do bloco › Nome do bloco (2026-12-12): a âncora do bloco
                 'css'          => array_fill_keys(array_keys(self::ABOUT_SCOPES), ''),
             ],
             'projects' => [
@@ -430,6 +432,7 @@ final class HomeSchema
                 'button'          => ['visible' => true, 'label' => 'View all projects', 'href' => '/projects'],
                 'buttonStyle'     => ButtonStyle::defaults(8),
                 'css'             => array_fill_keys(array_keys(self::PROJECTS_SCOPES), ''),
+                'blockName'       => '#projects',
             ],
             'testimonials' => [
                 'background'      => '#ffffff',
@@ -447,6 +450,7 @@ final class HomeSchema
                     ['quote' => self::TESTIMONIAL_PLACEHOLDER . ' (with the client\'s permission).', 'name' => 'Client name', 'role' => 'Homeowner · City, TX', 'rating' => 5],
                 ],
                 'css'             => array_fill_keys(array_keys(self::TESTIMONIALS_SCOPES), ''),
+                'blockName'       => '#testimonials',
             ],
         ];
     }
@@ -550,6 +554,31 @@ final class HomeSchema
         [$projects, $projectsErrors] = $this->normalizeProjects($in['projects'] ?? null);
         [$testimonials, $testimonialsErrors] = $this->normalizeTestimonials($in['testimonials'] ?? null);
 
+        // Imagem de fundo dos blocos Serviços, Projetos e Depoimentos (Estilo › Imagem de fundo; App\Content\BlockBg), como o Sobre
+        $bgErrors = [];
+        $services['bg'] = BlockBg::normalize(is_array($in['services'] ?? null) ? ($in['services']['bg'] ?? null) : null, $this->media, 'services.bg', $bgErrors);
+        $projects['bg'] = BlockBg::normalize(is_array($in['projects'] ?? null) ? ($in['projects']['bg'] ?? null) : null, $this->media, 'projects.bg', $bgErrors);
+        $testimonials['bg'] = BlockBg::normalize(is_array($in['testimonials'] ?? null) ? ($in['testimonials']['bg'] ?? null) : null, $this->media, 'testimonials.bg', $bgErrors);
+
+        // Nome do bloco (Config ⚙, 2026-12-13): Serviços, Projetos e Depoimentos no padrão do Sobre
+        $defaults = self::defaults();
+        foreach (['services' => &$services, 'projects' => &$projects, 'testimonials' => &$testimonials] as $block => &$data) {
+            $data['blockName'] = self::blockName(is_array($in[$block] ?? null) ? ($in[$block]['blockName'] ?? null) : null, $defaults[$block]['blockName'], $block, $bgErrors);
+        }
+        unset($data);
+        // Dois blocos com o mesmo nome = âncora repetida: o segundo volta ao padrão
+        $taken = [];
+        foreach (['about' => &$about, 'services' => &$services, 'projects' => &$projects, 'testimonials' => &$testimonials] as $block => &$data) {
+            $slug = ltrim($data['blockName'], '#/');
+            if (isset($taken[$slug])) {
+                $bgErrors["{$block}.blockName"] = "O nome \"{$slug}\" já é de outro bloco. Escolha outro.";
+                $data['blockName'] = $defaults[$block]['blockName'];
+                $slug = ltrim($data['blockName'], '#/');
+            }
+            $taken[$slug] = true;
+        }
+        unset($data);
+
         // SEO (Banner › SEO)
         $seoIn = is_array($in['seo'] ?? null) ? $in['seo'] : self::defaults()['seo'];
         $seo = [
@@ -565,7 +594,7 @@ final class HomeSchema
 
         return [
             ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS, $errors), 'seo' => $seo, 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
-            $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors,
+            $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors + $bgErrors,
         ];
     }
 
@@ -595,6 +624,9 @@ final class HomeSchema
             'radius'          => $clamp($t['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
             'items'           => [],
         ];
+        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
+        BlockText::normalize($t, $out, 'title', $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax']);
+        BlockText::normalize($t, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
         if ($out['title'] === '') {
             $errors['testimonials.title'] = 'O título da seção é obrigatório.';
         }
@@ -686,6 +718,9 @@ final class HomeSchema
             'radius'          => $clamp($p['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
             'items'           => [],
         ];
+        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
+        BlockText::normalize($p, $out, 'title', $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax']);
+        BlockText::normalize($p, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
         if ($out['title'] === '') {
             $errors['projects.title'] = 'O título da seção é obrigatório.';
         }
@@ -771,6 +806,50 @@ final class HomeSchema
         return $out;
     }
 
+    /** Ids já usados por outros blocos/áreas da Home: o Nome do bloco não pode repetir. */
+    private const RESERVED_ANCHORS = ['banner', 'about', 'services', 'projects', 'testimonials', 'contact', 'site-footer', 'main', 'top'];
+
+    /**
+     * Nome do bloco (Config do bloco): gravado como "#nome" (âncora), só letras minúsculas, números e hífen
+     * (acentos e espaços viram hífen). Vazio = padrão. Nome de outro bloco = erro (âncora repetida).
+     */
+    private static function blockName(mixed $v, string $default, string $block, array &$errors): string
+    {
+        $raw = is_string($v) ? trim($v) : '';
+        // Sem acento (á → a, ç → c...): mapa próprio, porque o iconv do Windows translitera mal ("ó" → "'o")
+        $ascii = strtr(mb_strtolower($raw), [
+            'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i', 'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o',
+            'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n',
+        ]);
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $ascii), '-');
+        if ($slug === '') {
+            return $default;
+        }
+        if ($slug !== $block && in_array($slug, self::RESERVED_ANCHORS, true)) { // o próprio id do bloco = o padrão
+            $errors["{$block}.blockName"] = "O nome \"{$slug}\" já é de outro bloco. Escolha outro.";
+            return $default;
+        }
+        return '#' . mb_substr($slug, 0, 60);
+    }
+
+    /** Nome de exibição do bloco: o Nome do bloco (Config ⚙) sem o "#"; sem nome próprio, o nome fixo (mesma regra do editor). */
+    public static function displayName(array $data, string $block, string $fallback): string
+    {
+        // 2026-12-14: sempre o Nome do bloco (ou o id), com a primeira maiúscula; $fallback só sem blockName
+        if (!array_key_exists('blockName', (array) ($data[$block] ?? []))) {
+            return $fallback;
+        }
+        return BlockName::displayName($data, $block, $fallback);
+    }
+
+    /** Âncora (id da <section>) de um bloco da Home: o Nome do bloco, quando ele tem um (Sobre, Serviços, Projetos, Depoimentos); senão, o id do bloco. */
+    public static function anchor(array $data, string $block): string
+    {
+        $name = $data[$block]['blockName'] ?? '';
+        return is_string($name) && $name !== '' ? ltrim($name, '#/') : $block; // "/nome" = gravado antes do "#"
+    }
+
     /** Bloco 3 — sobre a empresa. Erros com chaves "about.<campo>". */
     private function normalizeAbout(mixed $in): array
     {
@@ -786,11 +865,13 @@ final class HomeSchema
         }
         $out = [
             'background'   => $bg ?? $d['background'],
+            // Config do bloco (aba ⚙) › Nome do bloco: a âncora do bloco no site ("#sobre" → <section id="sobre">, /#sobre)
+            'blockName'    => self::blockName($a['blockName'] ?? null, $d['blockName'], 'about', $errors),
             'title'        => clean_line($a['title'] ?? $d['title'], $L['aboutTitleMax']), // componentes Título e Texto: sem quebras
             'text'         => clean_line($a['text'] ?? $d['text'], $L['aboutTextMax']),
             'textColors'   => TextColors::normalize($a, ['title', 'text'], 'about', $errors),
         ] + self::textElement($a, 'title', $d, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'])
-          + self::textElement($a, 'text', $d, $L['aboutTextSizeMin'], $L['aboutTextSizeMax']) + [ // componentes "Título" e "Texto" (os mesmos do Banner)
+          + self::textElement($a, 'text', $d, $L['aboutTextSizeMin'], $L['aboutTextSizeMax']) + [ // componentes "Título" e "Subtítulo" (os mesmos do Banner; o subtítulo fica em text)
             'textVisible'  => (bool) ($a['textVisible'] ?? $d['textVisible']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
@@ -799,7 +880,7 @@ final class HomeSchema
             $errors['about.title'] = 'O título é obrigatório.';
         }
         if ($out['text'] === '') {
-            $errors['about.text'] = 'Escreva o texto sobre a empresa.';
+            $errors['about.text'] = 'Escreva o subtítulo sobre a empresa.';
         }
 
         $stats = is_array($a['stats'] ?? null) ? array_values($a['stats']) : $d['stats'];
@@ -922,6 +1003,9 @@ final class HomeSchema
             'cardModel'       => in_array($s['cardModel'] ?? '', self::CARD_MODELS, true) ? $s['cardModel'] : $d['cardModel'],
             'items'           => [],
         ];
+        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
+        BlockText::normalize($s, $out, 'title', $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax']);
+        BlockText::normalize($s, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
         if ($out['title'] === '') {
             $errors['services.title'] = 'O título da seção é obrigatório.';
         }

@@ -9,12 +9,16 @@ use App\Content\ContactPageSchema;
 use App\Content\FooterSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
+use App\Content\BlockBg;
+use App\Content\BlockText;
+use App\Content\BlockName;
 use App\Media\Img;
 use App\Security\Captcha;
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
-$style = static fn (string $block, array $b): string => '<style>' . ContactPageSchema::contactCss($block, $b) . '</style>';
+// CSS do bloco + camada da imagem de fundo (BlockBg; sem "bg", como o Topo da página, nada muda)
+$style = static fn (string $block, array $b): string => '<style>' . ContactPageSchema::contactCss($block, $b) . '</style>' . BlockBg::html($b['bg'] ?? null);
 $svg = static fn (string $d, int $size = 20): string => '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e($d) . '"/></svg>';
 $socialIcon = [
     'Facebook'  => 'M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h3l.5-3.5h-3.5V7.8c0-.7.4-1.3 1.3-1.3H15z',
@@ -32,23 +36,23 @@ $hb = $h['background'];
 <div class="contact-page"<?= $ed(['component' => 'contact']) ?>>
   <?php $html = []; ob_start(); ?>
   <?php // Topo da página: h1, subtítulo e trilha (imagem opcional = LCP, pré-carregada no <head>) ?>
-  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) ?>"
-    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px") ?>"
-    aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => 'Topo da página']) ?>>
+  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) . e(BlockText::heroAttrs($h)[1]) ?>"
+    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px" . BlockText::heroAttrs($h)[0]) ?>"
+    aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => BlockName::displayName($data, 'hero', 'Topo da página')]) ?>>
     <?= $style('hero', $h) ?>
     <?= Img::background($hb, 'site-banner-small__bg', priority: true) ?>
     <div class="container site-banner-small__inner">
       <?php if ($h['breadcrumbVisible']): ?>
-        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb">
+        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb" data-cel="nav"<?= $ed(['type' => 'hero-nav', 'label' => 'Navegação']) . TextColors::attrs($h, 'nav') ?>>
           <ol>
             <li><a href="/">Home</a></li>
             <li aria-current="page">Contact</li>
           </ol>
         </nav>
       <?php endif; ?>
-      <h1 class="site-banner-small__title" id="hero-title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
+      <h1 class="site-banner-small__title" id="hero-title" data-cel="title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
       <?php if ($h['subtitleVisible']): ?>
-        <p class="site-banner-small__subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
+        <p class="site-banner-small__subtitle" data-cel="subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
       <?php endif; ?>
     </div>
   </section>
@@ -73,9 +77,9 @@ $hb = $h['background'];
           . (isset($errors[$name]) ? ' aria-invalid="true" aria-describedby="cf-' . $name . '-error"' : '');
   };
   ?>
-  <section class="site-block page-contact<?= $infoOn ? ' page-contact--has-info' : '' ?><?= $dark($f['background']) ?>"
-    id="contact-form" style="<?= e("--block-bg:{$f['background']};--block-title:{$f['titleSize']}px") ?>"
-    aria-labelledby="form-title"<?= $ed(['type' => 'form', 'label' => 'Formulário de contato']) ?>>
+  <section id="<?= e(BlockName::anchor($data, 'form')) ?>" class="site-block page-contact<?= $infoOn ? ' page-contact--has-info' : '' ?><?= $dark($f['background']) . BlockBg::cls($f['bg'] ?? null) . BlockText::cls($f, ['title', 'subtitle']) ?>"
+    id="contact-form" style="<?= e("--block-bg:{$f['background']};--block-title:{$f['titleSize']}px" . BlockBg::style($f['bg'] ?? null, $f['background']) . BlockText::style($f, ['title', 'subtitle'])) ?>"
+    aria-labelledby="form-title"<?= $ed(['type' => 'form', 'label' => BlockName::displayName($data, 'form', 'Formulário de contato')]) ?>>
     <?= $style('form', $f) ?>
     <div class="container site-block__inner page-contact__inner">
       <div class="page-contact__main">
@@ -95,7 +99,7 @@ $hb = $h['background'];
           <p class="page-contact__notice page-contact__notice--error" role="alert" tabindex="-1" id="contact-notice">Please check the highlighted fields.</p>
         <?php endif; ?>
 
-        <form class="page-contact__form" method="post" action="/contact#contact-form" novalidate<?= $ed(['type' => 'form-fields', 'label' => 'Campos do formulário']) ?>>
+        <form class="page-contact__form" method="post" action="<?= e(\App\Content\PageRoutes::path($h, 'contact')) ?>#contact-form" novalidate<?= $ed(['type' => 'form-fields', 'label' => 'Campos do formulário']) ?>>
           <input type="hidden" name="_token" value="<?= e($state['token']) ?>">
           <?php // Campo-isca: invisível para pessoas; robôs costumam preencher ?>
           <div class="page-contact__hp" aria-hidden="true">
@@ -222,5 +226,5 @@ $hb = $h['background'];
     <?php endif; ?>
   </section>
   <?php $html['form'] = ob_get_clean(); ?>
-  <?= PageBlocks::render($data['blocks'], $html, ['hero' => 'Topo da página', 'form' => 'Formulário de contato'], $editable) ?>
+  <?= PageBlocks::render($data['blocks'], $html, ['hero' => BlockName::displayName($data, 'hero', 'Topo da página'), 'form' => BlockName::displayName($data, 'form', 'Formulário de contato')], $editable) ?>
 </div>

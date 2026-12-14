@@ -5,7 +5,26 @@
             "form"
         ],
         "hidden": [],
-        "box": []
+        "box": [],
+        "container": {
+            "hero": {
+                "members": [
+                    "nav",
+                    "title",
+                    "subtitle"
+                ],
+                "position": {
+                    "x": 0,
+                    "y": 50,
+                    "ax": "start",
+                    "ay": "center"
+                },
+                "align": "left",
+                "alignMobile": null,
+                "css": "",
+                "positionMobile": null
+            }
+        }
     },
     "seo": {
         "title": "Orçamento de Site e Design em Campo Grande, MS | Caseart",
@@ -15,8 +34,10 @@
         "background": {
             "color": "#0f2a44",
             "image": null,
+            "imageMobile": null,
             "overlay": 60,
-            "focus": "center center"
+            "focus": "center center",
+            "focusMobile": null
         },
         "title": "Fale com a Caseart",
         "subtitle": "Conte o que a sua empresa precisa e receba um orçamento sem compromisso.",
@@ -27,16 +48,49 @@
         "css": {
             "hero": "",
             "title": "",
-            "subtitle": ""
-        }
+            "subtitle": "",
+            "nav": ""
+        },
+        "textColors": [],
+        "navSize": 14,
+        "navWeight": 600,
+        "navSizeMobile": null,
+        "navWeightMobile": null,
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 20,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null
     },
     "form": {
         "background": "#ffffff",
         "title": "Peça seu orçamento",
         "subtitle": "Preencha o formulário e responderemos em breve. Prefere conversar? Chame no WhatsApp, de segunda a sexta, das 10h às 17h.",
+        "textColors": {
+            "subtitle": {
+                "desktop": "#c2410c"
+            }
+        },
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "left",
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "recipient": "contato@caseart.com.br",
         "labels": {
             "name": "Nome completo",
@@ -45,7 +99,7 @@
             "service": "Serviço de interesse",
             "message": "Conte sobre o seu projeto",
             "submit": "Enviar mensagem",
-            "captcha": "Arraste a peça para completar o quebra-cabeça",
+            "captcha": "Arraste a peça para completar o quebra-c",
             "dialogTitle": "Só mais um passo",
             "sentTitle": "Mensagem enviada!"
         },
@@ -72,27 +126,32 @@
             {
                 "type": "phone",
                 "label": "+55 67 99123-9531",
-                "value": "+5567991239531"
+                "value": "+5567991239531",
+                "textColors": []
             },
             {
                 "type": "email",
                 "label": "contato@caseart.com.br",
-                "value": "contato@caseart.com.br"
+                "value": "contato@caseart.com.br",
+                "textColors": []
             },
             {
                 "type": "area",
                 "label": "R. José Garcia Veloso, 837 · Campo Grande, MS",
-                "value": ""
+                "value": "",
+                "textColors": []
             },
             {
                 "type": "area",
                 "label": "Atendemos todo o Brasil e os EUA",
-                "value": ""
+                "value": "",
+                "textColors": []
             },
             {
                 "type": "hours",
                 "label": "Segunda a sexta, das 10h às 17h",
-                "value": ""
+                "value": "",
+                "textColors": []
             }
         ],
         "social": [
@@ -164,6 +223,14 @@
             "fields": "",
             "button": "",
             "info": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#form"
     }
 }

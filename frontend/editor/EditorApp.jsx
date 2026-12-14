@@ -159,6 +159,25 @@ export default function EditorApp({ boot }) {
     return () => clearTimeout(t);
   }, [state.notice]);
 
+  const reloadAfterSave = useRef(false);
+  const pathAfterSave = useRef(null);
+  useEffect(() => {
+    if (!reloadAfterSave.current || state.saving) return;
+    reloadAfterSave.current = false;
+    if (state.dirty) return; // algo mudou durante o salvar: não recarrega por cima
+    // Topo da página com nome novo: a página mudou de endereço (App\Content\PageRoutes) → abre o novo
+    const to = pathAfterSave.current;
+    pathAfterSave.current = null;
+    if (to && to !== location.pathname) {
+      saveResume(viewRef.current, null, to);
+      window.location.assign(to);
+      return;
+    }
+    saveResume(viewRef.current, null);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.location.reload();
+  }, [state.saved, state.saving, state.dirty]);
+
   function cancel() {
     if (state.dirty && !window.confirm('Descartar as alterações não salvas?')) return;
     restoreSnapshot();
@@ -178,6 +197,14 @@ export default function EditorApp({ boot }) {
         saved[name] = data;
       });
       dispatch({ type: 'save:ok', components: saved });
+      // Nome do bloco trocado (2026-12-12): recarrega a página e volta ao mesmo lugar
+      // (modo edição, janela, aba, dispositivo e rolagem), para âncoras e nomes saírem do PHP.
+      // (só depois do render do save:ok: antes disso o rascunho ainda conta como "não salvo" e o
+      // navegador perguntaria se quer sair da página)
+      if (blockNameChanged(state.saved, saved)) {
+        reloadAfterSave.current = true;
+        pathAfterSave.current = pagePathAfter(saved);
+      }
     } catch (err) {
       dispatch({ type: 'save:error', errors: err.errors, message: err.message });
     }
@@ -200,7 +227,7 @@ export default function EditorApp({ boot }) {
   const hasChanges = state.dirty || Boolean(state.socialModelPreview);
   function renderInspector({ selected, tab, child, win }) {
     const { component: comp } = parseSel(selected);
-    const restoredChanges = [...new Set(win?.paths.map((p) => changeLabel(p.component, p.path)))].join(', ');
+    const restoredChanges = [...new Set(win?.paths.map((p) => changeLabel(p.component, p.path, renderDraft)))].join(', ');
     const restoreLabel = state.socialModelPreview ? 'Modelo do Social' : restoredChanges || null;
 
     return <Inspector
@@ -304,12 +331,29 @@ function findLocated(loc) {
   return n?.localName === loc.tag ? n : null;
 }
 
-function saveResume(view, cssTarget) {
+/** Algum .site-block salvo mudou o Nome do bloco (<bloco>.blockName)? */
+function blockNameChanged(before, after) {
+  // Também quando o nome some (Topo da página com o nome apagado: o blockName deixa de existir)
+  const had = (b) => b && typeof b === 'object' && 'blockName' in b;
+  return Object.entries(after).some(([comp, data]) => Object.entries(data ?? {}).some(([id, block]) =>
+    (had(block) || had(before?.[comp]?.[id]))
+      && (before?.[comp]?.[id]?.blockName ?? '') !== (block?.blockName ?? '')));
+}
+
+/** Endereço da página depois do salvar, se o Topo da página (hero.blockName) dela foi salvo: "/cafe" ou o padrão. */
+function pagePathAfter(saved) {
+  const page = ['about', 'services', 'contact'].find((c) => saved[c]?.hero);
+  if (!page) return null;
+  const name = String(saved[page].hero.blockName ?? '').replace(/^[#/]+/, '');
+  return `/${name || page}`;
+}
+
+function saveResume(view, cssTarget, path = location.pathname) {
   const field = document.querySelector('.htmlview .ed-html-edit__field');
   const lock = document.querySelector('.cssview .ed-css-popup__lock');
   const data = {
     at: Date.now(),
-    path: location.pathname,
+    path,
     scrollY: window.scrollY,
     view,
     css: cssTarget ? {

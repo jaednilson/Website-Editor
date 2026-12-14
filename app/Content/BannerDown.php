@@ -128,15 +128,15 @@ final class BannerDown
         return implode(';', $vars);
     }
 
-    /** Procura um bloco visível depois do Banner, na ordem publicada. */
-    public static function nextHref(array $blocks): ?string
+    /** Procura um bloco visível depois do Banner, na ordem publicada. $anchors: id do bloco → âncora (Nome do bloco). */
+    public static function nextHref(array $blocks, array $anchors = []): ?string
     {
         $order = $blocks['order'];
         $banner = array_search('banner', $order, true);
         if ($banner !== false) {
             foreach (array_slice($order, $banner + 1) as $id) {
                 if (!in_array($id, $blocks['hidden'], true)) {
-                    return '#' . $id;
+                    return '#' . ($anchors[$id] ?? $id);
                 }
             }
         }

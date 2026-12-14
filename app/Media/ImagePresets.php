@@ -103,11 +103,13 @@ final class ImagePresets
             'recommend' => '1080 × 1350 px (proporção 4:5, retrato), JPG. Mínimo 720 px de largura. A tela do celular é mais estreita que a foto: sobra imagem dos lados para as setas ← →.',
         ],
         'page-banner-bg' => [
+            'placeholder' => [1920, 384], // retângulo "1920 × 384" onde ainda falta a imagem (Topo da página › Imagem de fundo)
             'mode' => 'band', 'aspect' => 5, 'widths' => [640, 960, 1280, 1600, 1920],
             'minWidth' => 1000, 'quality' => 78, 'budget' => 160_000,
             'recommend' => '1920 × 384 px (5:1), imagem panorâmica para o banner pequeno de páginas internas.',
         ],
         'page-banner-bg-mobile' => [
+            'placeholder' => [1080, 1350], // retângulo "1080 × 1350" onde ainda falta a imagem
             'mode'      => 'cover',
             'minAspect' => 4 / 5,
             'maxAspect' => 4 / 5,

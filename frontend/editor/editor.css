@@ -350,6 +350,9 @@
   transition: color 0.15s, background-color 0.15s;
 }
 .abas_mae__tab:last-child { border-right: 0; }
+/* Aba só com ícone (ex.: ⚙ Config do bloco): quadrada, à direita (depois de Estilo) */
+.abas_mae__tab--icon { flex: 0 0 auto; width: 44px; padding: 0; border-right: 0; border-left: 1px solid #e7e7e7; }
+.abas_mae__tab--icon[aria-selected="true"]::after { left: 8px; right: 8px; }
 .abas_mae__tab:hover { color: var(--cs-graphite); }
 .abas_mae__tab[aria-selected="true"] { background: #fff; color: var(--cs-graphite); }
 .abas_mae__tab[aria-selected="true"]::after {

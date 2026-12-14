@@ -20,7 +20,25 @@
                     "y": 25
                 },
                 "align": "left",
+                "alignMobile": null,
                 "css": ""
+            },
+            "hero": {
+                "members": [
+                    "nav",
+                    "title",
+                    "subtitle"
+                ],
+                "position": {
+                    "x": 0,
+                    "y": 50,
+                    "ax": "start",
+                    "ay": "center"
+                },
+                "align": "left",
+                "alignMobile": null,
+                "css": "",
+                "positionMobile": null
             }
         }
     },
@@ -46,18 +64,56 @@
         "css": {
             "hero": "",
             "title": "",
-            "subtitle": ""
+            "subtitle": "",
+            "nav": ""
         },
-        "textColors": []
+        "textColors": {
+            "nav": {
+                "desktop": "#ffffff"
+            }
+        },
+        "navSize": 14,
+        "navWeight": 600,
+        "navSizeMobile": null,
+        "navWeightMobile": null,
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 20,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null
     },
     "list": {
         "background": "#ffffff",
         "title": "O que fazemos",
         "subtitle": "Escolha um serviço ou combine vários: cuidamos de tudo com a mesma identidade visual.",
-        "textColors": [],
+        "textColors": {
+            "title": {
+                "desktop": "#ff6600"
+            },
+            "subtitle": {
+                "desktop": "#c2410c"
+            }
+        },
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "imageRadius": 16,
         "button": {
             "visible": false,
@@ -257,16 +313,39 @@
             "subtitle": "",
             "item": "",
             "button": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#oquefazemos"
     },
     "why": {
         "background": "#f3f5f8",
         "title": "Por que escolher a Caseart",
         "subtitle": "Um parceiro só para cuidar da imagem e da presença digital da sua empresa.",
-        "textColors": [],
+        "textColors": {
+            "title": {
+                "desktop": "#8c3800"
+            }
+        },
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "columns": 4,
         "radius": 12,
         "items": [
@@ -300,16 +379,42 @@
             "title": "",
             "subtitle": "",
             "item": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#why"
     },
     "areas": {
         "background": "#ffffff",
         "title": "Onde atendemos",
         "subtitle": "Com sede em Campo Grande, MS, atendemos empresas em todo o Brasil e nos Estados Unidos, incluindo:",
-        "textColors": [],
+        "textColors": {
+            "title": {
+                "desktop": "#8c3800"
+            },
+            "subtitle": {
+                "desktop": "#0f2a44"
+            }
+        },
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "items": [
             "Campo Grande, MS",
             "Dourados, MS",
@@ -327,7 +432,15 @@
             "title": "",
             "subtitle": "",
             "item": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#areas"
     },
     "faq": {
         "background": "#f3f5f8",
@@ -337,6 +450,17 @@
         "subtitleVisible": true,
         "titleSize": 40,
         "headAlign": "center",
+        "titleWeight": 800,
+        "titleWidth": 50,
+        "titleSizeMobile": null,
+        "titleWeightMobile": null,
+        "titleWidthMobile": null,
+        "subtitleSize": 18,
+        "subtitleWeight": 400,
+        "subtitleWidth": 50,
+        "subtitleSizeMobile": null,
+        "subtitleWeightMobile": null,
+        "subtitleWidthMobile": null,
         "items": [
             {
                 "q": "O orçamento é gratuito?",
@@ -379,6 +503,14 @@
             "title": "",
             "subtitle": "",
             "item": ""
-        }
+        },
+        "bg": {
+            "image": null,
+            "imageMobile": null,
+            "focus": "center center",
+            "focusMobile": null,
+            "overlay": 55
+        },
+        "blockName": "#faq"
     }
 }

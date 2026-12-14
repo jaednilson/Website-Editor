@@ -29,7 +29,7 @@ final class PageController
     public function about(): void
     {
         // Título e descrição vêm do próprio conteúdo (aba SEO do topo da página).
-        $this->page('/about', 'pages/about', ['about'], static fn (array $data): array => [
+        $this->page($this->pathOf('about'), 'pages/about', ['about'], static fn (array $data): array => [
             'title'       => $data['about']['seo']['title'],
             'description' => $data['about']['seo']['description'],
         ]);
@@ -37,7 +37,7 @@ final class PageController
 
     public function services(): void
     {
-        $this->page('/services', 'pages/services', ['services'], static fn (array $data): array => [
+        $this->page($this->pathOf('services'), 'pages/services', ['services'], static fn (array $data): array => [
             'title'       => $data['services']['seo']['title'],
             'description' => $data['services']['seo']['description'],
         ]);
@@ -48,10 +48,16 @@ final class PageController
     {
         $form += ['status' => ($_GET['sent'] ?? '') === '1' ? 'sent' : '', 'errors' => [], 'values' => []];
         $form['token'] = $this->app->formToken()->make(ContactController::FORM);
-        $this->page('/contact', 'pages/contact', ['contact'], static fn (array $data): array => [
+        $this->page($this->pathOf('contact'), 'pages/contact', ['contact'], static fn (array $data): array => [
             'title'       => $data['contact']['seo']['title'],
             'description' => $data['contact']['seo']['description'],
         ], $status, ['contact' => $form]);
+    }
+
+    /** Endereço atual da página (Topo da página › Nome do bloco; App\Content\PageRoutes). */
+    private function pathOf(string $page): string
+    {
+        return \App\Content\PageRoutes::path($this->app->content()->get($page)['hero'] ?? null, $page);
     }
 
     public function notFound(): void

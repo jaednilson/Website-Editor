@@ -30,6 +30,12 @@ final class AboutPageSchema
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
         'titleSizeMax'      => 64,
+        'navSizeMin'        => 10,  // Topo da página › Navegação › Tamanho da fonte (BlockText::NAV)
+        'navSizeMax'        => 24,
+        'subtitleSizeMin'   => 14,  // Subtítulo › Tamanho da fonte (BlockText)
+        'subtitleSizeMax'   => 32,
+        'storyTextSizeMin'  => 14,  // Nossa história › Texto › Tamanho da fonte
+        'storyTextSizeMax'  => 24,
         'overlayMin'        => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
         'overlayMax'        => 100,
         'storyTextMax'      => 1600,
@@ -59,7 +65,7 @@ final class AboutPageSchema
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle'],
+        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs'],
         'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .page-story__media'],
         'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card'],
         'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step'],
@@ -192,7 +198,11 @@ final class AboutPageSchema
         ];
         $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
         $out['hero']['css'] = $this->css($h, 'hero', $errors);
-        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle'], 'hero', $errors);
+        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle', 'nav'], 'hero', $errors);
+        BlockText::nav($h, $out['hero']); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
+        // Título e Subtítulo = componentes do Banner (espessura, largura, tamanho e Mobile; App\Content\BlockText)
+        BlockText::normalize($h, $out['hero'], 'title', $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], BlockText::HERO_DEFAULTS);
+        BlockText::normalize($h, $out['hero'], 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax'], BlockText::HERO_DEFAULTS);
 
         // Nossa história
         $a = $blk('story');
@@ -207,6 +217,9 @@ final class AboutPageSchema
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
         ];
+        // Componentes "Título" e "Texto" (os mesmos do Banner): espessura, largura, tamanho e Mobile
+        BlockText::normalize($a, $out['story'], 'title', $L['titleSizeMin'], $L['titleSizeMax']);
+        BlockText::normalize($a, $out['story'], 'text', $L['storyTextSizeMin'], $L['storyTextSizeMax']);
         if ($out['story']['text'] === '') {
             $errors['story.text'] = 'Conte a história da empresa.';
         }
@@ -286,6 +299,18 @@ final class AboutPageSchema
             $out['team']['members'][] = $member;
         }
         $out['team']['css'] = $this->css($t, 'team', $errors);
+
+        // Imagem de fundo de cada bloco (Estilo › Imagem de fundo; App\Content\BlockBg), como o Sobre da Home
+        foreach (['story', 'values', 'process', 'team'] as $k) {
+            $out[$k]['bg'] = BlockBg::normalize(is_array($in[$k] ?? null) ? ($in[$k]['bg'] ?? null) : null, $this->media, "{$k}.bg", $errors);
+        }
+        // Nome do bloco (Config ⚙, 2026-12-13): âncora e nome de cada bloco, como o Sobre da Home
+        BlockName::normalizeAll($in, $out, ['story', 'values', 'process', 'team'], $errors);
+        // Topo da página › Nome do bloco = endereço da página (2026-12-14; App\Content\PageRoutes): sem nome, o padrão
+        unset($out['hero']['blockName']);
+        if (($heroName = PageRoutes::normalizeName(is_array($in['hero'] ?? null) ? ($in['hero']['blockName'] ?? null) : null, 'about', $errors)) !== null) {
+            $out['hero']['blockName'] = $heroName;
+        }
 
         return [$out, $errors];
     }

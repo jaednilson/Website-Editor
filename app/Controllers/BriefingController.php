@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Content\AboutPageSchema;
 use App\Content\ContactPageSchema;
 use App\Content\HomeSchema;
+use App\Content\PageRoutes;
 use App\Content\ServicesPageSchema;
 use App\Core\App;
 use App\Core\Http;
@@ -47,9 +48,9 @@ final class BriefingController
             // Páginas e blocos que o sistema já tem (o questionário só deixa escolher entre eles).
             'pages' => [
                 ['id' => 'home', 'name' => 'Home', 'path' => '/', 'blocks' => HomeSchema::BLOCKS],
-                ['id' => 'about', 'name' => 'About', 'path' => '/about', 'blocks' => AboutPageSchema::BLOCKS],
-                ['id' => 'services', 'name' => 'Services', 'path' => '/services', 'blocks' => ServicesPageSchema::BLOCKS],
-                ['id' => 'contact', 'name' => 'Contact', 'path' => '/contact', 'blocks' => ContactPageSchema::BLOCKS],
+                ['id' => 'about', 'name' => 'About', 'path' => PageRoutes::path($content->get('about')['hero'] ?? null, 'about'), 'blocks' => AboutPageSchema::BLOCKS],
+                ['id' => 'services', 'name' => 'Services', 'path' => PageRoutes::path($content->get('services')['hero'] ?? null, 'services'), 'blocks' => ServicesPageSchema::BLOCKS],
+                ['id' => 'contact', 'name' => 'Contact', 'path' => PageRoutes::path($content->get('contact')['hero'] ?? null, 'contact'), 'blocks' => ContactPageSchema::BLOCKS],
             ],
         ];
         $html = $this->app->view()->render('pages/briefing', [

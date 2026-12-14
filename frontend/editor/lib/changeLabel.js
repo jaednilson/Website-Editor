@@ -1,3 +1,5 @@
+import { PAGE_BLOCKS, blockDisplayName } from './pageBlocks.js';
+
 /** Nome amigável de uma alteração (componente + caminho no rascunho), para o botão Restaurar e o Ctrl+Z. */
 const HOME_LABELS = [
   ['seo.title', 'Título da página (SEO)'],
@@ -60,6 +62,9 @@ const HOME_LABELS = [
   ['services.title', 'Título de serviços'],
   ['services.subtitleVisible', 'Subtítulo de serviços'],
   ['services.subtitle', 'Subtítulo de serviços'],
+  ['services.bg.overlay', 'Película (Serviços)'], ['services.bg', 'Imagem de fundo (Serviços)'],
+  ['projects.bg.overlay', 'Película (Projetos)'], ['projects.bg', 'Imagem de fundo (Projetos)'],
+  ['testimonials.bg.overlay', 'Película (Depoimentos)'], ['testimonials.bg', 'Imagem de fundo (Depoimentos)'],
   ['services.background', 'Fundo de serviços'],
   ['services.columns', 'Colunas de serviços'],
   ['services.headAlign', 'Alinhamento do título de serviços'],
@@ -68,9 +73,9 @@ const HOME_LABELS = [
   ['about.titleSize', 'Tamanho do título (Sobre)'],
   ['about.titleWeight', 'Espessura do título (Sobre)'],
   ['about.titleWidth', 'Largura do título (Sobre)'],
-  ['about.textSize', 'Tamanho do texto (Sobre)'],
-  ['about.textWeight', 'Espessura do texto (Sobre)'],
-  ['about.textWidth', 'Largura do texto (Sobre)'],
+  ['about.textSize', 'Tamanho do subtítulo (Sobre)'],
+  ['about.textWeight', 'Espessura do subtítulo (Sobre)'],
+  ['about.textWidth', 'Largura do subtítulo (Sobre)'],
   ['about.imageScale', 'Tamanho da imagem (Sobre)'],
   ['about.imageAspect', 'Aspecto da imagem (Sobre)'],
   ['about.imageAspectMobile', 'Aspecto da imagem (Sobre, Mobile)'],
@@ -78,11 +83,15 @@ const HOME_LABELS = [
   ['about.imagePositionMobile', 'Posição da imagem (Sobre, Mobile)'],
   ['about.imagePosition', 'Posição da imagem (Sobre)'],
   ['about.imageMobile', 'Imagem do Sobre no celular'],
+  ['about.blockName', 'Nome do bloco (Sobre)'],
+  ['services.blockName', 'Nome do bloco (Serviços)'],
+  ['projects.blockName', 'Nome do bloco (Projetos)'],
+  ['testimonials.blockName', 'Nome do bloco (Depoimentos)'],
   ['about.bg.overlay', 'Película (Sobre)'],
   ['about.bg', 'Imagem de fundo (Sobre)'],
   ['about.title', 'Título (Sobre)'],
-  ['about.textVisible', 'Texto no bloco Sobre'],
-  ['about.text', 'Texto (Sobre)'],
+  ['about.textVisible', 'Subtítulo no bloco Sobre'],
+  ['about.text', 'Subtítulo (Sobre)'],
   ['about.statsVisible', 'Números no bloco Sobre'],
   ['about.stats', 'Números (Sobre)'],
   ['about.buttonStyle', 'Estilo do botão (Sobre)'],
@@ -174,13 +183,15 @@ const HEADER_LABELS = [
 /** Página About: nome do bloco + campo. */
 const ABOUT_BLOCKS = { seo: 'SEO', hero: 'Topo', story: 'Nossa história', values: 'Valores', process: 'Como trabalhamos', team: 'Equipe' };
 const ABOUT_FIELDS = [
+  // Imagem de fundo dos .site-block (Estilo › Imagem de fundo; App\Content\BlockBg)
+  ['bg.overlay', 'Película'], ['bg', 'Imagem de fundo'],
   ['background.imageMobile', 'Imagem de fundo (Mobile)'], ['background.image', 'Imagem de fundo'],
   ['background.overlay', 'Película'], ['background.focusMobile', 'Foco da imagem (Mobile)'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
-  ['description', 'Descrição'], ['breadcrumbVisible', 'Trilha'], ['eyebrow', 'Chamada'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
+  ['description', 'Descrição'], ['breadcrumbVisible', 'Navegação (liga/desliga)'], ['navSizeMobile', 'Tamanho da navegação (Mobile)'], ['navSize', 'Tamanho da navegação'], ['navWeightMobile', 'Espessura da navegação (Mobile)'], ['navWeight', 'Espessura da navegação'], ['eyebrow', 'Chamada'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
   ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
   ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items', 'Itens'], ['steps', 'Etapas'], ['members', 'Pessoas'],
-  ['radius', 'Cantos'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
+  ['radius', 'Cantos'], ['blockName', 'Nome do bloco'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
 ];
 /** Rótulos de uma página interna a partir dos nomes dos blocos. */
@@ -201,12 +212,18 @@ const SERVICES_LABELS = pageLabels({ seo: 'SEO', hero: 'Topo', list: 'Serviços'
 /** Footer (global): chamada final + contatos. */
 const FOOTER_LABELS = [
   ['hiddenOn', 'Footer nesta página (ativo/desativado)'],
-  ['contact.titleSize', 'Tamanho do título (Footer)'],
-  ['contact.textSize', 'Tamanho do texto (Footer)'],
+  // Título e Subtítulo (2026-12-14; o subtítulo fica em contact.text)
+  ...['title', 'text'].flatMap((f) => ['Size', 'Weight', 'Width'].flatMap((k) => ['', 'Mobile'].map((m) => [
+    `contact.${f}${k}${m}`,
+    `${{ Size: 'Tamanho', Weight: 'Espessura', Width: 'Largura' }[k]} do ${f === 'title' ? 'título' : 'subtítulo'}${m ? ' (Mobile)' : ''} (Footer)`,
+  ]))),
   ['contact.box', 'Altura e margem (Footer)'],
+  ['contact.bg.overlay', 'Película (Footer)'],
+  ['contact.bg', 'Imagem de fundo (Footer)'],
+  ['contact.titleVisible', 'Título no footer'],
   ['contact.title', 'Título (Footer)'],
-  ['contact.textVisible', 'Texto no footer'],
-  ['contact.text', 'Texto (Footer)'],
+  ['contact.textVisible', 'Subtítulo no footer'],
+  ['contact.text', 'Subtítulo (Footer)'],
   ['contact.buttonStyle', 'Estilo do botão (Footer)'],
   ['contact.button.visible', 'Botão no footer'],
   ['contact.button', 'Botão (Footer)'],
@@ -217,6 +234,7 @@ const FOOTER_LABELS = [
   ['contact.align','Alinhamento (Footer)'],
   ['contact.css', 'CSS personalizado (Footer)'],
   ['contact', 'Contato'],
+  ['blocks.container', 'Container (Footer)'],
 ];
 
 /** Configurações do site (engrenagem). */
@@ -244,7 +262,19 @@ const COOKIES_LABELS = [
 
 const BY_COMPONENT = { header: HEADER_LABELS, home: HOME_LABELS, about: ABOUT_LABELS, services: SERVICES_LABELS, contact: CONTACT_LABELS, footer: FOOTER_LABELS, site: SITE_LABELS, cookies: COOKIES_LABELS };
 
-export function changeLabel(component, path) {
+/**
+ * site (opcional): o rascunho de todos os componentes — o Nome do bloco (Config ⚙) entra no lugar do nome fixo
+ * (ex.: "Título (Sobre)" → "Título (Olha)").
+ */
+export function changeLabel(component, path, site = null) {
+  const label = baseLabel(component, path);
+  const block = PAGE_BLOCKS[component] && path ? path.split('.')[0] : null;
+  const from = block ? PAGE_BLOCKS[component][block]?.name : null;
+  const to = from ? blockDisplayName(site, component, block, from) : from;
+  return from && to !== from ? label.replace(new RegExp(`(^|[^\\p{L}])${from}(?![\\p{L}])`, 'gu'), (m, pre) => pre + to) : label;
+}
+
+function baseLabel(component, path) {
   const labels = BY_COMPONENT[component];
   if (!labels || !path) return 'Última alteração';
   const textColor = /\.textColors\.([^.]+)\.(desktop|mobile)$/.exec(path);
@@ -253,10 +283,19 @@ export function changeLabel(component, path) {
     return `Cor ${names[textColor[1]] ?? 'do texto'} (${textColor[2] === 'mobile' ? 'Mobile' : 'Desktop'})`;
   }
   if (component === 'site' && path.startsWith('colors.mobile.')) {
-    return `${changeLabel(component, path.replace('colors.mobile.', 'colors.'))} (Mobile)`;
+    return `${baseLabel(component, path.replace('colors.mobile.', 'colors.'))} (Mobile)`;
   }
   if (component === 'home' && path.startsWith('banner.down.mobile.')) {
-    return `${changeLabel(component, path.replace('banner.down.mobile.', 'banner.down.'))} (Mobile)`;
+    return `${baseLabel(component, path.replace('banner.down.mobile.', 'banner.down.'))} (Mobile)`;
+  }
+  // Componentes Título / Subtítulo / Texto dos .site-block (App\Content\BlockText): <bloco>.<campo><Ajuste>[Mobile]
+  // (Banner e Sobre têm rótulos próprios)
+  const el = /^([^.]+)\.(title|subtitle|text)(Size|Weight|Width)(Mobile)?$/.exec(path);
+  if (el && !(component === 'home' && ['banner', 'about'].includes(el[1])) && !labels.some(([prefix]) => prefix === path)) {
+    const what = { Size: 'Tamanho', Weight: 'Espessura', Width: 'Largura' }[el[3]];
+    const noun = { title: 'do título', subtitle: 'do subtítulo', text: 'do texto' }[el[2]];
+    const block = labels.find(([prefix]) => prefix === el[1])?.[1];
+    return `${what} ${noun}${el[4] ? ' (Mobile)' : ''}${block ? ` (${block})` : ''}`;
   }
   const hit = labels.find(([prefix]) => path === prefix || path.startsWith(prefix + '.'));
   return hit ? hit[1] : 'Última alteração';

@@ -8,13 +8,15 @@ import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
 import { CssPadrao } from '../ui/CssField.jsx';
-import BlockBoxPanel from './BlockBoxPanel.jsx';
+import { BlockLayoutPanel } from './BlockBoxPanel.jsx';
+import BlockConfigPanel from './BlockConfigPanel.jsx';
 import { ABOUT_BG } from './home/BannerBgPanels.jsx';
 import { BANNER_BG, blockStyleTab } from './home/blockStyle.js';
 import BannerCtaModelsPanel from './home/BannerCtaModelsPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel } from './home/parts.jsx';
 import { blockCss } from './home/index.js';
-import { ContainerAlignPanel, ContainerCssPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
+import { PAGE_BLOCKS, blockDisplayName } from '../lib/pageBlocks.js';
+import { ContainerAlignPanel, ContainerCssPanel, ContainerMobileAlignPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
 /**
  * Registro das janelas de edição (.window_edit), por componente da página:
@@ -43,10 +45,13 @@ export const PANELS = {
 
 /** Janela do .container-element de um bloco: Posição (grades) | Alinhamento | Estilo. */
 const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
-const STD_BLOCKS = ['banner', 'about'];
+const STD_BLOCKS = ['banner', 'about', 'hero', 'contact']; // contact = Footer (2026-12-14)
 const containerWindow = (block, blockTitle) => {
   const err = [`blocks.container.${block}`];
-  const banner = block === 'banner';
+  // Sobre (2026-12-12): Container idêntico ao do Banner (Posicionamento 5 × 3 + Mobile + Alinhamento)
+  // Topo da página (2026-12-14): também o do Banner
+  // Footer (2026-12-14): também o do Banner
+  const banner = block === 'banner' || block === 'about' || block === 'hero' || block === 'contact';
   // Padrão novo (Banner e Sobre, 2026-12-07): título "Container", sem a grade 8 x 8, Alinhamento de Texto na Posição
   const std = STD_BLOCKS.includes(block);
   const positionTabs = banner ? [{
@@ -54,10 +59,27 @@ const containerWindow = (block, blockTitle) => {
   }] : GRIDS.filter(([id]) => !(std && id === 'g8')).map(([id, label, grid]) => ({
     id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: std },
   }));
-  if (block === 'banner') {
+  if (banner) {
     positionTabs.push({
-      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner }, device: 'mobile',
+      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner, ...(block === 'about' ? { where: 'do bloco' } : block === 'hero' ? { where: 'do Topo da página' } : block === 'contact' ? { where: 'do Footer' } : {}) }, device: 'mobile',
     });
+  }
+  // Demais .site-block (2026-12-14): as mesmas opções do Sobre › Container (Posicionamento 5 × 3 + Alinhamento de Texto;
+  // Mobile: Alinhamento de Texto Mobile). O comportamento no site não muda: linha acima/abaixo do conteúdo.
+  if (!std) {
+    return {
+      title: 'Container',
+      defaultTab: 'position',
+      keepOrder: true,
+      plainSingle: true,
+      tabs: [
+        { id: 'position', label: 'Posição', children: [
+          { id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true }, device: 'desktop' },
+          { id: 'mobile', label: 'Posicionamento', Component: ContainerMobileAlignPanel, props: { block }, device: 'mobile' },
+        ] },
+        { id: 'style', label: 'Estilo', children: [{ id: 'css', label: 'CSS', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
+      ],
+    };
   }
   return {
     title: std ? 'Container' : `Container (${blockTitle})`,
@@ -70,10 +92,21 @@ const containerWindow = (block, blockTitle) => {
     ],
   };
 };
-for (const comp of ['home', 'about', 'services', 'contact']) {
+for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
   Object.entries(PANELS[comp]).forEach(([type, def]) => {
     if (def?.container) PANELS[comp][`${type}-container`] = containerWindow(type, def.title);
   });
+}
+// Footer › Container (2026-12-14): como no Topo da página — ordem própria e Título / Subtítulo / Botão / Contatos
+// voltando para o Container quando estão dentro dele
+{
+  const F = PANELS.footer;
+  F['contact-container'].keepOrder = true;
+  F['contact-container'].plainSingle = true;
+  const inFooter = (member) => (draft) => ((draft?.blocks?.container?.contact?.members ?? []).includes(member) ? 'contact-container' : 'contact');
+  for (const [type, member] of [['contact-title', 'title'], ['contact-text', 'text'], ['contact-button', 'button'], ['contact-info', 'info']]) {
+    F[type].parent = inFooter(member);
+  }
 }
 
 // Banner da home (2026-12-07): mesmas regras do Header — abas na ordem definida, aba filha única como nome,
@@ -107,9 +140,35 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   const about = PANELS.home.about;
   about.tabs = about.tabs.filter((t) => t.id !== 'block').map((t) => (t.id !== 'style' ? t : blockStyleTab({
     block: 'about', bg: ABOUT_BG, css: { scope: 'about', label: 'no bloco inteiro' },
-    // Altura do bloco (2026-12-08): altura mínima em % da tela (vh); o conteúdo e a imagem acompanham
-    extras: [{ id: 'height', label: 'Altura do bloco', Component: BlockBoxPanel, props: { which: 'height', block: 'about' }, errorPrefixes: ['blocks.box.about'] }],
+    // Layout (2026-12-12): Altura do bloco + Margem (a margem saiu de Container › Posição; padrão 30 px, até 30% da tela)
+    extras: [{ id: 'layout', label: 'Layout', Component: BlockLayoutPanel, props: { block: 'about', margin: { max: 30, startAt: 2, defaultLabel: 'Padrão (30 px)' } }, errorPrefixes: ['blocks.box.about'] }],
   })));
+  // Config do bloco (2026-12-12): aba de ícone ⚙ depois de Estilo — características únicas deste .site-block
+  about.tabs = [...about.tabs, {
+    id: 'config', label: 'Configurações do bloco', icon: 'gear',
+    children: [{ id: 'name', label: 'Nome do bloco', Component: BlockConfigPanel, props: { block: 'about' }, errorPrefixes: ['about.blockName'] }],
+  }];
+  // Home › Serviços, Projetos e Depoimentos (2026-12-13): no padrão do Sobre — Elementos | Estilo (Imagem de fundo,
+  // Layout, CSS) | ⚙ Nome do bloco. O que sobrava (Fundo, aba Bloco, Colunas e Alinhamento do título) saiu do
+  // editor; os valores salvos continuam no site. Os elementos de cada bloco não mudam.
+  const HOME_STD = { services: '.home-services', projects: '.home-projects', testimonials: '.home-testimonials' };
+  for (const [block, area] of Object.entries(HOME_STD)) {
+    const def = PANELS.home[block];
+    if (!def) continue;
+    const bg = { imgPath: `${block}.bg`, colorPath: `${block}.background`, overlayPath: `${block}.bg.overlay`, area, presets: ['block-bg', 'block-bg-mobile'], where: 'no bloco', lcp: false };
+    const styleTab = blockStyleTab({
+      block, bg, css: { scope: block, label: 'no bloco inteiro' },
+      extras: [{ id: 'layout', label: 'Layout', Component: BlockLayoutPanel, props: { block }, errorPrefixes: [`blocks.box.${block}`] }],
+    });
+    def.tabs = [...def.tabs.filter((t) => t.id !== 'block' && t.id !== 'style'), styleTab, {
+      id: 'config', label: 'Configurações do bloco', icon: 'gear',
+      children: [{ id: 'name', label: 'Nome do bloco', Component: BlockConfigPanel, props: { block }, errorPrefixes: [`${block}.blockName`] }],
+    }];
+    const els = def.tabs.find((t) => t.id === 'elements');
+    if (els) els.children = els.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
+    def.keepOrder = true;
+    def.plainSingle = true;
+  }
   const aboutEls = about.tabs.find((t) => t.id === 'elements');
   aboutEls.children = aboutEls.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
   for (const [type, def] of Object.entries(PANELS.home)) {
@@ -125,6 +184,76 @@ for (const comp of ['home', 'about', 'services', 'contact']) {
   PANELS.home['about-button'].parent = inAbout('button');
   const aStats = PANELS.home['about-stats'];
   aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
+}
+
+// ---------- Todos os .site-block no padrão do Sobre (2026-12-12) ----------
+// Configuração básica do bloco igual em todo o site: Elementos ("Elementos do bloco") | Estilo:
+// Imagem de fundo (com Cor de Fundo e Película) | Altura do bloco | Margem do bloco | [Layout próprio do bloco] | CSS.
+// A aba "Bloco" sai (Altura e Margem vão para o Estilo) e o "Fundo" (só cor) vira a Imagem de fundo.
+// Elementos e janelas dos elementos não mudam. Fora: Header, Banner, Sobre, Footer e Topo da página.
+{
+  const STANDARD = {
+    about: { story: '.page-story', values: '.page-values', process: '.page-process', team: '.page-team' },
+    services: { list: '.page-services', why: '.page-why', areas: '.page-areas', faq: '.page-faq' },
+    contact: { form: '.page-contact' },
+  };
+  for (const [comp, blocks] of Object.entries(STANDARD)) {
+    for (const [block, area] of Object.entries(blocks)) {
+      const def = PANELS[comp][block];
+      if (!def) continue;
+      // Imagem em <bloco>.bg; a cor continua em <bloco>.background (App\Content\BlockBg no PHP)
+      const bg = { imgPath: `${block}.bg`, colorPath: `${block}.background`, overlayPath: `${block}.bg.overlay`, area, presets: ['block-bg', 'block-bg-mobile'], where: 'no bloco', lcp: false };
+      // Padrão do Sobre (2026-12-13): Estilo = Imagem de fundo, Layout (Altura + Margem) e CSS; o que sobrava
+      // (aba Bloco, Fundo e o Layout próprio: colunas, alinhamento...) saiu do editor — os valores salvos continuam no site.
+      const extras = [{ id: 'layout', label: 'Layout', Component: BlockLayoutPanel, props: { block }, errorPrefixes: [`blocks.box.${block}`] }];
+      const styleTab = blockStyleTab({ block, bg, extras, css: { scope: block, label: 'no bloco inteiro' } });
+      // ⚙ Config: Nome do bloco + o que é único do bloco (Contato › Envio do formulário)
+      const send = def.tabs.find((t) => t.id === 'send')?.children ?? [];
+      const configTab = {
+        id: 'config', label: 'Configurações do bloco', icon: 'gear',
+        children: [{ id: 'name', label: 'Nome do bloco', Component: BlockConfigPanel, props: { block }, errorPrefixes: [`${block}.blockName`] }, ...send],
+      };
+      def.tabs = [...def.tabs.filter((t) => !['block', 'style', 'send'].includes(t.id)), styleTab, configTab];
+      const els = def.tabs.find((t) => t.id === 'elements');
+      if (els) els.children = els.children.map((c) => ({ ...c, label: 'Elementos do bloco' }));
+      def.keepOrder = true;
+      def.plainSingle = true;
+    }
+  }
+}
+
+// Topo da página (.site-banner-small, 2026-12-14): Container do Banner — a janela do Container na ordem própria e
+// Navegação / Título / Subtítulo voltando para o Container quando estão dentro dele (como no Banner e no Sobre).
+// Janela do Topo da página = a do Banner (2026-12-14): Elementos | Estilo (Imagem de fundo, CSS) | SEO, na ordem própria.
+// Saem do editor o Fundo antigo (vira Imagem de fundo, com Cor de fundo e Película — os mesmos campos hero.background)
+// e o Alinhamento (como o Layout do Banner: o valor salvo continua no site). Elementos não mudam.
+{
+  const HERO_BG = {
+    imgPath: 'hero.background', colorPath: 'hero.background.color', overlayPath: 'hero.background.overlay',
+    area: '.site-banner-small', presets: ['page-banner-bg', 'page-banner-bg-mobile'], where: 'no topo da página', lcp: true,
+  };
+  const hero = PANELS.about.hero; // o mesmo objeto em Services e Contact
+  hero.tabs = hero.tabs.filter((t) => t.id !== 'block').map((t) => (t.id !== 'style' ? t : blockStyleTab({
+    block: 'hero', bg: HERO_BG, css: { scope: 'hero', label: 'no bloco inteiro', FieldComponent: CssPadrao },
+  })));
+  // ⚙ Configurações do bloco (2026-12-14): Nome do bloco, como nos .site-block — opcional: vazio = "Topo da página"
+  hero.tabs = [...hero.tabs, {
+    id: 'config', label: 'Configurações do bloco', icon: 'gear',
+    children: [{ id: 'name', label: 'Nome do bloco', Component: BlockConfigPanel, props: { block: 'hero' }, errorPrefixes: ['hero.blockName'] }],
+  }];
+  hero.keepOrder = true;
+  hero.plainSingle = true;
+}
+for (const comp of ['about', 'services', 'contact']) {
+  const P = PANELS[comp];
+  if (P['hero-container']) {
+    P['hero-container'].keepOrder = true;
+    P['hero-container'].plainSingle = true;
+  }
+  const inHero = (member) => (draft) => ((draft?.blocks?.container?.hero?.members ?? []).includes(member) ? 'hero-container' : 'hero');
+  for (const [type, member] of [['hero-nav', 'nav'], ['hero-title', 'title'], ['hero-subtitle', 'subtitle']]) {
+    if (P[type]) P[type].parent = inHero(member);
+  }
 }
 
 // Guias de navegação em todas as janelas (2026-12-08): como no Header, no Banner e no Sobre,
@@ -178,10 +307,52 @@ export function parentKeyOf(key, site = null) {
   return parent.includes(':') ? parent : `${component}:${parent}`; // "home:banner" = janela de outro componente
 }
 export const parentOf = (key, site = null) => { const p = parentKeyOf(key, site); return p ? panelOf(p) : null; };
+/**
+ * Nome do bloco (Config ⚙) em todo o editor: para a janela (o bloco, um elemento dele ou o Container),
+ * { from: nome fixo (ex.: "Sobre"), to: nome digitado } — ou null quando o bloco não tem nome próprio.
+ */
+export function blockRename(key, site = null) {
+  for (let k = key, n = 0; k && n < 6; k = parentKeyOf(k, site), n++) {
+    const def = panelOf(k);
+    if (!def?.blockId) continue;
+    const { component } = parseSel(k);
+    const from = PAGE_BLOCKS[component]?.[def.blockId]?.name ?? def.title;
+    const to = blockDisplayName(site, component, def.blockId, from);
+    return to !== from ? { from, to } : null;
+  }
+  return null;
+}
+
+/** Troca o nome fixo do bloco pelo Nome do bloco num texto (só a palavra inteira: "Sobre", "Imagem do Sobre"). */
+export function renameText(text, rename) {
+  if (!rename || typeof text !== 'string') return text;
+  return text.replace(new RegExp(`(^|[^\\p{L}])${rename.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'gu'), (m, pre) => pre + rename.to);
+}
+
+/** Textos das propriedades de um painel (ex.: where "do bloco Sobre", scopeLabel "na imagem do Sobre"), um nível dentro de objetos. */
+export function renameProps(props, rename) {
+  if (!rename || !props) return props;
+  const out = {};
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'items') { out[k] = v; continue; } // lista de Elementos: descrições próprias (ex.: "página Sobre")
+    out[k] = typeof v === 'string' ? renameText(v, rename)
+      : v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype
+        ? Object.fromEntries(Object.entries(v).map(([kk, vv]) => [kk, renameText(vv, rename)])) : v;
+  }
+  return out;
+}
+
+/** Título da janela, com o Nome do bloco (Config ⚙) no lugar do nome fixo (ex.: "Sobre" → "Olha"; "Imagem do Sobre" → "Imagem do Olha"). */
+export function titleOf(key, site = null) {
+  const def = panelOf(key);
+  if (!def) return null;
+  const title = renameText(def.title, blockRename(key, site));
+  return title ? title.charAt(0).toLocaleUpperCase('pt-BR') + title.slice(1) : title; // nome na .window_edit: primeira maiúscula
+}
 /** Caminho de navegação até a janela: [{ key, title }] (ex.: Banner, Container), ou null. */
 export function parentTrail(key, site = null) {
   const trail = [];
-  for (let k = parentKeyOf(key, site); k && trail.length < 5; k = parentKeyOf(k, site)) trail.unshift({ key: k, title: panelOf(k)?.title });
+  for (let k = parentKeyOf(key, site); k && trail.length < 5; k = parentKeyOf(k, site)) trail.unshift({ key: k, title: titleOf(k, site) });
   return trail.length ? trail : null;
 }
 

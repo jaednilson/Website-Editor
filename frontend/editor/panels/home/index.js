@@ -21,7 +21,7 @@ import { ServicesParallaxItemsPanel, ServicesParallaxModelsPanel, ServicesParall
 import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
-import { subtitleComponent, textComponent, textElementFields, titleComponent } from './textElement.js';
+import { subtitleComponent, textElementFields, titleComponent } from './textElement.js';
 import { ctaElementWindow } from './ctaElement.js';
 import { SliderControlsPanel, SliderTransitionsPanel } from './SliderNavPanel.jsx';
 
@@ -49,7 +49,7 @@ export const blockCss = (block, scope, scopeLabel) => ({
 });
 
 /**
- * Janela de um bloco (padrão do footer): Elementos | Estilo (Fundo › Layout › CSS personalizado) | [abas extras: SEO, Envio...] | [Estilos prontos].
+ * Janela de um bloco (padrão do footer): Elementos | Estilo (Fundo › Layout › CSS personalizado) | [abas extras: SEO, Envio...] | [Modelos] (antes "Estilos prontos", 2026-12-14).
  * Cada bloco mantém o seu Fundo e o seu Layout (blockChildren).
  * box: 'page' (.site-block: Bloco › Altura e Margem em blocks.box.<id>) | 'footer' (contact.box) | null (banners: sem aba Bloco).
  * A lista de blocos da página (Modelos: liga/desliga e ordem) fica só em Configurações do site › Blocos.
@@ -57,7 +57,8 @@ export const blockCss = (block, scope, scopeLabel) => ({
  */
 export function blockWindow({ title, block, elements, blockChildren, models, extraTabs = [], box = 'page', container }) {
   // .container-element: Título, Subtítulo e Botão do bloco (container: false desliga; ou a lista permitida)
-  const celMembers = container === false || box === 'footer' || block === 'hero' ? []
+  // Footer: só com a lista explícita (2026-12-14)
+  const celMembers = container === false || (box === 'footer' && !container) ? []
     : (container ?? ['title', 'subtitle', 'button']).filter((m) => elements.some((e) => e.id === `${block}-${m}`));
   const cel = celMembers.length
     ? { block, eligible: celMembers, elementMember: Object.fromEntries(celMembers.map((m) => [`${block}-${m}`, m])) }
@@ -87,7 +88,7 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
         ],
       },
       ...extraTabs,
-      ...(models ? [{ id: 'models', label: 'Estilos prontos', children: [models] }] : []),
+      ...(models ? [{ id: 'models', label: 'Modelos', children: [models] }] : []),
     ],
   };
 }
@@ -258,14 +259,16 @@ export const HOME_PANELS = {
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'services', itemsName: 'cards' }, errorPrefixes: ['services.columns', 'services.headAlign'] },
     ],
   }),
-  'services-title': textWindow({
-    title: 'Título', path: 'services.title', maxKey: 'servicesTitleMax', rows: 2, block: 'services', cssScope: 'title',
+  // Componentes "Título" e "Subtítulo": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
+  'services-title': titleComponent({
+    block: 'services', maxKey: 'servicesTitleMax', sizeMin: 'servicesTitleSizeMin', sizeMax: 'servicesTitleSizeMax',
     hint: 'Título da seção (h2).',
-    size: { path: 'services.titleSize', minKey: 'servicesTitleSizeMin', maxKey: 'servicesTitleSizeMax' },
+    others: 'subtítulo e cards', bgPath: 'services.background',
   }),
-  'services-subtitle': textWindow({
-    title: 'Subtítulo', path: 'services.subtitle', maxKey: 'servicesSubtitleMax', rows: 3, block: 'services', cssScope: 'subtitle',
+  'services-subtitle': subtitleComponent({
+    block: 'services', maxKey: 'servicesSubtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
     hint: 'Frase de apoio abaixo do título da seção.',
+    others: 'título e cards', bgPath: 'services.background',
   }),
   'services-cards': {
     title: 'Cards de serviço',
@@ -325,11 +328,11 @@ export const HOME_PANELS = {
   about: blockWindow({
     title: 'Sobre',
     block: 'about',
-    // Container (2026-12-07): Título, Texto, Números e Botão podem entrar
+    // Container (2026-12-07): Título, Subtítulo, Números e Botão podem entrar
     container: ['title', 'text', 'stats', 'button'],
     elements: [
       { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'about-text', name: 'Texto', desc: 'Parágrafo sobre a empresa.', path: 'about.textVisible', icon: I.text },
+      { id: 'about-text', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'about.textVisible', icon: I.subtitle },
       { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
       { id: 'about-button', name: 'Botão CTA', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
       { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Imagem independente, posicionável no bloco.' : 'Envie uma imagem para adicionar ao bloco.'), path: 'about.imageVisible', mobilePath: 'about.imageMobile', icon: I.image, editableWhenOff: true },
@@ -342,10 +345,11 @@ export const HOME_PANELS = {
   'about-title': titleComponent({
     block: 'about', maxKey: 'aboutTitleMax', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax',
     hint: 'Título da seção (h2).',
-    others: 'texto, números e botão', bgPath: 'about.background',
+    others: 'subtítulo, números e botão', bgPath: 'about.background',
   }),
-  'about-text': textComponent({
-    block: 'about', maxKey: 'aboutTextMax', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
+  // Componente "Subtítulo" (2026-12-14; antes "Texto"): o conteúdo continua salvo em about.text (field/cssScope 'text')
+  'about-text': subtitleComponent({
+    block: 'about', field: 'text', cssScope: 'text', maxKey: 'aboutTextMax', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
     hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
     others: 'título, números e botão', bgPath: 'about.background',
   }),
@@ -376,14 +380,16 @@ export const HOME_PANELS = {
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'projects', itemsName: 'projetos' }, errorPrefixes: ['projects.columns', 'projects.headAlign'] },
     ],
   }),
-  'projects-title': textWindow({
-    title: 'Título', path: 'projects.title', maxKey: 'servicesTitleMax', rows: 2, block: 'projects', cssScope: 'title',
+  // Componentes "Título" e "Subtítulo": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
+  'projects-title': titleComponent({
+    block: 'projects', maxKey: 'servicesTitleMax', sizeMin: 'servicesTitleSizeMin', sizeMax: 'servicesTitleSizeMax',
     hint: 'Título da seção (h2).',
-    size: { path: 'projects.titleSize', minKey: 'servicesTitleSizeMin', maxKey: 'servicesTitleSizeMax' },
+    others: 'subtítulo e projetos', bgPath: 'projects.background',
   }),
-  'projects-subtitle': textWindow({
-    title: 'Subtítulo', path: 'projects.subtitle', maxKey: 'servicesSubtitleMax', rows: 3, block: 'projects', cssScope: 'subtitle',
+  'projects-subtitle': subtitleComponent({
+    block: 'projects', maxKey: 'servicesSubtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
     hint: 'Frase de apoio abaixo do título da seção.',
+    others: 'título e projetos', bgPath: 'projects.background',
   }),
   'projects-items': {
     title: 'Projetos',
@@ -422,14 +428,16 @@ export const HOME_PANELS = {
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'testimonials', itemsName: 'depoimentos' }, errorPrefixes: ['testimonials.columns', 'testimonials.headAlign'] },
     ],
   }),
-  'testimonials-title': textWindow({
-    title: 'Título', path: 'testimonials.title', maxKey: 'servicesTitleMax', rows: 2, block: 'testimonials', cssScope: 'title',
+  // Componentes "Título" e "Subtítulo": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
+  'testimonials-title': titleComponent({
+    block: 'testimonials', maxKey: 'servicesTitleMax', sizeMin: 'servicesTitleSizeMin', sizeMax: 'servicesTitleSizeMax',
     hint: 'Título da seção (h2).',
-    size: { path: 'testimonials.titleSize', minKey: 'servicesTitleSizeMin', maxKey: 'servicesTitleSizeMax' },
+    others: 'subtítulo e depoimentos', bgPath: 'testimonials.background',
   }),
-  'testimonials-subtitle': textWindow({
-    title: 'Subtítulo', path: 'testimonials.subtitle', maxKey: 'servicesSubtitleMax', rows: 3, block: 'testimonials', cssScope: 'subtitle',
+  'testimonials-subtitle': subtitleComponent({
+    block: 'testimonials', maxKey: 'servicesSubtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
     hint: 'Frase de apoio abaixo do título da seção.',
+    others: 'título e depoimentos', bgPath: 'testimonials.background',
   }),
   'testimonials-items': {
     title: 'Depoimentos',
@@ -474,8 +482,8 @@ export function homeRegionOf(key) {
   if (block === 'services') {
     if (field === 'css') return { title: 'services-title', subtitle: 'services-subtitle', card: 'services-cards', parallax: 'services-parallax' }[sub] ?? 'services';
     if (field === 'parallax' || field === 'parallaxVisible') return 'services-parallax';
-    if (field === 'title' || field === 'titleSize') return 'services-title';
-    if (field === 'subtitle') return 'services-subtitle';
+    if (textElementFields('title').includes(field)) return 'services-title';
+    if (textElementFields('subtitle').includes(field)) return 'services-subtitle';
     if (field === 'items' || field === 'card' || field === 'linkLabel') return 'services-cards';
     return 'services';
   }
@@ -491,16 +499,16 @@ export function homeRegionOf(key) {
   }
   if (block === 'projects') {
     if (field === 'css') return { title: 'projects-title', subtitle: 'projects-subtitle', item: 'projects-items', button: 'projects-button' }[sub] ?? 'projects';
-    if (field === 'title' || field === 'titleSize') return 'projects-title';
-    if (field === 'subtitle') return 'projects-subtitle';
+    if (textElementFields('title').includes(field)) return 'projects-title';
+    if (textElementFields('subtitle').includes(field)) return 'projects-subtitle';
     if (field === 'items' || field === 'radius') return 'projects-items';
     if (field === 'button' || field === 'buttonStyle') return 'projects-button';
     return 'projects';
   }
   if (block === 'testimonials') {
     if (field === 'css') return { title: 'testimonials-title', subtitle: 'testimonials-subtitle', item: 'testimonials-items' }[sub] ?? 'testimonials';
-    if (field === 'title' || field === 'titleSize') return 'testimonials-title';
-    if (field === 'subtitle') return 'testimonials-subtitle';
+    if (textElementFields('title').includes(field)) return 'testimonials-title';
+    if (textElementFields('subtitle').includes(field)) return 'testimonials-subtitle';
     if (field === 'items' || field === 'radius') return 'testimonials-items';
     return 'testimonials';
   }

@@ -44,6 +44,9 @@ trait PageSchemaTools
             'titleSize'       => $this->clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']),
             'headAlign'       => in_array($b['headAlign'] ?? '', HomeSchema::ALIGN, true) ? $b['headAlign'] : $d['headAlign'],
         ];
+        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
+        BlockText::normalize($b, $out, 'title', $L['titleSizeMin'], $L['titleSizeMax']);
+        BlockText::normalize($b, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
         $this->visibleText($out, 'subtitle', 'subtitleVisible', "{$block}.subtitle", $errors);
         return $out;
     }

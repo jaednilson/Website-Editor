@@ -1,5 +1,5 @@
 import { IconButton, Toggle } from '../ui/index.js';
-import { PAGE_BLOCKS, isBlockOn, missingH1, pageOf, setBlockOn } from '../lib/pageBlocks.js';
+import { PAGE_BLOCKS, blockDisplayName, isBlockOn, missingH1, pageOf, setBlockOn } from '../lib/pageBlocks.js';
 
 /**
  * Bloco › Modelos: todos os blocos da página, com chave liga/desliga e ordem (↑↓).
@@ -17,7 +17,8 @@ export default function BlocksListPanel({ site, updateIn, selectIn, pagePath: pa
     [next[i], next[i + dir]] = [next[i + dir], next[i]];
     updateIn(page)('blocks.order', next);
   };
-  const rows = [...order.map((id) => ({ id, ...blocks[id] })), { id: 'footer', name: 'Footer', global: true }];
+  // Nome do bloco (Config ⚙) no lugar do nome fixo
+  const rows = [...order.map((id) => ({ id, ...blocks[id], name: blockDisplayName(site, page, id, blocks[id]?.name) })), { id: 'footer', name: 'Footer', global: true }];
   const active = rows.filter((r) => isBlockOn(site, page, r.id, path)).length;
 
   return (

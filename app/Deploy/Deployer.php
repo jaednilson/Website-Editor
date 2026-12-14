@@ -215,6 +215,10 @@ final class Deployer
                 '  RewriteRule ^\.well-known/ - [L]',
                 '  RewriteRule (^|/)\. - [F,L]', // arquivos ocultos (.env, .git, .user.ini...)
                 '  RewriteRule ^(app|templates|storage|bin)(/|$) - [F,L]',
+                // Outros sistemas instalados em pastas da raiz do domínio (ex.: /apps/caseforms/...): servidos direto,
+                // sem passar pelo site (2026-12-14). Só pastas: arquivos soltos da raiz (ex.: error_log) continuam fora.
+                '  RewriteCond %{DOCUMENT_ROOT}/$1 -d',
+                '  RewriteRule ^([^/]+)(/|$) - [L]',
                 '  RewriteCond %{REQUEST_URI} !^/public/',
                 '  RewriteRule ^(.*)$ public/$1 [L]',
                 '</IfModule>',

@@ -103,18 +103,20 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
   return (
     <div className="ed-upload">
       {/* Mesma lógica do Estilo › Imagem de fundo: .edweb_preview_16x9 + .edweb_meta + .edweb_buttons + .edweb_recommend + .edweb_cores_nohover */}
-      <PreviewPadrao className="edweb_preview_16x9" title="Imagem ou capa do vídeo">
-        {/* com imagem .edweb_viewer_loaded; sem imagem .edweb_placeholder cinza com a resolução */}
-        <ImageUploadItem policy={policy} value={eff.image} classes={PREVIEW_ITEM_CLASSES} />
-      </PreviewPadrao>
+      {/* Vídeo (2026-12-12): só o player; sem vídeo, a prévia da imagem */}
+      {eff.video ? (active && (
+        <video className="ed-slide-video" src={eff.video.src} poster={eff.image?.variants.at(-1)?.src}
+          aria-label="Prévia do vídeo" controls playsInline preload="metadata" />
+      )) : (
+        <PreviewPadrao className="edweb_preview_16x9" title="Imagem ou capa do vídeo">
+          {/* com imagem .edweb_viewer_loaded; sem imagem .edweb_placeholder cinza com a resolução */}
+          <ImageUploadItem policy={policy} value={eff.image} classes={PREVIEW_ITEM_CLASSES} />
+        </PreviewPadrao>
+      )}
       {mobile && !slide.mobile?.image && !slide.mobile?.video && (
         <p className="edweb_hint">Sem imagem ou vídeo próprio, o celular usa o do Desktop. Envie um para usar só no celular (ex.: imagem vertical).</p>
       )}
-      <ImageUploadDetails value={eff.image} className="edweb_meta" />
-      {active && eff.video && (
-        <video className="ed-slide-video" src={eff.video.src} poster={eff.image?.variants.at(-1)?.src}
-          aria-label="Prévia do vídeo" controls playsInline preload="metadata" />
-      )}
+      {!eff.video && <ImageUploadDetails value={eff.image} className="edweb_meta" />}
       <div className="edweb_buttons">
         <label className={`edweb_btn${busy ? ' is-busy' : ''}`} title={`JPG, PNG, WebP, MP4 ou WebM, até ${maxMB} MB`}>
           <span className="edweb_icon"><Icon name="upload" /></span>
@@ -287,15 +289,30 @@ export default function BannerSliderPanel(props) {
     setOpen(next.indexOf(slides[open]));
   };
   const endDrag = () => { drag.current = null; setOver(null); };
+  // Slide aberto: a página mostra esse slide e o slider para de girar (2026-12-12), também depois de cada
+  // redesenho do Banner — senão a página volta ao 1º slide e a mudança do slide aberto parece não funcionar.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (open >= 0) root.dataset.edSlide = String(open);
+    else delete root.dataset.edSlide;
+    document.querySelectorAll('banner-slider').forEach((s) => s.edRefresh?.());
+  }, [open, mobile]);
+  useEffect(() => () => {
+    delete document.documentElement.dataset.edSlide;
+    document.querySelectorAll('banner-slider').forEach((s) => s.edRefresh?.());
+  }, []);
   return (
     <>
       {/* Com um slide aberto, some o que não está em questão (dica e "Adicionar slide") */}
-      {open === -1 && <p className="ed-field__hint">Arraste os slides para definir a ordem de exibição. Use a chave para mostrar ou ocultar cada slide.</p>}
+      {open === -1 && <p className="ed-field__hint">Arraste os slides (pela linha ou pela alça ⠿) para definir a ordem de exibição. Clique num slide para abrir; use a chave para mostrar ou ocultar cada slide.</p>}
       {errors[path] && <p className="ed-field__error">{errors[path]}</p>}
       <ol className="ed-elements">
         {slides.map((slide, i) => {
           const row = `${path}.${i}`;
-          const title = slide.title || `Slide ${i + 1}`;
+          // Nome do slide (2026-12-14): sem título, um nome que acompanha o slide ao mudar a ordem (antes "Slide <posição>",
+          // que continuava 1, 2, 3 depois do arraste e parecia que a ordem não mudava). A miniatura diferencia as mídias.
+          const title = slide.title || slide.subtitle || slide.text
+            || (slide.video ? 'Vídeo sem título' : slide.image ? 'Imagem sem título' : 'Slide vazio');
           // Mobile: a chave e a miniatura mostram o slide no celular (a chave grava em <slide>.mobile.visible)
           const eff = slideFor(slide, mobile);
           const visible = eff.visible !== false;
@@ -303,8 +320,17 @@ export default function BannerSliderPanel(props) {
           const toggleOpen = () => setOpen(open === i ? -1 : i);
           const side = (e) => e.clientY < e.currentTarget.getBoundingClientRect().top + e.currentTarget.offsetHeight / 2 ? 'top' : 'bottom';
           // Com um slide aberto, os outros slides ficam escondidos
+          // Arrastar (2026-12-14): a linha inteira do slide arrasta (não só a alça ⠿) — antes, segurar pelo nome ou pela
+          // miniatura não arrastava e o clique abria o slide, escondendo os outros. A chave Exibir não arrasta.
+          const startDrag = (e) => {
+            if (e.target.closest('label, input, button:not(.ed-elements__drag)')) { e.preventDefault(); return; }
+            drag.current = i;
+            e.dataTransfer.setData('text/plain', String(i));
+            e.dataTransfer.effectAllowed = 'move';
+          };
           const item = (
             <div className={`ed-elements__item ed-elements__item--child ed-elements__item--open-toggle${open === i ? ' is-open' : ''}${visible ? ' is-on' : ''}${over?.index === i ? ' is-drop-' + over.side : ''}`}
+              draggable={open !== i} onDragStart={open !== i ? startDrag : undefined} onDragEnd={endDrag}
               onClick={(e) => { if (!e.target.closest('.ed-elements__drag, label, input, button')) toggleOpen(); }}
               onDragOver={(e) => {
                 if (drag.current === null) return;
@@ -319,10 +345,9 @@ export default function BannerSliderPanel(props) {
                 move(from, insertion > from ? insertion - 1 : insertion);
                 endDrag();
               }}>
-              <span className="ed-elements__drag" role="button" tabIndex={0} draggable
+              <span className="ed-elements__drag" role="button" tabIndex={0}
                 aria-label={`Mover ${title}. Use as setas para cima ou para baixo.`}
-                onDragStart={(e) => { drag.current = i; e.dataTransfer.setData('text/plain', String(i)); e.dataTransfer.effectAllowed = 'move'; }}
-                onDragEnd={endDrag} onKeyDown={(e) => {
+                onKeyDown={(e) => {
                   if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
                   e.preventDefault();
                   const to = i + (e.key === 'ArrowUp' ? -1 : 1);

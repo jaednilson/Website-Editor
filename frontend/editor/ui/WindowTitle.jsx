@@ -1,8 +1,9 @@
 import { copyText } from '../lib/copyText.js';
 
-export function WindowTitle({ title, trail, onNavigate }) {
+/** tabs: abas abertas (mãe e filha) que entram no caminho copiado pela bolinha (ex.: Header › Menu › Estilo › Bordas). */
+export function WindowTitle({ title, trail, onNavigate, tabs = [] }) {
   function copyPath(event) {
-    const titles = [...(trail ?? []).map((item) => item.title), title];
+    const titles = [...(trail ?? []).map((item) => item.title), title, ...tabs];
     const path = titles.map((label) => label?.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' › ');
     return copyText(path, event.currentTarget.ownerDocument);
   }

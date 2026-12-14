@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Content;
 
+use App\Media\MediaLibrary;
+
 /**
  * Componente Footer — global (todas as páginas), como o header.
  * É a chamada final + contatos (título, texto, botão, telefone, e-mail, área, horário),
@@ -11,6 +13,11 @@ namespace App\Content;
  */
 final class FooterSchema
 {
+    /** media: Estilo › Imagem de fundo (2026-12-14; sem ela, a imagem não é validada e fica desligada). */
+    public function __construct(private readonly ?MediaLibrary $media = null)
+    {
+    }
+
     public const LIMITS = [
         'labelMax'           => 40,
         'contactTitleMax'    => 100,
@@ -53,11 +60,13 @@ final class FooterSchema
                 'background'  => '#0f2a44',
                 'title'       => 'Ready to start your project?',
                 'text'        => 'Tell us about your project and get a free, no-obligation estimate.',
+                'titleVisible' => true, // Elementos › Título (liga/desliga, 2026-12-14)
                 'textVisible' => true,
                 'titleSize'   => 44,
                 'textSize'    => 19,
                 'textColors'  => [],
-                'box'         => BlockBox::defaults(), // Bloco › Altura e Margem
+                'box'         => BlockBox::defaults(), // Estilo › Layout: Altura e Margem
+                'bg'          => BlockBg::DEFAULT, // Estilo › Imagem de fundo (a cor continua em background)
                 'align'       => 'center',
                 'button'      => ['visible' => true, 'label' => 'Get a Free Estimate', 'href' => '/contact'],
                 'buttonStyle' => ButtonStyle::defaults(8),
@@ -77,12 +86,18 @@ final class FooterSchema
     public function normalize(array $in): array
     {
         [$contact, $errors] = $this->normalizeContact($in['contact'] ?? null);
+        // .container-element do Footer (2026-12-14): o mesmo do Banner (área + posição no celular), em blocks.container.contact
+        $container = [];
+        $rawCel = is_array($in['blocks'] ?? null) && is_array($in['blocks']['container'] ?? null) ? $in['blocks']['container'] : [];
+        if (($cel = ContainerElement::normalize($rawCel['contact'] ?? null, $errors, 'blocks.container.contact', true)) !== null) {
+            $container['contact'] = $cel;
+        }
         // Desativado só nas páginas listadas (o conteúdo é o mesmo em todas).
         $hiddenOn = array_values(array_unique(array_filter(
             (array) ($in['hiddenOn'] ?? []),
             static fn ($p) => is_string($p) && preg_match('~^/[a-z0-9\-/]{0,80}$~', $p) === 1,
         )));
-        return [['hiddenOn' => array_slice($hiddenOn, 0, 50), 'contact' => $contact], $errors];
+        return [['hiddenOn' => array_slice($hiddenOn, 0, 50), 'contact' => $contact, 'blocks' => ['container' => $container]], $errors];
     }
 
     /** Bloco 6 — chamada final + contato. Erros com chaves "contact.<campo>". */
@@ -108,6 +123,7 @@ final class FooterSchema
             'background'  => $bg ?? $d['background'],
             'title'       => clean_text($c['title'] ?? $d['title'], $L['contactTitleMax']),
             'text'        => clean_text($c['text'] ?? $d['text'], $L['contactTextMax']),
+            'titleVisible' => (bool) ($c['titleVisible'] ?? $d['titleVisible']),
             'textVisible' => (bool) ($c['textVisible'] ?? $d['textVisible']),
             'titleSize'   => $clamp($c['titleSize'] ?? null, $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], $d['titleSize']),
             'textColors'  => TextColors::normalize($c, ['title', 'text'], 'contact', $errors),
@@ -116,11 +132,19 @@ final class FooterSchema
             'align'       => in_array($c['align'] ?? '', ['left', 'center'], true) ? $c['align'] : $d['align'],
             'model'       => in_array($c['model'] ?? '', self::CONTACT_MODELS, true) ? $c['model'] : $d['model'],
         ];
-        if ($out['title'] === '') {
-            $errors['contact.title'] = 'O título é obrigatório.';
+        // Componentes "Título" e "Subtítulo" (2026-12-14; os mesmos do Banner — App\Content\BlockText).
+        // O subtítulo continua salvo em text / textSize.
+        BlockText::normalize($c, $out, 'title', $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], BlockText::FOOTER_DEFAULTS);
+        BlockText::normalize($c, $out, 'text', $L['contactTextSizeMin'], $L['contactTextSizeMax'], BlockText::FOOTER_DEFAULTS);
+        // Estilo › Imagem de fundo (o padrão dos .site-block; a película usa a cor de fundo)
+        $out['bg'] = $this->media !== null
+            ? BlockBg::normalize($c['bg'] ?? null, $this->media, 'contact.bg', $errors)
+            : BlockBg::DEFAULT;
+        if ($out['titleVisible'] && $out['title'] === '') {
+            $errors['contact.title'] = 'Escreva o título ou desligue-o em Elementos.';
         }
         if ($out['textVisible'] && $out['text'] === '') {
-            $errors['contact.text'] = 'Escreva o texto ou desligue-o em Elementos.';
+            $errors['contact.text'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
         }
 
         $btn = is_array($c['button'] ?? null) ? $c['button'] : $d['button'];

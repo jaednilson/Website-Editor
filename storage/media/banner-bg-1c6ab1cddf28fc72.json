@@ -1,0 +1,44 @@
+{
+    "id": "banner-bg-1c6ab1cddf28fc72",
+    "preset": "banner-bg",
+    "width": 1921,
+    "height": 1081,
+    "variants": [
+        {
+            "w": 640,
+            "h": 360,
+            "src": "/uploads/banner-bg-1c6ab1cddf28fc72-640.webp",
+            "bytes": 20826
+        },
+        {
+            "w": 960,
+            "h": 540,
+            "src": "/uploads/banner-bg-1c6ab1cddf28fc72-960.webp",
+            "bytes": 33310
+        },
+        {
+            "w": 1280,
+            "h": 720,
+            "src": "/uploads/banner-bg-1c6ab1cddf28fc72-1280.webp",
+            "bytes": 46948
+        },
+        {
+            "w": 1600,
+            "h": 900,
+            "src": "/uploads/banner-bg-1c6ab1cddf28fc72-1600.webp",
+            "bytes": 60340
+        },
+        {
+            "w": 1920,
+            "h": 1080,
+            "src": "/uploads/banner-bg-1c6ab1cddf28fc72-1920.webp",
+            "bytes": 74448
+        },
+        {
+            "w": 1921,
+            "h": 1081,
+            "src": "/uploads/banner-bg-1c6ab1cddf28fc72-1921.webp",
+            "bytes": 78354
+        }
+    ]
+}

@@ -32,10 +32,13 @@ export default function TextElementPanel(props) {
   const width = (mobile ? get(draft, widthPath) : null) ?? get(draft, `${base}Width`) ?? 50;
   const sizeAuto = mobile && get(draft, sizePath) == null;
   const size = (mobile ? get(draft, sizePath) : null) ?? get(draft, `${base}Size`);
+  // Tags edweb_ (docs/doc_estilos.md): as mesmas do Banner em todo bloco (2026-12-14)
+  const edweb = true;
   return (
     <>
-      <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint} singleLine
-        component={cfg.block === 'banner' && ['title', 'subtitle'].includes(cfg.field) ? 'edweb_texto_input' : undefined} />
+      <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint}
+        singleLine={!cfg.paragraphs} paragraphs={!!cfg.paragraphs}
+        component={edweb ? 'edweb_texto_input' : undefined} />
 
       <RangeField classes={RANGE_CLASSES} label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}
         onChange={(v) => update(widthPath, v)}
@@ -54,7 +57,7 @@ export default function TextElementPanel(props) {
           classes={SEGMENTED_CLASSES} />
         <p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). São as espessuras que o site carrega de cada fonte.</p>
       </div>
-      {cfg.block === 'banner' && ['title', 'subtitle'].includes(cfg.field) ? (
+      {edweb ? (
         <RangeField classes={RANGE_CLASSES} label="Tamanho da fonte" unit="px" min={limits[cfg.sizeMin]} max={limits[cfg.sizeMax]}
           value={size} onChange={(v) => update(sizePath, v)}
           hint={<>
