@@ -430,3 +430,5 @@ Mais novo em cima. Formato: `AAAA-MM-DD · IA · o que mudou (arquivos principai
   `app/Content/DefaultBrand.php` (definido em `App::content()`; sem nome: "Company Name"). Exemplos de campos viram
   `minhaempresa.com.br`, X-Mailer `edweb-site`, package `edweb`. Prévia do Google no editor usa o domínio do projeto
   (`#ed-boot › domain`, `frontend/editor/lib/siteDomain.js`). Os exemplos de construção (serviços, números) continuam.
+- 2026-12-14 · Claude · Instalador numa pasta só: `npm run instalador` grava em `I:\Social Media\0 - Nuvem\OneDrive\Caseart Sync\Edweb`
+  (ou `EDWEB_INSTALLER_DIR`; sem a pasta, `installer/dist`) e apaga ali os `Edweb-Setup-*.exe` de outras versões.

@@ -1,8 +1,9 @@
-// Gera o instalador do Edweb: npm run instalador → installer/dist/Edweb-Setup-<versão>.exe
+// Gera o instalador do Edweb: npm run instalador → Edweb-Setup-<versão>.exe numa pasta única (OneDrive › Caseart Sync ›
+// Edweb), onde só fica o mais recente. Outra pasta: variável EDWEB_INSTALLER_DIR. Sem a pasta: installer/dist.
 // Conteúdo: só o sistema, exatamente da versão marcada no Git (tag v<VERSION>), + build pronto (public/build).
 // Nada da pasta de trabalho entra (dados de empresa, storage, tokens, senhas, node_modules).
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve('.');
@@ -32,7 +33,8 @@ if (!iscc) fail('Inno Setup 6 não encontrado (winget install JRSoftware.InnoSet
 
 // 3. Pasta de preparo: arquivos do sistema na versão marcada
 const staging = join(root, 'installer', 'staging');
-const dist = join(root, 'installer', 'dist');
+const shared = process.env.EDWEB_INSTALLER_DIR || 'I:/Social Media/0 - Nuvem/OneDrive/Caseart Sync/Edweb';
+const dist = existsSync(shared) ? resolve(shared) : join(root, 'installer', 'dist');
 if (!staging.startsWith(join(root, 'installer'))) fail('Caminho de preparo inesperado.');
 rmSync(staging, { recursive: true, force: true });
 mkdirSync(staging, { recursive: true });
@@ -61,4 +63,9 @@ const out = spawnSync(iscc, ['/Q', `/DAppVersion=${version}`, `/DSourceDir=${sta
   join(root, 'installer', 'edweb.iss')], { stdio: 'inherit' });
 if (out.status !== 0) fail('O Inno Setup falhou.');
 rmSync(staging, { recursive: true, force: true });
-console.log(`\n  Pronto: installer/dist/Edweb-Setup-${version}.exe\n`);
+// Um instalador só: apaga os de outras versões na mesma pasta
+const file = `Edweb-Setup-${version}.exe`;
+for (const old of readdirSync(dist)) {
+  if (/^Edweb-Setup-.+\.exe$/i.test(old) && old !== file) rmSync(join(dist, old), { force: true });
+}
+console.log(`\n  Pronto: ${join(dist, file)}\n`);

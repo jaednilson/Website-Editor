@@ -15,7 +15,7 @@ Login do editor: `http://127.0.0.1:8000/login`
 
 ### Instalador (projeto novo)
 
-`npm run instalador` gera `installer/dist/Edweb-Setup-<versão>.exe` (Inno Setup 6) com o sistema da versão marcada no Git
+`npm run instalador` gera `Edweb-Setup-<versão>.exe` em `OneDrive › Caseart Sync › Edweb` (só o mais recente fica lá; outra pasta: `EDWEB_INSTALLER_DIR`; sem ela: `installer/dist`) (Inno Setup 6) com o sistema da versão marcada no Git
 (`v<VERSION>`, já enviada ao GitHub) e o build pronto. Nada de dados de empresa, tokens ou senhas vai no .exe.
 O instalador: confere PHP, Node e Git → pede a pasta do projeto (recusa pasta que já tem Edweb) → copia o sistema →
 liga a pasta ao GitHub na versão instalada (atualizações) → `npm install` → cria o atalho "Edweb - <pasta>" na Área de Trabalho
