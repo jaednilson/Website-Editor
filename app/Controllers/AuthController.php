@@ -72,7 +72,7 @@ final class AuthController
         if (!$this->guardPost()) {
             return;
         }
-        $username = $this->field('username', 128);
+        $username = strtolower($this->field('username', 128)); // usuários são sempre minúsculos (convite)
         $password = is_string($_POST['password'] ?? null) && strlen($_POST['password']) <= 4096 ? $_POST['password'] : '';
         $auth = $this->app->auth();
         $user = null;
@@ -185,7 +185,7 @@ final class AuthController
         if (!$this->guardPost()) {
             return;
         }
-        $username = $this->field('username', 128);
+        $username = strtolower($this->field('username', 128)); // usuários são sempre minúsculos (convite)
         $limiter = $this->app->rateLimiter();
         $ipKey = 'reset-ip:' . Http::ip();
         $userKey = 'reset:' . strtolower($username);
@@ -299,6 +299,8 @@ final class AuthController
                 'devices'   => [],
             ]);
             $files->delete('invites', $username);
+            // Convite novo depois de uma remoção: a remoção antiga não vale mais (senão apagaria o usuário no 1º login)
+            $files->delete('revoke', $username);
         } else {
             if ($auth->find($username) === null) {
                 unset($_SESSION['login']);

@@ -432,3 +432,7 @@ Mais novo em cima. Formato: `AAAA-MM-DD · IA · o que mudou (arquivos principai
   (`#ed-boot › domain`, `frontend/editor/lib/siteDomain.js`). Os exemplos de construção (serviços, números) continuam.
 - 2026-12-14 · Claude · Instalador numa pasta só: `npm run instalador` grava em `I:\Social Media\0 - Nuvem\OneDrive\Caseart Sync\Edweb`
   (ou `EDWEB_INSTALLER_DIR`; sem a pasta, `installer/dist`) e apaga ali os `Edweb-Setup-*.exe` de outras versões.
+- 2026-12-14 · Claude · Login: usuário em minúsculas no login e no "Esqueci a senha" (antes só o primeiro acesso
+  convertia; "Joao" ≠ "joao" dava "Usuário ou senha inválidos"). Reconvite após "Remover": o convite apaga o
+  `storage/auth/revoke/<id>.json` pendente no servidor e o primeiro acesso também o apaga — antes o revoke antigo
+  apagava o usuário recém-ativado no primeiro login (`AuthController.php`, `UsersController.php`).

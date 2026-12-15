@@ -114,6 +114,11 @@ final class UsersController
             $code = OneTimeCode::generate();
             $dir = $site . '/storage/auth/invites';
             $api->ensureDir($dir);
+            // Reconvite depois de "Remover": tira a remoção pendente, senão o site apagaria o usuário novo no 1º login
+            $revokeDir = $site . '/storage/auth/revoke';
+            if (in_array(AuthFiles::id($username) . '.json', $api->listNames($revokeDir), true)) {
+                $api->fileop('unlink', $revokeDir . '/' . AuthFiles::id($username) . '.json');
+            }
             $api->saveFile($dir, AuthFiles::id($username) . '.json', json_encode([
                 'username' => $username,
                 'name'     => $name,
