@@ -83,12 +83,12 @@ final class AboutPageSchema
         return [
             'blocks' => PageBlocks::defaults(self::BLOCKS),
             'seo' => [
-                'title'       => 'About Us — Advantage Construction Group',
-                'description' => 'Meet Advantage Construction Group: our story, values and the team that delivers quality residential and commercial construction on time and on budget.',
+                'title'       => 'About Us — ' . DefaultBrand::name(),
+                'description' => 'Meet ' . DefaultBrand::name() . ': our story, values and the team that delivers quality residential and commercial construction on time and on budget.',
             ],
             'hero' => [
                 'background'      => ['color' => '#0f2a44', 'image' => null, 'imageMobile' => null, 'overlay' => 60, 'focus' => 'center center', 'focusMobile' => null],
-                'title'           => 'About Advantage Construction Group',
+                'title'           => 'About ' . DefaultBrand::name(),
                 'subtitle'        => 'A construction partner built on quality workmanship, honest communication and projects delivered on time.',
                 'subtitleVisible' => true,
                 'breadcrumbVisible' => true,
@@ -100,7 +100,7 @@ final class AboutPageSchema
                 'background'   => '#ffffff',
                 'eyebrow'      => 'Our story',
                 'title'        => 'Built on trust, one project at a time',
-                'text'         => "Advantage Construction Group was founded with a simple idea: construction should be done right, on schedule and with clear communication from start to finish.\n\nToday we deliver residential and commercial projects across the region, from new homes and additions to office fit-outs and full renovations. Every project is led by one dedicated team that plans, builds and stands behind the work.",
+                'text'         => DefaultBrand::name() . " was founded with a simple idea: construction should be done right, on schedule and with clear communication from start to finish.\n\nToday we deliver residential and commercial projects across the region, from new homes and additions to office fit-outs and full renovations. Every project is led by one dedicated team that plans, builds and stands behind the work.",
                 'titleSize'    => 40,
                 'statsVisible' => true,
                 'stats'        => [

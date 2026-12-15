@@ -63,7 +63,7 @@ final class PageController
     public function notFound(): void
     {
         $this->page(Http::path(), 'pages/not-found', [], [
-            'title'       => 'Page not found — Advantage Construction Group',
+            'title'       => 'Page not found — ' . $this->app->siteName(),
             'description' => 'The page you are looking for does not exist.',
         ], 404);
     }
@@ -98,6 +98,7 @@ final class PageController
             $editor = [
                 'user'       => $auth->user()['username'],
                 'version'    => $this->app->version(), // Edweb x.y.z (coluna do editor)
+                'domain'     => $this->app->project()->load()['domain'], // prévias (SEO) no computador local
                 'csrf'       => $this->app->csrf()->token(),
                 'path'       => $path,
                 'components' => $data,

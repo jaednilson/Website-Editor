@@ -68,7 +68,7 @@ export function AboutImagePanel({ draft, update, api, errors, limits, images }) 
         onChange={(media) => update('about.image', media)}
       />
       {a.image && (
-        <TextField label="Texto alternativo" hint="Descreva a imagem (ex.: Equipe da Advantage em uma obra). Leitores de tela e o Google usam este texto."
+        <TextField label="Texto alternativo" hint="Descreva a imagem (ex.: Nossa equipe em uma obra). Leitores de tela e o Google usam este texto."
           value={a.imageAlt} maxLength={limits.imageAltMax} error={errors['about.imageAlt']}
           onChange={(v) => update('about.imageAlt', v)} />
       )}

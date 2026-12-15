@@ -314,8 +314,8 @@ final class HomeSchema
             'blocks' => PageBlocks::defaults(self::BLOCKS),
             // SEO da Home (Banner › SEO): título e descrição no Google e na aba do navegador
             'seo' => [
-                'title'       => 'Advantage Construction Group',
-                'description' => 'Advantage Construction Group — construction services you can trust.',
+                'title'       => DefaultBrand::name(),
+                'description' => DefaultBrand::name() . ' — construction services you can trust.',
             ],
             'banner' => [
                 'background' => [
@@ -382,7 +382,7 @@ final class HomeSchema
             ],
             'about' => [
                 'background'   => '#ffffff',
-                'title'        => 'About Advantage Construction Group',
+                'title'        => 'About ' . DefaultBrand::name(),
                 'text'         => 'We are a full-service construction company focused on quality workmanship, clear communication and finishing every project on time. From the first estimate to the final walkthrough, one dedicated team takes care of your project.',
                 'titleSize'    => 40,
                 // Padrão do Banner (2026-12-07): espessura da letra (self::WEIGHTS), largura da área (50 = como é)

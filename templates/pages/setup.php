@@ -152,6 +152,6 @@ $field = static function (string $id, string $label, string $value, string $attr
     </main>
   </div>
   <script id="setup-boot" type="application/json"><?= json_encode(['csrf' => $csrf, 'state' => $state], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
-  <script src="/setup-assets/setup.js?v=2"></script>
+  <script src="/setup-assets/setup.js?v=3"></script>
 </body>
 </html>

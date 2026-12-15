@@ -1,4 +1,4 @@
-# advcgroup.com — Site + Editor visual
+# Edweb — Site + Editor visual
 
 Site e editor no mesmo lugar (estilo Wix). O PHP renderiza todas as páginas; o React
 só é carregado quando o usuário master está logado.

@@ -104,6 +104,50 @@
   const smtpOn = document.querySelector('[name=smtpOn]');
   smtpOn?.addEventListener('change', () => { document.querySelector('.setup-smtp').hidden = !smtpOn.checked; });
 
+  // Passo 2 preenchido a partir do passo 1 (domínio e nome), sempre editável.
+  // Um campo é "automático" enquanto estiver vazio ou com o valor sugerido; depois de editado à mão, não é mais
+  // tocado (apagar o campo devolve ao automático). Porta 465 e SSL já vêm do servidor (MailSettings::defaults).
+  const cleanDomain = (v) => v.trim().toLowerCase()   // igual a ProjectConfig::cleanDomain
+    .replace(/^[a-z]+:\/\//, '').replace(/[/?#:].*$/, '').replace(/^www\./, '');
+  const validDomain = (d) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(d);
+  const projectForm = document.querySelector('form[data-api="project"]');
+  const mailForm = document.querySelector('form[data-api="mail"]');
+  const auto = {
+    recipient: ({ d }) => (d ? `contato@${d}` : ''),
+    smtpHost: ({ d }) => (d ? `mail.${d}` : ''),
+    smtpUser: ({ d }) => (d ? `no-reply@${d}` : ''),
+    smtpFrom: ({ n }) => n,
+  };
+  const current = () => {
+    const d = cleanDomain(val(projectForm, 'domain'));
+    return { d: validDomain(d) ? d : '', n: val(projectForm, 'name').trim() };
+  };
+  if (projectForm && mailForm) {
+    const now = current();
+    const initial = { d: now.d || cleanDomain(state.project.domain || ''), n: now.n || (state.project.name || '').trim() };
+    Object.entries(auto).forEach(([name, make]) => {
+      const input = mailForm.elements[name];
+      if (!input) return;
+      const v = input.value.trim();
+      // sugestões antigas do servidor (antes de haver domínio, ou o remetente padrão) também contam como automáticas
+      const serverSuggestion = /seudominio\.com/.test(v) || (name === 'smtpFrom' && /^Mensagem de .+ \(Website\)$/.test(v));
+      input.dataset.auto = (v === '' || v === make(initial) || serverSuggestion) ? '1' : '0';
+      input.addEventListener('input', () => { input.dataset.auto = input.value.trim() === '' ? '1' : '0'; });
+    });
+    mailForm.addEventListener('focusout', () => fill()); // campo apagado volta à sugestão ao sair dele
+    const fill = () => {
+      const c = current();
+      Object.entries(auto).forEach(([name, make]) => {
+        const input = mailForm.elements[name];
+        const next = make(c);
+        if (input && input.dataset.auto === '1' && next) input.value = next;
+      });
+    };
+    projectForm.elements.domain?.addEventListener('input', fill);
+    projectForm.elements.name?.addEventListener('input', fill);
+    fill();
+  }
+
   const summary = () => {
     const p = state.project;
     const rows = [

@@ -240,7 +240,7 @@ export function DeployWindow({ api, onClose, device, onDevice, companyName = '' 
         <UsersPanel api={api} password={password} passwordField={passwordField} />
       ) : tab === 'connection' ? (
         <div className="ed-deploy">
-          {field('domain', 'Domínio do projeto', { placeholder: 'advcgroup.com' })}
+          {field('domain', 'Domínio do projeto', { placeholder: 'minhaempresa.com.br' })}
           {fromBriefing && <p className="ed-ok">Preenchido com o domínio do Briefing ({fromBriefing}). Confira e salve a conexão.</p>}
           <p className="ed-field__hint">
             Destino: <strong>{inspect?.siteDir ?? target}</strong>

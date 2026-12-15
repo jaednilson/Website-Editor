@@ -80,8 +80,8 @@ final class ServicesPageSchema
         return [
             'blocks' => PageBlocks::defaults(self::BLOCKS),
             'seo' => [
-                'title'       => 'Construction Services — Advantage Construction Group',
-                'description' => 'Residential and commercial construction, remodeling and renovations delivered on time and on budget by Advantage Construction Group. Get a free estimate.',
+                'title'       => 'Construction Services — ' . DefaultBrand::name(),
+                'description' => 'Residential and commercial construction, remodeling and renovations delivered on time and on budget by ' . DefaultBrand::name() . '. Get a free estimate.',
             ],
             'hero' => [
                 'background'        => ['color' => '#0f2a44', 'image' => null, 'imageMobile' => null, 'overlay' => 60, 'focus' => 'center center', 'focusMobile' => null],
@@ -113,7 +113,7 @@ final class ServicesPageSchema
             ],
             'why' => [
                 'background'      => '#f3f5f8',
-                'title'           => 'Why choose Advantage',
+                'title'           => 'Why choose ' . DefaultBrand::name(),
                 'subtitle'        => 'The difference is in how we build and how we treat you along the way.',
                 'subtitleVisible' => true,
                 'titleSize'       => 40,

@@ -43,7 +43,7 @@ final class SmtpMailer
             'MIME-Version'              => '1.0',
             'Content-Type'              => 'text/plain; charset=UTF-8',
             'Content-Transfer-Encoding' => 'base64',
-            'X-Mailer'                  => 'advcgroup-site',
+            'X-Mailer'                  => 'edweb-site',
         ];
         $message = '';
         foreach ($headers as $k => $v) {

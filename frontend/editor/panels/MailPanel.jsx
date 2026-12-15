@@ -60,10 +60,10 @@ export default function MailPanel({ api }) {
         Ao clicar em <b>Responder</b>, a resposta vai direto para quem preencheu o formulário.
       </p>
       {!cfg.passwordSaved && <p className="ed-warning">Ainda não configurado: o formulário usa o envio padrão do servidor (pode cair no spam).</p>}
-      {field('user', 'Conta que envia (e-mail completo)', { type: 'email', autoComplete: 'off', placeholder: 'no-reply@advcgroup.com' })}
+      {field('user', 'Conta que envia (e-mail completo)', { type: 'email', autoComplete: 'off', placeholder: 'no-reply@minhaempresa.com.br' })}
       {field('fromName', 'Nome do remetente', { maxLength: 80 })}
       <div className="ed-deploy__row">
-        {field('host', 'Servidor SMTP', { placeholder: 'mail.advcgroup.com' })}
+        {field('host', 'Servidor SMTP', { placeholder: 'mail.minhaempresa.com.br' })}
         {field('port', 'Porta', { type: 'number', min: 1, max: 65535 })}
       </div>
       <label className="ed-field">

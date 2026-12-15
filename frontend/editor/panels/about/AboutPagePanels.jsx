@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, Field, Icon, IconButton, ImageUpload, RangeField, Segmented, TextField } from '../../ui/index.js';
 import { getIn } from '../../lib/path.js';
 import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
+import siteDomain from '../../lib/siteDomain.js';
 
 /**
  * Lista editável genérica: abrir/fechar, reordenar, remover e adicionar.
@@ -74,8 +75,7 @@ export const Textarea = ({ label, value, max, error, rows = 3, onChange, oneLine
 export function SeoPanel({ draft, update, errors, limits, pagePath = '/' }) {
   const seo = draft.seo;
   // Endereço como o Google mostra: domínio do site (no computador local, o do projeto) + página aberta
-  const local = ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(window.location.hostname);
-  const domain = local ? 'advcgroup.com' : window.location.hostname.replace(/^www\./, '');
+  const domain = siteDomain();
   const url = pagePath === '/' ? domain : `${domain} › ${pagePath.replace(/^\/+|\/+$/g, '').split('/').join(' › ')}`;
   return (
     <>
@@ -157,7 +157,7 @@ export function StoryImagePanel({ draft, update, api, errors, limits, images }) 
         emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: o texto ocupa o bloco</span>}
         onChange={(media) => update('story.image', media)} />
       {s.image && (
-        <TextField label="Texto alternativo" hint="Descreva a imagem (ex.: Equipe da Advantage em uma obra). Leitores de tela e o Google usam este texto."
+        <TextField label="Texto alternativo" hint="Descreva a imagem (ex.: Nossa equipe em uma obra). Leitores de tela e o Google usam este texto."
           value={s.imageAlt} maxLength={limits.imageAltMax} error={errors['story.imageAlt']}
           onChange={(v) => update('story.imageAlt', v)} />
       )}

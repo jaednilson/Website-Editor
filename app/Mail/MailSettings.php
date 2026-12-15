@@ -106,7 +106,7 @@ final class MailSettings
         $fromName = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', (string) ($in['fromName'] ?? '')) ?? '');
         $name = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
         if (!preg_match("/^{$name}(?:\\.{$name})+$/", $host)) {
-            throw new \RuntimeException('Servidor SMTP inválido (ex.: mail.advcgroup.com).');
+            throw new \RuntimeException('Servidor SMTP inválido (ex.: mail.minhaempresa.com.br).');
         }
         if ($port < 1 || $port > 65535) {
             throw new \RuntimeException('Porta inválida (465 com SSL ou 587 com TLS).');
@@ -115,7 +115,7 @@ final class MailSettings
             throw new \RuntimeException('Escolha a segurança: SSL ou TLS.');
         }
         if (filter_var($user, FILTER_VALIDATE_EMAIL) === false) {
-            throw new \RuntimeException('Conta que envia inválida: use o e-mail completo (ex.: no-reply@advcgroup.com).');
+            throw new \RuntimeException('Conta que envia inválida: use o e-mail completo (ex.: no-reply@minhaempresa.com.br).');
         }
         if ($fromName === '' || mb_strlen($fromName) > 80) {
             throw new \RuntimeException('Informe o nome do remetente (até 80 caracteres).');

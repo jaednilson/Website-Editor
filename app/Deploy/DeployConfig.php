@@ -106,7 +106,7 @@ final class DeployConfig
         $port = (int) ($in['port'] ?? 0);
         $name = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
         if (!preg_match("/^{$name}(?:\\.{$name})+$/", $domain)) {
-            throw new \RuntimeException('Domínio inválido (ex.: advcgroup.com).');
+            throw new \RuntimeException('Domínio inválido (ex.: minhaempresa.com.br).');
         }
         if (!preg_match("/^(?:{$name}(?:\\.{$name})*|127\\.0\\.0\\.1)$/", $host)) {
             throw new \RuntimeException('Endereço do cPanel inválido (ex.: caseart.com.br).');

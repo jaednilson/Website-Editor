@@ -131,7 +131,7 @@ final class ContactController
             'MIME-Version'              => '1.0',
             'Content-Type'              => 'text/plain; charset=UTF-8',
             'Content-Transfer-Encoding' => '8bit',
-            'X-Mailer'                  => 'advcgroup-site',
+            'X-Mailer'                  => 'edweb-site',
         ];
         // SMTP configurado na engrenagem › E-mail: envio autenticado (chega melhor, não cai no spam).
         try {

@@ -134,6 +134,8 @@ final class App
 
     public function content(): ContentService
     {
+        // Textos padrão dos schemas usam o nome do projeto (instalação nova sem dados de outra empresa)
+        \App\Content\DefaultBrand::set((string) $this->project()->load()['name']);
         return $this->services[__FUNCTION__] ??= new ContentService(
             $this->store(),
             $this->headerSchema(),

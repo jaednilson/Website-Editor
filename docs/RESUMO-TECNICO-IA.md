@@ -422,3 +422,11 @@ Mais novo em cima. Formato: `AAAA-MM-DD · IA · o que mudou (arquivos principai
   editor, troca de CSS sem recarregar; classes genéricas puladas (`app/Dev/CssSource.php`,
   `CssInspectController.php`, `EditorApp.jsx`, `lib/cssReload.js`, `lib/mainClass.js`).
 - 2026-12-09 · Claude · `<style id="site-css">` no `base.php` (usado para trocar o CSS do site ao vivo).
+- 2026-12-14 · Claude · `/setup` passo 2 se preenche a partir do passo 1: `contato@`, `mail.` e `no-reply@` + domínio,
+  e o nome do projeto como remetente. O campo continua editável: depois de editado à mão não é mais tocado, e
+  apagado volta à sugestão (`public/setup-assets/setup.js`, `?v=3` em `templates/pages/setup.php`).
+- 2026-12-14 · Claude · Instalação genérica: os textos padrão não citam mais a Advantage. O nome da empresa nos
+  schemas (logo em texto, SEO, títulos do Sobre, história, "Why choose", 404) vem da Configuração do projeto via
+  `app/Content/DefaultBrand.php` (definido em `App::content()`; sem nome: "Company Name"). Exemplos de campos viram
+  `minhaempresa.com.br`, X-Mailer `edweb-site`, package `edweb`. Prévia do Google no editor usa o domínio do projeto
+  (`#ed-boot › domain`, `frontend/editor/lib/siteDomain.js`). Os exemplos de construção (serviços, números) continuam.

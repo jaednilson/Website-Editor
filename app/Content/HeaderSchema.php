@@ -121,8 +121,8 @@ final class HeaderSchema
             'logo' => [
                 'image'         => null,
                 'imageMobile'   => null, // null = mesmo logo do desktop
-                'alt'           => 'Advantage Construction Group',
-                'text'          => 'Advantage Construction Group',
+                'alt'           => DefaultBrand::name(),
+                'text'          => DefaultBrand::name(),
                 'displayHeight' => 44,
                 'displayHeightMobile' => 40,
             ],
