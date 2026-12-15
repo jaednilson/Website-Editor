@@ -46,11 +46,12 @@ const untar = run(tarBin, ['-xf', tar, '-C', staging]);
 rmSync(tar, { force: true });
 if (!untar.ok) fail(`Não consegui extrair os arquivos: ${untar.err}`);
 
-// 4. Build pronto (o site abre mesmo antes do primeiro npm run dev); sem as marcas data-ed-src do computador local
+// 4. Build pronto (o site abre mesmo antes do primeiro npm run dev); sem as marcas data-ed-src do computador local.
+//    --bypass-lock: o npm run dev aberto trava o Vite; este build vai para outra pasta (staging), sem conflito.
 console.log('  Compilando o editor e o site (vite build)...');
 const env = { ...process.env };
 delete env.CASEART_SRC_MARKS;
-const build = spawnSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', join(staging, 'public', 'build'), '--emptyOutDir'],
+const build = spawnSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--bypass-lock', '--outDir', join(staging, 'public', 'build'), '--emptyOutDir'],
   { stdio: ['ignore', 'ignore', 'inherit'], env });
 if (build.status !== 0) fail('O build falhou.');
 
