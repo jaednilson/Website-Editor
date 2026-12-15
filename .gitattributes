@@ -2,3 +2,6 @@
 *.webp binary
 *.png binary
 *.jpg binary
+# Arquivos do Windows (atalho do Edweb e script do instalador): sempre CRLF
+*.cmd text eol=crlf
+*.iss text eol=crlf

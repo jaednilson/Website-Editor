@@ -13,6 +13,15 @@ npm run dev        # Vite em modo watch + PHP em http://127.0.0.1:8000
 
 Login do editor: `http://127.0.0.1:8000/login`
 
+### Instalador (projeto novo)
+
+`npm run instalador` gera `installer/dist/Edweb-Setup-<versão>.exe` (Inno Setup 6) com o sistema da versão marcada no Git
+(`v<VERSION>`, já enviada ao GitHub) e o build pronto. Nada de dados de empresa, tokens ou senhas vai no .exe.
+O instalador: confere PHP, Node e Git → pede a pasta do projeto (recusa pasta que já tem Edweb) → copia o sistema →
+liga a pasta ao GitHub na versão instalada (atualizações) → `npm install` → cria o atalho "Edweb - <pasta>" na Área de Trabalho
+→ abre o Edweb, que leva à Configuração do projeto. O atalho (`Edweb.cmd`) roda `npm run dev -- --open`
+(abre o navegador; se a porta estiver ocupada, usa a próxima livre). Para remover um projeto, apague a pasta.
+
 ### Configuração do projeto (/setup)
 
 Em `http://127.0.0.1:<porta>/setup` (só no computador local; também pela coluna do editor › "Configuração do projeto"):

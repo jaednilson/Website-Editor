@@ -6,7 +6,8 @@
     "dev": "node scripts/dev.mjs",
     "build": "vite build",
     "watch": "vite build --watch",
-    "serve": "node scripts/dev.mjs --serve-only"
+    "serve": "node scripts/dev.mjs --serve-only",
+    "instalador": "node scripts/build-installer.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

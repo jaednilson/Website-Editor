@@ -2,6 +2,7 @@
 // Uso: npm run dev (ou npm run serve para só o PHP)
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 
@@ -66,7 +67,7 @@ const php =
 const projectPort = (() => {
   try { return String(JSON.parse(readFileSync('storage/project.json', 'utf8')).port || ''); } catch { return ''; }
 })();
-const port = process.env.PORT || projectPort || '8000';
+const wantedPort = Number(process.env.PORT || projectPort || 8000);
 const serveOnly = process.argv.includes('--serve-only');
 const local = '127.0.0.1';
 const hostIndex = process.argv.indexOf('--host');
@@ -75,6 +76,18 @@ const addresses = Object.values(networkInterfaces()).flat();
 if (host !== local && !addresses.some((address) => address.family === 'IPv4' && address.address === host)) {
   console.error('Use --host com um endereço IPv4 atribuído a este computador.');
   process.exit(1);
+}
+
+// Porta ocupada (ex.: outro projeto já aberto): usa a próxima livre e avisa.
+const isFree = (p) => new Promise((done) => {
+  const srv = createServer().once('error', () => done(false)).once('listening', () => srv.close(() => done(true)));
+  srv.listen(p, host);
+});
+let port = wantedPort;
+while (!(await isFree(port)) && port < wantedPort + 20) port++;
+if (port !== wantedPort) {
+  console.log(`\n  A porta ${wantedPort} está em uso (outro projeto aberto?). Usando ${port}.`);
+  console.log('  Para fixar uma porta própria para este projeto: Configuração do projeto (/setup) › Porta local.');
 }
 
 const procs = [];
@@ -88,6 +101,14 @@ const phpIni = ['-d', 'upload_max_filesize=10M', '-d', 'post_max_size=12M', '-d'
 const env = host === local ? process.env : { ...process.env, APP_ENV: 'production' };
 procs.push(spawn(php, [...phpIni, '-S', `${host}:${port}`, '-t', 'public', 'public/router.php'], { env, stdio: 'inherit' }));
 console.log(`\n  Site: http://${host}:${port}\n  Login: http://${host}:${port}/login\n`);
+// Atalho do Edweb (Edweb.cmd): abre o navegador quando o servidor sobe. Projeto novo cai na Configuração (/setup).
+if (process.argv.includes('--open')) {
+  setTimeout(() => {
+    const url = `http://${host}:${port}/`;
+    const opener = process.platform === 'win32' ? ['explorer', [url]] : [process.platform === 'darwin' ? 'open' : 'xdg-open', [url]];
+    spawn(opener[0], opener[1], { detached: true, stdio: 'ignore' }).unref();
+  }, 1500);
+}
 
 const stop = () => procs.forEach((p) => p.kill());
 process.on('SIGINT', stop);
