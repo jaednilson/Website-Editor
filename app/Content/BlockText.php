@@ -6,7 +6,8 @@ namespace App\Content;
 /**
  * Componentes "Título", "Subtítulo" e "Texto" nos .site-block (2026-12-14): as mesmas funções de
  * Banner › Container › Título / Subtítulo (Largura da área, Espessura da letra, Tamanho da fonte e a
- * versão Mobile de cada um). Dados: HomeSchema::textElement() (<campo>Size/Weight/Width + …Mobile).
+ * versão Mobile de cada um). Dados: App\Content\BlockGlobals (HomeSchema::textElement: <campo>Size/Weight/Width + …Mobile;
+ * padrões em PRESETS).
  * Não vale para Banner nem Sobre (têm o próprio CSS).
  *
  * Site: classes .site-block--<k>-size/-weight/-w (+ -m-size/-m-weight/-m-width) e variáveis
@@ -31,14 +32,12 @@ final class BlockText
         'title' => ['Weight' => 800],
         'text'  => ['Weight' => 400],
     ];
+    /**
+     * Conjuntos de padrões por bloco (registro › sizes; App\Content\BlockGlobals): block | hero | footer;
+     * own = tudo dos padrões do próprio bloco (Banner e Sobre da Home, que têm o CSS deles).
+     */
+    public const PRESETS = ['block' => self::DEFAULTS, 'hero' => self::HERO_DEFAULTS, 'footer' => self::FOOTER_DEFAULTS, 'own' => []];
     private const KEY = ['title' => 'title', 'subtitle' => 'sub', 'text' => 'text'];
-
-    /** Acrescenta a $out os campos do componente (o tamanho do título já existente é mantido). */
-    public static function normalize(array $in, array &$out, string $field, int $sizeMin, int $sizeMax, array $defaults = self::DEFAULTS): void
-    {
-        $d = ["{$field}Size" => $out["{$field}Size"] ?? $defaults[$field]['Size'], "{$field}Weight" => $defaults[$field]['Weight'], "{$field}Width" => 50];
-        $out += HomeSchema::textElement($in, $field, $d, $sizeMin, $sizeMax);
-    }
 
     /**
      * Estilo e classes do <section> para os campos dados.

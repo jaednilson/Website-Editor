@@ -25,7 +25,9 @@ const SETTINGS = selKey('site', 'settings');
  */
 export function initState(boot) {
   return {
-    mode: 'view',
+    // Logado: a página já abre em "Editar site" (2026-12-15), com a .window_edit aberta na tela inicial.
+    // Cancelar volta ao modo visualização (lápis na barra).
+    mode: 'edit',
     saved: boot.components,
     draft: boot.components,
     selected: null,
@@ -145,6 +147,16 @@ export function reducer(state, action) {
       const parent = parentKeyOf(state.selected, state.draft);
       if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device) };
       return { ...state, win: null, selected: null, tab: null, child: null };
+    }
+
+    // Esc (regra 2026-12-15: só o X fecha a .window_edit): volta (Deploy/Configurações → janela anterior,
+    // filha → mãe), mas nunca fecha a janela.
+    case 'back': {
+      if (state.deployOpen) return { ...state, deployOpen: false };
+      if (state.settingsReturn) return closeSettings(state);
+      const parent = state.selected && parentKeyOf(state.selected, state.draft);
+      if (!parent) return state;
+      return { ...dismissSocialModelPreview(state), win: null, ...initialView(parent, state.errors, state.device) };
     }
 
     case 'tab': {

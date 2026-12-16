@@ -12,9 +12,10 @@ import BannerCtaModelsPanel from './BannerCtaModelsPanel.jsx';
  *
  * Campos no conteúdo do bloco: <block>.button { visible, label, href } e <block>.buttonStyle (App\Content\ButtonStyle).
  */
-export function ctaElementWindow({ block, bgPath, where }) {
-  const s = `${block}.buttonStyle`;
-  const style = { path: s, bgPath, previewKey: `${block}-button`, noun: `O botão ${where}`, pair: true };
+// field: "button" (padrão) ou "cta" nos blocos em que "button" já é outro botão (App\Content\BlockAddons, 2026-12-15)
+export function ctaElementWindow({ block, bgPath, where, field = 'button' }) {
+  const s = `${block}.${field}Style`;
+  const style = { path: s, bgPath, previewKey: `${block}-${field}`, noun: `O botão ${where}`, pair: true };
   return {
     title: 'Botão CTA',
     defaultTab: 'content',
@@ -23,7 +24,7 @@ export function ctaElementWindow({ block, bgPath, where }) {
         id: 'content', label: 'Botão de ação',
         children: [{
           id: 'link', label: 'Texto e link', Component: BlockButtonPanel,
-          props: { path: `${block}.button`, where, hideToggle: true }, errorPrefixes: [`${block}.button`],
+          props: { path: `${block}.${field}`, where, hideToggle: true }, errorPrefixes: [`${block}.${field}`],
         }],
       },
       {
@@ -36,10 +37,10 @@ export function ctaElementWindow({ block, bgPath, where }) {
           { id: 'size', label: 'Largura e Texto', Component: BlockButtonStylePanel, props: { ...style, section: 'size' },
             errorPrefixes: [`${s}.width`, `${s}.fontSize`, `${s}.transform`] },
           { id: 'css', label: 'CSS', Component: CssPanel,
-            props: { scope: 'button', scopeLabel: `no botão ${where}`, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.button`] },
+            props: { scope: field, scopeLabel: `no botão ${where}`, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.${field}`] },
         ],
       },
-      { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath }, errorPrefixes: [] }] },
+      { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath, field }, errorPrefixes: [] }] },
     ],
   };
 }

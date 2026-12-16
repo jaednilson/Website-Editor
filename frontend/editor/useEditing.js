@@ -102,10 +102,8 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
       // Botões do aviso de cookies (Accept all, Reject all, Salvar, Preferences): só a prévia do editor
       if (handleCookieClick(e, document)) return;
       const component = componentOf(e.target);
-      if (!component) {
-        dispatch({ type: 'select', selected: null });
-        return;
-      }
+      // Fora dos componentes: nada muda (regra 2026-12-15: só o X fecha a .window_edit)
+      if (!component) return;
       if (e.target.closest('a')) e.preventDefault();
       const region = e.target.closest('[data-ed-type]');
       if (region && componentOf(region) === component) {
@@ -135,7 +133,7 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
         e.preventDefault();
         inline.blur();
       }
-      if (e.key === 'Escape') dispatch({ type: 'close' });
+      if (e.key === 'Escape') dispatch({ type: 'back' }); // volta, nunca fecha (só o X fecha)
       // Ctrl+Z desfaz a última alteração — exceto dentro de campos de texto,
       // onde o navegador já desfaz a digitação daquele campo.
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {

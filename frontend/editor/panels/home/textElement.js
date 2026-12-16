@@ -23,20 +23,21 @@ const TEXT_MOBILE = ['SizeMobile', 'WeightMobile', 'WidthMobile'];
 const KINDS = {
   title:    { title: 'Título',    noun: 'título',    rows: 2, defWeight: 800 },
   subtitle: { title: 'Subtítulo', noun: 'subtítulo', rows: 3, defWeight: 400 },
-  text:     { title: 'Texto',     noun: 'texto',     rows: 6, defWeight: 400 },
+  // Epígrafe (2026-12-15): frase curta acima do título; sem Largura e com tamanho exato (App\Content\BlockGlobals::EYEBROW)
+  eyebrow:  { title: 'Epígrafe',  noun: 'epígrafe',  rows: 1, defWeight: 700, noWidth: true, fixedSize: true },
 };
 
 /** Componente "Título" de um bloco. opts: block, field?, maxKey, sizeMin, sizeMax, hint, others, bgPath, cssScope?, cssLabel? */
 export const titleComponent = (opts) => kindWindow('title', opts);
 /** Componente "Subtítulo" de um bloco. */
 export const subtitleComponent = (opts) => kindWindow('subtitle', opts);
-/** Componente "Texto" (parágrafo da seção) de um bloco. */
-export const textComponent = (opts) => kindWindow('text', opts);
+/** Componente "Epígrafe" de um bloco (global, 2026-12-15). */
+export const eyebrowComponent = (opts) => kindWindow('eyebrow', opts);
 
 function kindWindow(kind, opts) {
   const k = KINDS[kind];
   return textElementWindow({
-    ...k, field: kind, cssScope: kind, cssLabel: `no ${k.noun}`, ...opts,
+    ...k, field: kind, cssScope: kind, cssLabel: kind === 'eyebrow' ? 'na epígrafe' : `no ${k.noun}`, ...opts,
   });
 }
 
@@ -44,8 +45,8 @@ function kindWindow(kind, opts) {
  * paragraphs: o texto aceita parágrafos (Nossa história › Texto) em vez de só uma linha.
  * extraContent / extraColors: filhos a mais nas abas do conteúdo e Cores (ex.: a Chamada de Nossa história › Título).
  */
-export function textElementWindow({ block, field, title, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noun, others, bgPath, cssScope, cssLabel, paragraphs = false, extraContent = [], extraColors = [] }) {
-  const cfg = { block, field, label: title, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight, paragraphs };
+export function textElementWindow({ block, field, title, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noun, others, bgPath, cssScope, cssLabel, paragraphs = false, noWidth = false, fixedSize = false, extraContent = [], extraColors = [] }) {
+  const cfg = { block, field, label: title, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight, paragraphs, noWidth, fixedSize };
   const path = `${block}.${field}`;
   return {
     title,

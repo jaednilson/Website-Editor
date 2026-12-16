@@ -30,6 +30,9 @@
   --erro-texto: #991b1b;
   --erro-fundo: #fef2f2;
   --erro-borda: #fecaca;
+  --ok-texto: #166534;
+  --ok-fundo: #f0fdf4;
+  --ok-borda: #bbf7d0;
 
   background: var(--fundo);
   color: var(--texto);
@@ -51,6 +54,9 @@
     --erro-texto: #fecaca;
     --erro-fundo: #381d23;
     --erro-borda: #86424a;
+    --ok-texto: #bbf7d0;
+    --ok-fundo: #16301f;
+    --ok-borda: #2f6b45;
   }
 }
 
@@ -242,4 +248,14 @@ body {
   color: var(--texto-suave);
   font-size: 0.8125rem;
   text-align: center;
+}
+
+.login-notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--ok-borda);
+  border-radius: 8px;
+  background: var(--ok-fundo);
+  color: var(--ok-texto);
+  font-size: 0.875rem;
 }

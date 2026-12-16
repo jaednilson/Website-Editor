@@ -31,16 +31,13 @@
 .site-footer--center .site-footer__copy { align-items: center; }
 
 .site-footer__title {
-  margin: 0;
   max-width: 18ch;
   font-size: clamp(1.75rem, 1rem + 3vw, var(--contact-title, 44px));
-  font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  text-wrap: balance;
   color: var(--contact-title-color, inherit);
 }
-.site-footer__text { margin: 0; max-width: 56ch; color: var(--contact-text-color, var(--contact-muted)); font-size: var(--contact-text-size, 1.1875rem); line-height: 1.55; text-wrap: pretty; }
+.site-footer__text { max-width: 56ch; color: var(--contact-text-color, var(--contact-muted)); font-size: var(--contact-text-size, 1.1875rem); line-height: 1.55; }
 .site-footer__actions { margin-top: var(--space-1); }
 
 /* Lista de contatos (base = modelo clássico: faixa abaixo de uma linha) */

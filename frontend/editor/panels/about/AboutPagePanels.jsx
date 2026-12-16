@@ -106,26 +106,6 @@ export function HeroLayoutPanel({ draft, update }) {
   );
 }
 
-/** Nossa história › Estilo › Layout: lado da imagem. */
-export function StoryLayoutPanel({ draft, update }) {
-  return (
-    <Field label="Lado da imagem (desktop)" hint="No celular a imagem fica abaixo do texto.">
-      {() => (
-        <Segmented label="Lado da imagem" value={draft.story.imageSide} onChange={(v) => update('story.imageSide', v)}
-          options={[{ value: 'left', label: 'Esquerda' }, { value: 'right', label: 'Direita' }]} />
-      )}
-    </Field>
-  );
-}
-
-/** Nossa história › Chamada acima do título (opcional). */
-export function EyebrowPanel({ draft, update, limits }) {
-  return (
-    <TextField label="Chamada acima do título" hint="Texto curto em destaque (ex.: Our story). Deixe vazio para não mostrar."
-      value={draft.story.eyebrow} maxLength={limits.labelMax} onChange={(v) => update('story.eyebrow', v)} />
-  );
-}
-
 /** Nossa história › Números. */
 export function StatsPanel(props) {
   const { update, errors, limits } = props;
@@ -147,29 +127,11 @@ export function StatsPanel(props) {
   );
 }
 
-/** Nossa história › Imagem. */
-export function StoryImagePanel({ draft, update, api, errors, limits, images }) {
-  const s = draft.story;
-  return (
-    <>
-      <ImageUpload api={api} preset="about-img" policy={images['about-img']} value={s.image} error={errors['story.image']}
-        removeLabel="Remover imagem"
-        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: o texto ocupa o bloco</span>}
-        onChange={(media) => update('story.image', media)} />
-      {s.image && (
-        <TextField label="Texto alternativo" hint="Descreva a imagem (ex.: Nossa equipe em uma obra). Leitores de tela e o Google usam este texto."
-          value={s.imageAlt} maxLength={limits.imageAltMax} error={errors['story.imageAlt']}
-          onChange={(v) => update('story.imageAlt', v)} />
-      )}
-      <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima dela.</p>
-    </>
-  );
-}
-
 /** Estilo › Aparência: arredondamento (path = caminho do valor em px). */
-export function RadiusPanel({ draft, update, limits, path, maxKey, label }) {
+// classes: as do Input Range de docs/doc_biblioteca_estilos.md (ex.: Imagem relativa › Estilo › Aparência)
+export function RadiusPanel({ draft, update, limits, path, maxKey, label, classes }) {
   return (
-    <RangeField label={label} unit="px" min={0} max={limits[maxKey]}
+    <RangeField classes={classes} label={label} unit="px" min={0} max={limits[maxKey] ?? 40}
       value={getIn(draft, path)} onChange={(v) => update(path, v)} />
   );
 }

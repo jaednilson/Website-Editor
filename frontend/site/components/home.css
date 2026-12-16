@@ -28,10 +28,79 @@
    a imagem cobre o bloco com o foco escolhido e a película (cor de fundo do bloco) fica por cima. */
 .site-block--bg-image { isolation: isolate; overflow: hidden; }
 .site-block__bg { position: absolute; inset: 0; z-index: -1; }
+/* Elementos comuns dos blocos (App\Content\BlockAddons, 2026-12-15), no padrão do Sobre:
+   Botão CTA (segue o alinhamento do texto do cabeçalho) e Imagem solta, numa camada com a largura do conteúdo
+   do site × a altura do bloco, atrás do conteúdo (mesmo encaixe da Imagem do Banner: .site-banner__image-wrap). */
+/* Elementos globais (docs/PLANO-COMPONENTES.md, Fase 4): só o que é igual em TODO bloco. Tamanho, cor, altura da linha
+   e espaçamento das letras continuam na classe antiga de cada bloco. :where() = sem especificidade (o bloco vence). */
+:where(.block-title) { margin: 0; font-weight: 800; text-wrap: balance; }
+:where(.block-subtitle) { margin: 0; text-wrap: pretty; }
+:where(.block-cta) { margin-top: var(--space-2); }
+.has-block-image { position: relative; isolation: isolate; }
+.block-image-layer {
+  position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none; container-type: size;
+  left: max(var(--gutter), calc((100% - var(--container)) / 2));
+  right: max(var(--gutter), calc((100% - var(--container)) / 2));
+}
+.block-image { overflow: hidden; border-radius: var(--block-img-radius, 16px); }
+.has-block-image > :is(.container, .cel-row, .cel-area) { position: relative; z-index: 2; }
 .site-block__bg-img { width: 100%; height: 100%; object-fit: cover; object-position: var(--block-focus, center); }
 .site-block__bg::after { content: ""; position: absolute; inset: 0; background: var(--block-tint); opacity: var(--block-overlay, 0.55); }
 @media (max-width: 767.98px) {
   .site-block__bg-img { object-position: var(--bg-mobile-focus, var(--block-focus, center)); }
+}
+/* Imagem relativa (elemento global, 2026-12-15): segue o fluxo do texto (não sobrepõe), depois do Botão CTA ou
+   onde for arrastada no Container. --ri-w: largura real × Tamanho (nunca passa da coluna); --ri-r: Aspecto;
+   alinhamento Esquerda/Centro/Direita (o Mobile, se escolhido, troca no celular). */
+.block-rel-image { display: flex; width: 100%; justify-content: flex-start; margin-block: var(--space-3); }
+.block-rel-image--center { justify-content: center; }
+.block-rel-image--right { justify-content: flex-end; }
+.block-rel-image__frame {
+  width: min(var(--ri-w), 100%); aspect-ratio: var(--ri-r);
+  overflow: hidden; border-radius: var(--ri-radius, 16px);
+}
+.block-rel-image__img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; object-position: var(--ri-pos, 50% 50%); }
+/* Imagem Mobile (2026-12-15): com arquivo próprio do celular, a do Desktop (--d) some no celular e a do celular (--m) aparece */
+.block-rel-image__img--m { display: none; }
+:root[data-ed-device="mobile"] .block-rel-image--has-m .block-rel-image__img--d { display: none; }
+:root[data-ed-device="mobile"] .block-rel-image--has-m .block-rel-image__img--m { display: block; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .block-rel-image--has-m .block-rel-image__img--d { display: none; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--has-m .block-rel-image__img--m { display: block; }
+}
+:root[data-ed-device="mobile"] .block-rel-image { --ri-w: var(--ri-w-m) !important; --ri-r: var(--ri-r-m) !important; }
+:root[data-ed-device="mobile"] .block-rel-image--m-focus { --ri-pos: var(--ri-pos-m) !important; }
+:root[data-ed-device="mobile"] .block-rel-image--m-left { justify-content: flex-start; }
+:root[data-ed-device="mobile"] .block-rel-image--m-center { justify-content: center; }
+:root[data-ed-device="mobile"] .block-rel-image--m-right { justify-content: flex-end; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .block-rel-image { --ri-w: var(--ri-w-m) !important; --ri-r: var(--ri-r-m) !important; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-focus { --ri-pos: var(--ri-pos-m) !important; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-left { justify-content: flex-start; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-center { justify-content: center; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-right { justify-content: flex-end; }
+  .block-rel-image--no-mobile { display: none; }
+}
+@media (min-width: 768px) { .block-rel-image--no-desktop { display: none; } }
+/* Imagem relativa › Margens: horizontal = recuo dos lados (padding-inline da linha, a imagem nunca passa da coluna);
+   vertical = espaço em cima e embaixo. :root = vence o margin 0 dos Modelos do Container. */
+:root .block-rel-image.block-rel-image--mx { padding-inline: var(--ri-mx); }
+:root .block-rel-image.block-rel-image--my { margin-block: var(--ri-my); }
+:root[data-ed-device="mobile"] .block-rel-image.block-rel-image--m-mx { padding-inline: var(--ri-mx-m); }
+:root[data-ed-device="mobile"] .block-rel-image.block-rel-image--m-my { margin-block: var(--ri-my-m); }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .block-rel-image.block-rel-image--m-mx { padding-inline: var(--ri-mx-m); }
+  :root:not([data-ed-device="desktop"]) .block-rel-image.block-rel-image--m-my { margin-block: var(--ri-my-m); }
+}
+/* Epígrafe (elemento global, 2026-12-15; todo bloco menos o Footer): o visual é o da .page-eyebrow (page.css).
+   Tamanho e espessura só quando fogem do padrão (14 px / 700); o Mobile, se escolhido, troca no celular. */
+.block-eyebrow.block-eyebrow--size { font-size: var(--eb-size); }
+.block-eyebrow.block-eyebrow--weight { font-weight: var(--eb-weight); }
+:root[data-ed-device="mobile"] .block-eyebrow.block-eyebrow--m-size { font-size: var(--eb-m-size); }
+:root[data-ed-device="mobile"] .block-eyebrow.block-eyebrow--m-weight { font-weight: var(--eb-m-weight); }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .block-eyebrow.block-eyebrow--m-size { font-size: var(--eb-m-size); }
+  :root:not([data-ed-device="desktop"]) .block-eyebrow.block-eyebrow--m-weight { font-weight: var(--eb-m-weight); }
 }
 
 /* Bloco 1 — banner principal */
@@ -453,20 +522,16 @@
 .site-banner--right .site-banner__content { align-items: flex-end; text-align: right; margin-left: auto; margin-right: 0; }
 
 .site-banner__title {
-  margin: 0;
   font-size: clamp(1.875rem, 1rem + 4vw, var(--banner-title, 56px));
   font-weight: var(--banner-title-w, 800); /* Banner › Container › Título › Espessura da letra */
   line-height: 1.1;
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .site-banner__subtitle {
-  margin: 0;
   max-width: 65ch;
   font-size: clamp(1rem, 0.9rem + 0.6vw, var(--banner-sub, 20px));
   font-weight: var(--banner-sub-weight, 400); /* Banner › Container › Subtítulo › Espessura da letra */
   line-height: 1.5;
-  text-wrap: pretty;
 }
 .site-banner__actions { margin-top: var(--space-2); }
 
@@ -564,18 +629,19 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner__down--to-footer { displa
   padding-block: var(--space-8);
 }
 
-.home-services__head { display: grid; gap: var(--space-3); max-width: 720px; }
-.home-services--head-center .home-services__head { margin-inline: auto; text-align: center; }
-.home-services--head-right .home-services__head { margin-left: auto; text-align: right; }
-.home-services__title {
-  margin: 0;
-  font-size: clamp(1.625rem, 1rem + 2.4vw, var(--services-title, 40px));
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.home-services__subtitle { margin: 0; color: var(--services-muted); font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
+/* Cabeçalho de Serviços, Projetos e Depoimentos: o mesmo nos 3 (Fase 4, 2026-12-15; antes, copiado em cada bloco).
+   O comum de Título/Subtítulo está em .block-title / .block-subtitle; aqui, o tamanho e a cor de cada bloco. */
+:is(.home-services__head, .home-projects__head, .home-testimonials__head) { display: grid; gap: var(--space-3); max-width: 720px; }
+:is(.home-services--head-center .home-services__head, .home-projects--head-center .home-projects__head, .home-testimonials--head-center .home-testimonials__head) { margin-inline: auto; text-align: center; }
+:is(.home-services--head-right .home-services__head, .home-projects--head-right .home-projects__head, .home-testimonials--head-right .home-testimonials__head) { margin-left: auto; text-align: right; }
+:is(.home-services__title, .home-projects__title, .home-testimonials__title) { line-height: 1.15; letter-spacing: -0.015em; }
+.home-services__title { font-size: clamp(1.625rem, 1rem + 2.4vw, var(--services-title, 40px)); }
+.home-projects__title { font-size: clamp(1.625rem, 1rem + 2.4vw, var(--projects-title, 40px)); }
+.home-testimonials__title { font-size: clamp(1.625rem, 1rem + 2.4vw, var(--testimonials-title, 40px)); }
+:is(.home-services__subtitle, .home-projects__subtitle, .home-testimonials__subtitle) { font-size: 1.125rem; line-height: 1.5; }
+.home-services__subtitle { color: var(--services-muted); }
+.home-projects__subtitle { color: var(--projects-muted); }
+.home-testimonials__subtitle { color: var(--testimonials-muted); }
 
 /* Grade: 1 coluna no celular, 2 no tablet, a escolhida (2–4) no desktop */
 .home-services__grid {
@@ -906,14 +972,12 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner__down--to-footer { displa
 
 .home-about__content { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 .home-about__title {
-  margin: 0;
   font-size: clamp(1.625rem, 1rem + 2.4vw, var(--about-title, 40px));
   font-weight: var(--about-title-weight, 800); /* Sobre › Título › Espessura da letra */
   line-height: 1.15;
   letter-spacing: -0.015em;
-  text-wrap: balance;
 }
-.home-about__text { margin: 0; color: var(--about-muted); font-size: var(--about-text-size, 1.0625rem); font-weight: var(--about-text-weight, 400); line-height: 1.65; text-wrap: pretty; }
+.home-about__text { color: var(--about-muted); font-size: var(--about-text-size, 1.0625rem); font-weight: var(--about-text-weight, 400); line-height: 1.65; }
 
 /* Sobre › Título / Texto › Personalização de div (como no Banner): --about-*-f = range / 50.
    Base: a coluna ao lado da imagem (só estreita: já ocupa a coluna toda), 820 px sem imagem
@@ -1025,18 +1089,6 @@ html:not(.ed-editing, :has(#site-footer)) .site-banner__down--to-footer { displa
   gap: var(--space-6);
   padding-block: var(--space-8);
 }
-.home-projects__head { display: grid; gap: var(--space-3); max-width: 720px; }
-.home-projects--head-center .home-projects__head { margin-inline: auto; text-align: center; }
-.home-projects--head-right .home-projects__head { margin-left: auto; text-align: right; }
-.home-projects__title {
-  margin: 0;
-  font-size: clamp(1.625rem, 1rem + 2.4vw, var(--projects-title, 40px));
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.home-projects__subtitle { margin: 0; color: var(--projects-muted); font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
 
 .home-projects__grid {
   display: grid;
@@ -1067,7 +1119,6 @@ a.home-projects__card:hover .home-projects__img { transform: scale(1.04); }
 .home-projects__caption { color: var(--muted-on-light); font-size: var(--fs-sm); }
 a.home-projects__card:hover .home-projects__name { text-decoration: underline; }
 a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-.home-projects__actions { display: flex; justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) { .home-projects__img { transition: none; } }
 
@@ -1089,18 +1140,6 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
   gap: var(--space-6);
   padding-block: var(--space-8);
 }
-.home-testimonials__head { display: grid; gap: var(--space-3); max-width: 720px; }
-.home-testimonials--head-center .home-testimonials__head { margin-inline: auto; text-align: center; }
-.home-testimonials--head-right .home-testimonials__head { margin-left: auto; text-align: right; }
-.home-testimonials__title {
-  margin: 0;
-  font-size: clamp(1.625rem, 1rem + 2.4vw, var(--testimonials-title, 40px));
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.home-testimonials__subtitle { margin: 0; color: var(--testimonials-muted); font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
 
 /* Linhas centralizadas: com menos depoimentos que colunas, os cards ficam no centro */
 .home-testimonials__grid {
@@ -1200,6 +1239,49 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
   :root:not([data-ed-device="desktop"]) .container-element--m-center { align-items: center; text-align: center; }
   :root:not([data-ed-device="desktop"]) .container-element--m-right { align-items: flex-end; text-align: right; }
 }
+/* Container › Modelos (2026-12-15; App\Content\ContainerElement::MODELS): o Container ocupa a largura do conteúdo,
+   com a Imagem relativa numa coluna (texto | imagem, imagem | texto) ou numa linha (imagem em cima, texto em cima)
+   e o resto na caixa .container-element__text, na ordem escolhida. Vale em todo bloco (área solta ou linha).
+   Celular: uma coluna, na ordem do modelo (a imagem vem antes do texto só quando ela vem antes no modelo). */
+:root :is(.cel-area, .cel-row) > .container-element.container-element--model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cel-gap, var(--space-8)); /* Modelos › Espaço entre imagem e texto */
+  width: 100%;
+  max-width: 100%;
+  left: 0;
+  right: auto;
+  transform: none;
+}
+:root .site-banner > .cel-area > .container-element.container-element--model { transform: translateY(calc(-1 * var(--cel-y))); }
+/* Lado a lado: a coluna da imagem tem a largura da foto (Tamanho + margens horizontais), no máximo 60% do Container;
+   o texto fica com o resto. Assim o espaço entre os dois é só o escolhido (gap). */
+/* Largura da coluna da imagem escolhida (--cel-img-col-set, %) vence o automático */
+.container-element--model { --cel-img-col: var(--cel-img-col-set, min(calc(var(--cel-img-w, 400px) + 2 * var(--cel-img-mx, 0px)), 60%)); }
+:root :is(.cel-area, .cel-row) > .container-element.container-element--model-text-image { grid-template-columns: minmax(0, 1fr) var(--cel-img-col); }
+:root :is(.cel-area, .cel-row) > .container-element.container-element--model-image-text { grid-template-columns: var(--cel-img-col) minmax(0, 1fr); }
+.container-element--model-text-image > .block-rel-image, .container-element--model-image-text > .block-rel-image { justify-content: center; }
+.container-element--model > * { margin: 0; }
+.container-element--model > .block-rel-image { margin: 0; }
+.container-element__text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.container-element__text > * { margin: 0; }
+.container-element__text > * + * { margin-top: var(--space-3); }
+.container-element__text > * + [data-cel="button"] { margin-top: var(--space-6); }
+.container-element--center > .container-element__text { align-items: center; }
+.container-element--right > .container-element__text { align-items: flex-end; }
+:root[data-ed-device="mobile"] :is(.cel-area, .cel-row) > .container-element.container-element--model { grid-template-columns: minmax(0, 1fr); gap: var(--cel-gap-m, var(--cel-gap, var(--space-6))); }
+:root[data-ed-device="mobile"] .container-element--m-left > .container-element__text { align-items: flex-start; }
+:root[data-ed-device="mobile"] .container-element--m-center > .container-element__text { align-items: center; }
+:root[data-ed-device="mobile"] .container-element--m-right > .container-element__text { align-items: flex-end; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) :is(.cel-area, .cel-row) > .container-element.container-element--model { grid-template-columns: minmax(0, 1fr); gap: var(--cel-gap-m, var(--cel-gap, var(--space-6))); }
+  :root:not([data-ed-device="desktop"]) .site-banner > .cel-area > .container-element.container-element--model { transform: none; }
+  :root:not([data-ed-device="desktop"]) .container-element--m-left > .container-element__text { align-items: flex-start; }
+  :root:not([data-ed-device="desktop"]) .container-element--m-center > .container-element__text { align-items: center; }
+  :root:not([data-ed-device="desktop"]) .container-element--m-right > .container-element__text { align-items: flex-end; }
+}
+:root[data-ed-device="mobile"] .site-banner > .cel-area > .container-element.container-element--model { transform: none; }
 
 /* Banner: área = largura do conteúdo × altura do Banner (a mesma da imagem do Banner) */
 .cel-area {
@@ -1217,6 +1299,77 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
   top: var(--cel-y);
   transform: translate(calc(-1 * var(--cel-x)), calc(-1 * var(--cel-y)));
   pointer-events: auto;
+}
+
+/* Posição do container (2026-12-15): a posição escolhida encosta em 0 px na borda do bloco (em cima / embaixo) e na
+   largura do conteúdo do site (lados). Posição › Margens afastam dali: --cel-my (vertical), --cel-mx (horizontal);
+   no celular --cel-my-m / --cel-mx-m (sem eles, seguem o Desktop). A Margem do bloco não empurra o Container. */
+:root .site-banner > .cel-area {
+  top: var(--cel-my, 0px);
+  bottom: var(--cel-my, 0px);
+  left: calc(max(var(--gutter), calc((100% - var(--container)) / 2)) + var(--cel-mx, 0px));
+  right: calc(max(var(--gutter), calc((100% - var(--container)) / 2)) + var(--cel-mx, 0px));
+}
+:root :is(.home-about, .site-banner-small, .site-footer) > .cel-area {
+  margin-inline: calc(max(var(--gutter), calc((100% - var(--container)) / 2)) + var(--cel-mx, 0px));
+  padding-block: var(--cel-my, 0px);
+}
+/* Sobre: o bloco tem margem própria (padding); a área do Container passa por cima dela até a borda */
+@media (min-width: 768px) {
+  :root .home-about > .cel-area { margin-block: calc(-1 * max(30px, var(--block-pt, 30px))) calc(-1 * max(30px, var(--block-pb, 30px))); }
+}
+/* Demais blocos: a linha do Container encosta na borda de cima (antes do conteúdo) ou de baixo (depois) */
+:root .site-block:has(> .cel-row--before) { padding-top: 0; }
+:root .site-block:has(> .cel-row--after) { padding-bottom: 0; }
+:root .cel-row--before { padding-top: var(--cel-my, 0px); }
+:root .cel-row--after { padding-bottom: var(--cel-my, 0px); }
+:root .cel-row { padding-inline: calc(var(--gutter) + var(--cel-mx, 0px)); }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-banner > .cel-area { padding: var(--cel-my-m, var(--cel-my, 0px)) calc(var(--gutter) + var(--cel-mx-m, var(--cel-mx, 0px))) 0; }
+  :root:not([data-ed-device="desktop"]) .site-banner > .cel-area--mobile-positioned { padding-block: var(--cel-my-m, var(--cel-my, 0px)); }
+  :root:not([data-ed-device="desktop"]) :is(.home-about, .site-banner-small, .site-footer) > .cel-area {
+    margin-inline: 0;
+    padding: var(--cel-my-m, var(--cel-my, 0px)) calc(var(--gutter) + var(--cel-mx-m, var(--cel-mx, 0px)));
+  }
+  :root:not([data-ed-device="desktop"]) .cel-row--before { padding-top: var(--cel-my-m, var(--cel-my, 0px)); }
+  :root:not([data-ed-device="desktop"]) .cel-row--after { padding-bottom: var(--cel-my-m, var(--cel-my, 0px)); }
+  :root:not([data-ed-device="desktop"]) .cel-row { padding-inline: calc(var(--gutter) + var(--cel-mx-m, var(--cel-mx, 0px))); }
+}
+
+/* Container › Modelos › Mobile (2026-12-15): modelo próprio do celular (--mm-*); sem ele, o do Desktop numa coluna.
+   'none' = sem modelo no celular. A ordem no HTML é a do Desktop: no celular, a imagem é reordenada (order). */
+.container-element { --cel-img-col-m: var(--cel-img-col-set-m, min(calc(var(--cel-img-w-m, var(--cel-img-w, 400px)) + 2 * var(--cel-img-mx-m, var(--cel-img-mx, 0px))), 60%)); }
+:root[data-ed-device="mobile"] :is(.cel-area, .cel-row) > .container-element.container-element--mm-none { display: flex; flex-direction: column; gap: var(--space-3); }
+:root[data-ed-device="mobile"] :is(.cel-area, .cel-row) > .container-element.container-element--mmodel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--cel-gap-m, var(--cel-gap, var(--space-6))); width: 100%; max-width: 100%; left: 0; transform: none; }
+:root[data-ed-device="mobile"] :is(.cel-area, .cel-row) > .container-element.container-element--mm-text-image { grid-template-columns: minmax(0, 1fr) var(--cel-img-col-m); }
+:root[data-ed-device="mobile"] :is(.cel-area, .cel-row) > .container-element.container-element--mm-image-text { grid-template-columns: var(--cel-img-col-m) minmax(0, 1fr); }
+:root[data-ed-device="mobile"] .container-element:is(.container-element--mm-image-text, .container-element--mm-image-top) > .block-rel-image { order: -1; }
+:root[data-ed-device="mobile"] .container-element:is(.container-element--mm-text-image, .container-element--mm-text-top, .container-element--mm-none) > .block-rel-image { order: 1; }
+:root[data-ed-device="mobile"] .container-element--mm-none > .block-rel-image { margin: 0; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) :is(.cel-area, .cel-row) > .container-element.container-element--mm-none { display: flex; flex-direction: column; gap: var(--space-3); }
+  :root:not([data-ed-device="desktop"]) :is(.cel-area, .cel-row) > .container-element.container-element--mmodel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--cel-gap-m, var(--cel-gap, var(--space-6))); width: 100%; max-width: 100%; left: 0; transform: none; }
+  :root:not([data-ed-device="desktop"]) :is(.cel-area, .cel-row) > .container-element.container-element--mm-text-image { grid-template-columns: minmax(0, 1fr) var(--cel-img-col-m); }
+  :root:not([data-ed-device="desktop"]) :is(.cel-area, .cel-row) > .container-element.container-element--mm-image-text { grid-template-columns: var(--cel-img-col-m) minmax(0, 1fr); }
+  :root:not([data-ed-device="desktop"]) .container-element:is(.container-element--mm-image-text, .container-element--mm-image-top) > .block-rel-image { order: -1; }
+  :root:not([data-ed-device="desktop"]) .container-element:is(.container-element--mm-text-image, .container-element--mm-text-top, .container-element--mm-none) > .block-rel-image { order: 1; }
+  :root:not([data-ed-device="desktop"]) .container-element--mm-none > .block-rel-image { margin: 0; }
+}
+/* Demais blocos › Posição Mobile (2026-12-15): a linha do Container vai acima (--m-before) ou abaixo (--m-after) do
+   conteúdo pelo order, e fica no lado escolhido (--cel-x-m). A borda encostada (0 px) segue a do celular. */
+:root[data-ed-device="mobile"] .site-block:has(> .cel-row--m-x) { display: flex; flex-direction: column; }
+:root[data-ed-device="mobile"] .site-block > .cel-row--m-before { order: -1; margin: 0 0 var(--space-8); padding-top: var(--cel-my-m, var(--cel-my, 0px)); padding-bottom: 0; }
+:root[data-ed-device="mobile"] .site-block > .cel-row--m-after { order: 1; margin: var(--space-8) 0 0; padding-bottom: var(--cel-my-m, var(--cel-my, 0px)); padding-top: 0; }
+:root[data-ed-device="mobile"] .site-block:has(> .cel-row--m-before) { padding-top: 0; padding-bottom: var(--block-pb, 20svh); }
+:root[data-ed-device="mobile"] .site-block:has(> .cel-row--m-after) { padding-bottom: 0; padding-top: var(--block-pt, 20svh); }
+:root[data-ed-device="mobile"] .cel-row--m-x > .container-element { width: max-content; max-width: 100%; left: var(--cel-x-m); transform: translateX(calc(-1 * var(--cel-x-m))); }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-block:has(> .cel-row--m-x) { display: flex; flex-direction: column; }
+  :root:not([data-ed-device="desktop"]) .site-block > .cel-row--m-before { order: -1; margin: 0 0 var(--space-8); padding-top: var(--cel-my-m, var(--cel-my, 0px)); padding-bottom: 0; }
+  :root:not([data-ed-device="desktop"]) .site-block > .cel-row--m-after { order: 1; margin: var(--space-8) 0 0; padding-bottom: var(--cel-my-m, var(--cel-my, 0px)); padding-top: 0; }
+  :root:not([data-ed-device="desktop"]) .site-block:has(> .cel-row--m-before) { padding-top: 0; padding-bottom: var(--block-pb, 20svh); }
+  :root:not([data-ed-device="desktop"]) .site-block:has(> .cel-row--m-after) { padding-bottom: 0; padding-top: var(--block-pt, 20svh); }
+  :root:not([data-ed-device="desktop"]) .cel-row--m-x > .container-element { width: max-content; max-width: 100%; left: var(--cel-x-m); transform: translateX(calc(-1 * var(--cel-x-m))); }
 }
 
 /* Demais blocos: linha própria acima ou abaixo do conteúdo (nada fica por cima dos cards) */
@@ -1248,6 +1401,99 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
     width: max-content;
     overflow-wrap: anywhere;
   }
+}
+
+/* Protótipo (2026-12-15; App\Content\BlockRegistry::isProto, hoje só a Nossa história).
+   Container (.container-element--box): largura = a dos filhos (o mais largo; nos modelos lado a lado, o texto + a
+   coluna da imagem), na posição escolhida sem margens (0 px). Sem Espaço entre imagem e texto nem Largura da coluna:
+   quem faz isso é o img_container (a Imagem relativa), com largura e margens próprias. */
+:root .cel-row > .container-element.container-element--box.container-element--model {
+  width: max-content;
+  max-width: 100%;
+  gap: 0;
+  left: var(--cel-x);
+  transform: translateX(calc(-1 * var(--cel-x)));
+}
+:root .cel-row > .container-element.container-element--box.container-element--model-text-image { grid-template-columns: minmax(0, 1fr) auto; }
+:root .cel-row > .container-element.container-element--box.container-element--model-image-text { grid-template-columns: auto minmax(0, 1fr); }
+/* Imagem em cima / Texto em cima: o img_container acompanha o Alinhamento de Texto do Container */
+.container-element--box.container-element--center > .img_container { justify-self: center; }
+.container-element--box.container-element--right > .img_container { justify-self: end; }
+:root[data-ed-device="mobile"] .cel-row > .container-element.container-element--box:is(.container-element--model, .container-element--mmodel) { gap: 0; width: max-content; max-width: 100%; }
+:root[data-ed-device="mobile"] .cel-row > .container-element.container-element--box.container-element--mm-text-image { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-ed-device="mobile"] .cel-row > .container-element.container-element--box.container-element--mm-image-text { grid-template-columns: auto minmax(0, 1fr); }
+:root[data-ed-device="mobile"] .container-element--box.container-element--m-left > .img_container { justify-self: start; }
+:root[data-ed-device="mobile"] .container-element--box.container-element--m-center > .img_container { justify-self: center; }
+:root[data-ed-device="mobile"] .container-element--box.container-element--m-right > .img_container { justify-self: end; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .cel-row > .container-element.container-element--box:is(.container-element--model, .container-element--mmodel) { gap: 0; width: max-content; max-width: 100%; }
+  :root:not([data-ed-device="desktop"]) .cel-row > .container-element.container-element--box.container-element--mm-text-image { grid-template-columns: minmax(0, 1fr) auto; }
+  :root:not([data-ed-device="desktop"]) .cel-row > .container-element.container-element--box.container-element--mm-image-text { grid-template-columns: auto minmax(0, 1fr); }
+  :root:not([data-ed-device="desktop"]) .container-element--box.container-element--m-left > .img_container { justify-self: start; }
+  :root:not([data-ed-device="desktop"]) .container-element--box.container-element--m-center > .img_container { justify-self: center; }
+  :root:not([data-ed-device="desktop"]) .container-element--box.container-element--m-right > .img_container { justify-self: end; }
+}
+/* img_container (Imagem relativa do protótipo): largura --ri-box (px), margens --ri-mt/mr/mb/ml dentro do Container;
+   a imagem tem --ri-size (%) da largura dele e o Alinhamento (--ri-j) a posiciona só aqui dentro. Celular: os -m. */
+:root :is(.site-block, .container-element) .block-rel-image.img_container {
+  box-sizing: border-box;
+  width: var(--ri-box);
+  max-width: calc(100% - var(--ri-ml) - var(--ri-mr));
+  margin: var(--ri-mt) var(--ri-mr) var(--ri-mb) var(--ri-ml);
+  padding: 0;
+  justify-content: var(--ri-j, flex-start);
+}
+:root .block-rel-image.img_container > .block-rel-image__frame { width: var(--ri-size); }
+.img_container.block-rel-image--left { --ri-j: flex-start; }
+.img_container.block-rel-image--center { --ri-j: center; }
+.img_container.block-rel-image--right { --ri-j: flex-end; }
+:root[data-ed-device="mobile"] .block-rel-image.img_container {
+  --ri-box: var(--ri-box-m) !important; --ri-size: var(--ri-size-m) !important;
+  --ri-mt: var(--ri-mt-m) !important; --ri-mr: var(--ri-mr-m) !important; --ri-mb: var(--ri-mb-m) !important; --ri-ml: var(--ri-ml-m) !important;
+}
+:root[data-ed-device="mobile"] .img_container.block-rel-image--m-left { --ri-j: flex-start; }
+:root[data-ed-device="mobile"] .img_container.block-rel-image--m-center { --ri-j: center; }
+:root[data-ed-device="mobile"] .img_container.block-rel-image--m-right { --ri-j: flex-end; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .block-rel-image.img_container {
+    --ri-box: var(--ri-box-m) !important; --ri-size: var(--ri-size-m) !important;
+    --ri-mt: var(--ri-mt-m) !important; --ri-mr: var(--ri-mr-m) !important; --ri-mb: var(--ri-mb-m) !important; --ri-ml: var(--ri-ml-m) !important;
+  }
+  :root:not([data-ed-device="desktop"]) .img_container.block-rel-image--m-left { --ri-j: flex-start; }
+  :root:not([data-ed-device="desktop"]) .img_container.block-rel-image--m-center { --ri-j: center; }
+  :root:not([data-ed-device="desktop"]) .img_container.block-rel-image--m-right { --ri-j: flex-end; }
+}
+
+/* Topo da página (2026-12-15): o Container tem a largura e a altura dos filhos (sem o teto de 760 px; nos modelos,
+   não ocupa mais a largura toda: lado a lado = texto + coluna da imagem). Fica na posição escolhida (--cel-x). */
+:root .site-banner-small > .cel-area > .container-element { max-width: 100%; }
+:root .site-banner-small > .cel-area > .container-element.container-element--model {
+  width: max-content;
+  max-width: 100%;
+  left: var(--cel-x);
+  transform: translateX(calc(-1 * var(--cel-x)));
+}
+:root .site-banner-small > .cel-area > .container-element.container-element--model-text-image { grid-template-columns: minmax(0, 1fr) auto; }
+:root .site-banner-small > .cel-area > .container-element.container-element--model-image-text { grid-template-columns: auto minmax(0, 1fr); }
+:root[data-ed-device="mobile"] .site-banner-small > .cel-area > .container-element.container-element--model { left: 0; transform: none; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .site-banner-small > .cel-area > .container-element.container-element--model { left: 0; transform: none; }
+}
+/* Topo da página › Modelos (2026-12-15): 20 px entre o img_container e os textos (Desktop e Mobile) */
+:root .site-banner-small > .cel-area > .container-element:is(.container-element--model, .container-element--mmodel) { gap: 20px; }
+/* Topo da página › Imagem relativa: a imagem fica dentro do .img_container, que tem a largura dela (o Tamanho manda:
+   altura, com a largura pelo Aspecto); a altura do img_container acompanha a da imagem. */
+.block-rel-image > .img_container { display: flex; width: var(--ri-w); max-width: 100%; justify-content: flex-start; }
+.block-rel-image > .img_container > .block-rel-image__frame { flex: 0 0 auto; width: var(--ri-w); max-width: none; }
+.block-rel-image--center > .img_container { justify-content: center; }
+.block-rel-image--right > .img_container { justify-content: flex-end; }
+:root[data-ed-device="mobile"] .block-rel-image--m-left > .img_container { justify-content: flex-start; }
+:root[data-ed-device="mobile"] .block-rel-image--m-center > .img_container { justify-content: center; }
+:root[data-ed-device="mobile"] .block-rel-image--m-right > .img_container { justify-content: flex-end; }
+@media (max-width: 767.98px) {
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-left > .img_container { justify-content: flex-start; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-center > .img_container { justify-content: center; }
+  :root:not([data-ed-device="desktop"]) .block-rel-image--m-right > .img_container { justify-content: flex-end; }
 }
 
 /* Componentes Título / Subtítulo / Texto › versão Mobile (2026-12-12; Banner e Sobre).
@@ -1289,39 +1535,38 @@ a.home-projects__card:focus-visible { outline: 3px solid var(--color-focus); out
    Mobile: largura com min(…, 100%), como no Banner (nunca passa da tela). */
 .site-block { --sb-base: 720px; }
 .site-block .container-element, .page-story { --sb-base: 760px; }
-.page-story--has-image { --sb-base: 100%; }
-.site-block--title-weight [data-cel="title"] { font-weight: var(--sb-title-weight); }
-.site-block--sub-weight [data-cel="subtitle"] { font-weight: var(--sb-sub-weight); }
+.site-block--title-weight .block-title { font-weight: var(--sb-title-weight); }
+.site-block--sub-weight .block-subtitle { font-weight: var(--sb-sub-weight); }
 .site-block--text-weight .page-story__text p { font-weight: var(--sb-text-weight); }
-.site-block--sub-size [data-cel="subtitle"] { font-size: clamp(min(1rem, var(--sb-sub-size)), var(--sb-sub-n) * (0.5px + 0.0390625vw), var(--sb-sub-size)); }
+.site-block--sub-size .block-subtitle { font-size: clamp(min(1rem, var(--sb-sub-size)), var(--sb-sub-n) * (0.5px + 0.0390625vw), var(--sb-sub-size)); }
 .site-block--text-size .page-story__text p { font-size: clamp(min(1rem, var(--sb-text-size)), var(--sb-text-n) * (0.5px + 0.0390625vw), var(--sb-text-size)); }
 /* Largura: o cabeçalho/container cresce junto; os outros elementos ficam com a largura de sempre.
    Largura fixa + max-width 100% (como no Sobre): assim o cabeçalho centralizado e o Container crescem juntos. */
 :is(.site-block--title-w, .site-block--sub-w, .site-block--text-w) { --sb-fmax: max(1, var(--sb-title-f, 1), var(--sb-sub-f, 1), var(--sb-text-f, 1)); }
 :is(.site-block--title-w, .site-block--sub-w, .site-block--text-w) :is(.page-head, .home-services__head, .home-projects__head, .home-testimonials__head, .page-story__content, .container-element) { max-width: min(100%, calc(var(--sb-base) * var(--sb-fmax))); }
 :is(.site-block--title-w, .site-block--sub-w, .site-block--text-w) :is(.page-head, .home-services__head, .home-projects__head, .home-testimonials__head, .page-story__content, .container-element) > * { max-width: var(--sb-base); }
-.site-block--title-w [data-cel="title"] { width: calc(var(--sb-base) * var(--sb-title-f, 1)); max-width: 100%; }
-.site-block--sub-w [data-cel="subtitle"] { width: calc(var(--sb-base) * var(--sb-sub-f, 1)); max-width: 100%; }
+.site-block--title-w .block-title { width: calc(var(--sb-base) * var(--sb-title-f, 1)); max-width: 100%; }
+.site-block--sub-w .block-subtitle { width: calc(var(--sb-base) * var(--sb-sub-f, 1)); max-width: 100%; }
 .site-block--text-w .page-story__text { width: calc(var(--sb-base) * var(--sb-text-f, 1)); max-width: 100%; }
 /* cabeçalhos em grade (Home): a área mais estreita segue o alinhamento do cabeçalho */
 .site-block[class*="--head-center"] :is(.home-services__head, .home-projects__head, .home-testimonials__head) > * { justify-self: center; }
 .site-block[class*="--head-right"] :is(.home-services__head, .home-projects__head, .home-testimonials__head) > * { justify-self: end; }
-:root[data-ed-device="mobile"] .site-block--title-m-size [data-cel="title"] { font-size: var(--sb-title-m-size); }
-:root[data-ed-device="mobile"] .site-block--title-m-weight [data-cel="title"] { font-weight: var(--sb-title-m-weight); }
-:root[data-ed-device="mobile"] .site-block--title-m-width [data-cel="title"] { width: min(calc(var(--sb-base) * var(--sb-title-m-f, 1)), 100%); max-width: none; }
-:root[data-ed-device="mobile"] .site-block--sub-m-size [data-cel="subtitle"] { font-size: var(--sb-sub-m-size); }
-:root[data-ed-device="mobile"] .site-block--sub-m-weight [data-cel="subtitle"] { font-weight: var(--sb-sub-m-weight); }
-:root[data-ed-device="mobile"] .site-block--sub-m-width [data-cel="subtitle"] { width: min(calc(var(--sb-base) * var(--sb-sub-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-block--title-m-size .block-title { font-size: var(--sb-title-m-size); }
+:root[data-ed-device="mobile"] .site-block--title-m-weight .block-title { font-weight: var(--sb-title-m-weight); }
+:root[data-ed-device="mobile"] .site-block--title-m-width .block-title { width: min(calc(var(--sb-base) * var(--sb-title-m-f, 1)), 100%); max-width: none; }
+:root[data-ed-device="mobile"] .site-block--sub-m-size .block-subtitle { font-size: var(--sb-sub-m-size); }
+:root[data-ed-device="mobile"] .site-block--sub-m-weight .block-subtitle { font-weight: var(--sb-sub-m-weight); }
+:root[data-ed-device="mobile"] .site-block--sub-m-width .block-subtitle { width: min(calc(var(--sb-base) * var(--sb-sub-m-f, 1)), 100%); max-width: none; }
 :root[data-ed-device="mobile"] .site-block--text-m-size .page-story__text p { font-size: var(--sb-text-m-size); }
 :root[data-ed-device="mobile"] .site-block--text-m-weight .page-story__text p { font-weight: var(--sb-text-m-weight); }
 :root[data-ed-device="mobile"] .site-block--text-m-width .page-story__text { width: min(calc(var(--sb-base) * var(--sb-text-m-f, 1)), 100%); max-width: none; }
 @media (max-width: 767.98px) {
-  :root:not([data-ed-device="desktop"]) .site-block--title-m-size [data-cel="title"] { font-size: var(--sb-title-m-size); }
-  :root:not([data-ed-device="desktop"]) .site-block--title-m-weight [data-cel="title"] { font-weight: var(--sb-title-m-weight); }
-  :root:not([data-ed-device="desktop"]) .site-block--title-m-width [data-cel="title"] { width: min(calc(var(--sb-base) * var(--sb-title-m-f, 1)), 100%); max-width: none; }
-  :root:not([data-ed-device="desktop"]) .site-block--sub-m-size [data-cel="subtitle"] { font-size: var(--sb-sub-m-size); }
-  :root:not([data-ed-device="desktop"]) .site-block--sub-m-weight [data-cel="subtitle"] { font-weight: var(--sb-sub-m-weight); }
-  :root:not([data-ed-device="desktop"]) .site-block--sub-m-width [data-cel="subtitle"] { width: min(calc(var(--sb-base) * var(--sb-sub-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-block--title-m-size .block-title { font-size: var(--sb-title-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-block--title-m-weight .block-title { font-weight: var(--sb-title-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-block--title-m-width .block-title { width: min(calc(var(--sb-base) * var(--sb-title-m-f, 1)), 100%); max-width: none; }
+  :root:not([data-ed-device="desktop"]) .site-block--sub-m-size .block-subtitle { font-size: var(--sb-sub-m-size); }
+  :root:not([data-ed-device="desktop"]) .site-block--sub-m-weight .block-subtitle { font-weight: var(--sb-sub-m-weight); }
+  :root:not([data-ed-device="desktop"]) .site-block--sub-m-width .block-subtitle { width: min(calc(var(--sb-base) * var(--sb-sub-m-f, 1)), 100%); max-width: none; }
   :root:not([data-ed-device="desktop"]) .site-block--text-m-size .page-story__text p { font-size: var(--sb-text-m-size); }
   :root:not([data-ed-device="desktop"]) .site-block--text-m-weight .page-story__text p { font-weight: var(--sb-text-m-weight); }
   :root:not([data-ed-device="desktop"]) .site-block--text-m-width .page-story__text { width: min(calc(var(--sb-base) * var(--sb-text-m-f, 1)), 100%); max-width: none; }

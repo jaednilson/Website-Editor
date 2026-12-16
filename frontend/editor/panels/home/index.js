@@ -1,15 +1,12 @@
 import CssPanel from '../CssPanel.jsx';
 import { CssPadrao } from '../../ui/CssField.jsx';
 import BlockBoxPanel from '../BlockBoxPanel.jsx';
-import TextPanel from './TextPanel.jsx';
-import SizePanel from './SizePanel.jsx';
-import { listTextColorsTab, textColorChild } from './TextColorPanel.jsx';
+import { listTextColorsTab } from './TextColorPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel, BlockColorPanel, BlockElementsPanel } from './parts.jsx';
 import { BannerBgImagePanel } from './BannerBgPanels.jsx';
 import {
   BannerDownColorsPanel, BannerDownIconPanel, BannerDownLinkPanel, BannerDownModelsPanel,
 } from './BannerDownPanels.jsx';
-import BannerImagePanel, { BannerImageMobilePanel, BannerImagePositionPanel } from './BannerImagePanel.jsx';
 import BannerSliderPanel from './BannerSliderPanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
 import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
@@ -18,11 +15,10 @@ import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import ServicesCardModelsPanel from './ServicesCardModelsPanel.jsx';
 import { ServicesParallaxItemsPanel, ServicesParallaxModelsPanel, ServicesParallaxStylePanel } from './ServicesParallaxPanels.jsx';
-import { AboutImagePanel, AboutImageStylePanel, AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
+import { AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
-import { FLOAT_IMAGE_FIELDS, floatImageWindow } from './floatImage.js';
-import { subtitleComponent, textElementFields, titleComponent } from './textElement.js';
-import { ctaElementWindow } from './ctaElement.js';
+import { FLOAT_IMAGE_FIELDS } from './floatImage.js';
+import { textElementFields } from './textElement.js';
 import { SliderControlsPanel, SliderTransitionsPanel } from './SliderNavPanel.jsx';
 
 // Ícones da lista de Elementos
@@ -93,28 +89,6 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
   };
 }
 
-/** Janela de um texto de bloco (título, subtítulo, parágrafo). */
-export function textWindow({ title, path, maxKey, hint, rows, size, block, cssScope, paragraphs = false, extraContent = [], extraColors = [] }) {
-  const styleChildren = [];
-  if (size) {
-    styleChildren.push({ id: 'size', label: 'Tamanho', Component: SizePanel, props: { path: size.path, minKey: size.minKey, maxKey: size.maxKey }, errorPrefixes: [size.path] });
-  }
-  styleChildren.push(blockCss(block, cssScope, `no ${title.toLowerCase()}`));
-  const bgPath = ['hero', 'banner'].includes(block) ? `${block}.background.color` : `${block}.background`;
-  return {
-    title,
-    defaultTab: 'content',
-    tabs: [
-      {
-        id: 'content',
-        label: title,
-        children: [{ id: 'text', label: 'Texto', Component: TextPanel, props: { path, maxKey, label: title, hint, rows, paragraphs }, errorPrefixes: [path] }, ...extraContent],
-      },
-      { id: 'colors', label: 'Cores', children: [textColorChild(path, title, bgPath), ...extraColors] },
-      { id: 'style', label: 'Estilo', children: styleChildren },
-    ],
-  };
-}
 
 /** Janela de um botão de bloco: Botão | Estilo (mesmo estilo de botão do header + CSS). */
 export function buttonWindow({ title, block, where }) {
@@ -151,10 +125,6 @@ export const HOME_PANELS = {
     block: 'banner',
     box: null, // .site-banner: altura própria (tela cheia)
     elements: [
-      { id: 'banner-title', name: 'Título', desc: 'Título principal da página (h1). Sempre visível.', fixed: true, icon: I.title },
-      { id: 'banner-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'banner.subtitleVisible', icon: I.subtitle },
-      { id: 'banner-button', name: 'Botão CTA', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'banner.button.visible', icon: I.button },
-      { id: 'banner-image', name: 'Imagem', desc: (d) => d.banner.image ? 'Imagem independente, posicionável no Banner.' : 'Envie uma imagem para adicionar ao Banner.', path: 'banner.imageVisible', mobilePath: 'banner.imageMobile', icon: I.image, editableWhenOff: true },
       { id: 'banner-slider', name: 'Slider rotativo', desc: 'Slides que se alternam no fundo do Banner.', path: 'banner.slider.visible', icon: 'M5 5h14v14H5zM2 8v8M22 8v8M7 15l3-3 2 2 2-3 3 4', editableWhenOff: true },
       { id: 'banner-down', name: 'Scrow Down', desc: 'Atalho para o próximo bloco ou outro destino.', path: 'banner.down.visible', mobilePath: 'banner.down.mobile.visible', icon: 'M5 8l7 7 7-7', editableWhenOff: true },
       // Cookie Banner (2026-12-08): a janela do aviso de cookies (global, todas as páginas), sempre por último, sem arrastar
@@ -230,27 +200,11 @@ export const HOME_PANELS = {
       { id: 'models', label: 'Modelos', children: [{ id: 'icons', label: 'Modelos SVG', Component: BannerDownModelsPanel }] },
     ],
   },
-  // Componente "Imagem" (imagem solta): o mesmo em todo bloco — ver floatImage.js
-  'banner-image': floatImageWindow({ block: 'banner', title: 'Imagem do Banner', preset: 'banner-image', cssLabel: 'na imagem do banner' }),
-  // Componentes "Título", "Subtítulo", "Texto" e "Botão CTA": os mesmos em todo bloco (textElement.js, ctaElement.js)
-  'banner-title': titleComponent({
-    block: 'banner', maxKey: 'titleMax', sizeMin: 'titleSizeMin', sizeMax: 'titleSizeMax',
-    hint: 'É o título principal da página (h1): o Google usa para entender do que o site trata.',
-    others: 'subtítulo e botão', bgPath: 'banner.background.color',
-  }),
-  'banner-subtitle': subtitleComponent({
-    block: 'banner', maxKey: 'subtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
-    hint: 'Frase de apoio abaixo do título.',
-    others: 'título e botão', bgPath: 'banner.background.color',
-  }),
-  'banner-button': ctaElementWindow({ block: 'banner', bgPath: 'banner.background.color', where: 'do banner' }),
   // ---------- Bloco 2 — serviços ----------
   services: blockWindow({
     title: 'Serviços',
     block: 'services',
     elements: [
-      { id: 'services-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'services-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'services.subtitleVisible', icon: I.subtitle },
       { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, path: 'services.cardsVisible', icon: I.cards },
       { id: 'services-parallax', name: 'Cards Parallax', desc: (d) => `${d.services.parallax.items.length} card(s) com foto; o texto aparece ao passar o mouse.`, path: 'services.parallaxVisible', icon: I.image },
     ],
@@ -258,17 +212,6 @@ export const HOME_PANELS = {
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'services.background' }, errorPrefixes: ['services.background'] },
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'services', itemsName: 'cards' }, errorPrefixes: ['services.columns', 'services.headAlign'] },
     ],
-  }),
-  // Componentes "Título" e "Subtítulo": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
-  'services-title': titleComponent({
-    block: 'services', maxKey: 'servicesTitleMax', sizeMin: 'servicesTitleSizeMin', sizeMax: 'servicesTitleSizeMax',
-    hint: 'Título da seção (h2).',
-    others: 'subtítulo e cards', bgPath: 'services.background',
-  }),
-  'services-subtitle': subtitleComponent({
-    block: 'services', maxKey: 'servicesSubtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
-    hint: 'Frase de apoio abaixo do título da seção.',
-    others: 'título e cards', bgPath: 'services.background',
   }),
   'services-cards': {
     title: 'Cards de serviço',
@@ -331,27 +274,12 @@ export const HOME_PANELS = {
     // Container (2026-12-07): Título, Subtítulo, Números e Botão podem entrar
     container: ['title', 'text', 'stats', 'button'],
     elements: [
-      { id: 'about-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'about-text', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'about.textVisible', icon: I.subtitle },
       { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
-      { id: 'about-button', name: 'Botão CTA', desc: 'Botão para a página Sobre.', path: 'about.button.visible', icon: I.button },
-      { id: 'about-image', name: 'Imagem', desc: (d) => (d.about.image ? 'Imagem independente, posicionável no bloco.' : 'Envie uma imagem para adicionar ao bloco.'), path: 'about.imageVisible', mobilePath: 'about.imageMobile', icon: I.image, editableWhenOff: true },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'about.background' }, errorPrefixes: ['about.background'] },
       { id: 'layout', label: 'Layout', Component: AboutLayoutPanel, errorPrefixes: ['about.imageSide'] },
     ],
-  }),
-  'about-title': titleComponent({
-    block: 'about', maxKey: 'aboutTitleMax', sizeMin: 'aboutTitleSizeMin', sizeMax: 'aboutTitleSizeMax',
-    hint: 'Título da seção (h2).',
-    others: 'subtítulo, números e botão', bgPath: 'about.background',
-  }),
-  // Componente "Subtítulo" (2026-12-14; antes "Texto"): o conteúdo continua salvo em about.text (field/cssScope 'text')
-  'about-text': subtitleComponent({
-    block: 'about', field: 'text', cssScope: 'text', maxKey: 'aboutTextMax', sizeMin: 'aboutTextSizeMin', sizeMax: 'aboutTextSizeMax',
-    hint: 'Apresente a empresa em poucas frases: experiência, diferenciais e compromisso.',
-    others: 'título, números e botão', bgPath: 'about.background',
   }),
   'about-stats': {
     title: 'Números',
@@ -362,34 +290,18 @@ export const HOME_PANELS = {
       { id: 'style', label: 'Estilo', children: [blockCss('about', 'stats', 'nos números')] },
     ],
   },
-  'about-button': ctaElementWindow({ block: 'about', bgPath: 'about.background', where: 'do bloco Sobre' }),
-  'about-image': floatImageWindow({ block: 'about', title: 'Imagem do Sobre', preset: 'block-image', cssLabel: 'na imagem do Sobre' }),
 
   // ---------- Bloco 4 — projetos (portfólio) ----------
   projects: blockWindow({
     title: 'Projetos',
     block: 'projects',
     elements: [
-      { id: 'projects-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'projects-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'projects.subtitleVisible', icon: I.subtitle },
       { id: 'projects-items', name: 'Projetos', desc: (d) => `${d.projects.items.length} projeto(s) com foto, nome e legenda.`, fixed: true, icon: I.image },
-      { id: 'projects-button', name: 'Botão', desc: 'Botão para a página de projetos.', path: 'projects.button.visible', icon: I.button },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'projects.background' }, errorPrefixes: ['projects.background'] },
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'projects', itemsName: 'projetos' }, errorPrefixes: ['projects.columns', 'projects.headAlign'] },
     ],
-  }),
-  // Componentes "Título" e "Subtítulo": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
-  'projects-title': titleComponent({
-    block: 'projects', maxKey: 'servicesTitleMax', sizeMin: 'servicesTitleSizeMin', sizeMax: 'servicesTitleSizeMax',
-    hint: 'Título da seção (h2).',
-    others: 'subtítulo e projetos', bgPath: 'projects.background',
-  }),
-  'projects-subtitle': subtitleComponent({
-    block: 'projects', maxKey: 'servicesSubtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
-    hint: 'Frase de apoio abaixo do título da seção.',
-    others: 'título e projetos', bgPath: 'projects.background',
   }),
   'projects-items': {
     title: 'Projetos',
@@ -411,15 +323,13 @@ export const HOME_PANELS = {
       },
     ],
   },
-  'projects-button': buttonWindow({ title: 'Botão (Projetos)', block: 'projects', where: 'de projetos' }),
+  // Botão CTA (2026-12-15): o mesmo componente do Sobre (os campos continuam em projects.button / buttonStyle)
 
   // ---------- Bloco 5 — depoimentos ----------
   testimonials: blockWindow({
     title: 'Depoimentos',
     block: 'testimonials',
     elements: [
-      { id: 'testimonials-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'testimonials-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'testimonials.subtitleVisible', icon: I.subtitle },
       { id: 'testimonials-items', name: 'Depoimentos', desc: (d) => `${d.testimonials.items.length} depoimento(s) de clientes.`, fixed: true, icon: I.quote },
       { id: 'testimonials-items', name: 'Estrelas', desc: 'Nota de 1 a 5 em cada depoimento.', path: 'testimonials.ratingsVisible', icon: I.star },
     ],
@@ -427,17 +337,6 @@ export const HOME_PANELS = {
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'testimonials.background' }, errorPrefixes: ['testimonials.background'] },
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'testimonials', itemsName: 'depoimentos' }, errorPrefixes: ['testimonials.columns', 'testimonials.headAlign'] },
     ],
-  }),
-  // Componentes "Título" e "Subtítulo": os mesmos do Banner (textElement.js; site: App\Content\BlockText)
-  'testimonials-title': titleComponent({
-    block: 'testimonials', maxKey: 'servicesTitleMax', sizeMin: 'servicesTitleSizeMin', sizeMax: 'servicesTitleSizeMax',
-    hint: 'Título da seção (h2).',
-    others: 'subtítulo e depoimentos', bgPath: 'testimonials.background',
-  }),
-  'testimonials-subtitle': subtitleComponent({
-    block: 'testimonials', maxKey: 'servicesSubtitleMax', sizeMin: 'subtitleSizeMin', sizeMax: 'subtitleSizeMax',
-    hint: 'Frase de apoio abaixo do título da seção.',
-    others: 'título e depoimentos', bgPath: 'testimonials.background',
   }),
   'testimonials-items': {
     title: 'Depoimentos',

@@ -5,9 +5,11 @@
  * @var array $data      conteúdo normalizado (FooterSchema)
  * @var bool  $editable  usuário master logado: adiciona marcações data-ed-*
  */
+use App\Content\BlockAddons;
 use App\Content\BlockBg;
 use App\Content\BlockText;
 use App\Content\ContainerElement;
+use App\Content\BlockGlobals;
 use App\Content\FooterSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
@@ -25,7 +27,7 @@ if (in_array($currentPath, $data['hiddenOn'], true)) {
 $c = $data['contact'];
 [$tStyle, $tClasses] = BlockText::footerAttrs($c); // Título e Subtítulo (componentes do Banner)
 $cClasses = 'site-footer site-footer--' . $c['align'] . ' site-footer--m-' . $c['model'] . (color_is_dark($c['background']) ? ' site-footer--dark' : '') . color_tone($c['background'])
-    . BlockBg::cls($c['bg'] ?? null) . $tClasses;
+    . BlockBg::cls($c['bg'] ?? null) . $tClasses . BlockAddons::cls($c, $editable);
 $cStyle = "--contact-bg:{$c['background']};--contact-title:{$c['titleSize']}px;--contact-text-size:{$c['textSize']}px"
     . ';' . \App\Content\BlockBox::vars($c['box']) . BlockBg::style($c['bg'] ?? null, $c['background']) . $tStyle;
 $infoOn = $c['infoVisible'] && $c['info'];
@@ -41,17 +43,12 @@ $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__ic
 ?>
 <?php ob_start(); // Container (2026-12-14): o HTML do footer passa por ContainerElement::apply no fim ?>
 <footer id="site-footer" class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>"<?= $c['titleVisible'] ? ' aria-labelledby="contact-title"' : ' aria-label="Footer"' ?><?= $ed(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer']) ?>>
-  <?= BlockBg::html($c['bg'] ?? null) /* Estilo › Imagem de fundo */ ?><style><?= FooterSchema::css($c) ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? 'var(--text-on-dark)' : 'var(--text-on-light)' ?>}</style>
+  <?= BlockBg::html($c['bg'] ?? null) /* Estilo › Imagem de fundo */ ?><?= BlockAddons::image('contact', $c, $editable) /* Imagem absoluta */ ?><style><?= FooterSchema::css($c) ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? 'var(--text-on-dark)' : 'var(--text-on-light)' ?>}</style>
   <div class="container site-footer__inner">
     <div class="site-footer__box">
       <div class="site-footer__main">
         <div class="site-footer__copy">
-          <?php if ($c['titleVisible']): ?>
-            <h2 class="site-footer__title" id="contact-title" data-cel="title"<?= $ed(['type' => 'contact-title', 'label' => 'Título', 'text' => 'contact.title']) . TextColors::attrs($c, 'title') ?>><?= t($c['title']) ?></h2>
-          <?php endif; ?>
-          <?php if ($c['textVisible']): ?>
-            <p class="site-footer__text" data-cel="text"<?= $ed(['type' => 'contact-text', 'label' => 'Subtítulo', 'text' => 'contact.text']) . TextColors::attrs($c, 'text') ?>><?= t($c['text']) ?></p>
-          <?php endif; ?>
+          <?= BlockGlobals::title('footer', 'contact', $c, $editable, 'site-footer__title') . BlockGlobals::subtitle('footer', 'contact', $c, $editable, 'site-footer__text') ?>
         </div>
         <?php if ($featured !== null): ?>
           <?php $fp = $c['info'][$featured]; ?>
@@ -60,13 +57,7 @@ $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__ic
             <span<?= $ed(['text' => "contact.info.{$featured}.label"]) . TextColors::attrs($fp, 'label') ?>><?= e($fp['label']) ?></span>
           </a>
         <?php endif; ?>
-        <?php if ($c['button']['visible']): ?>
-          <div class="site-footer__actions" data-cel="button">
-            <a class="btn btn--accent site-footer__btn" href="<?= e($c['button']['href']) ?>"<?= $ed(['type' => 'contact-button', 'label' => 'Botão']) ?>>
-              <span<?= $ed(['text' => 'contact.button.label']) ?>><?= e($c['button']['label']) ?></span>
-            </a>
-          </div>
-        <?php endif; ?>
+        <?= BlockGlobals::cta('footer', 'contact', $c, $editable, 'site-footer__actions', 'site-footer__btn') . BlockGlobals::relImage('footer', 'contact', $c, $editable) ?>
       </div>
       <?php if ($infoOn && $listed): ?>
         <ul class="site-footer__info" role="list" data-cel="info"<?= $ed(['type' => 'contact-info', 'label' => 'Contatos']) ?>>

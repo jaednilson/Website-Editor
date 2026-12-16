@@ -162,28 +162,26 @@ export function DetachProvider({ onEscape, onUndo, onBlocked, children }) {
  *    Sem nada selecionado, a coluna mostra um aviso. Em telas estreitas, a janela flutua como antes.
  *  - Destacada: na janela própria (outro monitor).
  * active: há uma janela de edição aberta (elemento selecionado, Subir projeto...). editing: modo edição.
+ * overlay: a janela aberta é Configurações do site ou Subir projeto (engrenagem / Deploy da .window_tool).
+ * underneath: há um bloco por baixo delas (para onde elas voltam ao fechar).
+ * Regra (2026-12-15): só o usuário fecha a .window_edit, pelo X. Entrar no modo edição já abre a tela inicial
+ * ("Editar site"); Esc, clique fora, engrenagem ou Deploy nunca fecham: sem bloco por baixo, voltam para ela.
  */
-export function WindowHost({ active, editing = false, children }) {
+export function WindowHost({ active, overlay = false, underneath = false, editing = false, children }) {
   const { detached, root, open, toggle } = useDetach();
   // Destacada, mas a janela ainda não existe nesta página: abre no clique que selecionou o elemento.
   useEffect(() => {
     if (detached && active && !root) open();
   }, [detached, active, root, open]);
   // Coluna lateral: abre junto com "Editar site" (com o aviso) e o site abre espaço à direita.
-  // Fechou a edição (X, Esc...): a coluna some e o site volta à largura toda, até o próximo clique num elemento.
+  // Só o X fecha: a coluna some e o site volta à largura toda, até o próximo clique num elemento.
   const [intro, setIntro] = useState(true);
   useEffect(() => {
-    if (active) setIntro(false);
-  }, [active]);
+    if (!active) return;
+    if (!overlay) setIntro(false); // bloco aberto: o X dele é que fecha a janela
+    else if (!underneath) setIntro(true); // engrenagem / Deploy sem bloco por baixo: ao fechar, volta a tela inicial
+  }, [active, overlay, underneath]);
   const sidebar = editing && !detached && (active || intro);
-  // Esc também fecha a coluna vazia (o aviso "Clique em qualquer parte do site...").
-  const introOpen = sidebar && intro && !active;
-  useEffect(() => {
-    if (!introOpen) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setIntro(false); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [introOpen]);
   useEffect(() => {
     document.documentElement.classList.toggle('ed-sidebar', sidebar);
     return () => document.documentElement.classList.remove('ed-sidebar');

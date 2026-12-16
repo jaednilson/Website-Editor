@@ -16,7 +16,8 @@ const get = (draft, path) => path.split('.').reduce((o, k) => o?.[k], draft);
 /**
  * Componente de texto (Título, Subtítulo, Texto) — o mesmo em todo bloco (ver textElement.js):
  * texto → Personalização de div (largura) → Espessura da letra → Tamanho da fonte.
- * cfg: { block, field, label, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight }
+ * cfg: { block, field, label, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noWidth?, fixedSize? }
+ * noWidth: sem a Largura da área · fixedSize: o tamanho é exato (não diminui sozinho em telas menores) — a Epígrafe.
  */
 export default function TextElementPanel(props) {
   const { draft, update, limits, cfg, device } = props;
@@ -40,7 +41,7 @@ export default function TextElementPanel(props) {
         singleLine={!cfg.paragraphs} paragraphs={!!cfg.paragraphs}
         component={edweb ? 'edweb_texto_input' : undefined} />
 
-      <RangeField classes={RANGE_CLASSES} label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}
+      {!cfg.noWidth && <RangeField classes={RANGE_CLASSES} label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}
         onChange={(v) => update(widthPath, v)}
         hint={`50% = largura atual. Mais = o ${cfg.noun} ocupa mais largura e quebra em menos linhas (o container cresce junto); menos = mais linhas. Só o ${cfg.noun} muda: ${cfg.others} continuam com a largura de sempre.`}
         after={width !== 50 && <>
@@ -49,7 +50,7 @@ export default function TextElementPanel(props) {
               <span className="edweb_texto">Voltar para 50%</span>
             </button>
           </span>
-        </>} />
+        </>} />}
 
       <div className="edweb_botoes_segmentados">
         <span className="edweb_rotulo">Espessura da letra</span>
@@ -60,7 +61,11 @@ export default function TextElementPanel(props) {
       {edweb ? (
         <RangeField classes={RANGE_CLASSES} label="Tamanho da fonte" unit="px" min={limits[cfg.sizeMin]} max={limits[cfg.sizeMax]}
           value={size} onChange={(v) => update(sizePath, v)}
-          hint={<>
+          hint={cfg.fixedSize ? <>
+            {!mobile && <>Tamanho no computador.</>}
+            {sizeAuto && <>Automático: no celular usa o mesmo tamanho do computador. Ao mover, o celular usa exatamente o tamanho escolhido.</>}
+            {mobile && !sizeAuto && <>Tamanho exato no celular.</>}
+          </> : <>
             {!mobile && <>Tamanho no computador. Em telas menores o {cfg.noun} diminui sozinho, proporcional à largura.</>}
             {sizeAuto && <>Automático: no celular o {cfg.noun} diminui sozinho, proporcional à largura. Ao mover, o celular usa exatamente o tamanho escolhido.</>}
             {mobile && !sizeAuto && <>Tamanho exato no celular.</>}

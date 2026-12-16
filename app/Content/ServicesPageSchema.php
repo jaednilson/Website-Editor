@@ -24,7 +24,11 @@ final class ServicesPageSchema
         'seoDescriptionMax' => 170,
         'titleMax'          => 100,
         'subtitleMax'       => 240,
+        'heroSubtitleMax'   => 1000, // Topo da página › Subtítulo (2026-12-15): pelo menos 1000 caracteres
         'labelMax'          => 40,
+        'eyebrowMax'        => 60, // Epígrafe (global): texto, tamanho mín./máx.
+        'eyebrowSizeMin'    => 10,
+        'eyebrowSizeMax'    => 32,
         'heroTitleSizeMin'  => 28,
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
@@ -57,14 +61,16 @@ final class ServicesPageSchema
 
     /** Blocos da página, na ordem padrão (ordem e liga/desliga em PageBlocks). */
     public const BLOCKS = ['hero', 'list', 'why', 'areas', 'faq'];
+    /** Nome do componente no registro de blocos (App\Content\BlockRegistry). */
+    private const COMPONENT = 'services';
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs'],
-        'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'button' => '.page-services .page-services__btn'],
-        'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card'],
-        'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item'],
-        'faq'   => ['faq' => '.page-faq', 'title' => '.page-faq .page-head__title', 'subtitle' => '.page-faq .page-head__subtitle', 'item' => '.page-faq .page-faq__item'],
+        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
+        'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'button' => '.page-services .page-services__btn', 'cta' => '.page-services .block-cta__btn', 'image' => '.page-services .block-image', 'relImage' => '.page-services .block-rel-image', 'eyebrow' => '.page-services .block-eyebrow'],
+        'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card', 'button' => '.page-why .block-cta__btn', 'image' => '.page-why .block-image', 'relImage' => '.page-why .block-rel-image', 'eyebrow' => '.page-why .block-eyebrow'],
+        'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item', 'button' => '.page-areas .block-cta__btn', 'image' => '.page-areas .block-image', 'relImage' => '.page-areas .block-rel-image', 'eyebrow' => '.page-areas .block-eyebrow'],
+        'faq'   => ['faq' => '.page-faq', 'title' => '.page-faq .page-head__title', 'subtitle' => '.page-faq .page-head__subtitle', 'item' => '.page-faq .page-faq__item', 'button' => '.page-faq .block-cta__btn', 'image' => '.page-faq .block-image', 'relImage' => '.page-faq .block-rel-image', 'eyebrow' => '.page-faq .block-eyebrow'],
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -179,25 +185,7 @@ final class ServicesPageSchema
         }
 
         // Topo
-        $h = $blk('hero');
-        $d = $D['hero'];
-        $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
-        $out['hero'] = [
-            'background' => $this->heroBackground($bg, $d['background'], $errors),
-            'title'             => $this->required($h, 'title', $L['titleMax'], 'hero.title', 'O título é obrigatório (é o h1 da página, importante para o Google).', $errors),
-            'subtitle'          => clean_text($h['subtitle'] ?? '', $L['subtitleMax']),
-            'subtitleVisible'   => (bool) ($h['subtitleVisible'] ?? $d['subtitleVisible']),
-            'breadcrumbVisible' => (bool) ($h['breadcrumbVisible'] ?? $d['breadcrumbVisible']),
-            'titleSize'         => $this->clamp($h['titleSize'] ?? null, $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], $d['titleSize']),
-            'align'             => in_array($h['align'] ?? '', ['left', 'center'], true) ? $h['align'] : $d['align'],
-        ];
-        $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
-        $out['hero']['css'] = $this->css($h, 'hero', $errors);
-        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle', 'nav'], 'hero', $errors);
-        BlockText::nav($h, $out['hero']); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
-        // Título e Subtítulo = componentes do Banner (espessura, largura, tamanho e Mobile; App\Content\BlockText)
-        BlockText::normalize($h, $out['hero'], 'title', $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], BlockText::HERO_DEFAULTS);
-        BlockText::normalize($h, $out['hero'], 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax'], BlockText::HERO_DEFAULTS);
+        $out['hero'] = $this->hero($blk('hero'), $D['hero'], $errors); // Título h1, Subtítulo, Navegação… (PageSchemaTools::hero)
 
         // Serviços em detalhe
         $l = $blk('list');

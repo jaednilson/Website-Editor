@@ -33,7 +33,7 @@ $field = static function (string $id, string $label, string $value, string $attr
   <meta name="robots" content="noindex, nofollow">
   <title>Configuração do projeto | Edweb</title>
   <link rel="icon" href="/login-assets/caseart-icone.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/login-assets/login.css?v=2">
+  <link rel="stylesheet" href="/login-assets/login.css?v=3">
   <link rel="stylesheet" href="/setup-assets/setup.css?v=2">
 </head>
 <body>

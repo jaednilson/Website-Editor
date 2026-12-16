@@ -7,7 +7,9 @@
  */
 use App\Content\BannerDown;
 use App\Content\BannerSlider;
+use App\Content\BlockAddons;
 use App\Content\BlockBg;
+use App\Content\BlockGlobals;
 use App\Content\BlockText;
 use App\Content\HomeSchema;
 use App\Content\PageBlocks;
@@ -19,29 +21,7 @@ use App\Media\Img;
  * Imagem solta (Banner e Sobre): estilo e classes de encaixe do Desktop e do Mobile.
  * O Mobile usa --bi-*-m e as classes --mx-/--my- (CSS em home.css), independentes do Desktop.
  */
-$floatImage = static function (array $d, array $img): array {
-    $anchors = static function (array $pos): array {
-        return [
-            $pos['ax'] ?? ($pos['x'] <= 30 ? 'start' : ($pos['x'] >= 70 ? 'end' : 'center')),
-            $pos['ay'] ?? ($pos['y'] <= 30 ? 'start' : ($pos['y'] >= 70 ? 'end' : 'center')),
-        ];
-    };
-    $natural = $img['width'] / max(1, $img['height']);
-    $pos = $d['imagePosition'];
-    $posM = $d['imagePositionMobile'] ?? $pos;
-    $ratio = HomeSchema::ASPECTS[$d['imageAspect'] ?? ''] ?? null;
-    $ratioM = HomeSchema::ASPECTS[$d['imageAspectMobile'] ?? ($d['imageAspect'] ?? '')] ?? null;
-    $scale = ((int) ($d['imageScale'] ?? 100)) / 100;
-    $scaleM = ((int) ($d['imageScaleMobile'] ?? ($d['imageScale'] ?? 100))) / 100;
-    [$ax, $ay] = $anchors($pos);
-    [$mx, $my] = $anchors($posM);
-    $style = '--bi-x:' . (int) $pos['x'] . ';--bi-y:' . (int) $pos['y'] . ';--bi-w:' . (int) $img['width'] . 'px'
-        . ';--bi-r:' . round($ratio ?? $natural, 4) . ';--bi-s:' . round($scale, 2)
-        . ';--bi-x-m:' . (int) $posM['x'] . ';--bi-y-m:' . (int) $posM['y']
-        . ';--bi-r-m:' . round($ratioM ?? $natural, 4) . ';--bi-s-m:' . round($scaleM, 2);
-    $classes = "site-banner__image-wrap--x-{$ax} site-banner__image-wrap--y-{$ay} site-banner__image-wrap--mx-{$mx} site-banner__image-wrap--my-{$my}";
-    return [$style, $classes, [$scale, $ratio], [$scaleM, $ratioM]];
-};
+$floatImage = static fn (array $d, array $img): array => \App\Content\BlockAddons::floatStyle($d, $img);
 
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $b = $data['banner'];
@@ -109,17 +89,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
     <?php endif; ?>
     <div class="container site-banner__inner">
       <div class="site-banner__content">
-        <h1 class="site-banner__title" id="banner-title" data-cel="title"<?= $ed(['type' => 'banner-title', 'label' => 'Título', 'text' => 'banner.title']) . TextColors::attrs($b, 'title') ?>><?= t($b['title']) ?></h1>
-        <?php if ($b['subtitleVisible']): ?>
-          <p class="site-banner__subtitle" data-cel="subtitle"<?= $ed(['type' => 'banner-subtitle', 'label' => 'Subtítulo', 'text' => 'banner.subtitle']) . TextColors::attrs($b, 'subtitle') ?>><?= t($b['subtitle']) ?></p>
-        <?php endif; ?>
-        <?php if ($b['button']['visible']): ?>
-          <div class="site-banner__actions" data-cel="button">
-            <a class="btn btn--accent site-banner__btn" href="<?= e($b['button']['href']) ?>"<?= $ed(['type' => 'banner-button', 'label' => 'Botão']) ?>>
-              <span<?= $ed(['text' => 'banner.button.label']) ?>><?= e($b['button']['label']) ?></span>
-            </a>
-          </div>
-        <?php endif; ?>
+        <?= BlockGlobals::head('home', 'banner', $b, $editable, ['title' => 'site-banner__title', 'subtitle' => 'site-banner__subtitle', 'wrap' => 'site-banner__actions', 'btn' => 'site-banner__btn']) ?>
       </div>
     </div>
     <?php foreach ($downVariants as $device => $down): ?>
@@ -179,15 +149,13 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   $sClasses .= BlockText::cls($s, ['title', 'subtitle']);
   $sStyle .= BlockText::style($s, ['title', 'subtitle']);
   ?>
-  <section id="<?= e(HomeSchema::anchor($data, 'services')) ?>" class="<?= e($sClasses) ?>" style="<?= e($sStyle) ?>" aria-labelledby="services-title"<?= $ed(['type' => 'services', 'label' => HomeSchema::displayName($data, 'services', 'Serviços')]) ?>>
+  <section id="<?= e(HomeSchema::anchor($data, 'services')) ?>" class="<?= e($sClasses . BlockAddons::cls($s, $editable)) ?>" style="<?= e($sStyle) ?>"<?= BlockAddons::labelledBy($s, 'services-title') ?><?= $ed(['type' => 'services', 'label' => HomeSchema::displayName($data, 'services', 'Serviços')]) ?>>
     <style><?= HomeSchema::servicesCss($s) ?></style>
     <?= BlockBg::html($s['bg'] ?? null) ?>
+    <?= BlockAddons::image('services', $s, $editable) // Imagem solta (como a do Sobre) ?>
     <div class="container home-services__inner">
       <div class="home-services__head">
-        <h2 class="home-services__title" id="services-title" data-cel="title"<?= $ed(['type' => 'services-title', 'label' => 'Título', 'text' => 'services.title']) . TextColors::attrs($s, 'title') ?>><?= t($s['title']) ?></h2>
-        <?php if ($s['subtitleVisible']): ?>
-          <p class="home-services__subtitle" data-cel="subtitle"<?= $ed(['type' => 'services-subtitle', 'label' => 'Subtítulo', 'text' => 'services.subtitle']) . TextColors::attrs($s, 'subtitle') ?>><?= t($s['subtitle']) ?></p>
-        <?php endif; ?>
+        <?= BlockGlobals::head('home', 'services', $s, $editable, ['title' => 'home-services__title', 'subtitle' => 'home-services__subtitle']) ?>
       </div>
       <?php if ($s['cardsVisible']): // Elementos › Cards: liga/desliga ?>
       <ul class="home-services__grid" role="list"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
@@ -274,7 +242,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
 
   ?>
   <?php // id = Nome do bloco (Config do bloco; padrão "about") ?>
-  <section id="<?= e(HomeSchema::anchor($data, 'about')) ?>" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>" aria-labelledby="about-title"<?= $ed(['type' => 'about', 'label' => HomeSchema::displayName($data, 'about', 'Sobre')]) ?>>
+  <section id="<?= e(HomeSchema::anchor($data, 'about')) ?>" class="<?= e($aClasses) ?>" style="<?= e($aStyle) ?>"<?= BlockAddons::labelledBy($a, 'about-title') ?><?= $ed(['type' => 'about', 'label' => HomeSchema::displayName($data, 'about', 'Sobre')]) ?>>
     <style><?= HomeSchema::aboutCss($a) ?></style>
     <?= $aBg ? Img::background($aBg, 'home-about__bg', false, true) : '' ?>
     <?php if ($aImg || $aPlaceholder): ?>
@@ -300,10 +268,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
     <?php endif; ?>
     <div class="container home-about__inner">
       <div class="home-about__content">
-        <h2 class="home-about__title" id="about-title" data-cel="title"<?= $ed(['type' => 'about-title', 'label' => 'Título', 'text' => 'about.title']) . TextColors::attrs($a, 'title') ?>><?= t($a['title']) ?></h2>
-        <?php if ($a['textVisible'] ?? true): ?>
-          <p class="home-about__text" data-cel="text"<?= $ed(['type' => 'about-text', 'label' => 'Subtítulo', 'text' => 'about.text']) . TextColors::attrs($a, 'text') ?>><?= t($a['text']) ?></p>
-        <?php endif; ?>
+        <?= BlockGlobals::eyebrow('home', 'about', $a, $editable) . BlockGlobals::title('home', 'about', $a, $editable, 'home-about__title') . BlockGlobals::subtitle('home', 'about', $a, $editable, 'home-about__text') ?>
         <?php if ($a['statsVisible'] && $a['stats']): ?>
           <ul class="home-about__stats" role="list" data-cel="stats"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
             <?php foreach ($a['stats'] as $i => $st): ?>
@@ -314,13 +279,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
             <?php endforeach; ?>
           </ul>
         <?php endif; ?>
-        <?php if ($a['button']['visible']): ?>
-          <div class="home-about__actions" data-cel="button">
-            <a class="btn btn--accent home-about__btn" href="<?= e($a['button']['href']) ?>"<?= $ed(['type' => 'about-button', 'label' => 'Botão']) ?>>
-              <span<?= $ed(['text' => 'about.button.label']) ?>><?= e($a['button']['label']) ?></span>
-            </a>
-          </div>
-        <?php endif; ?>
+        <?= BlockGlobals::cta('home', 'about', $a, $editable, 'home-about__actions', 'home-about__btn') . BlockGlobals::relImage('home', 'about', $a, $editable) ?>
       </div>
     </div>
   </section>
@@ -341,15 +300,13 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   $pClasses .= BlockText::cls($p, ['title', 'subtitle']);
   $pStyle .= BlockText::style($p, ['title', 'subtitle']);
   ?>
-  <section id="<?= e(HomeSchema::anchor($data, 'projects')) ?>" class="<?= e($pClasses) ?>" style="<?= e($pStyle) ?>" aria-labelledby="projects-title"<?= $ed(['type' => 'projects', 'label' => HomeSchema::displayName($data, 'projects', 'Projetos')]) ?>>
+  <section id="<?= e(HomeSchema::anchor($data, 'projects')) ?>" class="<?= e($pClasses . BlockAddons::cls($p, $editable)) ?>" style="<?= e($pStyle) ?>"<?= BlockAddons::labelledBy($p, 'projects-title') ?><?= $ed(['type' => 'projects', 'label' => HomeSchema::displayName($data, 'projects', 'Projetos')]) ?>>
     <style><?= HomeSchema::projectsCss($p) ?></style>
     <?= BlockBg::html($p['bg'] ?? null) ?>
+    <?= BlockAddons::image('projects', $p, $editable) // Imagem solta (como a do Sobre) ?>
     <div class="container home-projects__inner">
       <div class="home-projects__head">
-        <h2 class="home-projects__title" id="projects-title" data-cel="title"<?= $ed(['type' => 'projects-title', 'label' => 'Título', 'text' => 'projects.title']) . TextColors::attrs($p, 'title') ?>><?= t($p['title']) ?></h2>
-        <?php if ($p['subtitleVisible']): ?>
-          <p class="home-projects__subtitle" data-cel="subtitle"<?= $ed(['type' => 'projects-subtitle', 'label' => 'Subtítulo', 'text' => 'projects.subtitle']) . TextColors::attrs($p, 'subtitle') ?>><?= t($p['subtitle']) ?></p>
-        <?php endif; ?>
+        <?= BlockGlobals::head('home', 'projects', $p, $editable, ['title' => 'home-projects__title', 'subtitle' => 'home-projects__subtitle', 'btn' => 'home-projects__btn']) ?>
       </div>
       <ul class="home-projects__grid" role="list"<?= $ed(['type' => 'projects-items', 'label' => 'Projetos']) ?>>
         <?php foreach ($p['items'] as $i => $item): ?>
@@ -378,13 +335,6 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
           </li>
         <?php endforeach; ?>
       </ul>
-      <?php if ($p['button']['visible']): ?>
-        <div class="home-projects__actions" data-cel="button">
-          <a class="btn btn--accent home-projects__btn" href="<?= e($p['button']['href']) ?>"<?= $ed(['type' => 'projects-button', 'label' => 'Botão']) ?>>
-            <span<?= $ed(['text' => 'projects.button.label']) ?>><?= e($p['button']['label']) ?></span>
-          </a>
-        </div>
-      <?php endif; ?>
     </div>
   </section>
   <?php $html['projects'] = ob_get_clean(); ob_start(); ?>
@@ -403,15 +353,13 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   $tClasses .= BlockText::cls($t, ['title', 'subtitle']);
   $tStyle .= BlockText::style($t, ['title', 'subtitle']);
   ?>
-  <section id="<?= e(HomeSchema::anchor($data, 'testimonials')) ?>" class="<?= e($tClasses) ?>" style="<?= e($tStyle) ?>" aria-labelledby="testimonials-title"<?= $ed(['type' => 'testimonials', 'label' => HomeSchema::displayName($data, 'testimonials', 'Depoimentos')]) ?>>
+  <section id="<?= e(HomeSchema::anchor($data, 'testimonials')) ?>" class="<?= e($tClasses . BlockAddons::cls($t, $editable)) ?>" style="<?= e($tStyle) ?>"<?= BlockAddons::labelledBy($t, 'testimonials-title') ?><?= $ed(['type' => 'testimonials', 'label' => HomeSchema::displayName($data, 'testimonials', 'Depoimentos')]) ?>>
     <style><?= HomeSchema::testimonialsCss($t) ?></style>
     <?= BlockBg::html($t['bg'] ?? null) ?>
+    <?= BlockAddons::image('testimonials', $t, $editable) // Imagem solta (como a do Sobre) ?>
     <div class="container home-testimonials__inner">
       <div class="home-testimonials__head">
-        <h2 class="home-testimonials__title" id="testimonials-title" data-cel="title"<?= $ed(['type' => 'testimonials-title', 'label' => 'Título', 'text' => 'testimonials.title']) . TextColors::attrs($t, 'title') ?>><?= t($t['title']) ?></h2>
-        <?php if ($t['subtitleVisible']): ?>
-          <p class="home-testimonials__subtitle" data-cel="subtitle"<?= $ed(['type' => 'testimonials-subtitle', 'label' => 'Subtítulo', 'text' => 'testimonials.subtitle']) . TextColors::attrs($t, 'subtitle') ?>><?= t($t['subtitle']) ?></p>
-        <?php endif; ?>
+        <?= BlockGlobals::head('home', 'testimonials', $t, $editable, ['title' => 'home-testimonials__title', 'subtitle' => 'home-testimonials__subtitle']) ?>
       </div>
       <ul class="home-testimonials__grid" role="list"<?= $ed(['type' => 'testimonials-items', 'label' => 'Depoimentos']) ?>>
         <?php foreach ($t['items'] as $i => $item): ?>

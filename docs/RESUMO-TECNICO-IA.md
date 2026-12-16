@@ -159,6 +159,15 @@ no site publicado as rotas respondem 404. Todas exigem login + CSRF.
 
 Mais novo em cima. Formato: `AAAA-MM-DD · IA · o que mudou (arquivos principais)`.
 
+- 2026-12-15 · Claude · Topo da página › Imagem relativa › Posição: sem "Voltar para 100%" (Tamanho) e sem "Voltar para 0 px / 12 px" (Margens, Desktop; `RelImageMargins` `reset`; o "Igual ao Desktop" do Mobile fica). Arredondamento (relImageRadius) saiu de Estilo › Aparência e virou o último ajuste da Posição. (BannerImagePanel.jsx, relImage.js)
+- 2026-12-15 · Claude · Topo da página › Subtítulo: limite de 1000 caracteres (novo `heroSubtitleMax` nos LIMITS de About/Services/Contact; `BlockRegistry::HERO` subtitle `max` = heroSubtitleMax). O `subtitleMax` (240) dos outros blocos não mudou. (AboutPageSchema.php, ServicesPageSchema.php, ContactPageSchema.php, BlockRegistry.php)
+- 2026-12-15 · Claude · Topo da página: removido o "Wrap da imagem" (controle, `WrapField`, `--ri-box` do hero; nenhum valor estava salvo) — o img_container tem a largura da imagem (`--ri-w`). Modelos do Topo: gap fixo de 20 px entre o img_container e os textos (Desktop e Mobile; `.site-banner-small > .cel-area > .container-element:is(--model, --mmodel)`). (BlockGlobals.php, home.css, BannerImagePanel.jsx, relImage.js, changeLabel.js)
+- 2026-12-15 · Claude · Topo da página › Imagem relativa: o Tamanho manda na imagem (altura; largura pelo Aspecto) e ela pode passar do "Wrap da imagem" (nome mantido pelo usuário) — `.img_container > .block-rel-image__frame { width: var(--ri-w); max-width: none; flex: 0 0 auto }`; o Wrap só define a largura do img_container, cuja altura acompanha a imagem. (home.css, BannerImagePanel.jsx)
+- 2026-12-15 · Claude · Topo da página (hero): Container com largura/altura dos filhos (`max-width: 100%` em vez do teto de 760 px; nos Modelos `width: max-content` na posição `--cel-x`, lado a lado = texto `minmax(0,1fr)` + coluna `auto`). Imagem relativa envolvida por `<div class="img_container">` (dentro do `.block-rel-image`, em volta do `__frame`); novo range "Wrap da imagem" (acima do Tamanho, na Posição) = largura do img_container, gravado em `relImageBox`(+Mobile; px 80–1600; null = largura da imagem `--ri-w`) → `--ri-box`/`--ri-box-m` + `.block-rel-image--m-box`. Alinhamento posiciona a imagem dentro do img_container. As regras da Story passaram a usar `.block-rel-image.img_container` para não pegar a div do hero. (BlockGlobals.php, home.css, BannerImagePanel.jsx `WrapField`, relImage.js, changeLabel.js)
+- 2026-12-15 · Claude · Topo da página (hero) › Imagem relativa: Tamanho (o mesmo de antes, % do tamanho real) e Aspecto saíram da aba Imagem e foram para a Posição, logo depois do Alinhamento (`relImageWindow` `sizeInPosition`; `RelImageAlignPanel` `sizeAspect`; `ScaleField`/`AspectField` em BannerImagePanel.jsx). Sem Foco da imagem por enquanto: `BlockGlobals::relImage` não aplica relImageFocus(+Mobile) no hero (Services tinha "top" salvo; o valor continua guardado). (BlockGlobals.php, BannerImagePanel.jsx, relImage.js, globals.js)
+- 2026-12-15 · Claude · Topo da página (hero) › Container › Posição: saíram os ranges Margem vertical e Margem horizontal (Desktop e Mobile; prop `margins` em `ContainerPositionPanel`/`ContainerMobilePositionPanel`). O usuário escolheu IGNORAR as salvas (About: 64/20, Mobile 0/23): `ContainerElement::apply` zera marginX/Y no hero → Container a 0 px. (ContainerElement.php, ContainerPanels.jsx, panels/index.js)
+- 2026-12-15 · Claude · Topo da página (hero, About/Services/Contact) › Container › Modelos: só a escolha do design (+ "Igual ao Desktop" no Mobile); saíram Largura da coluna da imagem, Espaço entre imagem e texto, "Voltar para 48 px" e "Sem modelo". O usuário escolheu IGNORAR os valores já salvos (About: gap 24/45, imgCol 13; Services: gap 24, imgCol 18): `ContainerElement::apply` zera gap/imgCol no hero → padrão 48/32 px e coluna automática. (ContainerElement.php, ContainerPanels.jsx)
+- 2026-12-15 · Claude · PROTÓTIPO na Nossa história (About › `story`; `BlockRegistry` `'proto' => true`, `BlockRegistry::isProto()`, editor `blockProto()`), para replicar depois a pedido. Container: largura = a dos filhos (`.container-element--box`: `width: max-content`; lado a lado = texto `minmax(0,1fr)` + coluna `auto` da imagem), sem Margem vertical/horizontal (Desktop e Mobile; `apply` zera marginX/Y, imgCol, gap), Alinhamento de Texto igual. Modelos: só a escolha do design (+ "Igual ao Desktop" no Mobile); saíram Largura da coluna da imagem, Espaço entre imagem e texto e "Sem modelo". Imagem relativa vira `img_container` (classe no `.block-rel-image`): aba Imagem sem Tamanho/"Voltar para 100%"/Foco (recorte no centro); aba Posição = Alinhamento (dentro do img_container), Aspecto, Tamanho (`relImageSize`, % do img_container), Largura do img_container (`relImageBox`, px 80–1600; null = largura real × Tamanho antigo) e Margem top/right/bottom/left (`relImageMt/Mr/Mb/Ml`, px 0–160; sem valor = as Margens antigas Y/X), todos com Mobile (null = Desktop, "Igual ao Desktop"). CSS no fim do bloco do Container em home.css (`--ri-box/--ri-size/--ri-mt…` + `-m`). (BlockRegistry.php, BlockGlobals.php, ContainerElement.php, home.css, ContainerPanels.jsx, BannerImagePanel.jsx, relImage.js, globals.js, panels/index.js, changeLabel.js)
 - 2026-12-14 · Claude · Etapa 4 (instalador): `npm run instalador` (`scripts/build-installer.mjs`) exige a marca `v<VERSION>` no Git e no GitHub, extrai `git archive` da marca (tar do Windows) para `installer/staging`, faz `vite build` sem marcas `data-ed-src` e compila `installer/edweb.iss` (Inno Setup 6, UTF-8 com BOM, CRLF) → `installer/dist/Edweb-Setup-<versão>.exe` (~5 MB; staging/dist no `.gitignore`). O .exe: confere PHP (C:\php ou PATH), Node e Git; sem desinstalador; recusa pasta com `app/Core/App.php` (NextButtonClick no assistente + PrepareToInstall no silencioso); pós-instalação `git init` + fetch da marca + `reset` (Git limpo, atualizações ativas) e `npm install`; atalho "Edweb - <pasta>" na Área de Trabalho → `Edweb.cmd` (`npm run dev -- --open`). `dev.mjs`: `--open` abre o navegador; porta ocupada → próxima livre com aviso. `.gitattributes`: `*.cmd`/`*.iss` com CRLF. Testado com remoto local: .exe gerado, instalação silenciosa (arquivos, node_modules, build, atalho, Git limpo na marca), reinstalação recusada sem tocar no projeto, projeto instalado abre na 8002 com Caseart/Advantage abertos e redireciona para `/setup`. Atalhos e processos de teste removidos.
 - 2026-12-14 · Claude · Etapa 3 (Configuração do projeto, base do instalador): `/setup` (SetupController + `templates/pages/setup.php` + `public/setup-assets/setup.js|css`, visual do login), só com `isLocalDev()`; POST `/api/setup/{project,mail,mail-test,deploy,deploy-test}` com CSRF + sameOrigin. Passos: Projeto (nome, domínio, idioma, porta) → E-mails (destinatário do formulário = `contact.form.recipient` via `saveMany`, SMTP opcional via `MailSettings`) → Subir projeto (`DeployConfig`, domínio sempre o do projeto; `Deployer::inspect` no teste) → Concluir. Sem passo de usuário: no local o editor entra como "local" e no site publicado os usuários vêm dos convites. Novo `App\Core\ProjectConfig` (`storage/project.json`, no `.gitignore`, enviado pelo Subir projeto, sem segredos); `App::project()/siteName()/lang()`; `app/config.php` sem dados da Advantage (site_name "Site", lang pt-BR só como padrão); cookie de sessão por projeto `edw_<hash da pasta>` (antes `acg_sid` igual em todos: o login de um projeto derrubava o do outro; no site publicado todos saem uma vez após o próximo envio). `MailController::domain()` local usa o domínio do projeto; `DeployConfig::setDomain()` acompanha a troca de domínio. `dev.mjs` usa a porta do projeto (PORT tem prioridade). Sem `project.json` no local, todo GET (fora `/setup` e `/api`) redireciona para `/setup`. Coluna do editor ganhou "Configuração do projeto" (só local). `project.json` criados: Caseart (Caseart, caseart.com.br, en, 8000) e Advantage (Advantage Construction Group, advcgroup.com, en, 8001); idioma `en` mantém o comportamento anterior. Testado numa cópia sem dados (redireciono, validações, CSRF, e-mail, SMTP, cPanel com token cifrado e fora do estado) e no servidor real (páginas 200, `/setup` preenchido). Pendente/observação: textos padrão dos schemas (Home/About/Services/Header) ainda citam a Advantage.
 - 2026-12-14 · Claude · Etapa 2 (versão e atualizações): arquivo `VERSION` na raiz (1.0.0); `App::version()` lê o arquivo ('dev' se faltar); boot do editor leva `version` e a coluna (AdminBar) mostra "Edweb x.y.z" (`.ed-rail__version`); o "Subir projeto" envia `VERSION`. `scripts/dev.mjs` confere o GitHub ao abrir (`git fetch`): se houver commits novos mostra versão atual → nova e a lista de mudanças e pergunta "Atualizar agora? (s/n)"; ao aceitar faz `git pull --ff-only`, roda `npm install` se o `package-lock.json` mudou e reabre o dev.mjs com `--no-update`. Não atualiza se a pasta tiver commits sem envio ou arquivos do sistema alterados; sem terminal interativo só avisa. `--no-update` pula. Testado num clone descartável (atrasado, com mudança local, em dia, aceitar atualização). README explica como publicar versão.
@@ -436,3 +445,148 @@ Mais novo em cima. Formato: `AAAA-MM-DD · IA · o que mudou (arquivos principai
   convertia; "Joao" ≠ "joao" dava "Usuário ou senha inválidos"). Reconvite após "Remover": o convite apaga o
   `storage/auth/revoke/<id>.json` pendente no servidor e o primeiro acesso também o apaga — antes o revoke antigo
   apagava o usuário recém-ativado no primeiro login (`AuthController.php`, `UsersController.php`).
+- 2026-12-15 · Claude · Usuários: o cadastro pede Nome, Sobrenome e E-mail; o usuário é gerado (não digitado):
+  1ª palavra do nome + "." + última do sobrenome, minúsculas e sem acentos (`UsersController::makeUsername`, mesma
+  regra em `UsersPanel.jsx` só para a prévia). Repetido NESTE site → `nome.sobrenome2`, 3... "Reenviar convite"
+  manda só `usuario` e usa nome/e-mail do cadastro mestre. Depois de criar/redefinir a senha o site não entra mais
+  direto: volta para `/login` com aviso verde (`.login-notice`, `login.css?v=3`) e o usuário preenchido.
+  "Esqueci a senha" sem e-mail chegando: no site publicado o SMTP é o da engrenagem › E-mail salvo NO SITE
+  (`storage/mail/smtp.json`, não vai no Deploy); sem ele cai no `mail()` do servidor. Avisos reforçados no
+  MailPanel e no UsersPanel.
+- 2026-12-15 · Claude · `.window_edit` inicial ("Editar site", coluna vazia): engrenagem ou Deploy da `.window_tool`
+  abertos dali e clicados de novo fechavam tudo (o `WindowHost` descartava a tela inicial assim que a janela abria).
+  Agora `WindowHost` recebe `overlay` (Configurações ou Deploy abertos) e só um bloco selecionado descarta a tela
+  inicial: fechar Configurações/Deploy volta para ela (`DetachedWindow.jsx`, `EditorApp.jsx`).
+- 2026-12-15 · Claude · REGRA: só o usuário fecha a `.window_edit`, pelo X. Ao entrar no modo edição ela já abre
+  (tela inicial "Editar site"). Esc virou a ação `back` (Deploy/Configurações → janela anterior, filha → mãe;
+  nunca fecha), também na janela destacada; clique fora dos componentes não faz nada (antes `select: null`
+  fechava); engrenagem/Deploy sem bloco por baixo voltam para a tela inicial (`WindowHost` recebe `overlay` e
+  `underneath`). Arquivos: `state.js`, `useEditing.js`, `EditorApp.jsx`, `shell/DetachedWindow.jsx`.
+- 2026-12-15 · Claude · Logado, a página já abre em modo edição ("Editar site"), sem clicar no lápis:
+  `initState` começa com `mode: 'edit'` (`state.js`). Cancelar volta à visualização (lápis na barra), onde os
+  links do menu navegam; ao abrir a próxima página, entra de novo em edição.
+- 2026-12-15 · Claude · Elementos comuns de TODO bloco, no padrão do Sobre da Home: o Container recebe Título,
+  Subtítulo, Botão CTA e Imagem, todos com liga/desliga em Elementos (menos o título h1) e Título/Subtítulo/Botão
+  arrastáveis para o Container. Peça única: `App\Content\BlockAddons` (normalize, cta, image, css, labelledBy;
+  `floatStyle` = antigo `$floatImage` de home.php) + editor `panels/blockAddons.js` (`ADDON_BLOCKS`,
+  `applyBlockAddons`, `addonRegionOf`). Campos: `titleVisible`, `button`/`buttonStyle` (ou `cta`/`ctaStyle` em
+  Serviços em detalhe e Formulário, onde `button` já é outro botão) e os da Imagem solta (image, imageVisible,
+  imageMobile, imageScale/Aspect/Position[+Mobile], imageAlt, imageRadius; preset `block-image`). Botão e Imagem
+  começam DESLIGADOS (site publicado não muda). Blocos: Home Serviços/Projetos(Imagem)/Depoimentos/Sobre(só título);
+  About Topo/História(Botão; a foto é a dela)/Valores/Processo/Equipe; Services Topo/Lista/Por que/Áreas/FAQ;
+  Contact Topo/Formulário. Footer fora. `ctaElementWindow` e `BannerCtaModelsPanel` aceitam `field`; Projetos ›
+  Botão virou o Botão CTA do Sobre. CSS: `.block-cta`, `.block-image-layer`, `.has-block-image` (home.css).
+- 2026-12-15 · Claude · `npm run dev` encerra a sessão anterior DESTE projeto ao abrir (antes: "Found another Vite
+  build process" e o PHP pulava de porta). `scripts/dev.mjs`: lista node/php (PowerShell, ~1,5 s), encerra com
+  `taskkill /T` o dev.mjs registrado em `node_modules/.edweb-dev.json` (PID + hora de início) e o dono das travas
+  do Vite em `node_modules/.vite/lock`. Outros projetos nunca. `--serve-only` e o instalador (`--bypass-lock`) não entram.
+- 2026-12-15 · Claude · Componentização (docs/PLANO-COMPONENTES.md), Fases 0 e 1. Registro dos blocos
+  `App\Content\BlockRegistry` (globais + únicos; vai ao editor em `#ed-boot › blocks`, PageController) e
+  `frontend/editor/panels/globals.js` (substitui o `blockAddons.js`): gera as linhas globais de Elementos (sempre
+  primeiro: Título, Subtítulo, Botão CTA, Imagem absoluta), as janelas desses globais, o Container e o "voltar".
+  Saíram as linhas/janelas escritas à mão dos globais (home, about, services, contact, footer) e o `headTexts()`.
+  "Imagem" → "Imagem absoluta"; Nossa história › "Chamada" → "Epígrafe" (`GLOBAL_EXTRAS` em about/index.js);
+  Footer › Botão usa a janela do Botão CTA. HTML do site e do editor idêntico ao de antes (comparado).
+- 2026-12-15 · Claude · Componentização, Fase 2: validação global no servidor. `App\Content\BlockGlobals::normalize(comp,
+  block, in, out, d, L, media, errors, opt)` valida, pelo registro, Título (h1 sempre obrigatório; h2 com
+  `titleVisible`), Subtítulo (`subtitle` ou `text` + `<campo>Visible`), cores (`opt.colors` soma outros textos:
+  `nav`, `eyebrow`…), tamanho/espessura/largura + Mobile (`BlockText::PRESETS`: block | hero | footer | own, chave
+  `sizes` do registro; `oneLine` = clean_line), Botão CTA e Imagem absoluta. Saíram: os trechos de título/subtítulo/
+  botão dos `normalize*` da Home (Banner, Serviços, Sobre, Projetos, Depoimentos), as 3 cópias do Topo da página
+  (agora `PageSchemaTools::hero()`), o miolo de `head()` (precisa de `const COMPONENT` no schema), `required()`,
+  `visibleText()`, o título/botão do Footer e `BlockAddons::normalize` (BlockAddons fica com padrões, HTML e CSS).
+  A Imagem do Banner e do Sobre ainda é validada no próprio bloco (`opt.image = false`). Conferência: `preview` de
+  225 casos (conteúdo atual + casos-limite) com dados idênticos; HTML idêntico. Mensagens padronizadas: título h2
+  vazio → "Escreva o título ou desligue-o em Elementos."; subtítulo vazio → "Escreva o subtítulo ou desligue-o em
+  Elementos."; o Sobre não acusa mais Subtítulo vazio quando ele está desligado.
+- 2026-12-15 · Claude · Componentização, Fase 3: HTML global. `BlockGlobals::title/subtitle/cta/head(comp, block, b,
+  editable, classes antigas)` gera Título, Subtítulo e Botão CTA de TODO bloco, com as classes globais `block-title`,
+  `block-subtitle`, `block-cta`/`block-cta__btn` somadas às antigas (o CSS de cada bloco continua), `data-cel` e as
+  marcas do editor (rótulo "Botão CTA" em todos). Topo da página: um template só, `templates/components/blocks/
+  page-hero.php` (`$comp`, `$crumb`). Projetos (Home): o botão subiu para o cabeçalho (saiu `.home-projects__actions`).
+  `:where(.block-cta)` (sem especificidade: o espaço próprio de Banner/Sobre/Footer vale). Nossa história: o Texto
+  (parágrafos, `text` + `textVisible`) é o Subtítulo global (registro `paragraphs`), a foto é a Imagem absoluta
+  (`fallback` about-img; dados antigos com `imageSide` convertidos em `AboutPageSchema::storyLegacyImage`: x 78/22 %,
+  computador e celular; sem foto, desligada); saíram `imageSide`, o Layout, `StoryImagePanel`/`StoryLayoutPanel` e o
+  CSS da foto ao lado; a Epígrafe continua única. Footer: Imagem absoluta (registro, `CONTACT_SCOPES.image`,
+  `imageRadiusMax`). Janela global da Imagem absoluta ganhou Estilo › Aparência › Arredondamento (`imageRadius`;
+  `radius: false` em Serviços em detalhe, onde imageRadius é das fotos). Saíram `BlockAddons::cta/scopes`.
+  A Imagem do Banner e do Sobre continua a própria do bloco (padrões/preset diferentes).
+  Conferido: HTML idêntico fora as classes novas e a Nossa história; render com todos os globais ligados/desligados.
+- 2026-12-15 · Claude · Componentização, Fase 4: CSS global, sem mudar o visual. `:where(.block-title)` (margin 0,
+  peso 800, text-wrap balance), `:where(.block-subtitle)` (margin 0, text-wrap pretty) e `:where(.block-cta)` no
+  home.css; essas linhas saíram das regras de cada bloco (Banner, Sobre, Topo, page-head/Nossa história, Footer).
+  Serviços/Projetos/Depoimentos (Home): o cabeçalho copiado 3 vezes virou uma regra `:is(...)` (tamanho e cor ficam
+  por bloco). Componentes Título/Subtítulo dos .site-block (BlockText) usam `.block-title`/`.block-subtitle` em vez de
+  `[data-cel="title|subtitle"]`. Conferido no Chrome headless (estilos calculados de todos os elementos, 1280 e 390 px,
+  /, /about, /services, /contact): só o `text-wrap` herdado pelo div do texto da Nossa história mudou (sem efeito).
+- 2026-12-15 · Claude · Componentização, Fase 5 (limpeza). Saíram, sem uso: `BlockText::normalize`,
+  `BlockAddons::defaults`, `PageSchemaTools::paragraphs` (fica `BlockGlobals::paragraphs`), os painéis
+  `AboutImagePanel`, `AboutImageStylePanel`, `BannerImageMobilePanel`, `textWindow` (home/index.js), `textComponent`
+  (textElement.js) e imports sem uso (home/index.js, footer.js, panels/index.js, services/index.js). Registro: a
+  Imagem absoluta do Banner com `radius: false` (o Banner não tem imageRadius). Conferido: HTML, preview (225 casos)
+  e janelas iguais. Plano §5 (bloco novo) reescrito com a forma final. Publicar a versão: só quando o usuário pedir.
+- 2026-12-15 · Claude · Elemento global **Imagem relativa** (`relImage`) em todos os blocos do registro (18): clone da
+  Imagem absoluta, mas no fluxo do bloco (não sobrepõe o texto), depois do Botão CTA; pode ir para o Container.
+  Campos `<bloco>.relImage*` (imagem, Alt, Visible/Mobile, Scale(+Mobile), Aspect(+Mobile), Align(+Mobile, null =
+  igual ao Desktop), Radius 0–imageRadiusMax, padrão 16) em `BlockGlobals::relImageData()`; HTML `BlockGlobals::relImage()`
+  (sem foto: nada para o visitante, retângulo no editor); escopo CSS `relImage` em todos os SCOPES; `ContainerElement::MEMBERS`
+  + `relImage`. CSS `.block-rel-image` (home.css). Editor: `panels/home/relImage.js` (Imagem | Posição | Estilo),
+  `BannerImagePanel` com o parâmetro `field`, `RelImageAlignPanel`, `globals.js` (linha, Container, janela, erros),
+  `CEL_NAMES`, rótulos em changeLabel.js e o "voltar" do Banner/Sobre em panels/index.js. Conferido: HTML igual com
+  ela desligada, preview só com campos novos, os 18 blocos com ela ligada e dentro do Container. Falta testar no navegador.
+- 2026-12-15 · Claude · Elemento global **Epígrafe** (`eyebrow`) em todos os blocos do registro, menos no Footer (17):
+  a Epígrafe única da Nossa história (que abria no Título) virou global, com linha própria em Elementos (primeira),
+  janela própria (texto, Espessura e Tamanho Desktop/Mobile, Cores, CSS) e arrastável para o Container. Campos
+  `<bloco>.eyebrow`, `eyebrowVisible` (sem o campo salvo: ligada se houver texto — a Nossa história continua com
+  "Our story"), `eyebrowSize/Weight(+Mobile)` (padrão 14/700), cor em `textColors.eyebrow`; limites `eyebrowMax/SizeMin/
+  SizeMax` nos LIMITS de Home/About/Services/Contact. HTML `BlockGlobals::eyebrow()` (`page-eyebrow block-eyebrow`,
+  data-cel="eyebrow"), primeira no `head()` e antes do Título no Sobre e na Nossa história; CSS de tamanho em home.css;
+  escopo `eyebrow` nos SCOPES; `ContainerElement::MEMBERS` + `eyebrow`. Saíram `EyebrowPanel` e o GLOBAL_EXTRAS da
+  Nossa história. Conferido: HTML igual (só a Epígrafe da Nossa história ganhou a classe/marcas), preview só com campos
+  novos, 17 janelas novas, Container e "voltar". Falta testar no navegador.
+- 2026-12-15 · Claude · **Container › Modelos** (aba à direita de Estilo, em todos os 18 Containers): 4 modelos com a
+  Imagem relativa — Texto | Imagem, Imagem | Texto, Imagem em cima, Texto em cima. Escolher um monta tudo (painel
+  `ContainerModelsPanel`): liga Epígrafe (texto de exemplo se vazia), Título, Subtítulo e Imagem relativa, põe Epígrafe,
+  Título, Subtítulo, (outros membros), Botão CTA e Imagem relativa no Container, alinha a imagem (direita/esquerda/
+  centro) e o texto (esquerda; centro nos de cima/baixo). "Sem modelo" volta a uma coluna. Dado novo
+  `blocks.container.<bloco>.model` (`ContainerElement::MODELS`, null = como antes); no HTML a imagem fica de um lado e o
+  resto em `.container-element__text`, e o Container ocupa a largura do conteúdo (CSS em home.css). Celular: uma coluna,
+  na ordem do modelo. Conferido: HTML igual sem modelo; os 4 modelos em Banner, Sobre, Serviços, Topo, Nossa história e
+  Footer (Chrome headless, 1280 e 390 px). Falta testar no editor de verdade.
+- 2026-12-15 · Claude · Imagem relativa › Posição: ranges **Margem horizontal** (padding-inline da linha) e **Margem
+  vertical** (margin-block), 0–160 px, Desktop (padrão 0 / 12 = o visual de antes) e Mobile (null = segue o Desktop):
+  campos `relImageMarginX/Y(+Mobile)` (`BlockGlobals::REL_MARGIN`), variáveis `--ri-mx/--ri-my(-m)` e classes
+  `block-rel-image--mx/--my/--m-mx/--m-my` só fora do padrão. A base da Imagem relativa passou a ter 12 px em cima e
+  embaixo (estava só em cima; ela ainda estava desligada em todo o site). Estilo › Aparência › Arredondamento da Imagem
+  relativa com as classes do Input Range de docs/doc_biblioteca_estilos.md (`RadiusPanel` ganhou `classes`).
+- 2026-12-15 · Claude · Container › Modelos lado a lado: a coluna da imagem passou a ter a largura da foto (Tamanho +
+  margens horizontais, copiados da Imagem relativa para `--cel-img-w/-mx`; máx. 60%), sem sobra até o texto. Range
+  **Espaço entre imagem e texto** (Modelos, Desktop/Mobile; `blocks.container.<bloco>.gap/gapMobile`, 0–240, null =
+  48 / 32). Imagem relativa › Imagem: **Foco da imagem** (Em cima / Centro / Embaixo, Desktop e Mobile; `relImageFocus`
+  + `relImageFocusMobile`, object-position via `--ri-pos(-m)`), aparece quando o Aspecto recorta a foto.
+- 2026-12-15 · Claude · Container › Modelos lado a lado: range **Largura da coluna da imagem** (10–80% do Container,
+  só no computador; `blocks.container.<bloco>.imgCol`, null = Automático = a largura da foto, máx. 60%), via
+  `--cel-img-col-set`. A imagem diminui junto com a coluna.
+- 2026-12-15 · Claude · **Posição do container = 0 px**: a posição escolhida no `.edweb_preview_position` encosta na borda
+  do bloco (em cima/embaixo; sai o espaço fixo de 48 px do Banner/Topo/Footer, a Margem do bloco não empurra — no Sobre a
+  área passa por cima do padding; nos demais blocos a linha do Container zera o padding de cima/baixo do bloco) e, nos
+  lados, na largura do conteúdo do site. Novos ranges em Container › Posição: **Margem vertical** e **Margem horizontal**
+  (0–240 px; `blocks.container.<bloco>.marginY/marginX`, + Mobile null = segue o Desktop), variáveis `--cel-my/--cel-mx(-m)`
+  na área/linha do Container (`ContainerElement::margins()`). HTML igual com 0; o visual dos Containers já salvos muda.
+- 2026-12-15 · Claude · **Desktop e Mobile separados no Container** (null = o celular segue o Desktop):
+  - **Modelos › Mobile**: Igual ao Desktop / Sem modelo / os 4 modelos (`blocks.container.<bloco>.modelMobile`:
+    null | MODELS | 'none'). Classes `container-element--mm-<m>` + `--mmodel`; a ordem no HTML é a do Desktop e o
+    celular reordena a imagem com `order`.
+  - **Largura da coluna da imagem (Mobile)**: `imgColMobile` → `--cel-img-col-set-m`, quando o modelo do celular é lado a lado.
+  - **CSS (Mobile)**: Estilo › CSS no ícone Mobile, `cssMobile` (erro `….cssMobile`). Sai em `@media` e em
+    `[data-ed-device="mobile"]`, somado ao do Desktop.
+  - **Posição Mobile nos demais blocos**: a mesma grade do Desktop em `positionMobile` {x, y, ax, ay}, mais
+    "Igual ao Desktop". A linha ganha `cel-row--m-before/after` e `cel-row--m-x` com `--cel-x-m`, e o bloco vira
+    flex coluna no celular.
+- 2026-12-15 · Claude · **Imagem relativa: imagem só do celular**:
+  - Na aba Imagem, o ícone Mobile envia outro arquivo (`relImageSrcMobile`; null = usa a do Desktop), com
+    "Remover imagem Mobile". Painel: `BannerImagePanel` com `mobileFile`.
+  - No site saem duas `<img>` (`block-rel-image__img--d` / `--m`, classe `block-rel-image--has-m`). O CSS troca uma
+    pela outra; com `loading=lazy`, a escondida não baixa.
+  - Tamanho e proporção do celular vêm da imagem do celular. Visitante só com a imagem do celular: `--no-desktop`.

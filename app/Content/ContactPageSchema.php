@@ -23,7 +23,13 @@ final class ContactPageSchema
         'seoDescriptionMax' => 170,
         'titleMax'          => 100,
         'subtitleMax'       => 240,
+        'heroSubtitleMax'   => 1000, // Topo da página › Subtítulo (2026-12-15): pelo menos 1000 caracteres
         'labelMax'          => 40,
+        'eyebrowMax'        => 60, // Epígrafe (global): texto, tamanho mín./máx.
+        'eyebrowSizeMin'    => 10,
+        'eyebrowSizeMax'    => 32,
+        'imageAltMax'       => 160, // Imagem absoluta (BlockGlobals)
+        'imageRadiusMax'    => 40,  // Imagem absoluta › Arredondamento
         'heroTitleSizeMin'  => 28,
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
@@ -45,6 +51,8 @@ final class ContactPageSchema
     ];
 
     public const BLOCKS = ['hero', 'form'];
+    /** Nome do componente no registro de blocos (App\Content\BlockRegistry). */
+    private const COMPONENT = 'contact';
 
     /** Redes sociais aceitas (nome exibido a partir do endereço). */
     public const SOCIAL = [
@@ -54,10 +62,11 @@ final class ContactPageSchema
     ];
 
     public const SCOPES = [
-        'hero' => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs'],
+        'hero' => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
         'form' => [
             'form' => '.page-contact', 'title' => '.page-contact .page-head__title', 'subtitle' => '.page-contact .page-head__subtitle',
             'fields' => '.page-contact .page-contact__form', 'button' => '.page-contact .page-contact__btn', 'info' => '.page-contact .page-contact__info',
+            'cta' => '.page-contact .block-cta__btn', 'image' => '.page-contact .block-image', 'relImage' => '.page-contact .block-rel-image', 'eyebrow' => '.page-contact .block-eyebrow',
         ],
     ];
 
@@ -137,25 +146,7 @@ final class ContactPageSchema
         }
 
         // Topo (mesmo formato das outras páginas internas)
-        $h = $blk('hero');
-        $d = $D['hero'];
-        $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
-        $out['hero'] = [
-            'background' => $this->heroBackground($bg, $d['background'], $errors),
-            'title'             => $this->required($h, 'title', $L['titleMax'], 'hero.title', 'O título é obrigatório (é o h1 da página, importante para o Google).', $errors),
-            'subtitle'          => clean_text($h['subtitle'] ?? '', $L['subtitleMax']),
-            'subtitleVisible'   => (bool) ($h['subtitleVisible'] ?? $d['subtitleVisible']),
-            'breadcrumbVisible' => (bool) ($h['breadcrumbVisible'] ?? $d['breadcrumbVisible']),
-            'titleSize'         => $this->clamp($h['titleSize'] ?? null, $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], $d['titleSize']),
-            'align'             => in_array($h['align'] ?? '', ['left', 'center'], true) ? $h['align'] : $d['align'],
-        ];
-        $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
-        $out['hero']['css'] = $this->css($h, 'hero', $errors);
-        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle', 'nav'], 'hero', $errors);
-        BlockText::nav($h, $out['hero']); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
-        // Título e Subtítulo = componentes do Banner (espessura, largura, tamanho e Mobile; App\Content\BlockText)
-        BlockText::normalize($h, $out['hero'], 'title', $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], BlockText::HERO_DEFAULTS);
-        BlockText::normalize($h, $out['hero'], 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax'], BlockText::HERO_DEFAULTS);
+        $out['hero'] = $this->hero($blk('hero'), $D['hero'], $errors); // Título h1, Subtítulo, Navegação… (PageSchemaTools::hero)
 
         // Formulário + informações
         $f = $blk('form');

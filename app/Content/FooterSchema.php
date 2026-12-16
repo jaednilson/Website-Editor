@@ -20,6 +20,7 @@ final class FooterSchema
 
     public const LIMITS = [
         'labelMax'           => 40,
+        'imageRadiusMax'     => 40, // Imagem absoluta › Arredondamento (2026-12-15)
         'contactTitleMax'    => 100,
         'contactTextMax'     => 240,
         'contactTitleSizeMin' => 24,
@@ -49,6 +50,7 @@ final class FooterSchema
         'text'    => '.site-footer .site-footer__text',
         'button'  => '.site-footer .site-footer__btn',
         'info'    => '.site-footer .site-footer__info',
+        'image'   => '.site-footer .block-image', 'relImage' => '.site-footer .block-rel-image', // Imagem absoluta (2026-12-15)
     ];
 
     public static function defaults(): array
@@ -107,8 +109,6 @@ final class FooterSchema
         $L = self::LIMITS;
         $c = is_array($in) ? $in : $d;
         $errors = [];
-        $clamp = static fn ($v, int $min, int $max, int $def): int => max($min, min($max, is_numeric($v) ? (int) $v : $def));
-
         $bg = hex_color($c['background'] ?? '');
         if ($bg === null) {
             $errors['contact.background'] = 'Cor inválida. Use o formato #RRGGBB.';
@@ -121,48 +121,16 @@ final class FooterSchema
         }
         $out = [
             'background'  => $bg ?? $d['background'],
-            'title'       => clean_text($c['title'] ?? $d['title'], $L['contactTitleMax']),
-            'text'        => clean_text($c['text'] ?? $d['text'], $L['contactTextMax']),
-            'titleVisible' => (bool) ($c['titleVisible'] ?? $d['titleVisible']),
-            'textVisible' => (bool) ($c['textVisible'] ?? $d['textVisible']),
-            'titleSize'   => $clamp($c['titleSize'] ?? null, $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], $d['titleSize']),
-            'textColors'  => TextColors::normalize($c, ['title', 'text'], 'contact', $errors),
             'box'         => BlockBox::normalize($c['box'] ?? null),
-            'textSize'    => $clamp($c['textSize'] ?? null, $L['contactTextSizeMin'], $L['contactTextSizeMax'], $d['textSize']),
             'align'       => in_array($c['align'] ?? '', ['left', 'center'], true) ? $c['align'] : $d['align'],
             'model'       => in_array($c['model'] ?? '', self::CONTACT_MODELS, true) ? $c['model'] : $d['model'],
         ];
-        // Componentes "Título" e "Subtítulo" (2026-12-14; os mesmos do Banner — App\Content\BlockText).
-        // O subtítulo continua salvo em text / textSize.
-        BlockText::normalize($c, $out, 'title', $L['contactTitleSizeMin'], $L['contactTitleSizeMax'], BlockText::FOOTER_DEFAULTS);
-        BlockText::normalize($c, $out, 'text', $L['contactTextSizeMin'], $L['contactTextSizeMax'], BlockText::FOOTER_DEFAULTS);
+        // Globais (App\Content\BlockGlobals): Título, Subtítulo (salvo em text / textSize), cores e Botão CTA
+        BlockGlobals::normalize('footer', 'contact', $c, $out, $d, $L, $this->media, $errors);
         // Estilo › Imagem de fundo (o padrão dos .site-block; a película usa a cor de fundo)
         $out['bg'] = $this->media !== null
             ? BlockBg::normalize($c['bg'] ?? null, $this->media, 'contact.bg', $errors)
             : BlockBg::DEFAULT;
-        if ($out['titleVisible'] && $out['title'] === '') {
-            $errors['contact.title'] = 'Escreva o título ou desligue-o em Elementos.';
-        }
-        if ($out['textVisible'] && $out['text'] === '') {
-            $errors['contact.text'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
-        }
-
-        $btn = is_array($c['button'] ?? null) ? $c['button'] : $d['button'];
-        $href = safe_href($btn['href'] ?? '');
-        $out['button'] = [
-            'visible' => (bool) ($btn['visible'] ?? false),
-            'label'   => clean_text($btn['label'] ?? '', $L['labelMax']),
-            'href'    => $href ?? '#',
-        ];
-        if ($out['button']['visible']) {
-            if ($out['button']['label'] === '') {
-                $errors['contact.button.label'] = 'Texto obrigatório.';
-            }
-            if ($href === null) {
-                $errors['contact.button.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
-            }
-        }
-        $out['buttonStyle'] = ButtonStyle::normalize($c['buttonStyle'] ?? null, 'contact.buttonStyle', 8, $errors);
 
         // Contatos: telefone (tel:), e-mail (mailto:), área e horário (texto).
         $out['infoVisible'] = (bool) ($c['infoVisible'] ?? $d['infoVisible']);
@@ -213,7 +181,8 @@ final class FooterSchema
     /** CSS do footer (botão + CSS personalizado), inline junto dele. */
     public static function css(array $c): string
     {
-        $out = ButtonStyle::css('.site-footer .site-footer__btn', $c['buttonStyle'], 'contact-button', 'btn-cmp');
+        $out = ButtonStyle::css('.site-footer .site-footer__btn', $c['buttonStyle'], 'contact-button', 'btn-cmp')
+            . BlockAddons::css('.site-footer', $c, 'contact', false); // Imagem absoluta: arredondamento
         foreach (self::CONTACT_SCOPES as $key => $selector) {
             if (($c['css'][$key] ?? '') !== '') {
                 $out .= $selector . '{' . $c['css'][$key] . '}';

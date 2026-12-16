@@ -9,9 +9,9 @@
  */
 import { FooterLayoutPanel } from './BlockBoxPanel.jsx';
 import { ContactInfoPanel, ContactModelsPanel } from './home/ContactPanels.jsx';
-import { I, blockCss, blockWindow, buttonWindow } from './home/index.js';
+import { I, blockCss, blockWindow } from './home/index.js';
 import { blockStyleTab } from './home/blockStyle.js';
-import { subtitleComponent, textElementFields, titleComponent } from './home/textElement.js';
+import { textElementFields } from './home/textElement.js';
 import { listTextColorsTab } from './home/TextColorPanel.jsx';
 
 /** Imagem de fundo do Footer: contact.bg (a cor continua em contact.background, como nos .site-block). */
@@ -28,27 +28,11 @@ export const FOOTER_PANELS = {
     // Container (2026-12-14): o do Banner — Título, Subtítulo, Botão e Contatos podem entrar (ContainerElement no PHP)
     container: ['title', 'text', 'button', 'info'],
     elements: [
-      { id: 'contact-title', name: 'Título', desc: 'Chamada final (h2).', path: 'contact.titleVisible', icon: I.title },
-      { id: 'contact-text', name: 'Subtítulo', desc: 'Frase curta abaixo do título.', path: 'contact.textVisible', icon: I.subtitle },
-      { id: 'contact-button', name: 'Botão', desc: 'Botão de ação (ex.: Get a Free Estimate).', path: 'contact.button.visible', icon: I.button },
       { id: 'contact-info', name: 'Contatos', desc: (d) => `${d.contact.info.length} contato(s): telefone, e-mail, área, horário.`, path: 'contact.infoVisible', icon: I.contact },
     ],
     blockChildren: [],
     models: { id: 'pick', label: 'Modelos', Component: ContactModelsPanel, errorPrefixes: ['contact.model'] },
   }),
-  // Componentes "Título" e "Subtítulo": os mesmos do Banner (site: App\Content\BlockText::footerAttrs)
-  'contact-title': titleComponent({
-    block: 'contact', maxKey: 'contactTitleMax', sizeMin: 'contactTitleSizeMin', sizeMax: 'contactTitleSizeMax',
-    hint: 'Última chamada da página: convide o visitante a dar o próximo passo.',
-    others: 'subtítulo, botão e contatos', bgPath: 'contact.background',
-  }),
-  // Subtítulo (antes "Texto"): o conteúdo continua salvo em contact.text (field/cssScope 'text')
-  'contact-text': subtitleComponent({
-    block: 'contact', field: 'text', cssScope: 'text', maxKey: 'contactTextMax', sizeMin: 'contactTextSizeMin', sizeMax: 'contactTextSizeMax',
-    hint: 'Uma frase curta reforçando a vantagem (ex.: orçamento grátis, sem compromisso).',
-    others: 'título, botão e contatos', bgPath: 'contact.background',
-  }),
-  'contact-button': buttonWindow({ title: 'Botão (Contato)', block: 'contact', where: 'da chamada final' }),
   'contact-info': {
     title: 'Contatos',
     defaultTab: 'items',

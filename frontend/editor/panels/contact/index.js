@@ -2,7 +2,7 @@
 import { I, blockCss, blockWindow } from '../home/index.js';
 import { BlockButtonStylePanel } from '../home/parts.jsx';
 import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
-import { ABOUT_PANELS, colorChild, headLayout, headTexts } from '../about/index.js';
+import { ABOUT_PANELS, colorChild, headLayout } from '../about/index.js';
 import { CaptchaImagePanel, CaptchaStylesPanel } from './CaptchaPanels.jsx';
 import { FormInfoPanel, FormLabelsPanel, FormSendPanel, FormServicesPanel, FormSocialPanel, FormSubmitPanel } from './ContactPagePanels.jsx';
 
@@ -12,8 +12,6 @@ export const CONTACT_PANELS = {
   // Topo da página: igual ao da About (h1, subtítulo, trilha, fundo, SEO)
   hero: ABOUT_PANELS.hero,
   'hero-nav': ABOUT_PANELS['hero-nav'],
-  'hero-title': ABOUT_PANELS['hero-title'],
-  'hero-subtitle': ABOUT_PANELS['hero-subtitle'],
 
   // ---------- Formulário de contato ----------
   form: blockWindow({
@@ -21,8 +19,6 @@ export const CONTACT_PANELS = {
     block: 'form',
     container: ['title', 'subtitle'], // o botão de envio faz parte do formulário
     elements: [
-      { id: 'form-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'form-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'form.subtitleVisible', icon: I.subtitle },
       { id: 'form-fields', name: 'Campos', desc: 'Nome, e-mail, telefone, serviço de interesse e mensagem.', fixed: true, icon: FIELDS },
       { id: 'form-button', name: 'Botão de envio', desc: (d) => `"${d.form.labels.submit}"`, fixed: true, icon: I.button },
       { id: 'form-info', name: 'Informações de contato', desc: (d) => `${d.form.info.length} contato(s) e ${d.form.social.length} rede(s) social(is), ao lado do formulário.`, path: 'form.infoVisible', icon: I.contact },
@@ -31,7 +27,6 @@ export const CONTACT_PANELS = {
     // Envio antes de Estilo (Estilo é sempre a última aba)
     extraTabs: [{ id: 'send', label: 'Envio', children: [{ id: 'mail', label: 'Destino e mensagens', Component: FormSendPanel, errorPrefixes: ['form.recipient', 'form.successMessage', 'form.errorMessage'] }] }],
   }),
-  ...headTexts('form'),
   'form-fields': {
     title: 'Campos do formulário',
     defaultTab: 'fields',

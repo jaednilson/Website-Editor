@@ -59,7 +59,7 @@ export default function MailPanel({ api }) {
         As mensagens do formulário de contato saem por esta conta e chegam em <b>{recipient || '(defina em Contact › Formulário)'}</b>.
         Ao clicar em <b>Responder</b>, a resposta vai direto para quem preencheu o formulário.
       </p>
-      {!cfg.passwordSaved && <p className="ed-warning">Ainda não configurado: o formulário usa o envio padrão do servidor (pode cair no spam).</p>}
+      {!cfg.passwordSaved && <p className="ed-warning">Ainda não configurado: o formulário e os códigos do login (aparelho novo e "esqueci a senha") usam o envio padrão do servidor, que costuma cair no spam ou nem chegar. No site publicado, salve esta configuração aqui mesmo: ela não vai no Deploy.</p>}
       {field('user', 'Conta que envia (e-mail completo)', { type: 'email', autoComplete: 'off', placeholder: 'no-reply@minhaempresa.com.br' })}
       {field('fromName', 'Nome do remetente', { maxLength: 80 })}
       <div className="ed-deploy__row">

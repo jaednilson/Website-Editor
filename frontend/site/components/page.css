@@ -33,14 +33,11 @@
 .page-head--right { align-items: flex-end; text-align: right; margin-left: auto; }
 .page-head__title,
 .page-story__title {
-  margin: 0;
   font-size: clamp(1.75rem, 1rem + 2.6vw, var(--block-title, 40px));
-  font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
-.page-head__subtitle { margin: 0; color: var(--block-muted); font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
+.page-head__subtitle { color: var(--block-muted); font-size: 1.125rem; line-height: 1.55; }
 .page-eyebrow {
   margin: 0;
   color: var(--color-accent);
@@ -81,15 +78,12 @@
 }
 .site-banner-small--center .site-banner-small__inner { align-items: center; text-align: center; }
 .site-banner-small__title {
-  margin: 0;
   max-width: 22ch;
   font-size: clamp(1.875rem, 1rem + 3.6vw, var(--hero-title, 52px));
-  font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
-.site-banner-small__subtitle { margin: 0; max-width: 62ch; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); line-height: 1.55; opacity: 0.92; text-wrap: pretty; }
+.site-banner-small__subtitle { max-width: 62ch; font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); line-height: 1.55; opacity: 0.92; }
 .site-banner-small__crumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); font-weight: 600; }
 .site-banner-small__crumbs li + li::before { content: "›"; margin-right: var(--space-2); opacity: 0.7; }
 .site-banner-small__crumbs a { color: inherit; opacity: 0.85; text-decoration: none; }
@@ -165,7 +159,7 @@
   padding-block: var(--space-8);
 }
 .page-story__content { display: flex; flex-direction: column; gap: var(--space-4); }
-.page-story:not(.page-story--has-image) .page-story__content { max-width: 760px; } /* linhas legíveis sem a foto ao lado */
+.page-story__content { max-width: 760px; } /* linhas legíveis; a foto agora é a Imagem absoluta (2026-12-15) */
 .page-story__text p { margin: 0 0 var(--space-4); color: var(--block-muted); font-size: 1.0625rem; line-height: 1.7; text-wrap: pretty; }
 .page-story__text p:last-child { margin-bottom: 0; }
 .page-story__stats {
@@ -181,12 +175,6 @@
 .page-story__stat-value { color: var(--color-accent); font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); font-weight: 800; line-height: 1; }
 .is-dark .page-story__stat-value { color: inherit; }
 .page-story__stat-label { color: var(--block-muted); font-size: var(--fs-sm); font-weight: 600; }
-.page-story__media { overflow: hidden; border-radius: var(--story-radius, 16px); }
-.page-story__img { display: block; width: 100%; height: auto; }
-@media (min-width: 960px) {
-  .page-story--has-image .page-story__inner { grid-template-columns: 1fr 1fr; }
-  .page-story--image-left .page-story__media { order: -1; }
-}
 
 /* Missão, visão e valores */
 .page-values__grid,

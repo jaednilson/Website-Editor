@@ -104,6 +104,7 @@ final class PageController
                 'components' => $data,
                 'limits'     => array_combine($names, array_map([$content, 'limits'], $names)),
                 'images'     => ImagePresets::forEditor(),
+                'blocks'     => \App\Content\BlockRegistry::forEditor(), // globais + únicos de cada bloco (panels/globals.js)
                 'deploy'     => DeployController::available(), // botão "Subir projeto": só no computador local
                 'cssEdit'    => $this->app->isLocalDev(), // popup de CSS do Inspector Classes: só no npm run dev local
                 'endpoints'  => [

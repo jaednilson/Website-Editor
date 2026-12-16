@@ -41,8 +41,9 @@ final class AuthController
             Http::redirect('/');
             return;
         }
+        $done = ($_SESSION['login']['step'] ?? '') === 'done' ? $_SESSION['login'] : null; // vindo de "criar senha"
         unset($_SESSION['login']);
-        $this->render('login');
+        $this->render('login', null, 200, $done !== null ? ['username' => (string) $done['u'], 'notice' => (string) $done['notice']] : []);
     }
 
     public function showFirstAccess(): void
@@ -312,7 +313,12 @@ final class AuthController
         // O e-mail acabou de ser confirmado pelo código: este aparelho fica confiável
         // (senha redefinida: os outros aparelhos deixam de ser).
         $auth->trustDevice($username, only: !$first);
-        $this->enter($username);
+        // Senha criada: volta para a tela de login (entra com a senha nova; este aparelho já é confiável).
+        $this->app->session()->regenerate();
+        $_SESSION['login'] = ['step' => 'done', 'u' => $username, 'notice' => $first
+            ? 'Senha criada. Entre com seu usuário e a nova senha.'
+            : 'Senha alterada. Entre com seu usuário e a nova senha.'];
+        Http::redirect('/login');
     }
 
     public function logout(): void
@@ -460,6 +466,7 @@ final class AuthController
             'username' => (string) ($vars['username'] ?? ''),
             'email'    => (string) ($vars['email'] ?? ''),
             'first'    => (bool) ($vars['first'] ?? false),
+            'notice'   => (string) ($vars['notice'] ?? ''),
         ]);
         Http::sendHtml($html, public: false, status: $status);
     }

@@ -148,7 +148,7 @@
   cursor: grabbing;
 }
 .ed-editing .site-banner .site-banner__image-wrap[data-ed-type],
-.ed-editing .home-about__image-layer .site-banner__image-wrap[data-ed-type] { position: absolute; }
+.ed-editing :is(.home-about__image-layer, .block-image-layer) .site-banner__image-wrap[data-ed-type] { position: absolute; }
 .ed-editing .site-banner__slider[data-ed-type] { position: absolute; outline-offset: -5px; }
 .ed-editing .site-banner__slider[data-ed-type]::after { inset: auto 8px 8px auto; }
 .ed-editing .site-banner--slider :is(.site-banner__inner, .cel-area) [data-ed-type],
@@ -1706,3 +1706,17 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .ed-card-item__body--fixa { padding: 0 0 14px; }
 .abas_filhos--fixa { position: sticky; top: 0; z-index: 3; margin-inline: -18px; padding-inline: 18px; background: #fff; } /* largura toda da janela (o padding do .window_edit__body) */
 .abas_filhos--fixa > .ed-elements__item { flex: 1 1 100%; }
+
+/* Container › Modelos (2026-12-15): miniaturas — barras = texto (epígrafe, título, subtítulo), bloco laranja = imagem */
+.ed-celmodel { display: grid; gap: 8px; align-items: start; min-height: 72px; padding: 8px; border-radius: 6px; background: #ececec; }
+.ed-celmodel--text-image, .ed-celmodel--image-text { grid-template-columns: 1fr 1fr; }
+.ed-celmodel--image-top, .ed-celmodel--text-top { grid-template-columns: 1fr; justify-items: center; }
+.ed-celmodel__text { display: grid; gap: 3px; width: 100%; }
+.ed-celmodel--image-top .ed-celmodel__text, .ed-celmodel--text-top .ed-celmodel__text { justify-items: center; }
+.ed-celmodel__text i { display: block; height: 4px; border-radius: 2px; background: #8a8a8a; }
+.ed-celmodel__eb { width: 40%; height: 3px !important; }
+.ed-celmodel__title { width: 75%; height: 8px !important; background: #4a4a4a !important; }
+.ed-celmodel__sub { width: 90%; }
+.ed-celmodel__sub--short { width: 60%; }
+.ed-celmodel__img { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 56px; border-radius: 3px; background: #ff6600; }
+.ed-celmodel--image-top .ed-celmodel__img, .ed-celmodel--text-top .ed-celmodel__img { width: 50%; aspect-ratio: 16 / 9; max-height: 32px; }

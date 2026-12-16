@@ -1,7 +1,7 @@
 // Ambiente local: Vite em modo watch + servidor embutido do PHP.
 // Uso: npm run dev (ou npm run serve para só o PHP)
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { createInterface } from 'node:readline/promises';
@@ -60,6 +60,49 @@ async function checkUpdate() {
 }
 await checkUpdate();
 
+// Sessão antiga DESTE projeto (2026-12-15): ao abrir, encerra o npm run dev anterior desta pasta (Vite + PHP),
+// em vez de parar em "Found another Vite build process" ou trocar de porta. Só encerra processos confirmados
+// desta pasta: o registrado em SESSION (PID + hora de início, contra PID reaproveitado) e os das travas do Vite
+// em node_modules/.vite/lock (cada projeto tem a sua). Outros projetos (Caseart, Advantage...) nunca são tocados.
+const SESSION = 'node_modules/.edweb-dev.json';
+const win = process.platform === 'win32';
+/** node.exe / php.exe em execução (Windows): pid → { parent, cmd, created }. */
+function processTable() {
+  if (!win) return new Map();
+  const ps = "Get-CimInstance Win32_Process -Filter \"Name='node.exe' or Name='php.exe'\" | "
+    + "Select-Object ProcessId,ParentProcessId,CommandLine,@{n='Created';e={$_.CreationDate.ToFileTimeUtc()}} | ConvertTo-Json -Compress";
+  const r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', timeout: 15000 });
+  let rows = [];
+  try { rows = [JSON.parse(r.stdout || '[]')].flat(); } catch { /* sem a lista: não encerra nada */ }
+  return new Map(rows.map((p) => [p.ProcessId, { parent: p.ParentProcessId, cmd: String(p.CommandLine ?? ''), created: String(p.Created) }]));
+}
+const table = processTable();
+async function stopOldSession() {
+  const old = new Set();
+  try {
+    const s = JSON.parse(readFileSync(SESSION, 'utf8'));
+    const p = table.get(s.pid);
+    if (s.pid !== process.pid && p && p.created === String(s.created)) old.add(s.pid);
+  } catch { /* sem sessão registrada */ }
+  const lockDir = 'node_modules/.vite/lock';
+  try {
+    for (const f of readdirSync(lockDir).filter((n) => n.endsWith('.json'))) {
+      try {
+        const { pid } = JSON.parse(readFileSync(`${lockDir}/${f}`, 'utf8'));
+        const p = table.get(pid);
+        if (pid !== process.pid && p && /vite/.test(p.cmd)) old.add(table.get(p.parent)?.cmd.includes('dev.mjs') ? p.parent : pid);
+      } catch { /* trava ilegível: o Vite trata */ }
+    }
+  } catch { /* sem travas */ }
+  if (!old.size || !win) return;
+  console.log(`\n  Sessão anterior deste projeto aberta (PID ${[...old].join(', ')}): encerrando...`);
+  for (const pid of old) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); // com Vite e PHP dela
+  const gone = () => [...old].every((pid) => { try { process.kill(pid, 0); return false; } catch { return true; } });
+  for (let i = 0; i < 50 && !gone(); i++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 300)); // a porta e as travas liberam
+}
+if (!process.argv.includes('--serve-only')) await stopOldSession();
+
 const php =
   process.env.PHP_BIN ||
   (process.platform === 'win32' && existsSync('C:/php/php.exe') ? 'C:/php/php.exe' : 'php');
@@ -110,7 +153,15 @@ if (process.argv.includes('--open')) {
   }, 1500);
 }
 
-const stop = () => procs.forEach((p) => p.kill());
+// Registra esta sessão (encerrada pela próxima abertura, se ficar aberta); some ao fechar normalmente
+const me = table.get(process.pid);
+if (!serveOnly && me) {
+  try { writeFileSync(SESSION, JSON.stringify({ pid: process.pid, created: me.created })); } catch { /* sem node_modules */ }
+}
+const stop = () => {
+  procs.forEach((p) => p.kill());
+  try { if (JSON.parse(readFileSync(SESSION, 'utf8')).pid === process.pid) rmSync(SESSION); } catch { /* já saiu */ }
+};
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 procs.forEach((p) => p.on('exit', (code) => { if (code) { stop(); process.exit(code); } }));

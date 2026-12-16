@@ -1,6 +1,6 @@
 /** Janelas de edição do componente "services" (página /services), no mesmo padrão da About. */
-import { I, blockCss, blockWindow, buttonWindow } from '../home/index.js';
-import { ABOUT_PANELS, ICON, colorChild, headLayout, headTexts, listWindow } from '../about/index.js';
+import { I, blockWindow, buttonWindow } from '../home/index.js';
+import { ABOUT_PANELS, ICON, colorChild, headLayout, listWindow } from '../about/index.js';
 import { RadiusPanel } from '../about/AboutPagePanels.jsx';
 import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
 import { AreasPanel, FaqPanel, ServicesListPanel, WhyItemsPanel } from './ServicesPagePanels.jsx';
@@ -12,8 +12,6 @@ export const SERVICES_PANELS = {
   // Topo da página: igual ao da About (h1, subtítulo, trilha, fundo, SEO)
   hero: ABOUT_PANELS.hero,
   'hero-nav': ABOUT_PANELS['hero-nav'],
-  'hero-title': ABOUT_PANELS['hero-title'],
-  'hero-subtitle': ABOUT_PANELS['hero-subtitle'],
 
   // ---------- Serviços em detalhe ----------
   list: blockWindow({
@@ -21,14 +19,11 @@ export const SERVICES_PANELS = {
     block: 'list',
     container: ['title', 'subtitle'], // o botão é de cada serviço (não entra no container)
     elements: [
-      { id: 'list-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'list-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'list.subtitleVisible', icon: I.subtitle },
       { id: 'list-items', name: 'Serviços', desc: (d) => `${d.list.items.length} serviço(s) com ícone, texto, itens incluídos e foto.`, fixed: true, icon: I.cards },
-      { id: 'list-button', name: 'Botão', desc: 'Botão em cada serviço (ex.: Get a free estimate).', path: 'list.button.visible', icon: I.button },
+      { id: 'list-button', name: 'Botão de cada serviço', desc: 'Botão em cada serviço (ex.: Get a free estimate).', path: 'list.button.visible', icon: I.button },
     ],
     blockChildren: [colorChild('list'), headLayout('list', 'serviços', false)],
   }),
-  ...headTexts('list'),
   'list-items': listWindow({
     title: 'Serviços', block: 'list', Component: ServicesListPanel, errorPrefix: 'list.items', cssLabel: 'em cada serviço',
     colors: listTextColorsTab('list.items', { title: 'Título', text: 'Texto', features: 'Itens incluídos' }, 'list.background'),
@@ -41,13 +36,10 @@ export const SERVICES_PANELS = {
     title: 'Por que nos escolher',
     block: 'why',
     elements: [
-      { id: 'why-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'why-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'why.subtitleVisible', icon: I.subtitle },
       { id: 'why-items', name: 'Cards', desc: (d) => `${d.why.items.length} diferencial(is) com ícone.`, fixed: true, icon: ICON.values },
     ],
     blockChildren: [colorChild('why'), headLayout('why', 'cards')],
   }),
-  ...headTexts('why'),
   'why-items': listWindow({
     title: 'Cards', block: 'why', Component: WhyItemsPanel, errorPrefix: 'why.items', cssLabel: 'em cada card',
     colors: listTextColorsTab('why.items', { title: 'Título', text: 'Texto' }),
@@ -59,13 +51,10 @@ export const SERVICES_PANELS = {
     title: 'Áreas atendidas',
     block: 'areas',
     elements: [
-      { id: 'areas-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'areas-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'areas.subtitleVisible', icon: I.subtitle },
       { id: 'areas-items', name: 'Cidades', desc: (d) => `${d.areas.items.length} cidade(s) atendida(s).`, fixed: true, icon: PIN },
     ],
     blockChildren: [colorChild('areas'), headLayout('areas', 'cidades', false)],
   }),
-  ...headTexts('areas'),
   'areas-items': listWindow({
     title: 'Cidades', block: 'areas', Component: AreasPanel, errorPrefix: 'areas.items', cssLabel: 'em cada cidade',
     colors: { id: 'colors', label: 'Cores', children: [textColorChild('areas.items', 'Cidades')] },
@@ -76,13 +65,10 @@ export const SERVICES_PANELS = {
     title: 'Perguntas frequentes',
     block: 'faq',
     elements: [
-      { id: 'faq-title', name: 'Título', desc: 'Título da seção (h2).', fixed: true, icon: I.title },
-      { id: 'faq-subtitle', name: 'Subtítulo', desc: 'Frase de apoio abaixo do título.', path: 'faq.subtitleVisible', icon: I.subtitle },
       { id: 'faq-items', name: 'Perguntas', desc: (d) => `${d.faq.items.length} pergunta(s) com resposta.`, fixed: true, icon: FAQ },
     ],
     blockChildren: [colorChild('faq'), headLayout('faq', 'perguntas', false)],
   }),
-  ...headTexts('faq'),
   'faq-items': listWindow({
     title: 'Perguntas', block: 'faq', Component: FaqPanel, errorPrefix: 'faq.items', cssLabel: 'em cada pergunta',
     colors: listTextColorsTab('faq.items', { q: 'Pergunta', a: 'Resposta' }),

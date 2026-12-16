@@ -1,5 +1,5 @@
 /** Painéis específicos do bloco 3 — Sobre a empresa. */
-import { Button, Field, IconButton, ImageUpload, RangeField, Segmented, TextField } from '../../ui/index.js';
+import { Button, Field, IconButton, Segmented, TextField } from '../../ui/index.js';
 
 /** Sobre › Estilo › Layout: lado da imagem. */
 export function AboutLayoutPanel({ draft, update }) {
@@ -52,46 +52,4 @@ export function AboutStatsPanel({ draft, update, errors, limits }) {
   );
 }
 
-/** Imagem › Imagem: envio (otimizado, carregamento sob demanda) e texto alternativo. */
-export function AboutImagePanel({ draft, update, api, errors, limits, images }) {
-  const a = draft.about;
-  return (
-    <>
-      <ImageUpload
-        api={api}
-        preset="about-img"
-        policy={images['about-img']}
-        value={a.image}
-        error={errors['about.image']}
-        removeLabel="Remover imagem"
-        emptyPreview={<span style={{ fontWeight: 500, color: '#6b7280' }}>Sem imagem: o texto ocupa o bloco</span>}
-        onChange={(media) => update('about.image', media)}
-      />
-      {a.image && (
-        <TextField label="Texto alternativo" hint="Descreva a imagem (ex.: Nossa equipe em uma obra). Leitores de tela e o Google usam este texto."
-          value={a.imageAlt} maxLength={limits.imageAltMax} error={errors['about.imageAlt']}
-          onChange={(v) => update('about.imageAlt', v)} />
-      )}
-      {a.image && (
-        <>
-          <h3 className="ed-subtitle">Personalizar tamanho</h3>
-          <RangeField label="Tamanho" unit="%" min={10} max={100} value={a.imageScale ?? 100}
-            onChange={(v) => update('about.imageScale', v)} />
-          <p className="ed-field__hint">
-            100% = a coluna inteira (como é hoje). Menos = a imagem fica menor, centralizada na coluna.
-            {(a.imageScale ?? 100) !== 100 && <> <button type="button" className="ed-chip ed-chip--sm" onClick={() => update('about.imageScale', 100)}>Voltar para 100%</button></>}
-          </p>
-        </>
-      )}
-      <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima dela.</p>
-    </>
-  );
-}
 
-/** Imagem › Estilo › Aparência: cantos arredondados. */
-export function AboutImageStylePanel({ draft, update, limits }) {
-  return (
-    <RangeField label="Arredondamento (border-radius)" unit="px" min={0} max={limits.imageRadiusMax}
-      value={draft.about.imageRadius} onChange={(v) => update('about.imageRadius', v)} />
-  );
-}

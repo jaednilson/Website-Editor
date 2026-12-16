@@ -18,6 +18,9 @@ final class HomeSchema
         'titleMax'        => 120,
         'subtitleMax'     => 240,
         'labelMax'        => 40,
+        'eyebrowMax'        => 60, // Epígrafe (global): texto, tamanho mín./máx.
+        'eyebrowSizeMin'    => 10,
+        'eyebrowSizeMax'    => 32,
         'overlayMin'      => 0,   // película sobre a imagem: 0% (imagem pura) a 100% (só a cor)
         'overlayMax'      => 100,
         'titleSizeMin'    => 28,
@@ -105,6 +108,8 @@ final class HomeSchema
         'title'        => '.home-testimonials .home-testimonials__title',
         'subtitle'     => '.home-testimonials .home-testimonials__subtitle',
         'item'         => '.home-testimonials .home-testimonials__card',
+        'button'       => '.home-testimonials .block-cta__btn', // Botão CTA e Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
+        'image'        => '.home-testimonials .block-image', 'relImage' => '.home-testimonials .block-rel-image', 'eyebrow' => '.home-testimonials .block-eyebrow',
     ];
 
     /** CSS personalizado do bloco de projetos. */
@@ -114,6 +119,7 @@ final class HomeSchema
         'subtitle' => '.home-projects .home-projects__subtitle',
         'item'     => '.home-projects .home-projects__item',
         'button'   => '.home-projects .home-projects__btn',
+        'image'    => '.home-projects .block-image', 'relImage' => '.home-projects .block-rel-image', 'eyebrow' => '.home-projects .block-eyebrow', // Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
     ];
 
     /** CSS personalizado do bloco "Sobre". */
@@ -124,6 +130,8 @@ final class HomeSchema
         'stats'  => '.home-about .home-about__stats',
         'button' => '.home-about .home-about__btn',
         'image'  => '.home-about .home-about__media',
+        'relImage' => '.home-about .block-rel-image', // Imagem relativa (2026-12-15)
+        'eyebrow'  => '.home-about .block-eyebrow', // Epígrafe (2026-12-15)
     ];
 
     /**
@@ -161,6 +169,8 @@ final class HomeSchema
         'subtitle' => '.home-services .home-services__subtitle',
         'card'     => '.home-services .home-services__card',
         'parallax' => '.home-services .home-services__px-card',
+        'button'   => '.home-services .block-cta__btn', // Botão CTA e Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
+        'image'    => '.home-services .block-image', 'relImage' => '.home-services .block-rel-image', 'eyebrow' => '.home-services .block-eyebrow',
     ];
 
     public const ALIGN = ['left', 'center', 'right'];
@@ -302,6 +312,8 @@ final class HomeSchema
         'button'   => '.site-banner .site-banner__btn',
         'image'    => '.site-banner .site-banner__image-wrap', // Imagem do Banner › Estilo › CSS
         'down'     => '.site-banner .site-banner__down',       // Scrow Down › Estilo › CSS
+        'relImage' => '.site-banner .block-rel-image',        // Imagem relativa (2026-12-15)
+        'eyebrow'  => '.site-banner .block-eyebrow', // Epígrafe (2026-12-15)
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -499,41 +511,13 @@ final class HomeSchema
 
         // Textos
         // Componentes Título/Subtítulo/Texto: só o texto, sem quebras (a quebra no site é automática, pela largura)
-        $out['title'] = clean_line($b['title'] ?? $d['title'], $L['titleMax']);
-        if ($out['title'] === '') {
-            $errors['banner.title'] = 'O título é obrigatório (é o h1 da página, importante para o Google).';
-        }
-        $out['subtitle'] = clean_line($b['subtitle'] ?? $d['subtitle'], $L['subtitleMax']);
-        $out['textColors'] = TextColors::normalize($b, ['title', 'subtitle'], 'banner', $errors);
-        $out['subtitleVisible'] = (bool) ($b['subtitleVisible'] ?? $d['subtitleVisible']);
-        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
-            $errors['banner.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
-        }
-
-        // Botão
-        $btn = is_array($b['button'] ?? null) ? $b['button'] : $d['button'];
-        $href = safe_href($btn['href'] ?? '');
-        $out['button'] = [
-            'visible' => (bool) ($btn['visible'] ?? false),
-            'label'   => clean_text($btn['label'] ?? '', $L['labelMax']),
-            'href'    => $href ?? '#',
-        ];
-        if ($out['button']['visible']) {
-            if ($out['button']['label'] === '') {
-                $errors['banner.button.label'] = 'Texto obrigatório.';
-            }
-            if ($href === null) {
-                $errors['banner.button.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
-            }
-        }
-        $out['buttonStyle'] = ButtonStyle::normalize($b['buttonStyle'] ?? null, 'banner.buttonStyle', 8, $errors);
+        // Globais (App\Content\BlockGlobals): Título h1, Subtítulo (tamanhos/cores/Mobile) e Botão CTA.
+        // A Imagem absoluta do Banner ainda é validada acima (preset e padrões próprios).
+        BlockGlobals::normalize('home', 'banner', $b, $out, $d, $L, $this->media, $errors, ['image' => false]);
         $out['down'] = BannerDown::normalize($b['down'] ?? null, $errors);
         $out['slider'] = BannerSlider::normalize($b['slider'] ?? null, $this->media, $errors);
 
         // Tamanhos e alinhamento
-        // Componentes "Título" e "Subtítulo" (os mesmos do Sobre): tamanho, espessura e largura
-        $out += self::textElement($b, 'title', $d, $L['titleSizeMin'], $L['titleSizeMax']);
-        $out += self::textElement($b, 'subtitle', $d, $L['subtitleSizeMin'], $L['subtitleSizeMax']);
         $out['align'] = in_array($b['align'] ?? '', self::ALIGN, true) ? $b['align'] : $d['align'];
         $out['valign'] = in_array($b['valign'] ?? '', self::VALIGN, true) ? $b['valign'] : $d['valign'];
         $out['contentWidth'] = $clamp($b['contentWidth'] ?? null, $L['contentWidthMin'], $L['contentWidthMax'], $d['contentWidth']);
@@ -613,26 +597,14 @@ final class HomeSchema
         }
         $out = [
             'background'      => $bg ?? $d['background'],
-            'title'           => clean_text($t['title'] ?? $d['title'], $L['servicesTitleMax']),
-            'textColors'      => TextColors::normalize($t, ['title', 'subtitle'], 'testimonials', $errors),
-            'subtitle'        => clean_text($t['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
-            'subtitleVisible' => (bool) ($t['subtitleVisible'] ?? $d['subtitleVisible']),
-            'titleSize'       => $clamp($t['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
             'headAlign'       => in_array($t['headAlign'] ?? '', self::ALIGN, true) ? $t['headAlign'] : $d['headAlign'],
             'columns'         => in_array((int) ($t['columns'] ?? 0), self::COLUMNS, true) ? (int) $t['columns'] : $d['columns'],
             'ratingsVisible'  => (bool) ($t['ratingsVisible'] ?? $d['ratingsVisible']),
             'radius'          => $clamp($t['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
             'items'           => [],
         ];
-        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
-        BlockText::normalize($t, $out, 'title', $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax']);
-        BlockText::normalize($t, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
-        if ($out['title'] === '') {
-            $errors['testimonials.title'] = 'O título da seção é obrigatório.';
-        }
-        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
-            $errors['testimonials.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
-        }
+        // Globais: Título, Subtítulo, Botão CTA e Imagem absoluta (App\Content\BlockGlobals)
+        BlockGlobals::normalize('home', 'testimonials', $t, $out, $d, $L, $this->media, $errors);
 
         $items = is_array($t['items'] ?? null) ? array_values($t['items']) : $d['items'];
         if (count($items) > $L['testimonialsMax']) {
@@ -673,7 +645,7 @@ final class HomeSchema
     /** CSS personalizado do bloco de depoimentos, inline junto do bloco. */
     public static function testimonialsCss(array $t): string
     {
-        $out = '';
+        $out = BlockAddons::css('.home-testimonials', $t, 'testimonials');
         foreach (self::TESTIMONIALS_SCOPES as $key => $selector) {
             if (($t['css'][$key] ?? '') !== '') {
                 $out .= $selector . '{' . $t['css'][$key] . '}';
@@ -708,25 +680,13 @@ final class HomeSchema
         }
         $out = [
             'background'      => $bg ?? $d['background'],
-            'title'           => clean_text($p['title'] ?? $d['title'], $L['servicesTitleMax']),
-            'textColors'      => TextColors::normalize($p, ['title', 'subtitle'], 'projects', $errors),
-            'subtitle'        => clean_text($p['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
-            'subtitleVisible' => (bool) ($p['subtitleVisible'] ?? $d['subtitleVisible']),
-            'titleSize'       => $clamp($p['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
             'headAlign'       => in_array($p['headAlign'] ?? '', self::ALIGN, true) ? $p['headAlign'] : $d['headAlign'],
             'columns'         => in_array((int) ($p['columns'] ?? 0), self::COLUMNS, true) ? (int) $p['columns'] : $d['columns'],
             'radius'          => $clamp($p['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
             'items'           => [],
         ];
-        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
-        BlockText::normalize($p, $out, 'title', $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax']);
-        BlockText::normalize($p, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
-        if ($out['title'] === '') {
-            $errors['projects.title'] = 'O título da seção é obrigatório.';
-        }
-        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
-            $errors['projects.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
-        }
+        // Globais: Título, Subtítulo, Botão CTA e Imagem absoluta (App\Content\BlockGlobals)
+        BlockGlobals::normalize('home', 'projects', $p, $out, $d, $L, $this->media, $errors);
 
         $items = is_array($p['items'] ?? null) ? array_values($p['items']) : $d['items'];
         if (count($items) > $L['projectsMax']) {
@@ -765,23 +725,6 @@ final class HomeSchema
             ];
         }
 
-        $btn = is_array($p['button'] ?? null) ? $p['button'] : $d['button'];
-        $bhref = safe_href($btn['href'] ?? '');
-        $out['button'] = [
-            'visible' => (bool) ($btn['visible'] ?? false),
-            'label'   => clean_text($btn['label'] ?? '', $L['labelMax']),
-            'href'    => $bhref ?? '#',
-        ];
-        if ($out['button']['visible']) {
-            if ($out['button']['label'] === '') {
-                $errors['projects.button.label'] = 'Texto obrigatório.';
-            }
-            if ($bhref === null) {
-                $errors['projects.button.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
-            }
-        }
-        $out['buttonStyle'] = ButtonStyle::normalize($p['buttonStyle'] ?? null, 'projects.buttonStyle', 8, $errors);
-
         $out['css'] = [];
         foreach (array_keys(self::PROJECTS_SCOPES) as $key) {
             [$css, $error] = CssSanitizer::clean($p['css'][$key] ?? '');
@@ -797,7 +740,8 @@ final class HomeSchema
     /** CSS do bloco de projetos (botão + CSS personalizado), inline junto do bloco. */
     public static function projectsCss(array $projects): string
     {
-        $out = ButtonStyle::css('.home-projects .home-projects__btn', $projects['buttonStyle'], 'projects-button', 'btn-cmp');
+        $out = ButtonStyle::css('.home-projects .home-projects__btn', $projects['buttonStyle'], 'projects-button', 'btn-cmp')
+            . BlockAddons::css('.home-projects', $projects, 'projects', false);
         foreach (self::PROJECTS_SCOPES as $key => $selector) {
             if (($projects['css'][$key] ?? '') !== '') {
                 $out .= $selector . '{' . $projects['css'][$key] . '}';
@@ -867,21 +811,12 @@ final class HomeSchema
             'background'   => $bg ?? $d['background'],
             // Config do bloco (aba ⚙) › Nome do bloco: a âncora do bloco no site ("#sobre" → <section id="sobre">, /#sobre)
             'blockName'    => self::blockName($a['blockName'] ?? null, $d['blockName'], 'about', $errors),
-            'title'        => clean_line($a['title'] ?? $d['title'], $L['aboutTitleMax']), // componentes Título e Texto: sem quebras
-            'text'         => clean_line($a['text'] ?? $d['text'], $L['aboutTextMax']),
-            'textColors'   => TextColors::normalize($a, ['title', 'text'], 'about', $errors),
-        ] + self::textElement($a, 'title', $d, $L['aboutTitleSizeMin'], $L['aboutTitleSizeMax'])
-          + self::textElement($a, 'text', $d, $L['aboutTextSizeMin'], $L['aboutTextSizeMax']) + [ // componentes "Título" e "Subtítulo" (os mesmos do Banner; o subtítulo fica em text)
-            'textVisible'  => (bool) ($a['textVisible'] ?? $d['textVisible']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
         ];
-        if ($out['title'] === '') {
-            $errors['about.title'] = 'O título é obrigatório.';
-        }
-        if ($out['text'] === '') {
-            $errors['about.text'] = 'Escreva o subtítulo sobre a empresa.';
-        }
+        // Globais (App\Content\BlockGlobals): Título, Subtítulo (salvo em text) e Botão CTA.
+        // A Imagem absoluta do Sobre ainda é validada abaixo (padrões próprios).
+        BlockGlobals::normalize('home', 'about', $a, $out, $d, $L, $this->media, $errors, ['image' => false]);
 
         $stats = is_array($a['stats'] ?? null) ? array_values($a['stats']) : $d['stats'];
         if (count($stats) > $L['statsMax']) {
@@ -900,23 +835,6 @@ final class HomeSchema
                 'textColors' => TextColors::normalize($st, ['value', 'label'], "about.stats.{$i}", $errors),
             ];
         }
-
-        $btn = is_array($a['button'] ?? null) ? $a['button'] : $d['button'];
-        $href = safe_href($btn['href'] ?? '');
-        $out['button'] = [
-            'visible' => (bool) ($btn['visible'] ?? false),
-            'label'   => clean_text($btn['label'] ?? '', $L['labelMax']),
-            'href'    => $href ?? '#',
-        ];
-        if ($out['button']['visible']) {
-            if ($out['button']['label'] === '') {
-                $errors['about.button.label'] = 'Texto obrigatório.';
-            }
-            if ($href === null) {
-                $errors['about.button.href'] = 'Link inválido. Use /pagina, #secao ou https://...';
-            }
-        }
-        $out['buttonStyle'] = ButtonStyle::normalize($a['buttonStyle'] ?? null, 'about.buttonStyle', 8, $errors);
 
         // Imagem
         $out['image'] = null;
@@ -991,11 +909,6 @@ final class HomeSchema
         }
         $out = [
             'background'      => $bg ?? $d['background'],
-            'title'           => clean_text($s['title'] ?? $d['title'], $L['servicesTitleMax']),
-            'textColors'      => TextColors::normalize($s, ['title', 'subtitle'], 'services', $errors),
-            'subtitle'        => clean_text($s['subtitle'] ?? $d['subtitle'], $L['servicesSubtitleMax']),
-            'subtitleVisible' => (bool) ($s['subtitleVisible'] ?? $d['subtitleVisible']),
-            'titleSize'       => $clamp($s['titleSize'] ?? null, $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax'], $d['titleSize']),
             'headAlign'       => in_array($s['headAlign'] ?? '', self::ALIGN, true) ? $s['headAlign'] : $d['headAlign'],
             'columns'         => in_array((int) ($s['columns'] ?? 0), self::COLUMNS, true) ? (int) $s['columns'] : $d['columns'],
             'linkLabel'       => clean_text($s['linkLabel'] ?? $d['linkLabel'], $L['linkLabelMax']),
@@ -1003,15 +916,8 @@ final class HomeSchema
             'cardModel'       => in_array($s['cardModel'] ?? '', self::CARD_MODELS, true) ? $s['cardModel'] : $d['cardModel'],
             'items'           => [],
         ];
-        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
-        BlockText::normalize($s, $out, 'title', $L['servicesTitleSizeMin'], $L['servicesTitleSizeMax']);
-        BlockText::normalize($s, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
-        if ($out['title'] === '') {
-            $errors['services.title'] = 'O título da seção é obrigatório.';
-        }
-        if ($out['subtitleVisible'] && $out['subtitle'] === '') {
-            $errors['services.subtitle'] = 'Escreva o subtítulo ou desligue-o em Elementos.';
-        }
+        // Globais: Título, Subtítulo, Botão CTA e Imagem absoluta (App\Content\BlockGlobals)
+        BlockGlobals::normalize('home', 'services', $s, $out, $d, $L, $this->media, $errors);
 
         $items = is_array($s['items'] ?? null) ? array_values($s['items']) : $d['items'];
         if (count($items) > $L['itemsMax']) {
@@ -1135,7 +1041,7 @@ final class HomeSchema
     /** CSS personalizado do bloco de serviços, inline junto do bloco. */
     public static function servicesCss(array $services): string
     {
-        $out = '';
+        $out = BlockAddons::css('.home-services', $services, 'services');
         foreach (self::SERVICES_SCOPES as $key => $selector) {
             if (($services['css'][$key] ?? '') !== '') {
                 $out .= $selector . '{' . $services['css'][$key] . '}';

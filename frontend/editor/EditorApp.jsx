@@ -263,7 +263,7 @@ export default function EditorApp({ boot }) {
 
   return (
     <DetachProvider
-      onEscape={closeWindow}
+      onEscape={() => dispatch({ type: 'back' })}
       onUndo={() => dispatch({ type: 'undo' })}
       onBlocked={() => dispatch({ type: 'notice', notice: { type: 'error', text: 'O navegador bloqueou a janela destacada. Permita pop-ups deste site (ícone na barra de endereço) e clique em Destacar de novo.' } })}
     >
@@ -291,7 +291,7 @@ export default function EditorApp({ boot }) {
       <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
         fixed={state.draft.header.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => updateIn('header')('layout', layout)} />
-      <WindowHost active={windowOpen} editing>
+      <WindowHost active={windowOpen} overlay={settingsOpen || deployOpen} underneath={Boolean(editorView.selected)} editing>
       <Activity mode={settingsOpen || deployOpen ? 'hidden' : 'visible'}>
         {renderInspector(editorView)}
       </Activity>

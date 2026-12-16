@@ -9,6 +9,7 @@
  * @var string $username
  * @var string $email
  * @var bool $first
+ * @var string $notice
  */
 $describedBy = $error !== null ? ' aria-describedby="login-error"' : '';
 $titles = [
@@ -36,7 +37,7 @@ $code = static fn (string $d) => '<div class="login-field">
   <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
   <title><?= e($title) ?> | Caseart</title>
   <link rel="icon" href="/login-assets/caseart-icone.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/login-assets/login.css?v=2">
+  <link rel="stylesheet" href="/login-assets/login.css?v=3">
 </head>
 <body>
   <div class="login-shell">
@@ -54,6 +55,10 @@ $code = static fn (string $d) => '<div class="login-field">
       <section class="login-card" aria-labelledby="login-title">
         <h1 id="login-title"><?= e($title) ?></h1>
         <p class="login-intro"><?= e($intro) ?></p>
+
+        <?php if (($notice ?? '') !== '' && $error === null): ?>
+          <p class="login-notice" role="status"><?= e($notice) ?></p>
+        <?php endif; ?>
 
         <?php if ($error !== null): ?>
           <p class="login-error" id="login-error" role="alert"><?= e($error) ?></p>

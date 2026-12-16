@@ -183,12 +183,29 @@ const HEADER_LABELS = [
 /** Página About: nome do bloco + campo. */
 const ABOUT_BLOCKS = { seo: 'SEO', hero: 'Topo', story: 'Nossa história', values: 'Valores', process: 'Como trabalhamos', team: 'Equipe' };
 const ABOUT_FIELDS = [
+  // Epígrafe (elemento global, BlockGlobals::eyebrowData)
+  ['eyebrowVisible', 'Epígrafe (liga/desliga)'], ['eyebrowSizeMobile', 'Tamanho da epígrafe (Mobile)'], ['eyebrowSize', 'Tamanho da epígrafe'],
+  ['eyebrowWeightMobile', 'Espessura da epígrafe (Mobile)'], ['eyebrowWeight', 'Espessura da epígrafe'],
+  // Imagem relativa (elemento global, BlockGlobals::relImageData)
+  ['relImageVisible', 'Imagem relativa (liga/desliga)'], ['relImageMobile', 'Imagem relativa (Mobile)'], ['relImageAlt', 'Texto alternativo da imagem relativa'],
+  ['relImageScale', 'Tamanho da imagem relativa'], ['relImageAspect', 'Aspecto da imagem relativa'], ['relImageAlign', 'Alinhamento da imagem relativa'],
+  ['relImageSrcMobile', 'Imagem relativa (Mobile)'], ['relImageFocusMobile', 'Foco da imagem relativa (Mobile)'], ['relImageFocus', 'Foco da imagem relativa'],
+  ['relImageMarginXMobile', 'Margem horizontal da imagem relativa (Mobile)'], ['relImageMarginX', 'Margem horizontal da imagem relativa'],
+  ['relImageMarginYMobile', 'Margem vertical da imagem relativa (Mobile)'], ['relImageMarginY', 'Margem vertical da imagem relativa'],
+  // img_container (protótipo, 2026-12-15)
+  ['relImageSizeMobile', 'Tamanho da imagem relativa (Mobile)'], ['relImageSize', 'Tamanho da imagem relativa'],
+  ['relImageBoxMobile', 'Largura do img_container (Mobile)'], ['relImageBox', 'Largura do img_container'],
+  ['relImageMtMobile', 'Margem top do img_container (Mobile)'], ['relImageMt', 'Margem top do img_container'],
+  ['relImageMrMobile', 'Margem right do img_container (Mobile)'], ['relImageMr', 'Margem right do img_container'],
+  ['relImageMbMobile', 'Margem bottom do img_container (Mobile)'], ['relImageMb', 'Margem bottom do img_container'],
+  ['relImageMlMobile', 'Margem left do img_container (Mobile)'], ['relImageMl', 'Margem left do img_container'],
+  ['relImageRadius', 'Cantos da imagem relativa'], ['relImage', 'Imagem relativa'],
   // Imagem de fundo dos .site-block (Estilo › Imagem de fundo; App\Content\BlockBg)
   ['bg.overlay', 'Película'], ['bg', 'Imagem de fundo'],
   ['background.imageMobile', 'Imagem de fundo (Mobile)'], ['background.image', 'Imagem de fundo'],
   ['background.overlay', 'Película'], ['background.focusMobile', 'Foco da imagem (Mobile)'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
-  ['description', 'Descrição'], ['breadcrumbVisible', 'Navegação (liga/desliga)'], ['navSizeMobile', 'Tamanho da navegação (Mobile)'], ['navSize', 'Tamanho da navegação'], ['navWeightMobile', 'Espessura da navegação (Mobile)'], ['navWeight', 'Espessura da navegação'], ['eyebrow', 'Chamada'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
+  ['description', 'Descrição'], ['breadcrumbVisible', 'Navegação (liga/desliga)'], ['navSizeMobile', 'Tamanho da navegação (Mobile)'], ['navSize', 'Tamanho da navegação'], ['navWeightMobile', 'Espessura da navegação (Mobile)'], ['navWeight', 'Espessura da navegação'], ['eyebrow', 'Epígrafe'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
   ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
   ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items', 'Itens'], ['steps', 'Etapas'], ['members', 'Pessoas'],
   ['radius', 'Cantos'], ['blockName', 'Nome do bloco'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
@@ -279,7 +296,7 @@ function baseLabel(component, path) {
   if (!labels || !path) return 'Última alteração';
   const textColor = /\.textColors\.([^.]+)\.(desktop|mobile)$/.exec(path);
   if (textColor) {
-    const names = { title: 'do título', subtitle: 'do subtítulo', eyebrow: 'da chamada', caption: 'da legenda' };
+    const names = { title: 'do título', subtitle: 'do subtítulo', eyebrow: 'da epígrafe', caption: 'da legenda' };
     return `Cor ${names[textColor[1]] ?? 'do texto'} (${textColor[2] === 'mobile' ? 'Mobile' : 'Desktop'})`;
   }
   if (component === 'site' && path.startsWith('colors.mobile.')) {

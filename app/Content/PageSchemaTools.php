@@ -7,7 +7,7 @@ namespace App\Content;
  * Validações comuns das páginas internas (About, Services...): textos, cores, imagens,
  * botões, listas, cabeçalho de seção e CSS personalizado.
  * A classe que usa precisa de: LIMITS (titleMax, subtitleMax, labelMax, titleSizeMin/Max),
- * SCOPES[bloco] e $this->media (MediaLibrary).
+ * SCOPES[bloco], COMPONENT (nome no registro de blocos, App\Content\BlockRegistry) e $this->media (MediaLibrary).
  */
 trait PageSchemaTools
 {
@@ -20,34 +20,37 @@ trait PageSchemaTools
                 $out .= $selector . '{' . $b['css'][$key] . '}';
             }
         }
+        // Botão CTA e Imagem do bloco (App\Content\BlockAddons): "cta" onde "button" já é outro botão
+        return BlockAddons::css(self::SCOPES[$block][$block], $b, $block, array_key_exists('cta', $b) ? 'cta' : 'button') . $out;
+    }
+
+    /**
+     * Cabeçalho de seção: cor de fundo, alinhamento e os elementos globais do bloco
+     * (Título, Subtítulo, Botão CTA e Imagem absoluta: App\Content\BlockGlobals, pelo registro).
+     */
+    private function head(array $b, string $block, array $d, array &$errors): array
+    {
+        $out = [
+            'background' => $this->color($b['background'] ?? '', "{$block}.background", $d['background'], $errors),
+            'headAlign'  => in_array($b['headAlign'] ?? '', HomeSchema::ALIGN, true) ? $b['headAlign'] : $d['headAlign'],
+        ];
+        BlockGlobals::normalize(self::COMPONENT, $block, $b, $out, $d, self::LIMITS, $this->media, $errors);
         return $out;
     }
 
-    /** Parágrafos: linhas em branco separam parágrafos; o resto do texto é limpo. */
-    public static function paragraphs(mixed $value, int $max): string
+    /** Topo da página (.site-banner-small): o mesmo em About, Services e Contact. */
+    private function hero(array $h, array $d, array &$errors): array
     {
-        $raw = is_scalar($value) ? str_replace("\r", '', (string) $value) : '';
-        $parts = array_filter(array_map(static fn ($p) => clean_text($p, $max), preg_split('/\n\s*\n/', $raw) ?: []), 'strlen');
-        return mb_substr(implode("\n\n", $parts), 0, $max);
-    }
-
-    /** Cabeçalho de seção (título, subtítulo, tamanho, alinhamento) comum a vários blocos. */
-    private function head(array $b, string $block, array $d, array &$errors): array
-    {
-        $L = self::LIMITS;
+        $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
         $out = [
-            'background'      => $this->color($b['background'] ?? '', "{$block}.background", $d['background'], $errors),
-            'title'           => $this->required($b, 'title', $L['titleMax'], "{$block}.title", 'O título é obrigatório.', $errors),
-            'subtitle'        => clean_text($b['subtitle'] ?? '', $L['subtitleMax']),
-            'textColors'      => TextColors::normalize($b, ['title', 'subtitle'], $block, $errors),
-            'subtitleVisible' => (bool) ($b['subtitleVisible'] ?? $d['subtitleVisible']),
-            'titleSize'       => $this->clamp($b['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']),
-            'headAlign'       => in_array($b['headAlign'] ?? '', HomeSchema::ALIGN, true) ? $b['headAlign'] : $d['headAlign'],
+            'background'        => $this->heroBackground($bg, $d['background'], $errors),
+            'breadcrumbVisible' => (bool) ($h['breadcrumbVisible'] ?? $d['breadcrumbVisible']),
+            'align'             => in_array($h['align'] ?? '', ['left', 'center'], true) ? $h['align'] : $d['align'],
+            'css'               => $this->css($h, 'hero', $errors),
         ];
-        // Componentes "Título" e "Subtítulo" (os mesmos do Banner): espessura, largura, tamanho e Mobile
-        BlockText::normalize($b, $out, 'title', $L['titleSizeMin'], $L['titleSizeMax']);
-        BlockText::normalize($b, $out, 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax']);
-        $this->visibleText($out, 'subtitle', 'subtitleVisible', "{$block}.subtitle", $errors);
+        // Globais: Título h1, Subtítulo, Botão CTA e Imagem absoluta; a Navegação (Home › Página) tem cor também
+        BlockGlobals::normalize(self::COMPONENT, 'hero', $h, $out, $d, self::LIMITS, $this->media, $errors, ['colors' => ['nav']]);
+        BlockText::nav($h, $out); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
         return $out;
     }
 
@@ -128,22 +131,6 @@ trait PageSchemaTools
             $errors[$path] = 'Cor inválida. Use o formato #RRGGBB.';
         }
         return $hex ?? $default;
-    }
-
-    private function required(array $b, string $key, int $max, string $path, string $message, array &$errors): string
-    {
-        $value = clean_text($b[$key] ?? '', $max);
-        if ($value === '') {
-            $errors[$path] = $message;
-        }
-        return $value;
-    }
-
-    private function visibleText(array $out, string $key, string $flag, string $path, array &$errors): void
-    {
-        if ($out[$flag] && $out[$key] === '') {
-            $errors[$path] = 'Escreva o texto ou desligue-o em Elementos.';
-        }
     }
 
     private function clamp(mixed $v, int $min, int $max, int $default): int

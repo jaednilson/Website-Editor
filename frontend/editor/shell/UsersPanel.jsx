@@ -5,10 +5,21 @@ import { useEffect, useState } from 'react';
  * (criptografado com a chave do Caseart Documents), convite por e-mail e remoção de acesso.
  * Ações no servidor usam a senha de upload (a mesma do Deploy, compartilhada com a janela).
  */
-const EMPTY = { nome: '', email: '', usuario: '' };
+const EMPTY = { nome: '', sobrenome: '', email: '' };
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '');
-const suggest = (email) => email.split('@')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .replace(/[^a-z0-9._-]+/g, '').slice(0, 40);
+// Mesma regra do servidor (UsersController::makeUsername): 1ª palavra do nome + última do sobrenome,
+// sem acentos; já usado neste site → nome.sobrenome2, 3... (quem decide de fato é o servidor).
+const words = (s) => s.toLowerCase().replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/ß/g, 'ss').replace(/ø/g, 'o')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[\s-]+/).map((w) => w.replace(/[^a-z0-9]+/g, '')).filter(Boolean);
+function makeUsername(nome, sobrenome, taken) {
+  const a = words(nome)[0];
+  const b = words(sobrenome).at(-1);
+  if (!a || !b) return '';
+  const base = `${a}.${b}`.slice(0, 37);
+  let u = base;
+  for (let n = 2; taken.includes(u); n++) u = base + n;
+  return u;
+}
 
 function situation(u) {
   if (u.situacao === 'ativo') return { label: 'Ativo', cls: 'is-ok', hint: u.ativadoEm ? `Senha criada (visto em ${fmt(u.ativadoEm)})` : 'Senha criada' };
@@ -62,15 +73,13 @@ export function UsersPanel({ api, password, passwordField }) {
   }
 
   const setUsers = (r) => setData((d) => ({ ...d, users: r.users ?? d.users }));
-  const set = (k, v) => setForm((f) => {
-    const next = { ...f, [k]: v };
-    if (k === 'email' && (!f.usuario || f.usuario === suggest(f.email))) next.usuario = suggest(v);
-    return next;
-  });
-  const invite = (user) => call(`invite:${user.usuario}`, 'invite', { password, user }, (r) => {
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const newUsername = makeUsername(form.nome, form.sobrenome, data.users.map((u) => u.usuario));
+  const inviteNew = () => call('invite:new', 'invite', { password, user: form }, (r) => {
     setUsers(r);
-    if (user === form) setForm(EMPTY);
+    setForm(EMPTY);
   });
+  const invite = (u) => call(`invite:${u.usuario}`, 'invite', { password, user: { usuario: u.usuario } }, setUsers);
   const remove = (u) => {
     if (!window.confirm(`Remover o acesso de ${u.nome} (${u.usuario}) ao painel de ${data.domain}?`)) return;
     call(`remove:${u.usuario}`, 'remove', { password, usuario: u.usuario }, setUsers);
@@ -130,25 +139,26 @@ export function UsersPanel({ api, password, passwordField }) {
         <input className="ed-input" value={form.nome} maxLength={80} onChange={(e) => set('nome', e.target.value)} />
       </label>
       <label className="ed-field">
+        <span className="ed-field__label">Sobrenome</span>
+        <input className="ed-input" value={form.sobrenome} maxLength={80} onChange={(e) => set('sobrenome', e.target.value)} />
+      </label>
+      <label className="ed-field">
         <span className="ed-field__label">E-mail</span>
         <input className="ed-input" type="email" value={form.email} onChange={(e) => set('email', e.target.value.trim())} />
       </label>
-      <label className="ed-field">
-        <span className="ed-field__label">Usuário</span>
-        <input className="ed-input" value={form.usuario} maxLength={40} autoCapitalize="none" spellCheck={false}
-          onChange={(e) => set('usuario', e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))} />
-      </label>
-      <p className="ed-field__hint">De 3 a 40 caracteres: letras minúsculas, números, ponto, hífen e sublinhado.</p>
+      <p className="ed-field__hint">
+        Usuário: <strong>{newUsername || '—'}</strong> (gerado: nome.sobrenome, sem acentos; se já existir neste site, nome.sobrenome2, 3…).
+      </p>
       {!mailReady && <p className="ed-warning">Configure o e-mail de envio (abaixo) para poder enviar convites.</p>}
       <div className="ed-deploy__actions">
-        <button type="button" className="ed-btn ed-btn--primary" onClick={() => invite(form)}
-          disabled={!!busy || !password || !mailReady || !form.nome || !form.email || form.usuario.length < 3}>
-          {busy === `invite:${form.usuario}` ? 'Enviando…' : 'Cadastrar e enviar convite'}
+        <button type="button" className="ed-btn ed-btn--primary" onClick={inviteNew}
+          disabled={!!busy || !password || !mailReady || !newUsername || !form.email}>
+          {busy === 'invite:new' ? 'Enviando…' : 'Cadastrar e enviar convite'}
         </button>
       </div>
 
       <h3 className="ed-users__title">E-mail de envio dos convites</h3>
-      <p className="ed-field__hint">Conta da Caseart que envia os convites (fica criptografada no OneDrive). Os códigos de aparelho novo e de "esqueci a senha" saem do próprio site, pela engrenagem › E-mail.</p>
+      <p className="ed-field__hint">Conta da Caseart que envia os convites (fica criptografada no OneDrive). Os códigos de aparelho novo e de "esqueci a senha" saem do próprio site: salve a engrenagem › E-mail <strong>no editor do site publicado</strong> (ela não vai no Deploy), senão esses e-mails podem não chegar.</p>
       <div className="ed-deploy__row">
         <label className="ed-field">
           <span className="ed-field__label">Servidor SMTP</span>

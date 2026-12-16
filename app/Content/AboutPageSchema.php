@@ -25,7 +25,11 @@ final class AboutPageSchema
         'seoDescriptionMax' => 170,
         'titleMax'          => 100,
         'subtitleMax'       => 240,
+        'heroSubtitleMax'   => 1000, // Topo da página › Subtítulo (2026-12-15): pelo menos 1000 caracteres
         'labelMax'          => 40,
+        'eyebrowMax'        => 60, // Epígrafe (global): texto, tamanho mín./máx.
+        'eyebrowSizeMin'    => 10,
+        'eyebrowSizeMax'    => 32,
         'heroTitleSizeMin'  => 28,
         'heroTitleSizeMax'  => 72,
         'titleSizeMin'      => 24,
@@ -59,21 +63,39 @@ final class AboutPageSchema
 
     /** Blocos da página, na ordem padrão (ordem e liga/desliga em PageBlocks). */
     public const BLOCKS = ['hero', 'story', 'values', 'process', 'team'];
+    /** Nome do componente no registro de blocos (App\Content\BlockRegistry). */
+    private const COMPONENT = 'about';
 
     /** Nome dos membros de exemplo (o editor avisa enquanto existir). */
     public const MEMBER_PLACEHOLDER = 'Team member';
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs'],
-        'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .page-story__media'],
-        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card'],
-        'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step'],
-        'team'    => ['team' => '.page-team', 'title' => '.page-team .page-head__title', 'subtitle' => '.page-team .page-head__subtitle', 'item' => '.page-team .page-team__member'],
+        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
+        'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .block-image', 'relImage' => '.page-story .block-rel-image', 'eyebrow' => '.page-story .block-eyebrow', 'button' => '.page-story .block-cta__btn'],
+        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow'],
+        'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step', 'button' => '.page-process .block-cta__btn', 'image' => '.page-process .block-image', 'relImage' => '.page-process .block-rel-image', 'eyebrow' => '.page-process .block-eyebrow'],
+        'team'    => ['team' => '.page-team', 'title' => '.page-team .page-head__title', 'subtitle' => '.page-team .page-head__subtitle', 'item' => '.page-team .page-team__member', 'button' => '.page-team .block-cta__btn', 'image' => '.page-team .block-image', 'relImage' => '.page-team .block-rel-image', 'eyebrow' => '.page-team .block-eyebrow'],
     ];
 
     public function __construct(private readonly MediaLibrary $media)
     {
+    }
+
+    /**
+     * Nossa história salva antes de 2026-12-15 (foto AO LADO do texto, imageSide): vira a Imagem absoluta.
+     * A foto fica do mesmo lado (posição x 78 % ou 22 %), no computador e no celular; sem foto, fica desligada.
+     */
+    private static function storyLegacyImage(array $a): array
+    {
+        if (array_key_exists('imagePosition', $a)) {
+            return $a;
+        }
+        $on = !empty($a['image']) && (bool) ($a['imageVisible'] ?? true);
+        $a['imageVisible'] = $a['imageMobile'] = $on;
+        $a['imagePosition'] = ['x' => ($a['imageSide'] ?? 'right') === 'left' ? 22 : 78, 'y' => 50];
+        unset($a['imageSide']);
+        return $a;
     }
 
     public static function defaults(): array
@@ -108,10 +130,12 @@ final class AboutPageSchema
                     ['value' => '300+', 'label' => 'Projects delivered'],
                     ['value' => '100%', 'label' => 'Licensed & insured'],
                 ],
+                'textVisible'  => true,
                 'image'        => null,
-                'imageVisible' => true,
+                'imageVisible' => false,
+                'imageMobile'  => false,
                 'imageAlt'     => '',
-                'imageSide'    => 'right',
+                'imagePosition' => ['x' => 78, 'y' => 50],
                 'imageRadius'  => 16,
                 'css'          => $css('story'),
             ],
@@ -184,45 +208,19 @@ final class AboutPageSchema
         }
 
         // Topo
-        $h = $blk('hero');
-        $d = $D['hero'];
-        $bg = is_array($h['background'] ?? null) ? $h['background'] : $d['background'];
-        $out['hero'] = [
-            'background' => $this->heroBackground($bg, $d['background'], $errors),
-            'title'             => $this->required($h, 'title', $L['titleMax'], 'hero.title', 'O título é obrigatório (é o h1 da página, importante para o Google).', $errors),
-            'subtitle'          => clean_text($h['subtitle'] ?? '', $L['subtitleMax']),
-            'subtitleVisible'   => (bool) ($h['subtitleVisible'] ?? $d['subtitleVisible']),
-            'breadcrumbVisible' => (bool) ($h['breadcrumbVisible'] ?? $d['breadcrumbVisible']),
-            'titleSize'         => $this->clamp($h['titleSize'] ?? null, $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], $d['titleSize']),
-            'align'             => in_array($h['align'] ?? '', ['left', 'center'], true) ? $h['align'] : $d['align'],
-        ];
-        $this->visibleText($out['hero'], 'subtitle', 'subtitleVisible', 'hero.subtitle', $errors);
-        $out['hero']['css'] = $this->css($h, 'hero', $errors);
-        $out['hero']['textColors'] = TextColors::normalize($h, ['title', 'subtitle', 'nav'], 'hero', $errors);
-        BlockText::nav($h, $out['hero']); // Navegação (2026-12-14): Tamanho e Espessura do caminho Home › Página
-        // Título e Subtítulo = componentes do Banner (espessura, largura, tamanho e Mobile; App\Content\BlockText)
-        BlockText::normalize($h, $out['hero'], 'title', $L['heroTitleSizeMin'], $L['heroTitleSizeMax'], BlockText::HERO_DEFAULTS);
-        BlockText::normalize($h, $out['hero'], 'subtitle', $L['subtitleSizeMin'], $L['subtitleSizeMax'], BlockText::HERO_DEFAULTS);
+        $out['hero'] = $this->hero($blk('hero'), $D['hero'], $errors); // Título h1, Subtítulo, Navegação… (PageSchemaTools::hero)
 
         // Nossa história
-        $a = $blk('story');
+        $a = self::storyLegacyImage($blk('story'));
         $d = $D['story'];
         $out['story'] = [
             'background'   => $this->color($a['background'] ?? '', 'story.background', $d['background'], $errors),
-            'eyebrow'      => clean_text($a['eyebrow'] ?? '', $L['labelMax']),
-            'title'        => $this->required($a, 'title', $L['titleMax'], 'story.title', 'O título é obrigatório.', $errors),
-            'text'         => self::paragraphs($a['text'] ?? '', $L['storyTextMax']),
-            'textColors'   => TextColors::normalize($a, ['title', 'text', 'eyebrow'], 'story', $errors),
-            'titleSize'    => $this->clamp($a['titleSize'] ?? null, $L['titleSizeMin'], $L['titleSizeMax'], $d['titleSize']),
             'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
             'stats'        => [],
         ];
-        // Componentes "Título" e "Texto" (os mesmos do Banner): espessura, largura, tamanho e Mobile
-        BlockText::normalize($a, $out['story'], 'title', $L['titleSizeMin'], $L['titleSizeMax']);
-        BlockText::normalize($a, $out['story'], 'text', $L['storyTextSizeMin'], $L['storyTextSizeMax']);
-        if ($out['story']['text'] === '') {
-            $errors['story.text'] = 'Conte a história da empresa.';
-        }
+        // Globais (App\Content\BlockGlobals): Título, Subtítulo (o texto em parágrafos, salvo em text), Botão CTA e
+        // Imagem absoluta (a antiga foto ao lado do texto, 2026-12-15)
+        BlockGlobals::normalize(self::COMPONENT, 'story', $a, $out['story'], $d, $L, $this->media, $errors);
         foreach ($this->items($a['stats'] ?? null, $d['stats'], $L['statsMax'], 'story.stats', 'números', $errors) as $i => $st) {
             $value = clean_text($st['value'] ?? '', $L['statValueMax']);
             $label = clean_text($st['label'] ?? '', $L['statLabelMax']);
@@ -234,14 +232,6 @@ final class AboutPageSchema
                 'textColors' => TextColors::normalize($st, ['value', 'label'], "story.stats.{$i}", $errors),
             ];
         }
-        $out['story']['image'] = $this->image($a['image'] ?? null, 'about-img', 'story.image', $errors);
-        $out['story']['imageVisible'] = (bool) ($a['imageVisible'] ?? $d['imageVisible']);
-        $out['story']['imageAlt'] = clean_text($a['imageAlt'] ?? '', $L['imageAltMax']);
-        if ($out['story']['image'] !== null && $out['story']['imageVisible'] && $out['story']['imageAlt'] === '') {
-            $errors['story.imageAlt'] = 'Descreva a imagem (acessibilidade e SEO).';
-        }
-        $out['story']['imageSide'] = in_array($a['imageSide'] ?? '', ['left', 'right'], true) ? $a['imageSide'] : $d['imageSide'];
-        $out['story']['imageRadius'] = $this->clamp($a['imageRadius'] ?? null, 0, $L['imageRadiusMax'], $d['imageRadius']);
         $out['story']['css'] = $this->css($a, 'story', $errors);
 
         // Missão, visão e valores

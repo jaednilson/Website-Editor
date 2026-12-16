@@ -9,6 +9,8 @@ use App\Content\ContactPageSchema;
 use App\Content\FooterSchema;
 use App\Content\PageBlocks;
 use App\Content\TextColors;
+use App\Content\BlockAddons;
+use App\Content\BlockGlobals;
 use App\Content\BlockBg;
 use App\Content\BlockText;
 use App\Content\BlockName;
@@ -18,7 +20,8 @@ use App\Security\Captcha;
 $ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
 $dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
 // CSS do bloco + camada da imagem de fundo (BlockBg; sem "bg", como o Topo da página, nada muda)
-$style = static fn (string $block, array $b): string => '<style>' . ContactPageSchema::contactCss($block, $b) . '</style>' . BlockBg::html($b['bg'] ?? null);
+$style = static fn (string $block, array $b): string => '<style>' . ContactPageSchema::contactCss($block, $b) . '</style>' . BlockBg::html($b['bg'] ?? null)
+    . BlockAddons::image($block, $b, $editable); // Imagem solta do bloco, como a do Sobre (2026-12-15)
 $svg = static fn (string $d, int $size = 20): string => '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' . e($d) . '"/></svg>';
 $socialIcon = [
     'Facebook'  => 'M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5h3l.5-3.5h-3.5V7.8c0-.7.4-1.3 1.3-1.3H15z',
@@ -36,26 +39,7 @@ $hb = $h['background'];
 <div class="contact-page"<?= $ed(['component' => 'contact']) ?>>
   <?php $html = []; ob_start(); ?>
   <?php // Topo da página: h1, subtítulo e trilha (imagem opcional = LCP, pré-carregada no <head>) ?>
-  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) . e(BlockText::heroAttrs($h)[1]) ?>"
-    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px" . BlockText::heroAttrs($h)[0]) ?>"
-    aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => BlockName::displayName($data, 'hero', 'Topo da página')]) ?>>
-    <?= $style('hero', $h) ?>
-    <?= Img::background($hb, 'site-banner-small__bg', priority: true) ?>
-    <div class="container site-banner-small__inner">
-      <?php if ($h['breadcrumbVisible']): ?>
-        <nav class="site-banner-small__crumbs" aria-label="Breadcrumb" data-cel="nav"<?= $ed(['type' => 'hero-nav', 'label' => 'Navegação']) . TextColors::attrs($h, 'nav') ?>>
-          <ol>
-            <li><a href="/">Home</a></li>
-            <li aria-current="page">Contact</li>
-          </ol>
-        </nav>
-      <?php endif; ?>
-      <h1 class="site-banner-small__title" id="hero-title" data-cel="title"<?= $ed(['type' => 'hero-title', 'label' => 'Título', 'text' => 'hero.title']) . TextColors::attrs($h, 'title') ?>><?= t($h['title']) ?></h1>
-      <?php if ($h['subtitleVisible']): ?>
-        <p class="site-banner-small__subtitle" data-cel="subtitle"<?= $ed(['type' => 'hero-subtitle', 'label' => 'Subtítulo', 'text' => 'hero.subtitle']) . TextColors::attrs($h, 'subtitle') ?>><?= t($h['subtitle']) ?></p>
-      <?php endif; ?>
-    </div>
-  </section>
+  <?php $comp = 'contact'; $crumb = 'Contact'; include __DIR__ . '/blocks/page-hero.php'; // Topo da página: o mesmo nas 3 páginas ?>
   <?php $html['hero'] = ob_get_clean(); ob_start(); ?>
 
   <?php
@@ -77,17 +61,14 @@ $hb = $h['background'];
           . (isset($errors[$name]) ? ' aria-invalid="true" aria-describedby="cf-' . $name . '-error"' : '');
   };
   ?>
-  <section id="<?= e(BlockName::anchor($data, 'form')) ?>" class="site-block page-contact<?= $infoOn ? ' page-contact--has-info' : '' ?><?= $dark($f['background']) . BlockBg::cls($f['bg'] ?? null) . BlockText::cls($f, ['title', 'subtitle']) ?>"
+  <section id="<?= e(BlockName::anchor($data, 'form')) ?>" class="site-block page-contact<?= $infoOn ? ' page-contact--has-info' : '' ?><?= $dark($f['background']) . BlockBg::cls($f['bg'] ?? null) . BlockText::cls($f, ['title', 'subtitle']) . BlockAddons::cls($f, $editable) ?>"
     id="contact-form" style="<?= e("--block-bg:{$f['background']};--block-title:{$f['titleSize']}px" . BlockBg::style($f['bg'] ?? null, $f['background']) . BlockText::style($f, ['title', 'subtitle'])) ?>"
-    aria-labelledby="form-title"<?= $ed(['type' => 'form', 'label' => BlockName::displayName($data, 'form', 'Formulário de contato')]) ?>>
+    <?= BlockAddons::labelledBy($f, 'form-title') ?><?= $ed(['type' => 'form', 'label' => BlockName::displayName($data, 'form', 'Formulário de contato')]) ?>>
     <?= $style('form', $f) ?>
     <div class="container site-block__inner page-contact__inner">
       <div class="page-contact__main">
         <div class="page-head page-head--<?= e($f['headAlign']) ?>">
-          <h2 class="page-head__title" id="form-title" data-cel="title"<?= $ed(['type' => 'form-title', 'label' => 'Título', 'text' => 'form.title']) . TextColors::attrs($f, 'title') ?>><?= t($f['title']) ?></h2>
-          <?php if ($f['subtitleVisible']): ?>
-            <p class="page-head__subtitle" data-cel="subtitle"<?= $ed(['type' => 'form-subtitle', 'label' => 'Subtítulo', 'text' => 'form.subtitle']) . TextColors::attrs($f, 'subtitle') ?>><?= t($f['subtitle']) ?></p>
-          <?php endif; ?>
+          <?= BlockGlobals::head('contact', 'form', $f, $editable, ['title' => 'page-head__title', 'subtitle' => 'page-head__subtitle']) ?>
         </div>
 
         <?php // Mensagens de envio: anunciadas por leitores de tela (role status/alert) ?>

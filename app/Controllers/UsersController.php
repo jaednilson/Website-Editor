@@ -91,20 +91,44 @@ final class UsersController
                 throw new \RuntimeException('Informe o domínio do projeto em Conexão e salve antes de cadastrar usuários.');
             }
             $in = (array) ($b['user'] ?? []);
-            $name = trim(preg_replace('/\s+/', ' ', (string) ($in['nome'] ?? '')) ?? '');
-            $email = strtolower(trim((string) ($in['email'] ?? '')));
-            $username = strtolower(trim((string) ($in['usuario'] ?? '')));
-            if ($name === '' || mb_strlen($name) > 80) {
-                throw new \RuntimeException('Informe o nome (até 80 caracteres).');
-            }
-            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                throw new \RuntimeException('E-mail inválido.');
+            $store = SyncStore::webdev();
+            $registry = $this->registry($store);
+            $resend = strtolower(trim((string) ($in['usuario'] ?? '')));
+            if ($resend !== '') {
+                // Reenviar: usuário já cadastrado neste site (o usuário nunca muda).
+                $row = null;
+                foreach ($registry['usuarios'] as $u) {
+                    if ($u['dominio'] === $domain && $u['usuario'] === $resend) {
+                        $row = $u;
+                    }
+                }
+                if ($row === null) {
+                    throw new \RuntimeException("Usuário {$resend} não encontrado no cadastro deste site.");
+                }
+                [$name, $email, $username] = [(string) $row['nome'], (string) $row['email'], $resend];
+            } else {
+                // Novo: usuário = nome.sobrenome (1ª palavra do nome + última do sobrenome, sem acentos);
+                // repetido neste site → nome.sobrenome2, 3...
+                $first = trim(preg_replace('/\s+/u', ' ', (string) ($in['nome'] ?? '')) ?? '');
+                $last = trim(preg_replace('/\s+/u', ' ', (string) ($in['sobrenome'] ?? '')) ?? '');
+                $email = strtolower(trim((string) ($in['email'] ?? '')));
+                if ($first === '' || mb_strlen($first) > 80) {
+                    throw new \RuntimeException('Informe o nome (até 80 caracteres).');
+                }
+                if ($last === '' || mb_strlen($last) > 80) {
+                    throw new \RuntimeException('Informe o sobrenome (até 80 caracteres).');
+                }
+                if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                    throw new \RuntimeException('E-mail inválido.');
+                }
+                $name = $first . ' ' . $last;
+                $taken = array_map(static fn ($u) => $u['usuario'], array_filter($registry['usuarios'], static fn ($u) => $u['dominio'] === $domain));
+                $username = self::makeUsername($first, $last, $taken);
             }
             if (!preg_match(AuthFiles::USERNAME, $username)) {
-                throw new \RuntimeException('Usuário inválido: de 3 a 40 caracteres, só letras minúsculas, números, ponto, hífen e sublinhado.');
+                throw new \RuntimeException('Não foi possível montar o usuário a partir do nome e sobrenome (use letras).');
             }
 
-            $store = SyncStore::webdev();
             $smtp = $store->read(self::MAIL);
             if (!is_array($smtp) || ($smtp['password'] ?? '') === '') {
                 throw new \RuntimeException('Configure o e-mail de envio da Caseart (abaixo) antes de enviar convites.');
@@ -128,7 +152,6 @@ final class UsersController
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
             // Cadastro mestre: grava ANTES do e-mail (se o e-mail falhar, dá para reenviar).
-            $registry = $this->registry($store);
             $now = date('c');
             $found = false;
             foreach ($registry['usuarios'] as &$u) {
@@ -152,7 +175,7 @@ final class UsersController
             } catch (\RuntimeException $e) {
                 throw new \RuntimeException('Convite gravado no servidor, mas o e-mail não foi enviado: ' . $e->getMessage() . ' Corrija o e-mail de envio e clique em Reenviar.');
             }
-            return ['message' => "Convite enviado para {$email}. O código vale por 48 horas.",
+            return ['message' => "Convite enviado para {$email} (usuário: {$username}). O código vale por 48 horas.",
                 'users' => array_values(array_filter($registry['usuarios'], static fn ($u) => $u['dominio'] === $domain))];
         });
     }
@@ -228,6 +251,42 @@ final class UsersController
     }
 
     // ------------------------------------------------------------------ apoio
+
+    /**
+     * nome.sobrenome: 1ª palavra do nome + última do sobrenome, minúsculas e sem acentos.
+     * Já usado neste site → nome.sobrenome2, nome.sobrenome3... (mesma regra do UsersPanel.jsx).
+     * @param list<string> $taken
+     */
+    public static function makeUsername(string $first, string $last, array $taken): string
+    {
+        $words = static fn (string $s): array => array_values(array_filter(array_map([self::class, 'slug'], preg_split('/[\s\-]+/u', $s) ?: [])));
+        $a = $words($first)[0] ?? '';
+        $b = array_slice($words($last), -1)[0] ?? '';
+        if ($a === '' || $b === '') {
+            return '';
+        }
+        $base = substr($a . '.' . $b, 0, 37);
+        $username = $base;
+        for ($n = 2; in_array($username, $taken, true); $n++) {
+            $username = $base . $n;
+        }
+        return $username;
+    }
+
+    private static function slug(string $s): string
+    {
+        $s = mb_strtolower($s, 'UTF-8');
+        if (class_exists(\Normalizer::class)) {
+            $s = (string) preg_replace('/\p{Mn}+/u', '', (string) \Normalizer::normalize($s, \Normalizer::FORM_D));
+        }
+        $s = strtr($s, [
+            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'æ' => 'ae', 'ç' => 'c',
+            'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+            'ñ' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'ø' => 'o', 'œ' => 'oe',
+            'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ý' => 'y', 'ÿ' => 'y', 'ß' => 'ss',
+        ]);
+        return (string) preg_replace('/[^a-z0-9]+/', '', $s);
+    }
 
     private function inviteMail(string $name, string $username, string $code, string $domain): string
     {

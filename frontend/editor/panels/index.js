@@ -12,11 +12,10 @@ import { BlockLayoutPanel } from './BlockBoxPanel.jsx';
 import BlockConfigPanel from './BlockConfigPanel.jsx';
 import { ABOUT_BG } from './home/BannerBgPanels.jsx';
 import { BANNER_BG, blockStyleTab } from './home/blockStyle.js';
-import BannerCtaModelsPanel from './home/BannerCtaModelsPanel.jsx';
-import { BlockButtonPanel, BlockButtonStylePanel } from './home/parts.jsx';
-import { blockCss } from './home/index.js';
 import { PAGE_BLOCKS, blockDisplayName } from '../lib/pageBlocks.js';
-import { ContainerAlignPanel, ContainerCssPanel, ContainerMobileAlignPanel, ContainerMobilePositionPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
+import { applyGlobals, blockProto, globalRegionOf } from './globals.js';
+import { GLOBAL_EXTRAS as ABOUT_EXTRAS } from './about/index.js';
+import { ContainerAlignPanel, ContainerCssPanel, ContainerMobileAlignPanel, ContainerMobilePositionPanel, ContainerModelsPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
 /**
  * Registro das janelas de edição (.window_edit), por componente da página:
@@ -43,30 +42,40 @@ export const PANELS = {
   cookies: COOKIES_PANELS,
 };
 
+// Elementos GLOBAIS de cada bloco (2026-12-15; App\Content\BlockRegistry → globals.js): Título, Subtítulo, Botão CTA,
+// Imagem absoluta, Imagem relativa e Epígrafe — linhas em Elementos, janelas, Container e "voltar". Os únicos ficam nos arquivos de cada componente.
+applyGlobals(PANELS, undefined, ABOUT_EXTRAS);
+
 /** Janela do .container-element de um bloco: Posição (grades) | Alinhamento | Estilo. */
 const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
 const STD_BLOCKS = ['banner', 'about', 'hero', 'contact']; // contact = Footer (2026-12-14)
-const containerWindow = (block, blockTitle) => {
+const containerWindow = (block, blockTitle, comp) => {
   const err = [`blocks.container.${block}`];
+  // Modelos (2026-12-15): à direita do Estilo, em todo Container
+  const models = { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: ContainerModelsPanel, props: { block, comp }, errorPrefixes: [] }] };
   // Sobre (2026-12-12): Container idêntico ao do Banner (Posicionamento 5 × 3 + Mobile + Alinhamento)
   // Topo da página (2026-12-14): também o do Banner
   // Footer (2026-12-14): também o do Banner
   const banner = block === 'banner' || block === 'about' || block === 'hero' || block === 'contact';
   // Padrão novo (Banner e Sobre, 2026-12-07): título "Container", sem a grade 8 x 8, Alinhamento de Texto na Posição
   const std = STD_BLOCKS.includes(block);
+  // Topo da página (2026-12-15): sem Margem vertical/horizontal (Desktop e Mobile)
+  const heroMargins = block !== 'hero';
   const positionTabs = banner ? [{
-    id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true }, device: 'desktop',
+    id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true, margins: heroMargins }, device: 'desktop',
   }] : GRIDS.filter(([id]) => !(std && id === 'g8')).map(([id, label, grid]) => ({
     id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: std },
   }));
   if (banner) {
     positionTabs.push({
-      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner, ...(block === 'about' ? { where: 'do bloco' } : block === 'hero' ? { where: 'do Topo da página' } : block === 'contact' ? { where: 'do Footer' } : {}) }, device: 'mobile',
+      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner, margins: heroMargins, ...(block === 'about' ? { where: 'do bloco' } : block === 'hero' ? { where: 'do Topo da página' } : block === 'contact' ? { where: 'do Footer' } : {}) }, device: 'mobile',
     });
   }
   // Demais .site-block (2026-12-14): as mesmas opções do Sobre › Container (Posicionamento 5 × 3 + Alinhamento de Texto;
   // Mobile: Alinhamento de Texto Mobile). O comportamento no site não muda: linha acima/abaixo do conteúdo.
   if (!std) {
+    // Protótipo (2026-12-15; Nossa história): sem as Margens — o Container fica a 0 px na posição escolhida
+    const margins = !blockProto(comp, block);
     return {
       title: 'Container',
       defaultTab: 'position',
@@ -74,10 +83,11 @@ const containerWindow = (block, blockTitle) => {
       plainSingle: true,
       tabs: [
         { id: 'position', label: 'Posição', children: [
-          { id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true }, device: 'desktop' },
-          { id: 'mobile', label: 'Posicionamento', Component: ContainerMobileAlignPanel, props: { block }, device: 'mobile' },
+          { id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true, margins }, device: 'desktop' },
+          { id: 'mobile', label: 'Posicionamento', Component: ContainerMobileAlignPanel, props: { block, margins }, device: 'mobile' },
         ] },
         { id: 'style', label: 'Estilo', children: [{ id: 'css', label: 'CSS', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
+        models,
       ],
     };
   }
@@ -89,12 +99,13 @@ const containerWindow = (block, blockTitle) => {
       // Banner (2026-12-07): o Alinhamento de Texto fica dentro da Posição, logo abaixo dela
       ...(std ? [] : [{ id: 'align', label: 'Alinhamento', children: [{ id: 'inner', label: 'Interno', Component: ContainerAlignPanel, props: { block }, errorPrefixes: [] }] }]),
       { id: 'style', label: 'Estilo', children: [{ id: 'css', label: std ? 'CSS' : 'CSS personalizado', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
+      models,
     ],
   };
 };
 for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
   Object.entries(PANELS[comp]).forEach(([type, def]) => {
-    if (def?.container) PANELS[comp][`${type}-container`] = containerWindow(type, def.title);
+    if (def?.container) PANELS[comp][`${type}-container`] = containerWindow(type, def.title, comp);
   });
 }
 // Footer › Container (2026-12-14): como no Topo da página — ordem própria e Título / Subtítulo / Botão / Contatos
@@ -133,6 +144,8 @@ for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
 
   title.parent = inContainer('title');
   subtitle.parent = inContainer('subtitle');
+  if (PANELS.home['banner-rel-image']) PANELS.home['banner-rel-image'].parent = inContainer('relImage');
+  if (PANELS.home['banner-eyebrow']) PANELS.home['banner-eyebrow'].parent = inContainer('eyebrow');
 
   // ---------- Sobre (2026-12-07): o mesmo padrão do Banner ----------
   // Elementos | Estilo: componente "Estilo" de bloco (blockStyle.js), com a Altura do bloco só do Sobre.
@@ -182,6 +195,8 @@ for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
   PANELS.home['about-text'].parent = inAbout('text');
   PANELS.home['about-stats'].parent = inAbout('stats');
   PANELS.home['about-button'].parent = inAbout('button');
+  if (PANELS.home['about-rel-image']) PANELS.home['about-rel-image'].parent = inAbout('relImage');
+  if (PANELS.home['about-eyebrow']) PANELS.home['about-eyebrow'].parent = inAbout('eyebrow');
   const aStats = PANELS.home['about-stats'];
   aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
 }
@@ -402,5 +417,5 @@ export function regionOfError(component, key) {
   const cel = /^blocks\.container\.([a-z]+)/.exec(key);
   if (cel) return `${cel[1]}-container`;
   const color = /^([^.]+)\.textColors\.([^.]+)\./.exec(key);
-  return REGION_OF[component]?.(color ? `${color[1]}.${color[2]}` : key) ?? null;
+  return globalRegionOf(component, key) ?? REGION_OF[component]?.(color ? `${color[1]}.${color[2]}` : key) ?? null;
 }
