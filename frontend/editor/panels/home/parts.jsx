@@ -30,6 +30,9 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
  * items: [{ id, name, desc, icon, fixed?, path?, mobilePath?, editableWhenOff?, target? }]
  *  target: "componente:tipo" de outra janela (ex.: "cookies:banner") — só Editar, sem alça e sem liga/desliga
  *  - fixed: sempre presente (ex.: título h2) · path: liga/desliga no conteúdo · desc pode ser (draft) => texto
+ *  - unique (2026-12-16): elemento só desta página (ex.: Serviços em /services) — fica na caixa .elements, abaixo da
+ *    lista dos elementos globais (os que todo bloco tem: Epígrafe, Título, Subtítulo, Botão, Imagens…)
+ *  - offWhenOn: caminhos desligados quando este liga (um OU outro: Serviços | Serviços 2)
  * cel: { block, eligible, elementMember } — primeira linha "Container" (.container-element).
  *  Título, Subtítulo e Botão têm a alça ⠿ (antes do ícone):
  *   - arrastar para dentro da área do Container = entra (aparece dentro, menor, como filho)
@@ -129,7 +132,12 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
           <span className="ed-elements__fixed">Fixo</span>
         ) : (
           <Toggle label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}
-            checked={on} onChange={(v) => update(visibilityPath(el), v)} />
+            checked={on} onChange={(v) => {
+              // Elementos desta página (.elements): sempre Desktop e Mobile, qualquer que seja o seletor (2026-12-16)
+              const opts = el.unique ? { allDevices: true } : undefined;
+              update(visibilityPath(el), v, opts);
+              if (v) (el.offWhenOn ?? []).forEach((p) => update(p, false, opts)); // só um ligado (ex.: Serviços | Serviços 2)
+            }} />
         )}
       </li>
     );
@@ -162,8 +170,17 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
             {members.length > 0 && <ul className="ed-cel__kids">{members.map((m) => byMember[m] && row(byMember[m], true))}</ul>}
           </li>
         )}
-        {items.filter((el) => !members.includes(memberOf(el))).map((el) => row(el))}
+        {items.filter((el) => !el.unique && !members.includes(memberOf(el))).map((el) => row(el))}
       </ul>
+      {items.some((el) => el.unique) && (
+        <section className="elements" aria-labelledby={`elements-${cel?.block ?? 'block'}`}>
+          <header className="elements__head">
+            <strong className="elements__title" id={`elements-${cel?.block ?? 'block'}`}>Elementos desta página</strong>
+            <span className="elements__hint">Só existem nesta página.</span>
+          </header>
+          <ul className="ed-elements elements__list">{items.filter((el) => el.unique).map((el) => row(el))}</ul>
+        </section>
+      )}
     </>
   );
 }

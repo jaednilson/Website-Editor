@@ -67,7 +67,7 @@ final class ServicesPageSchema
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
         'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
-        'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'button' => '.page-services .page-services__btn', 'cta' => '.page-services .block-cta__btn', 'image' => '.page-services .block-image', 'relImage' => '.page-services .block-rel-image', 'eyebrow' => '.page-services .block-eyebrow'],
+        'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'item2' => '.page-services .page-services2__item', 'button' => '.page-services .page-services__btn', 'cta' => '.page-services .block-cta__btn', 'image' => '.page-services .block-image', 'relImage' => '.page-services .block-rel-image', 'eyebrow' => '.page-services .block-eyebrow'],
         'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card', 'button' => '.page-why .block-cta__btn', 'image' => '.page-why .block-image', 'relImage' => '.page-why .block-rel-image', 'eyebrow' => '.page-why .block-eyebrow'],
         'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item', 'button' => '.page-areas .block-cta__btn', 'image' => '.page-areas .block-image', 'relImage' => '.page-areas .block-rel-image', 'eyebrow' => '.page-areas .block-eyebrow'],
         'faq'   => ['faq' => '.page-faq', 'title' => '.page-faq .page-head__title', 'subtitle' => '.page-faq .page-head__subtitle', 'item' => '.page-faq .page-faq__item', 'button' => '.page-faq .block-cta__btn', 'image' => '.page-faq .block-image', 'relImage' => '.page-faq .block-rel-image', 'eyebrow' => '.page-faq .block-eyebrow'],
@@ -107,9 +107,18 @@ final class ServicesPageSchema
                 'titleSize'       => 40,
                 'headAlign'       => 'center',
                 'imageRadius'     => 16,
+                'itemsVisible'    => true, // Elementos › .elements (únicos da página) › Serviços: liga/desliga (2026-12-16)
+                // Serviços 2 (2026-12-16): lista própria, outro visual (foto larga | cartão com borda e ícone); só um dos dois ligado
+                'items2Visible'   => false,
                 'button'          => ['visible' => true, 'label' => 'Get a free estimate', 'href' => '/contact'],
                 'buttonStyle'     => ButtonStyle::defaults(8),
                 'items'           => [
+                    $service('home', 'Residential Construction', 'Custom homes and additions built with quality materials, clear timelines and constant communication.', ['New custom homes', 'Room additions', 'Garages and outdoor living', 'Permits and inspections handled']),
+                    $service('building', 'Commercial Construction', 'Offices, retail and light industrial spaces delivered on schedule, with minimal disruption to your business.', ['Office and retail build-outs', 'Tenant improvements', 'Light industrial', 'Code compliance']),
+                    $service('tools', 'Remodeling & Renovation', 'Kitchens, bathrooms and whole-home renovations that add comfort and value to your property.', ['Kitchen remodeling', 'Bathroom remodeling', 'Whole-home renovations', 'Flooring and finishes']),
+                    $service('roof', 'Repairs & Maintenance', 'Fast, reliable repairs that protect your investment, from roofing and siding to storm damage.', ['Roofing and siding', 'Storm damage repair', 'Drywall and paint', 'Preventive maintenance']),
+                ],
+                'items2'          => [
                     $service('home', 'Residential Construction', 'Custom homes and additions built with quality materials, clear timelines and constant communication.', ['New custom homes', 'Room additions', 'Garages and outdoor living', 'Permits and inspections handled']),
                     $service('building', 'Commercial Construction', 'Offices, retail and light industrial spaces delivered on schedule, with minimal disruption to your business.', ['Office and retail build-outs', 'Tenant improvements', 'Light industrial', 'Code compliance']),
                     $service('tools', 'Remodeling & Renovation', 'Kitchens, bathrooms and whole-home renovations that add comfort and value to your property.', ['Kitchen remodeling', 'Bathroom remodeling', 'Whole-home renovations', 'Flooring and finishes']),
@@ -192,29 +201,39 @@ final class ServicesPageSchema
         $d = $D['list'];
         $out['list'] = $this->head($l, 'list', $d, $errors) + [
             'imageRadius' => $this->clamp($l['imageRadius'] ?? null, 0, $L['imageRadiusMax'], $d['imageRadius']),
+            'itemsVisible' => (bool) ($l['itemsVisible'] ?? $d['itemsVisible']),
             'button'      => $this->button($l['button'] ?? null, $d['button'], 'list.button', $errors),
             'buttonStyle' => ButtonStyle::normalize($l['buttonStyle'] ?? null, 'list.buttonStyle', 8, $errors),
             'items'       => [],
+            'items2Visible' => (bool) ($l['items2Visible'] ?? $d['items2Visible']),
+            'items2'      => [],
         ];
-        foreach ($this->items($l['items'] ?? null, $d['items'], $L['servicesMax'], 'list.items', 'serviços', $errors) as $i => $it) {
+        // Serviços e Serviços 2 (lista própria): mesmos campos por serviço
+        foreach (['items', 'items2'] as $key) {
+        foreach ($this->items($l[$key] ?? null, $d[$key], $L['servicesMax'], "list.{$key}", 'serviços', $errors) as $i => $it) {
             $item = [
                 'icon'     => isset(HomeSchema::ICONS[$it['icon'] ?? '']) ? $it['icon'] : 'home',
                 'title'    => clean_text($it['title'] ?? '', $L['serviceTitleMax']),
                 'text'     => clean_text($it['text'] ?? '', $L['serviceTextMax']),
                 'features' => [],
-                'image'    => $this->image($it['image'] ?? null, 'about-img', "list.items.{$i}.image", $errors),
+                'image'    => $this->image($it['image'] ?? null, 'about-img', "list.{$key}.{$i}.image", $errors),
                 'alt'      => clean_text($it['alt'] ?? '', $L['imageAltMax']),
             ];
             if ($item['title'] === '') {
-                $errors["list.items.{$i}.title"] = 'Nome do serviço obrigatório.';
+                $errors["list.{$key}.{$i}.title"] = 'Nome do serviço obrigatório.';
             }
             if ($item['image'] !== null && $item['alt'] === '') {
-                $errors["list.items.{$i}.alt"] = 'Descreva a foto (acessibilidade e SEO).';
+                $errors["list.{$key}.{$i}.alt"] = 'Descreva a foto (acessibilidade e SEO).';
             }
             $features = array_map(static fn ($f) => clean_text($f, $L['featureMax']), is_array($it['features'] ?? null) ? array_values($it['features']) : []);
             $item['features'] = array_slice(array_values(array_filter($features, 'strlen')), 0, $L['featuresMax']);
-            $item['textColors'] = TextColors::normalize($it, ['title', 'text', 'features'], "list.items.{$i}", $errors);
-            $out['list']['items'][] = $item;
+            $item['textColors'] = TextColors::normalize($it, ['title', 'text', 'features'], "list.{$key}.{$i}", $errors);
+            $out['list'][$key][] = $item;
+        }
+        }
+        // Serviços e Serviços 2: só um ligado (o editor desliga o outro; aqui, a garantia)
+        if ($out['list']['items2Visible']) {
+            $out['list']['itemsVisible'] = false;
         }
         $out['list']['css'] = $this->css($l, 'list', $errors);
 

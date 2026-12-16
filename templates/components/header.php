@@ -41,7 +41,9 @@ $colorM = ($bg['colorMobile'] ?? '') !== '' ? $bg['colorMobile'] : null;
 $darkM = $colorM !== null ? color_is_dark($colorM) : $dark;
 $classes = 'site-header site-header--m-' . $model . ' site-header--mm-' . $mobileModel . ($dark ? ' site-header--dark' : '')
     . ' site-header--mn-' . $mobileNav
-    . ($model === 'overlay' && !empty($h['overlayFixed']) ? ' site-header--overlay-fixed' : '')
+    . (!empty($h['overlayFixed']) ? ' site-header--overlay-fixed' : '')
+    // Transparente sobre o banner (2026-12-16): o modelo "overlay" ou a chave de Estilo › Imagem de fundo, em qualquer modelo
+    . ($model === 'overlay' || !empty($h['transparent']) ? ' site-header--transparent' : '')
     . ($darkM !== $dark ? ($darkM ? ' site-header--mdark' : ' site-header--mlight') : '')
     . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
 $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100)
@@ -51,7 +53,7 @@ $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};
     . ";--hdr-bg-y:" . (int) ($bg['posY'] ?? 50) . "%;--hdr-bg-y-m:" . (int) ($bg['posYMobile'] ?? 50) . "%";
 
 // Elementos ligados no header (aba "Elementos"). O Social sem links ainda pode ser posicionado no editor.
-if ($model === 'overlay' && !empty($bg['scrollColor'])) {
+if (!empty($bg['scrollColor'])) {
     $style .= ";--header-scroll-bg:{$bg['scrollColor']}";
 }
 
@@ -101,7 +103,7 @@ $heights = HeaderLayout::heights($model, $logoH, $logoHM, $h['height'] ?? null, 
       'colorM' => $colorM,
       'navM'   => BrandColors::mobileNav($brand, $bg['color'], $colorM),
   ]) ?><?= BrandColors::css($brand, $bg['color']) ?><?= HeaderStyles::css($h, $bp) ?></style>
-  <?php if ($model === 'overlay'): ?>
+  <?php if (!empty($bg['scrollTransparency']) || !empty($h['overlayFixed'])): ?>
     <div class="site-header__scroll-bg" style="--scroll-bg-opacity:<?= 1 - ($bg['scrollTransparency'] ?? 0) / 100 ?>">
       <?= Img::background($bg, 'site-header__bg') ?>
     </div>

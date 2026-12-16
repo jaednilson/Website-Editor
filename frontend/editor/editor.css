@@ -717,6 +717,12 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 
 /* Lista de elementos: ícone, nome/descrição, Editar e chave, com alça nas linhas arrastáveis. */
 .ed-elements { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+/* .elements (2026-12-16): caixa dos elementos únicos da página, abaixo dos elementos globais do bloco (BlockElementsPanel, item.unique) */
+.elements { margin-top: 14px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; } /* sem overflow: hidden — na grade da janela, ele deixava a caixa encolher e cortar a lista */
+.elements__head { display: grid; gap: 2px; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; border-radius: 11px 11px 0 0; background: #f9fafb; }
+.elements__title { font-size: 13px; font-weight: 700; color: #111827; }
+.elements__hint { font-size: 12px; color: #6b7280; }
+.elements__list { padding: 10px; }
 .ed-elements__item {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
@@ -1164,7 +1170,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   padding: 0 10px 10px; border-radius: 28px; background: #1b1f24;
   box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .6); font-family: var(--ed-font, system-ui, sans-serif);
 }
-html.ed-sidebar .ed-phone { right: calc(var(--ed-side, 400px) + 20px); }
+html.ed-sidebar .ed-phone { right: calc(var(--ed-page-end, 400px) + 20px); }
 .ed-phone.is-dragging, .cssview.is-dragging, .ed-css-popup.is-dragging { opacity: .92; }
 .ed-phone__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 44px; padding: 0 4px 0 10px; color: #e5e7eb; }
 .ed-phone__bar, .ed-css-popup__head { cursor: grab; user-select: none; touch-action: none; }
@@ -1385,7 +1391,7 @@ html.ed-scroll-lock { overflow: hidden; scrollbar-gutter: stable; }
 /* Cookie Banner no editor: na posição real (fixo embaixo da tela, como o visitante vê); o olho mostra/esconde */
 .ed-editing .cc { pointer-events: auto; }
 .ed-editing #cc[data-ed-type] { position: fixed; } /* a regra geral dos editáveis (relative) não vale aqui */
-html.ed-sidebar #cc { right: var(--ed-side); } /* com a coluna de edição aberta, o aviso termina antes dela (como o site) */
+html.ed-sidebar #cc { right: var(--ed-page-end); } /* com a coluna de edição aberta, o aviso termina antes dela (como o site) */
 html.ed-cc-hidden #cc { display: none !important; }
 .ed-editing .cc__box { max-height: none; }
 .ed-editing .cc-root--off .cc__box > :not(.cc__off) { opacity: 0.55; }
@@ -1410,8 +1416,12 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 /* Modo edição, janela encaixada: coluna fixa à direita da página; o site encolhe para a esquerda e rola normalmente.
    (telas estreitas: a janela flutua como antes) */
 @media (min-width: 900px) {
-  html.ed-sidebar { --ed-side: 400px; }
-  html.ed-sidebar body { margin-right: var(--ed-side); }
+  /* --ed-page-end: onde a página termina = a coluna + a barra de rolagem da página (.ed-page-scroll), à esquerda dela.
+     A barra nativa some (ficaria na borda da tela): a borda direita da tela fica com a barra da .window_edit. */
+  html.ed-sidebar { --ed-side: 400px; --ed-page-scroll: 12px; --ed-page-end: calc(var(--ed-side) + var(--ed-page-scroll)); scrollbar-width: none; }
+  html.ed-sidebar::-webkit-scrollbar { display: none; }
+  html.ed-sidebar body { margin-right: var(--ed-page-end); }
+  html.ed-sidebar .ed-page-scroll { display: block; }
   html.ed-sidebar.ed-scroll-lock { overflow: auto; scrollbar-gutter: auto; }
   html.ed-sidebar .window_edit {
     top: 0; right: 0; bottom: 0; left: auto;
@@ -1420,11 +1430,18 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
     box-shadow: -6px 0 24px rgba(49, 49, 49, 0.08);
     animation: none;
   }
-  html.ed-sidebar .ed-guides { right: var(--ed-side); }
-  html.ed-sidebar .ed-dock { left: calc((100% - var(--ed-side)) / 2); max-width: calc(100vw - var(--ed-side) - 24px); }
-  html.ed-sidebar .ed-dock--right { left: auto; right: calc(var(--ed-side) + 20px); }
+  html.ed-sidebar .ed-guides { right: var(--ed-page-end); }
+  html.ed-sidebar .ed-dock { left: calc((100% - var(--ed-page-end)) / 2); max-width: calc(100vw - var(--ed-page-end) - 24px); }
+  html.ed-sidebar .ed-dock--right { left: auto; right: calc(var(--ed-page-end) + 20px); }
 }
 .window_edit--empty .ed-sidebar-empty { flex: 1; min-height: 0; }
+
+/* .ed-page-scroll (2026-12-16; shell/PageScrollbar.jsx): barra de rolagem da PÁGINA, encostada à esquerda da
+   .window_edit encaixada; só aparece com html.ed-sidebar (telas de 900 px ou mais). */
+.ed-page-scroll { display: none; position: fixed; top: 0; bottom: 0; right: var(--ed-side, 400px); z-index: 2147483000; width: var(--ed-page-scroll, 12px); background: #f1f1f1; border-left: 1px solid #e2e2e2; touch-action: none; }
+.ed-page-scroll.is-hidden .ed-page-scroll__thumb { display: none; }
+.ed-page-scroll__thumb { position: absolute; left: 2px; right: 2px; border-radius: 999px; background: #c1c1c1; cursor: default; }
+.ed-page-scroll__thumb:hover, .ed-page-scroll__thumb.is-dragging, .ed-page-scroll__thumb:active { background: #8f8f8f; }
 
 /* .cssview: popup de CSS do Inspector Classes (duplo clique com o botão direito; só no npm run dev local).
    .ed-css-popup continua como base do popup do Commit (.ed-git-popup). */

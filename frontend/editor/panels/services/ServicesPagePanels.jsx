@@ -7,15 +7,16 @@ import { ItemList, Textarea, ValuesItemsPanel } from '../about/AboutPagePanels.j
 /** Por que nos escolher › Cards (mesmo painel dos valores da About). */
 export const WhyItemsPanel = (props) => <ValuesItemsPanel {...props} block="why" />;
 
-/** Serviços › Lista: ícone, nome, descrição, itens incluídos e foto de cada serviço. */
-export function ServicesListPanel(props) {
+/** Serviços › Lista: ícone, nome, descrição, itens incluídos e foto de cada serviço.
+ *  path: list.items (Serviços) ou list.items2 (Serviços 2, lista própria — 2026-12-16). */
+export function ServicesListPanel({ path = 'list.items', ...props }) {
   const { update, api, errors, limits, images } = props;
   return (
     <>
       <p className="ed-field__hint">
         Cada serviço ganha um endereço próprio (ex.: /services#kitchen-remodeling): use nos links dos cards da home.
       </p>
-      <ItemList {...props} path="list.items" max={limits.servicesMax} noun="serviço"
+      <ItemList {...props} path={path} max={limits.servicesMax} noun="serviço"
         newItem={{ icon: 'tools', title: 'New service', text: '', features: [], image: null, alt: '' }}
         head={(it, i) => ({
           title: it.title || `Serviço ${i + 1}`,
@@ -54,6 +55,9 @@ export function ServicesListPanel(props) {
     </>
   );
 }
+
+/** Serviços 2 › Lista: mesmo painel, na lista própria (list.items2). */
+export const ServicesList2Panel = (props) => <ServicesListPanel {...props} path="list.items2" />;
 
 /** Itens incluídos de um serviço (lista curta com ✓). */
 function Features({ value, max, maxLength, onChange }) {

@@ -44,6 +44,7 @@ $hb = $h['background'];
     <?= $style('list', $l) ?>
     <div class="container site-block__inner">
       <?= $head('list', $l) ?>
+      <?php if ($l['itemsVisible'] ?? true): // Elementos › Serviços (liga/desliga) ?>
       <div class="page-services__items"<?= $ed(['type' => 'list-items', 'label' => 'Serviços']) ?>>
         <?php foreach ($l['items'] as $i => $it): ?>
           <article class="page-services__item" id="<?= e(ServicesPageSchema::anchor($it['title'])) ?>" aria-labelledby="service-<?= $i ?>">
@@ -80,6 +81,40 @@ $hb = $h['background'];
           </article>
         <?php endforeach; ?>
       </div>
+      <?php endif; ?>
+      <?php if ($l['items2Visible'] ?? false): // Elementos › Serviços 2 (2026-12-16): foto larga | cartão com borda; lados alternados ?>
+      <div class="page-services2"<?= $ed(['type' => 'list-items2', 'label' => 'Serviços 2']) ?>>
+        <?php foreach ($l['items2'] as $i => $it): ?>
+          <article class="page-services2__item" id="<?= e(ServicesPageSchema::anchor($it['title'])) ?>" aria-labelledby="service2-<?= $i ?>">
+            <div class="page-services2__media">
+              <?php if ($it['image']): ?>
+                <?= Img::tag($it['image'], [
+                    'alt' => $it['alt'], 'class' => 'page-services2__img',
+                    'sizes' => '(min-width: 768px) min(720px, 62vw), 100vw',
+                    'width' => $it['image']['width'], 'height' => $it['image']['height'],
+                ]) ?>
+              <?php else: ?>
+                <span class="page-services2__placeholder"><?= $icon($it['icon'], 72) ?></span>
+              <?php endif; ?>
+            </div>
+            <div class="page-services2__card">
+              <h3 class="page-services2__title" id="service2-<?= $i ?>"<?= $ed(['text' => "list.items2.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
+              <?php if ($it['text'] !== ''): ?>
+                <p class="page-services2__text"<?= $ed(['text' => "list.items2.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
+              <?php endif; ?>
+              <?php if ($it['features']): ?>
+                <ul class="page-services2__features">
+                  <?php foreach ($it['features'] as $f): ?>
+                    <li<?= TextColors::attrs($it, 'features') ?>><?= e($f) ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+              <span class="page-services2__icon"><?= $icon($it['icon'], 44) ?></span>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
     </div>
   </section>
   <?php $html['list'] = ob_get_clean(); ob_start(); ?>

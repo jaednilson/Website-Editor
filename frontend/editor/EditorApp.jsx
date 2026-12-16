@@ -16,6 +16,7 @@ import DragHandle from './shell/DragHandle.jsx';
 import { headerPageModels, updatePageModels } from './panels/headerPageModels.jsx';
 import { FIXED_LAYOUT_MODELS, LOGO_ON_TOP } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
+import PageScrollbar from './shell/PageScrollbar.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
 import { manifestSnapshot, reloadCss } from './lib/cssReload.js';
@@ -128,7 +129,7 @@ export default function EditorApp({ boot }) {
 
   // Atualização no componente do elemento selecionado (painéis só veem o próprio componente).
   // opts.rerender === false: grava no rascunho sem pedir nova prévia ao PHP (o painel aplica na página sozinho).
-  const updateIn = useCallback((comp) => (path, value, opts = {}) => dispatch({ type: 'update', component: comp, path, value, rerender: opts.rerender, at: Date.now() }), []);
+  const updateIn = useCallback((comp) => (path, value, opts = {}) => dispatch({ type: 'update', component: comp, path, value, rerender: opts.rerender, allDevices: opts.allDevices, at: Date.now() }), []);
   const updates = useMemo(() => Object.fromEntries(Object.keys(boot.components).map((comp) => [comp, updateIn(comp)])), [boot.components, updateIn]);
 
   // "Aplicar no site" do questionário: aplica no RASCUNHO os componentes desta página;
@@ -301,6 +302,8 @@ export default function EditorApp({ boot }) {
           if (files.some((f) => f.endsWith('.jsx'))) reloadWhenEditorBuilt(buildBefore);
         }} />}
       <PageGuides />
+      {/* Barra de rolagem da página à esquerda da .window_edit encaixada (a da janela fica na borda da tela) */}
+      <PageScrollbar />
       {/* Posição livre por arraste: elementos do header. */}
       <DragHandle selected={component === 'header' && pageHeader.custom && !FIXED_LAYOUT_MODELS.includes(pageHeader.model) ? type : null} layout={pageHeader.layout}
         fixed={pageHeader.model === LOGO_ON_TOP ? ['logo'] : []}

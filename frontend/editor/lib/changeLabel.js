@@ -167,6 +167,8 @@ const HEADER_LABELS = [
   ['mobileModel', 'Modelo do header (Mobile)'],
   ['mobilePageModels', 'Modelos do menu mobile por página'],
   ['model', 'Modelo do header'],
+  ['transparent', 'Header transparente sobre o banner'],
+  ['overlayFixed', 'Rolagem do header'],
   ['favicon', 'Favicon'],
   ['themeColor', 'Cor do tema'],
   ['background.imageMobile', 'Imagem de fundo do header (Mobile)'],
@@ -201,7 +203,7 @@ const ABOUT_FIELDS = [
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
   ['description', 'Descrição'], ['breadcrumbVisible', 'Navegação (liga/desliga)'], ['navSizeMobile', 'Tamanho da navegação (Mobile)'], ['navSize', 'Tamanho da navegação'], ['navWeightMobile', 'Espessura da navegação (Mobile)'], ['navWeight', 'Espessura da navegação'], ['eyebrow', 'Epígrafe'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
   ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
-  ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items', 'Itens'], ['steps', 'Etapas'], ['members', 'Pessoas'],
+  ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items2Visible', 'Serviços 2 (liga/desliga)'], ['itemsVisible', 'Serviços (liga/desliga)'], ['items2', 'Serviços 2'], ['items', 'Itens'], ['steps', 'Etapas'], ['members', 'Pessoas'],
   ['radius', 'Cantos'], ['blockName', 'Nome do bloco'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
 ];

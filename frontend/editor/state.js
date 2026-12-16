@@ -1,7 +1,7 @@
 import { dropErrors, getIn, setIn } from './lib/path.js';
 import { PANELS, deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
 import { desktopPrefixes, pairFor, registerItemPairs, resetMobile, syncMobile } from './lib/deviceSync.js';
-import { applyMobile, changedLeaves, desktopSync, hasMobileLayer, isDirect, resetLayer } from './lib/mobileLayer.js';
+import { MOBILE_KEY, applyMobile, changedLeaves, desktopSync, hasMobileLayer, isDirect, resetLayer, unsetIn } from './lib/mobileLayer.js';
 import { selKey } from './lib/headerDom.js';
 import { changeLabel } from './lib/changeLabel.js';
 
@@ -264,17 +264,24 @@ function baseReducer(state, action) {
         : [...state.undo, { draft: state.draft, component, path, at }].slice(-UNDO_MAX);
       // All / Desktop: o Mobile acompanha (All) ou fica como estava (Desktop) — lib/deviceSync.js
       // Camada Mobile: no Mobile, grava no _mobile; no Desktop, All/Desktop também valem para o _mobile (lib/mobileLayer.js)
+      // allDevices (2026-12-16): vale para Desktop e Mobile qualquer que seja o seletor (ex.: liga/desliga da caixa
+      // .elements): grava no Desktop e o Mobile volta a seguir (como em All)
       const layer = hasMobileLayer(component);
       const before = state.draft[component];
+      const deviceMode = action.allDevices ? 'all' : state.deviceMode;
       let synced;
-      if (layer && state.device === 'mobile') {
+      if (layer && state.device === 'mobile' && !action.allDevices) {
         synced = applyMobile(before, path, value);
       } else {
-        synced = syncMobile(component, path, before, setIn(before, path, value), state.deviceMode);
+        synced = syncMobile(component, path, before, setIn(before, path, value), deviceMode);
         if (layer) {
           // campos com par Mobile próprio (xMobile / deviceSync) já seguem a regra deles
           const own = (leaf) => pairFor(component, leaf, synced.draft) || getIn(synced.draft, `${leaf}Mobile`) !== undefined;
-          synced = { ...synced, draft: desktopSync(before, synced.draft, path, state.deviceMode, own) };
+          synced = { ...synced, draft: desktopSync(before, synced.draft, path, deviceMode, own) };
+          // allDevices: o valor só do celular deste campo some mesmo quando o Desktop já tinha o valor novo
+          if (action.allDevices && getIn(synced.draft, `${MOBILE_KEY}.${path}`) !== undefined) {
+            synced = { ...synced, draft: unsetIn(synced.draft, `${MOBILE_KEY}.${path}`) };
+          }
         }
       }
       // Restaurar: guarda como cada componente estava antes da 1ª alteração feita nesta janela.

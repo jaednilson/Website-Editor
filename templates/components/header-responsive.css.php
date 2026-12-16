@@ -28,19 +28,19 @@ ob_start();
   .site-header__space { display: block; order: var(--o, 0); flex: var(--g, 0) 0 var(--space-5); }
   .site-header__space--edge { flex-basis: 0; }
   /* Modelos */
-  .site-header--m-overlay {
+  .site-header--transparent {
     position: relative;
     background: transparent;
     border-bottom-color: transparent;
     box-shadow: none;
   }
-  .site-header--m-overlay:has(~ main > * > :is(.site-banner, .site-banner-small):nth-child(1 of section, div)) {
+  .site-header--transparent:has(~ main > * > :is(.site-banner, .site-banner-small):nth-child(1 of section, div)) {
     margin-bottom: calc(-1 * var(--site-header-h));
   }
   .site-header--overlay-fixed {
     position: sticky;
   }
-  .site-header--m-overlay > .site-header__scroll-bg {
+  .site-header--transparent > .site-header__scroll-bg {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -50,18 +50,23 @@ ob_start();
   @media (prefers-reduced-motion: no-preference) {
     .site-header__scroll-bg { transition: opacity 180ms ease-out; }
   }
-  html.page-scrolled .site-header--m-overlay > .site-header__scroll-bg {
+  html.page-scrolled .site-header--transparent > .site-header__scroll-bg {
     opacity: var(--scroll-bg-opacity, 1);
   }
-  .site-header--m-overlay .site-header__bg::after {
+  /* Flutuante transparente: continua arredondado e afastado das bordas (com a borda); a sombra volta ao rolar */
+  .site-header--transparent.site-header--m-floating { border-bottom-color: var(--hdr-border); }
+  .site-header--transparent.site-header--m-floating:not(.site-header--overlay-fixed) { top: auto; } /* rola com a página: sem o deslocamento do sticky */
+  .site-header--transparent > .site-header__scroll-bg { border-radius: inherit; }
+  html.page-scrolled .site-header--transparent.site-header--m-floating { box-shadow: 0 12px 32px -16px rgba(15, 42, 68, 0.45); }
+  .site-header--transparent .site-header__bg::after {
     background-color: var(--header-scroll-bg, var(--header-bg));
   }
-  .site-header--m-overlay ~ main .home > .site-banner:nth-child(1 of section, div) {
+  .site-header--transparent ~ main .home > .site-banner:nth-child(1 of section, div) {
     min-height: 100vh;
     min-height: 100svh;
     padding-top: var(--site-header-h);
   }
-  .site-header--m-overlay ~ main > * > .site-banner-small:nth-child(1 of section, div) {
+  .site-header--transparent ~ main > * > .site-banner-small:nth-child(1 of section, div) {
     padding-top: var(--site-header-h);
   }
   .site-header--m-compact { --header-h: var(--hdr-h, max(56px, calc(var(--logo-h, 44px) + 12px))); box-shadow: none; }

@@ -146,7 +146,11 @@ function siteMarkup() {
   body.querySelectorAll('[contenteditable]').forEach((n) => n.removeAttribute('contenteditable'));
   body.querySelectorAll('.ed-is-selected').forEach((n) => n.classList.remove('ed-is-selected'));
   // Scripts do site (ex.: menu ☰) voltam a rodar na prévia; os do editor (módulos) não.
-  const scripts = [...body.querySelectorAll('script')].filter((s) => !s.src && s.type !== 'module').map((s) => s.textContent);
+  // Só JavaScript comum: dados (application/ld+json do Google, application/json) e módulos do editor ficam de fora.
+  // (2026-12-16: o JSON-LD das Perguntas frequentes em /services rodava como script, dava erro e o menu ☰ não ligava.)
+  const scripts = [...body.querySelectorAll('script')]
+    .filter((s) => !s.src && (!s.type || /^(text|application)\/(javascript|ecmascript)$/i.test(s.type)))
+    .map((s) => s.textContent);
   body.querySelectorAll('script').forEach((s) => s.remove());
   return { html: body.innerHTML, scripts, className: document.body.className };
 }
@@ -177,7 +181,7 @@ function render() {
     for (const code of scripts) {
       const el = d.createElement('script');
       el.textContent = code;
-      d.head.appendChild(el);
+      try { d.head.appendChild(el); } catch { /* um script com erro não impede os outros (menu ☰...) */ }
     }
   }
   w.scrollTo(0, scrollY);

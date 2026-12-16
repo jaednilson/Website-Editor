@@ -20,7 +20,8 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   const palette = draft.logo.image?.palette;
   // Padrão das amostras (.edweb_cores_nohover): cores do logotipo + "Cores da marca" (+ "Cor personalizada" no fim)
   const groups = useMemo(() => [...(logoSuggestions(palette) ?? []), { label: 'Cores da marca', items: BRAND_SWATCHES }], [palette]);
-  const scrollBackground = !mobile && draft.model === 'overlay';
+  // Transparente sobre o banner (modelo "overlay" ou a chave de Imagem de fundo): a cor vale durante a rolagem
+  const scrollBackground = !mobile && isTransparent(draft);
   const colorField = scrollBackground ? 'background.scrollColor' : 'background.color';
   const own = mobile ? (bg.colorMobile ?? '') : (scrollBackground && bg.scrollColor) || bg.color;
   const shown = own || bg.color;
@@ -75,9 +76,13 @@ function HeaderImagePosition({ media, value, onChange, mobile }) {
   );
 }
 
+/** Transparente sobre o banner: o modelo "overlay" (Header › Modelos) ou a chave de Estilo › Imagem de fundo (qualquer modelo). */
+const isTransparent = (draft) => draft.model === 'overlay' || Boolean(draft.transparent);
+
 /** Header › Estilo › Imagem de fundo (Desktop | Mobile) + posicionamento + película + cor de fundo. */
 export function BackgroundImagePanel(props) {
   const fixedSwitchId = useId();
+  const transparentSwitchId = useId();
   const { draft, update, api, errors, limits, images, device } = props;
   const bg = draft.background;
   const mobile = device === 'mobile';
@@ -93,7 +98,7 @@ export function BackgroundImagePanel(props) {
 
   return (
     <>
-      {!mobile && draft.model === 'overlay' && (
+      {!mobile && (
         <>
         <div className="edweb_toggle_switch">
           <div className="edweb_rotulo">Rolagem
@@ -102,10 +107,22 @@ export function BackgroundImagePanel(props) {
             <label className="edweb_label" htmlFor={fixedSwitchId}>Header rola com a página</label>
           </div>
         </div>
-        <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
+        {/* 2026-12-16: o efeito do modelo "Transparente sobre o banner" em qualquer modelo (o Flutuante e a Faixa mantêm a moldura).
+            Com o próprio modelo Transparente escolhido em Modelos, a chave não aparece (o modelo já liga o efeito). */}
+        {draft.model !== 'overlay' && (
+        <div className="edweb_toggle_switch">
+          <div className="edweb_rotulo">Transparente sobre o banner
+            <input id={transparentSwitchId} className="edweb_input_switch" type="checkbox" role="switch"
+              checked={Boolean(draft.transparent)} onChange={(e) => update('transparent', e.target.checked)} />
+            <label className="edweb_label" htmlFor={transparentSwitchId}>Header transparente sobre o banner de abertura</label>
+          </div>
+          <p className="edweb_hint">No computador, o header começa transparente sobre o banner de cada página e ganha a Cor de fundo ao rolar. Vale em todos os modelos.</p>
+        </div>
+        )}
+        {isTransparent(draft) && <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
           label="Transparência durante a rolagem" unit="%" min={0} max={100}
           value={bg.scrollTransparency ?? 0} onChange={(v) => update('background.scrollTransparency', v)}
-          hint="0% deixa o fundo sólido. Aumente para ver mais da página por trás do header." />
+          hint="0% deixa o fundo sólido. Aumente para ver mais da página por trás do header." />}
         </>
       )}
       {/* .edweb_preview_header (fundo do header): faixa larga e baixa; a imagem cobre a faixa com o foco ↑ ↓;

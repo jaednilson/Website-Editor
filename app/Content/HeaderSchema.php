@@ -96,6 +96,8 @@ final class HeaderSchema
             ],
             'model' => 'classic', // ver self::MODELS
             'overlayFixed' => false,
+            // Estilo › Imagem de fundo › "Transparente sobre o banner" (2026-12-16): o efeito do modelo overlay em qualquer modelo
+            'transparent' => false,
             'mobileModel' => 'original', // ver self::MOBILE_MODELS
             'mobilePageModels' => [],
             'brandColors' => true, // botões "Automático" seguem as cores do logo (BrandColors)
@@ -225,6 +227,7 @@ final class HeaderSchema
 
         $out['model'] = in_array($in['model'] ?? '', self::MODELS, true) ? $in['model'] : $d['model'];
         $out['overlayFixed'] = (bool) ($in['overlayFixed'] ?? false);
+        $out['transparent'] = (bool) ($in['transparent'] ?? false);
         $out['mobileModel'] = in_array($in['mobileModel'] ?? '', self::MOBILE_MODELS, true) ? $in['mobileModel'] : $d['mobileModel'];
         $out['mobilePageModels'] = [];
         foreach ((array) ($in['mobilePageModels'] ?? []) as $path => $models) {

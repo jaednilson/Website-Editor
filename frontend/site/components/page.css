@@ -287,6 +287,37 @@
   .page-team__name { font-size: 1.0625rem; }
 }
 
+/* Services › Serviços 2 (2026-12-16; desenho do usuário): foto larga (≈ 63%) | cartão com borda (≈ 37%), lados
+   alternados por linha. Medidas do desenho (625 px): 12 px entre foto e cartão e entre linhas, ~11 px de respiro
+   dentro do cartão, ícone grande no canto de baixo à direita. Celular: foto em cima, cartão embaixo. */
+.page-services2 { --s2-gap: clamp(12px, 1.9vw, 24px); display: grid; gap: var(--s2-gap); }
+.page-services2__item {
+  display: grid;
+  gap: var(--s2-gap);
+  scroll-margin-top: calc(var(--site-header-h, 73px) + var(--space-5)); /* âncora não fica sob o header fixo */
+}
+@media (min-width: 768px) {
+  .page-services2__item { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .page-services2__item:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .page-services2__item:nth-child(even) .page-services2__media { order: 2; }
+}
+.page-services2__media { position: relative; overflow: hidden; background: var(--color-accent); aspect-ratio: 368 / 234; }
+.page-services2__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.page-services2__placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-on-primary, #fff); }
+.page-services2__card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1vw, 12px);
+  padding: clamp(12px, 1.8vw, 22px);
+  border: 1px solid var(--color-accent);
+}
+.page-services2__title { margin: 0; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); font-weight: 800; line-height: 1.2; }
+.page-services2__text { margin: 0; color: var(--block-muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+.page-services2__features { display: grid; gap: 2px; margin: 0; padding-left: 1.1em; font-size: 0.9375rem; line-height: 1.45; }
+.page-services2__features li::marker { color: var(--color-accent); }
+.page-services2__icon { align-self: flex-end; margin-top: auto; padding-top: clamp(8px, 1vw, 12px); color: var(--block-text, currentColor); line-height: 0; }
+.page-services2__icon svg { width: clamp(36px, 3.4vw, 48px); height: auto; }
+
 /* Services › Serviços em detalhe: linhas alternadas (foto | texto), cada uma com âncora #servico */
 .page-services__items { display: grid; gap: var(--space-8); }
 .page-services__item {
