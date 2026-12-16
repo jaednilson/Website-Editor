@@ -71,17 +71,20 @@ final class PageBlocks
     }
 
     /**
-     * Bloco › Altura e Margem: marca o .site-block com data-block-id e aplica as medidas
-     * personalizadas (variáveis CSS lidas em home.css). Banners (sem .site-block) não mudam.
+     * Bloco › Altura e Margem: marca o bloco (.site-block, e desde 2026-12-15 também o Banner .site-banner e o Topo da
+     * página .site-banner-small) com data-block-id e aplica as medidas personalizadas (variáveis CSS lidas em
+     * home.css / page.css). Nos banners o conteúdo já tem encaixe próprio: sem o align-items.
      */
     private static function withBox(string $id, string $html, ?array $box): string
     {
-        $marked = preg_replace('/<(section|div)(\s[^>]*class="[^"]*\bsite-block\b)/', '<$1 data-block-id="' . e($id) . '"$2', $html, 1, $count);
+        $marked = preg_replace('/<(section|div)(\s[^>]*class="[^"]*\bsite-(?:block|banner|banner-small)\b)/', '<$1 data-block-id="' . e($id) . '"$2', $html, 1, $count);
         if (!$count || $box === null) {
             return $marked ?? $html;
         }
-        $center = $box['height'] !== null ? 'align-items:center;' : ''; // bloco mais alto que o conteúdo: conteúdo no meio
-        return '<style>[data-block-id="' . e($id) . '"]{' . BlockBox::vars($box) . $center . '}</style>' . $marked;
+        $isSiteBlock = (bool) preg_match('/<(?:section|div) data-block-id="[^"]*"\s[^>]*class="[^"]*\bsite-block\b/', (string) $marked);
+        $center = ($box['height'] !== null || ($box['heightMobile'] ?? null) !== null) && $isSiteBlock ? 'align-items:center;' : ''; // bloco mais alto que o conteúdo: conteúdo no meio
+        $sel = '[data-block-id="' . e($id) . '"]';
+        return '<style>' . $sel . '{' . BlockBox::vars($box) . $center . '}' . BlockBox::mobileCss($box, $sel) . '</style>' . $marked;
     }
 
     /** Faixa Fina (só no editor): marca o lugar de um bloco desativado. */

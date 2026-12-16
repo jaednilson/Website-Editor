@@ -1,3 +1,4 @@
+import { hasMobileLayer, mobileView } from './lib/mobileLayer.js';
 import { Activity, Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { applyCookiePreview } from './lib/cookiePreview.js';
 import { createApi } from './lib/api.js';
@@ -12,12 +13,14 @@ import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import CssRulePopup, { cssLive } from './shell/CssRulePopup.jsx';
 import DragHandle from './shell/DragHandle.jsx';
+import { headerPageModels, updatePageModels } from './panels/headerPageModels.jsx';
 import { FIXED_LAYOUT_MODELS, LOGO_ON_TOP } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
 import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
 import { manifestSnapshot, reloadCss } from './lib/cssReload.js';
 import { startPopupDrag } from './lib/startPopupDrag.js';
+import { setPhoneSelectHandler } from './shell/MobilePreview.js';
 import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
 
 const APPLY_NAMES = { site: 'Idioma do site', header: 'Header', footer: 'Footer', home: 'Home', services: 'Services', contact: 'Contact' };
@@ -27,6 +30,7 @@ export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
   const renderDraft = useMemo(() => withSocialModel(state.draft, state.socialModelPreview), [state.draft, state.socialModelPreview]);
+  const pageHeader = headerPageModels(state.draft.header, boot.path);
   const [inspectedNode, setInspectedNode] = useState(null);
   // Popup de CSS (duplo clique com o botão direito): só no npm run dev local (boot.cssEdit)
   // .jsx salvo no .htmlview: espera o npm run dev gerar o editor novo e recarrega a página sozinho
@@ -94,6 +98,14 @@ export default function EditorApp({ boot }) {
   useEffect(() => {
     if (state.mode === 'view') { setInspectedNode(null); setCssTarget(null); }
   }, [state.mode]);
+
+  // Clique no celular (.ed-phone): seleciona o elemento e a .window_edit mostra as propriedades (só no modo edição)
+  const modeRef = useRef(state.mode);
+  modeRef.current = state.mode;
+  useEffect(() => {
+    setPhoneSelectHandler((selected) => { if (modeRef.current === 'edit') dispatch({ type: 'select', selected }); });
+    return () => setPhoneSelectHandler(null);
+  }, []);
 
   useEffect(() => { applyCookiePreview(); }, []); // olho do Cookie Banner (prévia só do editor)
 
@@ -244,7 +256,9 @@ export default function EditorApp({ boot }) {
       onDeviceMode={(mode) => dispatch({ type: 'deviceMode', mode })}
       onDeviceReset={() => dispatch({ type: 'device:reset' })}
       onClose={closeWindow}
-      draft={comp ? state.draft[comp] : null}
+      // Camada Mobile (2026-12-15): no Mobile, os painéis veem o conteúdo do celular (lib/mobileLayer.js)
+      draft={comp === 'header' ? { ...state.draft.header, model: pageHeader.model, layout: pageHeader.layout }
+        : comp ? (state.device === 'mobile' && hasMobileLayer(comp) ? mobileView(state.draft[comp]) : state.draft[comp]) : null}
       site={state.draft}
       update={updates[comp]}
       api={api}
@@ -288,9 +302,9 @@ export default function EditorApp({ boot }) {
         }} />}
       <PageGuides />
       {/* Posição livre por arraste: elementos do header. */}
-      <DragHandle selected={component === 'header' && !FIXED_LAYOUT_MODELS.includes(state.draft.header.model) ? type : null} layout={state.draft.header.layout}
-        fixed={state.draft.header.model === LOGO_ON_TOP ? ['logo'] : []}
-        onLayout={(layout) => updateIn('header')('layout', layout)} />
+      <DragHandle selected={component === 'header' && pageHeader.custom && !FIXED_LAYOUT_MODELS.includes(pageHeader.model) ? type : null} layout={pageHeader.layout}
+        fixed={pageHeader.model === LOGO_ON_TOP ? ['logo'] : []}
+        onLayout={(layout) => pageHeader.path === '/' ? updates.header('layout', layout) : updatePageModels(pageHeader, updates.header, { layout })} />
       <WindowHost active={windowOpen} overlay={settingsOpen || deployOpen} underneath={Boolean(editorView.selected)} editing>
       <Activity mode={settingsOpen || deployOpen ? 'hidden' : 'visible'}>
         {renderInspector(editorView)}

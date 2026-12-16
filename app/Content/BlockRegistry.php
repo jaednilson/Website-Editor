@@ -90,8 +90,6 @@ final class BlockRegistry
             // Nossa história (2026-12-15): o Texto (parágrafos) é o Subtítulo global; a foto, a Imagem absoluta
             // (fotos antigas: preset about-img). A Epígrafe (antiga Chamada) virou global (2026-12-15).
             'story' => [
-                // Protótipo (2026-12-15): Container do tamanho dos filhos, sem margens; Imagem relativa dentro do img_container
-                'proto'     => true,
                 'container' => 'row',
                 'globals'   => [
                     'title'    => self::PAGE_TEXTS['title'],
@@ -151,7 +149,7 @@ final class BlockRegistry
                         $g[$name] += $defaults;
                     }
                 }
-                $out[$comp][$block] = ['container' => $def['container'], 'sizes' => $def['sizes'] ?? 'block', 'globals' => $g, 'unique' => $def['unique'] ?? [], 'proto' => (bool) ($def['proto'] ?? false)];
+                $out[$comp][$block] = ['container' => $def['container'], 'sizes' => $def['sizes'] ?? 'block', 'globals' => $g, 'unique' => $def['unique'] ?? []];
             }
         }
         return $out;
@@ -161,21 +159,6 @@ final class BlockRegistry
     public static function get(string $comp, string $block): ?array
     {
         return self::all()[$comp][$block] ?? null;
-    }
-
-    /**
-     * Protótipo (2026-12-15; hoje só about.story): Container › Posição sem margens e do tamanho dos filhos, Modelos sem
-     * Largura da coluna / Espaço entre imagem e texto, Imagem relativa dentro do img_container. Depois replica.
-     * $comp null = qualquer página com um bloco $block marcado (ContainerElement::apply só recebe o id).
-     */
-    public static function isProto(?string $comp, string $block): bool
-    {
-        foreach (self::BLOCKS as $c => $blocks) {
-            if (($comp === null || $comp === $c) && !empty($blocks[$block]['proto'])) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Para o editor (#ed-boot › blocks). */

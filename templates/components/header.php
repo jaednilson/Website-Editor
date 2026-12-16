@@ -26,13 +26,22 @@ $logoWM = $logoSrcM ? (int) round($logoSrcM['width'] * $logoHM / $logoSrcM['heig
 $phone = $h['phone'];
 $cta = $h['cta'];
 $social = $h['social'];
-$model = $h['model'];
-$mobileModel = $h['mobileModel'] ?? 'original';
+$path = rtrim($currentPath, '/') ?: '/';
+$homeModels = $h['mobilePageModels']['/'] ?? [];
+$local = $h['mobilePageModels'][$path] ?? [];
+$custom = $path !== '/' && ($local['custom'] ?? (isset($local['bar']) || isset($local['nav'])));
+$pageModels = $custom ? $local : [];
+$model = $h['model'] = $pageModels['model'] ?? $h['model'];
+$h['layout'] = $pageModels['layout'] ?? $h['layout'];
+$mobileModel = $pageModels['bar'] ?? $homeModels['bar'] ?? $h['mobileModel'] ?? 'original';
+$mobileNav = $pageModels['nav'] ?? $homeModels['nav'] ?? $h['mobileModel'] ?? 'original';
 $dark = color_is_dark($bg['color']);
 // Cor de fundo própria do celular: só muda o tema (claro/escuro) no celular se o tom for outro.
 $colorM = ($bg['colorMobile'] ?? '') !== '' ? $bg['colorMobile'] : null;
 $darkM = $colorM !== null ? color_is_dark($colorM) : $dark;
 $classes = 'site-header site-header--m-' . $model . ' site-header--mm-' . $mobileModel . ($dark ? ' site-header--dark' : '')
+    . ' site-header--mn-' . $mobileNav
+    . ($model === 'overlay' && !empty($h['overlayFixed']) ? ' site-header--overlay-fixed' : '')
     . ($darkM !== $dark ? ($darkM ? ' site-header--mdark' : ' site-header--mlight') : '')
     . ($bg['image'] || $bg['imageMobile'] ? ' site-header--image' : '');
 $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};--header-overlay:" . ($bg['overlay'] / 100)
@@ -42,6 +51,10 @@ $style = "--logo-h:{$logoH}px;--logo-h-m:{$logoHM}px;--header-bg:{$bg['color']};
     . ";--hdr-bg-y:" . (int) ($bg['posY'] ?? 50) . "%;--hdr-bg-y-m:" . (int) ($bg['posYMobile'] ?? 50) . "%";
 
 // Elementos ligados no header (aba "Elementos"). O Social sem links ainda pode ser posicionado no editor.
+if ($model === 'overlay' && !empty($bg['scrollColor'])) {
+    $style .= ";--header-scroll-bg:{$bg['scrollColor']}";
+}
+
 $on = $h['elements'];
 $search = $h['search'];
 $rendered = $on;
@@ -88,7 +101,13 @@ $heights = HeaderLayout::heights($model, $logoH, $logoHM, $h['height'] ?? null, 
       'colorM' => $colorM,
       'navM'   => BrandColors::mobileNav($brand, $bg['color'], $colorM),
   ]) ?><?= BrandColors::css($brand, $bg['color']) ?><?= HeaderStyles::css($h, $bp) ?></style>
-  <?= Img::background($bg, 'site-header__bg') ?>
+  <?php if ($model === 'overlay'): ?>
+    <div class="site-header__scroll-bg" style="--scroll-bg-opacity:<?= 1 - ($bg['scrollTransparency'] ?? 0) / 100 ?>">
+      <?= Img::background($bg, 'site-header__bg') ?>
+    </div>
+  <?php else: ?>
+    <?= Img::background($bg, 'site-header__bg') ?>
+  <?php endif; ?>
   <div class="container site-header__inner">
     <?php if ($rendered['logo']): ?>
       <a class="site-header__item site-header__brand" href="/"<?= $o('logo') ?><?= $edItem('logo', 'Logotipo') ?>>

@@ -2,8 +2,9 @@ import { Field, RangeField, Segmented } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 
 /** Mesmos limites de App\Content\BlockBox::LIMITS no PHP (% da tela). */
-const LIMITS = { heightMin: 20, heightMax: 100, marginMax: 40 };
-const EMPTY = { height: null, top: null, bottom: null };
+const LIMITS = { heightMin: 20, heightMax: 100, marginMax: 40, marginPxMax: 200 };
+const EMPTY = { height: null, heightMobile: null, margin: null, marginMobile: null, top: null, bottom: null };
+const MARGIN_DEFAULT = 20; // px: o espaço padrão em cima e embaixo de todo .site-block e do Footer (CSS)
 
 /**
  * Bloco › Altura e Bloco › Margem (em cima/embaixo), em % da altura da tela.
@@ -89,8 +90,16 @@ const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' }
  *  boxPath: caminho do objeto da caixa (Footer: 'contact.box'); sem ele, blocks.box.<block>
  *  height: { startAt, defaultLabel, defaultHint } — Footer: padrão tela cheia
  *  children: controles a mais no fim (Footer: Alinhamento)
+ *  marginRanges (2026-12-15): a Margem (seletor + ranges Margin-top/bottom) saiu de todo bloco — padrão false; os blocos
+ *    ficam com a margem padrão (nenhum tinha margem salva). true só para voltar a mostrar.
+ *  device (2026-12-15): no Mobile, a Altura do bloco é a do celular (heightMobile; vazio = igual ao Desktop).
+ *    deviceMode All: mexer na Altura do Desktop faz o celular voltar a seguir o Desktop; Desktop: o celular fica como
+ *    estava (se seguia uma Altura personalizada, congela nela) — a regra de lib/deviceSync.js, aqui à mão porque o
+ *    painel grava o objeto blocks.box inteiro.
+ *  pxMargin (2026-12-15): range "Margem" em px (0–200, padrão 20 px) que vale para cima E embaixo; Mobile próprio
+ *    (marginMobile; vazio = igual ao Desktop). Só nos .site-block e no Footer (Banner e Topo da página: false).
  */
-export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = null, height = {}, children = null }) {
+export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = null, height = {}, children = null, marginRanges = false, pxMargin = true, device = 'desktop', deviceMode = 'all' }) {
   const { max = LIMITS.marginMax, startAt = 20, defaultLabel = 'Padrão (20% da tela)' } = margin;
   const { startAt: hStart = 60, defaultLabel: hLabel = 'Padrão (conteúdo)', defaultHint = 'O bloco tem a altura do próprio conteúdo, mais a margem.' } = height;
   const raw = getIn(draft, boxPath ?? 'blocks.box');
@@ -102,29 +111,91 @@ export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = 
   const customH = box.height !== null;
   const customM = box.top !== null || box.bottom !== null;
   const mMax = Math.min(max, LIMITS.marginMax);
+  // Mudança na Altura do Desktop: All = o celular segue; Desktop = o celular fica com a altura que tinha
+  const mobileOnDesktopChange = deviceMode === 'all' ? { heightMobile: null }
+    : box.heightMobile === null && box.height !== null ? { heightMobile: box.height } : {};
+  // Idem para a Margem (px)
+  const marginMobileOnChange = deviceMode === 'all' ? { marginMobile: null }
+    : box.marginMobile === null ? { marginMobile: box.margin ?? MARGIN_DEFAULT } : {};
+  const customPx = box.margin !== null;
+  const ownPxM = box.marginMobile !== null;
+  if (device === 'mobile') {
+    const own = box.heightMobile !== null;
+    const value = box.heightMobile ?? box.height ?? hStart;
+    return (
+      <>
+        <RangeField classes={RANGE_CLASSES} label="Altura do bloco" unit={own ? '% da tela' : '% da tela (igual ao Desktop)'}
+          min={LIMITS.heightMin} max={LIMITS.heightMax} value={value} onChange={(v) => set({ heightMobile: v })}
+          hint={own
+            ? 'No celular, o bloco ocupa pelo menos essa parte da tela. Se o conteúdo for maior, o bloco cresce junto.'
+            : customH ? 'O celular segue a Altura do Desktop. Mexa no range para ter uma altura só do celular.'
+              : `O celular segue o Desktop (${hLabel.replace(/^Padrão \((.*)\)$/, '$1')}). Mexa no range para ter uma altura só do celular.`} />
+        {own && (
+          <div className="edweb_buttons">
+            <button type="button" className="edweb_btn" onClick={() => set({ heightMobile: null })}>
+              <span className="edweb_texto">Igual ao Desktop</span>
+            </button>
+          </div>
+        )}
+        {pxMargin && (
+          <>
+            <RangeField classes={RANGE_CLASSES} label="Margem (em cima e embaixo)" unit={ownPxM ? 'px' : 'px (igual ao Desktop)'}
+              min={0} max={LIMITS.marginPxMax} value={box.marginMobile ?? box.margin ?? MARGIN_DEFAULT}
+              onChange={(v) => set({ marginMobile: v })}
+              hint={ownPxM ? 'Espaço no celular, em cima e embaixo do bloco.' : 'O celular segue a Margem do Desktop. Mexa no range para ter uma margem só do celular.'} />
+            {ownPxM && (
+              <div className="edweb_buttons">
+                <button type="button" className="edweb_btn" onClick={() => set({ marginMobile: null })}>
+                  <span className="edweb_texto">Igual ao Desktop</span>
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        {children}
+      </>
+    );
+  }
   return (
     <>
       <RangeField classes={RANGE_CLASSES} label="Altura do bloco" unit={customH ? '% da tela' : `% da tela (${hLabel.replace(/^Padrão \((.*)\)$/, 'padrão: $1')})`}
-        min={LIMITS.heightMin} max={LIMITS.heightMax} value={box.height ?? hStart} onChange={(v) => set({ height: v })}
+        min={LIMITS.heightMin} max={LIMITS.heightMax} value={box.height ?? hStart} onChange={(v) => set({ height: v, ...mobileOnDesktopChange })}
         hint={customH
           ? 'O bloco ocupa pelo menos essa parte da tela; o conteúdo fica centralizado. Se o conteúdo for maior, o bloco cresce junto.'
           : defaultHint} />
       <div className="edweb_botoes_segmentados">
         <Segmented label="Altura do bloco" value={customH ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
-          onChange={(v) => set({ height: v === 'custom' ? hStart : null })}
+          onChange={(v) => set({ height: v === 'custom' ? hStart : null, ...mobileOnDesktopChange })}
           options={[{ value: 'default', label: hLabel }, { value: 'custom', label: 'Personalizada' }]} />
       </div>
-      <div className="edweb_botoes_segmentados">
-        <span className="edweb_rotulo">Margem</span>
-        <Segmented label="Margem" value={customM ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
-          onChange={(v) => set(v === 'custom' ? { top: startAt, bottom: startAt } : { top: null, bottom: null })}
-          options={[{ value: 'default', label: defaultLabel }, { value: 'custom', label: 'Personalizada' }]} />
-      </div>
-      <RangeField classes={RANGE_CLASSES} label="Margin-top" unit="% da tela" min={0} max={mMax}
-        value={box.top ?? startAt} onChange={(v) => set({ top: v, bottom: box.bottom ?? startAt })} />
-      <RangeField classes={RANGE_CLASSES} label="Margin-bottom" unit="% da tela" min={0} max={mMax}
-        value={box.bottom ?? startAt} onChange={(v) => set({ bottom: v, top: box.top ?? startAt })}
-        hint="Espaço interno do bloco: o fundo continua de ponta a ponta, sem faixas entre os blocos." />
+      {pxMargin && (
+        <>
+          <RangeField classes={RANGE_CLASSES} label="Margem (em cima e embaixo)" unit={customPx ? 'px' : `px (padrão: ${MARGIN_DEFAULT} px)`}
+            min={0} max={LIMITS.marginPxMax} value={box.margin ?? MARGIN_DEFAULT}
+            onChange={(v) => set({ margin: v, ...marginMobileOnChange })}
+            hint="Espaço interno do bloco, em cima e embaixo: o fundo continua de ponta a ponta." />
+          <div className="edweb_botoes_segmentados">
+            <Segmented label="Margem" value={customPx ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
+              onChange={(v) => set({ margin: v === 'custom' ? MARGIN_DEFAULT : null, ...marginMobileOnChange })}
+              options={[{ value: 'default', label: `Padrão (${MARGIN_DEFAULT} px)` }, { value: 'custom', label: 'Personalizada' }]} />
+          </div>
+        </>
+      )}
+      {marginRanges && (
+        <>
+          <div className="edweb_botoes_segmentados">
+            <span className="edweb_rotulo">Margem</span>
+            <Segmented label="Margem" value={customM ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
+              onChange={(v) => set(v === 'custom' ? { top: startAt, bottom: startAt } : { top: null, bottom: null })}
+              options={[{ value: 'default', label: defaultLabel }, { value: 'custom', label: 'Personalizada' }]} />
+          </div>
+          <RangeField classes={RANGE_CLASSES} label="Margin-top" unit="% da tela" min={0} max={mMax}
+            value={box.top ?? startAt} onChange={(v) => set({ top: v, bottom: box.bottom ?? startAt })} />
+          <RangeField classes={RANGE_CLASSES} label="Margin-bottom" unit="% da tela" min={0} max={mMax}
+            value={box.bottom ?? startAt} onChange={(v) => set({ bottom: v, top: box.top ?? startAt })}
+            hint="Espaço interno do bloco: o fundo continua de ponta a ponta, sem faixas entre os blocos." />
+        </>
+      )}
       {children}
     </>
   );
@@ -151,3 +222,7 @@ export function FooterLayoutPanel(props) {
     </BlockLayoutPanel>
   );
 }
+
+// Altura do bloco por dispositivo (2026-12-15): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BlockLayoutPanel.deviceAware = true;
+FooterLayoutPanel.deviceAware = true;

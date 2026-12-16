@@ -23,6 +23,51 @@ let timer = 0;
 let scriptsRan = false;
 let stopCookies = null;
 let realignTimer = 0;
+let selectHandler = null;
+
+/**
+ * Clique no celular seleciona o elemento no editor (2026-12-15): a .window_edit já abre com as propriedades.
+ * O EditorApp registra aqui quem recebe a seleção ("componente:tipo").
+ */
+export function setPhoneSelectHandler(fn) {
+  selectHandler = fn;
+}
+
+/** Área editável tocada no celular: mesma marcação do editor (data-ed-component / data-ed-type). */
+function selectFromPhone(target) {
+  const region = target?.closest?.('[data-ed-type]');
+  const root = target?.closest?.('[data-ed-component]');
+  if (!selectHandler || !region || !root || region.closest('[data-ed-component]') !== root) return;
+  // O celular não pula para o topo do bloco: o toque já está nele
+  const block = region.closest(BLOCKS);
+  if (block) lastBlock = [...doc().querySelectorAll(BLOCKS)].indexOf(block);
+  selectHandler(`${root.dataset.edComponent}:${region.dataset.edType}`);
+}
+
+/**
+ * Estado de interação do celular (menu ☰ aberto, botões expandidos, <details> abertos): o celular é redesenhado
+ * a cada mudança da página do editor (inclusive o slider do banner, a cada 3 s); sem isto o menu fechava sozinho.
+ * Guarda a posição de cada elemento aberto e reaplica no mesmo elemento depois da atualização.
+ */
+const OPEN_STATE = '.is-open, [aria-expanded="true"], details[open]';
+function saveOpenState(d) {
+  const all = [...d.body.querySelectorAll('*')];
+  return [...d.body.querySelectorAll(OPEN_STATE)].map((el) => ({
+    i: all.indexOf(el), tag: el.tagName, cls: el.classList[0] ?? '',
+    open: el.classList.contains('is-open'), expanded: el.getAttribute('aria-expanded') === 'true', details: el.hasAttribute('open'),
+  }));
+}
+function restoreOpenState(d, saved) {
+  if (!saved.length) return;
+  const all = d.body.querySelectorAll('*');
+  for (const s of saved) {
+    const el = all[s.i];
+    if (!el || el.tagName !== s.tag || (el.classList[0] ?? '') !== s.cls) continue;
+    if (s.open) el.classList.add('is-open');
+    if (s.expanded) el.setAttribute('aria-expanded', 'true');
+    if (s.details) el.setAttribute('open', '');
+  }
+}
 
 /**
  * Qualquer interação no editor (clique num controle da janela, mudança de propriedade, clique num bloco):
@@ -72,6 +117,7 @@ function scrollToBlock(index) {
 function onPhoneClick(e) {
   // Botões do aviso de cookies: os mesmos do editor (fecham a prévia e apagam o olho)
   if (handleCookieClick(e, doc())) return;
+  selectFromPhone(e.target);
   const a = e.target.closest?.('a[href]');
   if (!a) return;
   e.preventDefault();
@@ -115,8 +161,15 @@ function render() {
   const w = frame.contentWindow;
   const scrollY = w.scrollY;
   const { html, scripts, className } = siteMarkup();
+  const open = saveOpenState(d);
   d.body.className = className;
   d.body.innerHTML = html;
+  restoreOpenState(d, open);
+  // Camada Mobile (2026-12-15, App\Content\MobileLayer): classes só do celular (o script do site roda uma vez só)
+  d.querySelectorAll('[data-ml-add],[data-ml-rm]').forEach((e) => {
+    (e.getAttribute('data-ml-add') ?? '').split(' ').filter(Boolean).forEach((c) => e.classList.add(c));
+    (e.getAttribute('data-ml-rm') ?? '').split(' ').filter(Boolean).forEach((c) => e.classList.remove(c));
+  });
   // Scripts do site (menu ☰...) rodam UMA vez por documento: eles escutam o documento inteiro e continuam
   // valendo depois de cada atualização; rodar de novo dobraria os cliques (o menu abriria e fecharia).
   if (!scriptsRan) {
@@ -196,7 +249,8 @@ export function openMobilePreview() {
   ['click', 'input', 'change'].forEach((t) => document.addEventListener(t, onInteract, true));
   observer = new MutationObserver((records) => {
     // mudanças dentro do próprio popup não contam
-    if (records.every((r) => box?.contains(r.target))) return;
+    // nem a troca automática de slide do banner (só classes/estilo dentro do <banner-slider>)
+    if (records.every((r) => box?.contains(r.target) || (r.type === 'attributes' && r.target.closest?.('banner-slider')))) return;
     clearTimeout(timer);
     timer = setTimeout(render, 250); // junta várias mudanças seguidas numa atualização só
   });

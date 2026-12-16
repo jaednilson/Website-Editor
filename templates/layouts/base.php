@@ -57,6 +57,14 @@ $small = $fv(32); $apple = $fv(180); $large = $fv(192);
 </main>
 <?= $footer ?>
 <?= $cookies ?? '' ?>
+<script>
+(() => {
+  const update = () => document.documentElement.classList.toggle('page-scrolled', window.scrollY > 0);
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('pageshow', update);
+  update();
+})();
+</script>
 <?php if (!empty($bannerSlider)): ?>
 <?= $app->view()->render('scripts/banner-slider') ?>
 <?php endif; ?>

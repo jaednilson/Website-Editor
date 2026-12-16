@@ -103,16 +103,28 @@ export function BannerBgImagePanel(props) {
             : <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima do bloco.</p>}
         </>
       )}
-      {/* Cor de fundo + Película (valem para Desktop e Mobile) */}
+      {/* Cor de fundo (com versão Mobile, 2026-12-15) + Película (vale para Desktop e Mobile) */}
       <BannerBgColorPanel {...props} cfg={cfg} />
     </>
   );
 }
 
-/** Cor de fundo + Película de cor (dentro de Estilo › Imagem de fundo). */
-export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = BANNER_BG }) {
+/**
+ * Cor de fundo + Película de cor (dentro de Estilo › Imagem de fundo).
+ * Mobile (2026-12-15): Cor de Fundo própria do celular em <imgPath>.colorMobile (null = a do Desktop; BlockBg no PHP).
+ * Mudar a cor no Desktop: All = o celular volta a seguir; Desktop = o celular fica com a cor que tinha.
+ */
+export function BannerBgColorPanel({ draft, site, update, errors, limits, device = 'desktop', deviceMode = 'all', cfg = BANNER_BG }) {
   const img = getIn(draft, cfg.imgPath) ?? {};
   const color = getIn(draft, cfg.colorPath);
+  const mobilePath = `${cfg.imgPath}.colorMobile`;
+  const colorMobile = img.colorMobile ?? null;
+  const mobile = device === 'mobile';
+  const setDesktop = (v) => {
+    update(cfg.colorPath, v);
+    if (deviceMode === 'all' && colorMobile !== null) update(mobilePath, null);
+    else if (deviceMode === 'desktop' && colorMobile === null) update(mobilePath, color);
+  };
   const overlay = getIn(draft, cfg.overlayPath);
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -120,9 +132,26 @@ export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = 
 
   return (
     <>
-      <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
-        hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
-        onChange={(v) => update(cfg.colorPath, v)} />
+      {mobile ? (
+        <>
+          <ColorField component="edweb_cores_nohover" label="Cor de Fundo Mobile" value={colorMobile ?? color} groups={groups} error={errors[mobilePath]}
+            hint={colorMobile !== null
+              ? 'Só no celular; também é a cor da película sobre a imagem. A cor do texto continua a calculada pela cor do Desktop.'
+              : 'Igual ao Desktop. Escolha uma cor para ter um fundo só do celular.'}
+            onChange={(v) => update(mobilePath, v)} />
+          {colorMobile !== null && (
+            <div className="edweb_buttons">
+              <button type="button" className="edweb_btn" onClick={() => update(mobilePath, null)}>
+                <span className="edweb_texto">Igual ao Desktop</span>
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
+          hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
+          onChange={setDesktop} />
+      )}
       {/* Película de cor: só com imagem de fundo (Desktop ou Mobile); sem imagem ela não tem efeito */}
       {hasImage && (
         <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
@@ -133,3 +162,6 @@ export function BannerBgColorPanel({ draft, site, update, errors, limits, cfg = 
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BannerBgImagePanel.deviceAware = true;

@@ -165,6 +165,7 @@ const HEADER_LABELS = [
   ['phone', 'Telefone'],
   ['cta', 'Botão de ação'],
   ['mobileModel', 'Modelo do header (Mobile)'],
+  ['mobilePageModels', 'Modelos do menu mobile por página'],
   ['model', 'Modelo do header'],
   ['favicon', 'Favicon'],
   ['themeColor', 'Cor do tema'],
@@ -192,13 +193,6 @@ const ABOUT_FIELDS = [
   ['relImageSrcMobile', 'Imagem relativa (Mobile)'], ['relImageFocusMobile', 'Foco da imagem relativa (Mobile)'], ['relImageFocus', 'Foco da imagem relativa'],
   ['relImageMarginXMobile', 'Margem horizontal da imagem relativa (Mobile)'], ['relImageMarginX', 'Margem horizontal da imagem relativa'],
   ['relImageMarginYMobile', 'Margem vertical da imagem relativa (Mobile)'], ['relImageMarginY', 'Margem vertical da imagem relativa'],
-  // img_container (protótipo, 2026-12-15)
-  ['relImageSizeMobile', 'Tamanho da imagem relativa (Mobile)'], ['relImageSize', 'Tamanho da imagem relativa'],
-  ['relImageBoxMobile', 'Largura do img_container (Mobile)'], ['relImageBox', 'Largura do img_container'],
-  ['relImageMtMobile', 'Margem top do img_container (Mobile)'], ['relImageMt', 'Margem top do img_container'],
-  ['relImageMrMobile', 'Margem right do img_container (Mobile)'], ['relImageMr', 'Margem right do img_container'],
-  ['relImageMbMobile', 'Margem bottom do img_container (Mobile)'], ['relImageMb', 'Margem bottom do img_container'],
-  ['relImageMlMobile', 'Margem left do img_container (Mobile)'], ['relImageMl', 'Margem left do img_container'],
   ['relImageRadius', 'Cantos da imagem relativa'], ['relImage', 'Imagem relativa'],
   // Imagem de fundo dos .site-block (Estilo › Imagem de fundo; App\Content\BlockBg)
   ['bg.overlay', 'Película'], ['bg', 'Imagem de fundo'],

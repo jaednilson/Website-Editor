@@ -35,8 +35,8 @@ $downVariants = $desktopDown === $mobileDown ? ['all' => $desktopDown] : $downPr
 $nextDownTarget = BannerDown::nextHref($data['blocks'], array_combine(['services', 'about', 'projects', 'testimonials'], array_map(static fn ($b) => HomeSchema::anchor($data, $b), ['services', 'about', 'projects', 'testimonials']))); // âncora pelo Nome do bloco
 $classes = 'site-banner site-banner--' . $b['align'] . ' site-banner--v-' . $b['valign']
     . (color_is_dark($bg['color']) ? ' site-banner--dark' : ' site-banner--light') . color_tone($bg['color'])
-    . ($slides ? ' site-banner--slider' : '');
-$style = "--banner-bg:{$bg['color']};--banner-overlay:" . ($bg['overlay'] / 100)
+    . ($slides ? ' site-banner--slider' : '') . \App\Content\BlockBg::mobileCls($bg['colorMobile'] ?? null);
+$style = "--banner-bg:{$bg['color']}" . \App\Content\BlockBg::mobileStyle($bg['colorMobile'] ?? null) . ";--banner-overlay:" . ($bg['overlay'] / 100)
     . ";--banner-focus:{$bg['focus']};--banner-title:{$b['titleSize']}px;--banner-title-w:" . (int) ($b['titleWeight'] ?? 800) . ";--banner-sub:{$b['subtitleSize']}px;--banner-w:{$b['contentWidth']}px"
     // Largura própria do título (só fora do padrão 50%: em 50% nada muda)
     . ";--banner-sub-weight:" . (int) ($b['subtitleWeight'] ?? 400)
@@ -235,6 +235,8 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
   }
   // Imagem de fundo (Estilo › Imagem de fundo): foco e película como no Banner
   $aBg = $a['bg'] ?? null;
+  $aStyle .= \App\Content\BlockBg::mobileStyle($aBg['colorMobile'] ?? null); // Cor de Fundo Mobile
+  $aClasses .= \App\Content\BlockBg::mobileCls($aBg['colorMobile'] ?? null);
   if ($aBg && ($aBg['image'] || $aBg['imageMobile'])) {
       $aStyle .= ";--about-focus:{$aBg['focus']};--about-overlay:" . ($aBg['overlay'] / 100);
       $aClasses .= ' home-about--bg-image';

@@ -108,6 +108,7 @@ trait PageSchemaTools
             'overlay' => $this->clamp($bg['overlay'] ?? null, self::LIMITS['overlayMin'], self::LIMITS['overlayMax'], $defaults['overlay']),
             'focus' => HomeSchema::focus($bg['focus'] ?? null) ?? $defaults['focus'],
             'focusMobile' => HomeSchema::focus($bg['focusMobile'] ?? null),
+            'colorMobile' => BlockBg::colorMobile($bg['colorMobile'] ?? null, 'hero.background.colorMobile', $errors),
         ];
     }
 

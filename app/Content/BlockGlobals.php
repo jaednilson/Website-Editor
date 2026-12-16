@@ -16,8 +16,8 @@ use App\Media\MediaLibrary;
  *  Botão CTA  <campo> (button | cta) { visible, label, href } + <campo>Style (ButtonStyle)
  *  Imagem absoluta  image, imageAlt, imageVisible, imageMobile, tamanho, aspecto, posição, imageRadius
  *  Imagem relativa  relImage, relImageSrcMobile (arquivo só do celular; null = o do Desktop), relImageAlt, relImageVisible, relImageMobile, relImageScale(+Mobile),
- *                   relImageAspect(+Mobile), relImageAlign(+Mobile), relImageMarginX/Y(+Mobile), relImageRadius;
- *                   protótipo (img_container): relImageSize, relImageBox, relImageMt/Mr/Mb/Ml (+Mobile)
+ *                   relImageAspect(+Mobile), relImageAlign(+Mobile), relImageMarginX/Y(+Mobile), relImageRadius
+ *                   (relImageFocus(+Mobile) é guardado, mas fora por enquanto: recorte no centro)
  *                   — no fluxo do bloco
  *
  * O que é ÚNICO de cada bloco continua no normalize do bloco. HTML e CSS: App\Content\BlockAddons.
@@ -31,8 +31,6 @@ final class BlockGlobals
     public const REL_MARGIN = ['max' => 160, 'x' => 0, 'y' => 12];
     /** Imagem relativa › Foco: que parte da foto fica visível quando o Aspecto recorta (object-position). */
     public const REL_FOCUS = ['top' => '50% 0%', 'center' => '50% 50%', 'bottom' => '50% 100%'];
-    /** img_container (protótipo): Tamanho da imagem em % do img_container; largura do img_container em px. */
-    public const REL_BOX = ['sizeMin' => 10, 'boxMin' => 80, 'boxMax' => 1600];
     /** Botão de um bloco que ainda não tem nenhum (começa desligado). */
     public const BUTTON_DEFAULT = ['visible' => false, 'label' => 'Get a Free Estimate', 'href' => '/contact'];
 
@@ -175,20 +173,6 @@ final class BlockGlobals
             $v = $in["relImageMargin{$axis}Mobile"] ?? null;
             $out["relImageMargin{$axis}Mobile"] = is_numeric($v) ? max(0, min($M['max'], (int) $v)) : null;
         }
-        // img_container (protótipo, 2026-12-15; BlockRegistry::isProto): Tamanho da imagem (% do img_container),
-        // Largura do img_container (px; null = automático = largura real × Tamanho antigo) e margens do img_container
-        // dentro do Container (px; sem valor = as Margens antigas: vertical em cima/embaixo, horizontal dos lados).
-        // Mobile null = segue o Desktop.
-        $B = self::REL_BOX;
-        $out['relImageSize'] = $num($in['relImageSize'] ?? null, $B['sizeMin'], 100, 100);
-        $out['relImageBox'] = is_numeric($in['relImageBox'] ?? null) ? max($B['boxMin'], min($B['boxMax'], (int) $in['relImageBox'])) : null;
-        $out['relImageSizeMobile'] = is_numeric($in['relImageSizeMobile'] ?? null) ? max($B['sizeMin'], min(100, (int) $in['relImageSizeMobile'])) : null;
-        $out['relImageBoxMobile'] = is_numeric($in['relImageBoxMobile'] ?? null) ? max($B['boxMin'], min($B['boxMax'], (int) $in['relImageBoxMobile'])) : null;
-        foreach (['Mt' => 'Y', 'Mr' => 'X', 'Mb' => 'Y', 'Ml' => 'X'] as $side => $old) {
-            $out["relImage{$side}"] = $num($in["relImage{$side}"] ?? null, 0, $M['max'], $out["relImageMargin{$old}"]);
-            $v = $in["relImage{$side}Mobile"] ?? null;
-            $out["relImage{$side}Mobile"] = is_numeric($v) ? max(0, min($M['max'], (int) $v)) : null;
-        }
     }
 
     // ---------------------------------------------------------------- HTML (Fase 3) ---------------------------------
@@ -321,34 +305,9 @@ final class BlockGlobals
             // Visitante com só a imagem do celular: nada no computador
             . ($b['relImageVisible'] && ($img !== null || $editable) ? '' : ' block-rel-image--no-desktop')
             . ($imgM !== null ? ' block-rel-image--has-m' : '');
-        $proto = BlockRegistry::isProto($comp, $block);
-        // Topo da página (2026-12-15): sem Foco da imagem por enquanto — o salvo fica guardado, mas o recorte é no centro
-        $noFocus = $proto || $block === 'hero';
-        if ($proto) {
-            // img_container (protótipo): largura própria, margens dentro do Container e a imagem em % dele; sem Foco
-            // (recorte no centro). Os valores do celular saem sempre resolvidos (null = os do Desktop).
-            $box = $b['relImageBox'] ?? (int) round($i['width'] * $scale);
-            $boxM = $b['relImageBoxMobile'] ?? $b['relImageBox'] ?? (int) round($iM['width'] * $scaleM);
-            $style .= ';--ri-box:' . (int) $box . 'px;--ri-box-m:' . (int) $boxM . 'px'
-                . ';--ri-size:' . (int) ($b['relImageSize'] ?? 100) . '%;--ri-size-m:' . (int) ($b['relImageSizeMobile'] ?? $b['relImageSize'] ?? 100) . '%';
-            foreach (['Mt' => 'mt', 'Mr' => 'mr', 'Mb' => 'mb', 'Ml' => 'ml'] as $side => $k) {
-                $v = (int) ($b["relImage{$side}"] ?? 0);
-                $style .= ";--ri-{$k}:{$v}px;--ri-{$k}-m:" . (int) ($b["relImage{$side}Mobile"] ?? $v) . 'px';
-            }
-            $cls .= ' img_container';
-        } elseif ($block === 'hero') {
-            // Topo da página (2026-12-15): a imagem fica dentro do img_container, que tem a largura da imagem
-            // ("Wrap da imagem" removido; sem Foco)
-        } elseif (!$noFocus && ($b['relImageFocus'] ?? 'center') !== 'center') {
-            // Foco: só sai quando foge do centro
-            $style .= ';--ri-pos:' . self::REL_FOCUS[$b['relImageFocus']];
-        }
-        if (!$noFocus && ($b['relImageFocusMobile'] ?? null) !== null) {
-            $style .= ';--ri-pos-m:' . self::REL_FOCUS[$b['relImageFocusMobile']];
-            $cls .= ' block-rel-image--m-focus';
-        }
+        // Foco da imagem: fora por enquanto (2026-12-15) — o salvo fica guardado, mas o recorte é sempre no centro
         // Margens: só saem quando fogem do padrão (horizontal = padding-inline da linha; vertical = margin-block)
-        foreach ($proto ? [] : [['X', 'mx', self::REL_MARGIN['x']], ['Y', 'my', self::REL_MARGIN['y']]] as [$axis, $k, $def]) {
+        foreach ([['X', 'mx', self::REL_MARGIN['x']], ['Y', 'my', self::REL_MARGIN['y']]] as [$axis, $k, $def]) {
             $v = $b["relImageMargin{$axis}"] ?? $def;
             if ((int) $v !== $def) {
                 $style .= ";--ri-{$k}:" . (int) $v . 'px';
@@ -379,9 +338,8 @@ final class BlockGlobals
         }
         return '<div class="' . e($cls) . '" data-cel="relImage" style="' . e($style) . '"'
             . self::ed($editable, ['type' => "{$block}-rel-image", 'label' => 'Imagem relativa']) . '>'
-            . ($block === 'hero' && !$proto
-                ? '<div class="img_container"><div class="block-rel-image__frame">' . $inner . '</div></div></div>'
-                : '<div class="block-rel-image__frame">' . $inner . '</div></div>');
+            // img_container (2026-12-15): envolve a imagem e tem o tamanho dela
+            . '<div class="img_container"><div class="block-rel-image__frame">' . $inner . '</div></div></div>';
     }
 
     /** Epígrafe + Título + Subtítulo + Botão CTA + Imagem relativa, nessa ordem. $o: title, subtitle, wrap, btn (classes antigas). */

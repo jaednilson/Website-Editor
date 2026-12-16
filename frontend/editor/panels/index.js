@@ -13,7 +13,7 @@ import BlockConfigPanel from './BlockConfigPanel.jsx';
 import { ABOUT_BG } from './home/BannerBgPanels.jsx';
 import { BANNER_BG, blockStyleTab } from './home/blockStyle.js';
 import { PAGE_BLOCKS, blockDisplayName } from '../lib/pageBlocks.js';
-import { applyGlobals, blockProto, globalRegionOf } from './globals.js';
+import { applyGlobals, globalRegionOf } from './globals.js';
 import { GLOBAL_EXTRAS as ABOUT_EXTRAS } from './about/index.js';
 import { ContainerAlignPanel, ContainerCssPanel, ContainerMobileAlignPanel, ContainerMobilePositionPanel, ContainerModelsPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
 
@@ -49,6 +49,7 @@ applyGlobals(PANELS, undefined, ABOUT_EXTRAS);
 /** Janela do .container-element de um bloco: Posição (grades) | Alinhamento | Estilo. */
 const GRIDS = [['g1', '1x1', '1x1'], ['g2', '2x2', '2x2'], ['g4', '4 x 4', '4x4'], ['g5', '5 x 5', '5x5'], ['g8', '8 x 8', '8x8'], ['g10', '10 x 10', '10x10']];
 const STD_BLOCKS = ['banner', 'about', 'hero', 'contact']; // contact = Footer (2026-12-14)
+const AREA_HINT = 'Em cima, embaixo, à esquerda ou à direita: o container encosta na borda (0 px; em cima e embaixo, as do bloco; nos lados, a largura do conteúdo). No meio: centro do bloco. Use o ícone Mobile para outra posição no celular.';
 const containerWindow = (block, blockTitle, comp) => {
   const err = [`blocks.container.${block}`];
   // Modelos (2026-12-15): à direita do Estilo, em todo Container
@@ -59,23 +60,21 @@ const containerWindow = (block, blockTitle, comp) => {
   const banner = block === 'banner' || block === 'about' || block === 'hero' || block === 'contact';
   // Padrão novo (Banner e Sobre, 2026-12-07): título "Container", sem a grade 8 x 8, Alinhamento de Texto na Posição
   const std = STD_BLOCKS.includes(block);
-  // Topo da página (2026-12-15): sem Margem vertical/horizontal (Desktop e Mobile)
-  const heroMargins = block !== 'hero';
   const positionTabs = banner ? [{
-    id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true, margins: heroMargins }, device: 'desktop',
+    id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true }, device: 'desktop',
   }] : GRIDS.filter(([id]) => !(std && id === 'g8')).map(([id, label, grid]) => ({
     id, label, Component: ContainerPositionPanel, props: { block, grid, withAlign: std },
   }));
   if (banner) {
     positionTabs.push({
-      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner, margins: heroMargins, ...(block === 'about' ? { where: 'do bloco' } : block === 'hero' ? { where: 'do Topo da página' } : block === 'contact' ? { where: 'do Footer' } : {}) }, device: 'mobile',
+      id: 'mobile', label: 'Posicionamento', Component: ContainerMobilePositionPanel, props: { block, withAlign: banner, ...(block === 'about' ? { where: 'do bloco' } : block === 'hero' ? { where: 'do Topo da página' } : block === 'contact' ? { where: 'do Footer' } : {}) }, device: 'mobile',
     });
   }
   // Demais .site-block (2026-12-14): as mesmas opções do Sobre › Container (Posicionamento 5 × 3 + Alinhamento de Texto;
   // Mobile: Alinhamento de Texto Mobile). O comportamento no site não muda: linha acima/abaixo do conteúdo.
   if (!std) {
-    // Protótipo (2026-12-15; Nossa história): sem as Margens — o Container fica a 0 px na posição escolhida
-    const margins = !blockProto(comp, block);
+    // Nossa história (2026-12-15): área do bloco inteiro (App\Content\ContainerElement): a grade encosta em 0 px
+    const storyArea = comp === 'about' && block === 'story';
     return {
       title: 'Container',
       defaultTab: 'position',
@@ -83,8 +82,8 @@ const containerWindow = (block, blockTitle, comp) => {
       plainSingle: true,
       tabs: [
         { id: 'position', label: 'Posição', children: [
-          { id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true, margins }, device: 'desktop' },
-          { id: 'mobile', label: 'Posicionamento', Component: ContainerMobileAlignPanel, props: { block, margins }, device: 'mobile' },
+          { id: 'position', label: 'Posicionamento', Component: ContainerPositionPanel, props: { block, withAlign: true, ...(storyArea ? { hint: AREA_HINT } : {}) }, device: 'desktop' },
+          { id: 'mobile', label: 'Posicionamento', Component: ContainerMobileAlignPanel, props: { block, ...(storyArea ? { hint: AREA_HINT } : {}) }, device: 'mobile' },
         ] },
         { id: 'style', label: 'Estilo', children: [{ id: 'css', label: 'CSS', Component: ContainerCssPanel, props: { block }, errorPrefixes: err }] },
         models,
@@ -129,6 +128,8 @@ for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
   // Estilo: componente "Estilo" de bloco (o mesmo do Sobre)
   banner.tabs = banner.tabs.map((t) => (t.id !== 'style' ? t : blockStyleTab({
     block: 'banner', bg: BANNER_BG, css: { scope: 'banner', label: 'no bloco inteiro', FieldComponent: CssPadrao },
+    // Layout (2026-12-15): a mesma Altura do bloco de todo bloco (padrão: tela cheia abaixo do header)
+    extras: [{ id: 'layout', label: 'Layout', Component: BlockLayoutPanel, props: { block: 'banner', pxMargin: false, height: { startAt: 100, defaultLabel: 'Padrão (tela cheia)', defaultHint: 'O banner ocupa a tela inteira abaixo do header.' } }, errorPrefixes: ['blocks.box.banner'] }],
   })));
   const title = PANELS.home['banner-title'];
   const subtitle = PANELS.home['banner-subtitle'];
@@ -250,6 +251,8 @@ for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
   const hero = PANELS.about.hero; // o mesmo objeto em Services e Contact
   hero.tabs = hero.tabs.filter((t) => t.id !== 'block').map((t) => (t.id !== 'style' ? t : blockStyleTab({
     block: 'hero', bg: HERO_BG, css: { scope: 'hero', label: 'no bloco inteiro', FieldComponent: CssPadrao },
+    // Layout (2026-12-15): a mesma Altura do bloco de todo bloco (padrão: cerca de meia tela, entre 320 e 560 px)
+    extras: [{ id: 'layout', label: 'Layout', Component: BlockLayoutPanel, props: { block: 'hero', pxMargin: false, height: { startAt: 52, defaultLabel: 'Padrão (meia tela)', defaultHint: 'O topo da página tem cerca de meia tela (entre 320 e 560 px).' } }, errorPrefixes: ['blocks.box.hero'] }],
   })));
   // ⚙ Configurações do bloco (2026-12-14): Nome do bloco, como nos .site-block — opcional: vazio = "Topo da página"
   hero.tabs = [...hero.tabs, {

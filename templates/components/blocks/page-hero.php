@@ -16,8 +16,8 @@ use App\Content\BlockText;
 use App\Content\TextColors;
 use App\Media\Img;
 ?>
-  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) . e(BlockText::heroAttrs($h)[1]) . BlockAddons::cls($h, $editable) ?>"
-    style="<?= e("--hero-bg:{$hb['color']};--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px" . BlockText::heroAttrs($h)[0]) ?>"
+  <section class="site-banner-small site-banner-small--<?= e($h['align']) ?><?= $dark($hb['color']) . \App\Content\BlockBg::mobileCls($hb['colorMobile'] ?? null) . e(BlockText::heroAttrs($h)[1]) . BlockAddons::cls($h, $editable) ?>"
+    style="<?= e("--hero-bg:{$hb['color']}" . \App\Content\BlockBg::mobileStyle($hb['colorMobile'] ?? null) . ";--hero-overlay:" . ($hb['overlay'] / 100) . ";--hero-focus:{$hb['focus']};--hero-title:{$h['titleSize']}px" . BlockText::heroAttrs($h)[0]) ?>"
     aria-labelledby="hero-title"<?= $ed(['type' => 'hero', 'label' => BlockName::displayName($data, 'hero', 'Topo da página')]) ?>>
     <?= $style('hero', $h) ?>
     <?= Img::background($hb, 'site-banner-small__bg', priority: true) ?>

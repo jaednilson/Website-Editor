@@ -220,3 +220,6 @@ export function BlockButtonStylePanel({ path, bgPath, previewKey, noun, ...props
   return <ButtonStylePanel {...props} path={path} previewKey={previewKey} colorsFor={colorsFor} noun={noun}
     colorFontFirst={path === 'banner.buttonStyle'} />;
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BlockButtonStylePanel.deviceAware = true;

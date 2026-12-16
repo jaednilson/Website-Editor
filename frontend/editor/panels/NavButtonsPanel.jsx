@@ -73,3 +73,6 @@ export default function NavButtonsPanel(props) {
       extra={({ groups }) => <CurrentPage {...props} groups={groups} />} />
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+NavButtonsPanel.deviceAware = true;

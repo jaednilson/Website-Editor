@@ -130,7 +130,7 @@ final class FooterSchema
         // Estilo › Imagem de fundo (o padrão dos .site-block; a película usa a cor de fundo)
         $out['bg'] = $this->media !== null
             ? BlockBg::normalize($c['bg'] ?? null, $this->media, 'contact.bg', $errors)
-            : BlockBg::DEFAULT;
+            : ['colorMobile' => BlockBg::colorMobile(is_array($c['bg'] ?? null) ? ($c['bg']['colorMobile'] ?? null) : null, 'contact.bg.colorMobile', $errors)] + BlockBg::DEFAULT;
 
         // Contatos: telefone (tel:), e-mail (mailto:), área e horário (texto).
         $out['infoVisible'] = (bool) ($c['infoVisible'] ?? $d['infoVisible']);

@@ -162,3 +162,6 @@ export function SliderControlsPanel({ draft, update, limits, device }) {
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+SliderControlsPanel.deviceAware = true;

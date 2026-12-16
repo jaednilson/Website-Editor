@@ -38,10 +38,7 @@ export const globalTypes = (block, g) => ({
   relImage: g.relImage ? `${block}-rel-image` : null,
 });
 /** Globais de um bloco no registro (ou null): ex. Container › Modelos. */
-export const blockGlobals = (comp, block) => REGISTRY[comp]?.[block]?.globals ?? null;
-/** Protótipo (2026-12-15; App\Content\BlockRegistry::isProto): Container sem margens, Modelos só com o design, img_container. */
-export const blockProto = (comp, block) => Boolean(REGISTRY[comp]?.[block]?.proto);
-/** Membro do Container (data-cel) de cada global. */
+export const blockGlobals = (comp, block) => REGISTRY[comp]?.[block]?.globals ?? null;/** Membro do Container (data-cel) de cada global. */
 const memberOf = (name, g) => (name === 'subtitle' ? (g.subtitle.field === 'text' ? 'text' : 'subtitle') : name);
 const listText = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}` : names[0] ?? '');
 
@@ -137,7 +134,7 @@ export function applyGlobals(PANELS, registry = bootRegistry(), extras = {}) {
         P[types.image] = { ...w, keepOrder: true, plainSingle: true, parent: block };
       }
       if (g.relImage) {
-        P[types.relImage] = { ...relImageWindow({ block, preset: g.relImage.preset, proto: Boolean(def.proto), sizeInPosition: block === 'hero' }), keepOrder: true, plainSingle: true, parent: inContainer('relImage') };
+        P[types.relImage] = { ...relImageWindow({ block, preset: g.relImage.preset }), keepOrder: true, plainSingle: true, parent: inContainer('relImage') };
       }
     }
   }

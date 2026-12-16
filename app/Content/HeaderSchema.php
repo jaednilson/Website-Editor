@@ -53,7 +53,7 @@ final class HeaderSchema
     public const PHONE_MODELS = ['simple', 'caption', 'button', 'solid', 'icon'];
 
     /** Modelos prontos do header (o primeiro é o original, com posição livre). Só mudam a arrumação e a moldura. */
-    public const MODELS = ['classic', 'navright', 'centered', 'floating', 'compact', 'accent'];
+    public const MODELS = ['classic', 'navright', 'centered', 'floating', 'compact', 'accent', 'overlay'];
 
     /**
      * Modelos do header no celular (menu ☰). O primeiro é o original. Mudam a barra fechada
@@ -95,7 +95,9 @@ final class HeaderSchema
                 'cta'    => true,
             ],
             'model' => 'classic', // ver self::MODELS
+            'overlayFixed' => false,
             'mobileModel' => 'original', // ver self::MOBILE_MODELS
+            'mobilePageModels' => [],
             'brandColors' => true, // botões "Automático" seguem as cores do logo (BrandColors)
             'layout' => [
                 'order' => self::ITEMS,
@@ -104,6 +106,8 @@ final class HeaderSchema
                 'space' => [0, 50, 50, 0, 0, 0, 0],
             ],
             'background' => [
+                'scrollColor' => '',
+                'scrollTransparency' => 0,
                 'color'   => '#ffffff',
                 'colorMobile' => '', // '' = mesma cor do desktop
                 'image'   => null,
@@ -220,7 +224,36 @@ final class HeaderSchema
         ];
 
         $out['model'] = in_array($in['model'] ?? '', self::MODELS, true) ? $in['model'] : $d['model'];
+        $out['overlayFixed'] = (bool) ($in['overlayFixed'] ?? false);
         $out['mobileModel'] = in_array($in['mobileModel'] ?? '', self::MOBILE_MODELS, true) ? $in['mobileModel'] : $d['mobileModel'];
+        $out['mobilePageModels'] = [];
+        foreach ((array) ($in['mobilePageModels'] ?? []) as $path => $models) {
+            if (!is_string($path) || !str_starts_with($path, '/') || !is_array($models)) {
+                continue;
+            }
+            foreach (['bar', 'nav'] as $part) {
+                if (in_array($models[$part] ?? '', self::MOBILE_MODELS, true)) {
+                    $out['mobilePageModels'][$path][$part] = $models[$part];
+                }
+            }
+            if ($path !== '/') {
+                if (array_key_exists('custom', $models)) {
+                    $out['mobilePageModels'][$path]['custom'] = (bool) $models['custom'];
+                }
+                if (in_array($models['model'] ?? '', self::MODELS, true)) {
+                    $out['mobilePageModels'][$path]['model'] = $models['model'];
+                }
+                $order = $models['layout']['order'] ?? null;
+                if (is_array($order) && count($order) === count(self::ITEMS)
+                    && count(array_filter($order, 'is_string')) === count(self::ITEMS)
+                    && !array_diff(self::ITEMS, $order)) {
+                    $out['mobilePageModels'][$path]['layout'] = [
+                        'order' => array_values($order),
+                        'space' => $this->normalizeSpace($models['layout']['space'] ?? null, $errors),
+                    ];
+                }
+            }
+        }
 
         // Estilo dos botões do menu e do botão de ação (mesmos parâmetros)
         $out['navStyle'] = ButtonStyle::normalize($in['navStyle'] ?? null, 'navStyle', 6, $errors);
@@ -263,6 +296,8 @@ final class HeaderSchema
             $errors['background.colorMobile'] = 'Cor inválida. Use o formato #RRGGBB.';
         }
         $out['background'] = [
+            'scrollColor' => hex_color($bg['scrollColor'] ?? '') ?? '',
+            'scrollTransparency' => max(0, min(100, (int) ($bg['scrollTransparency'] ?? 0))),
             'color'   => $color ?? $d['background']['color'],
             'colorMobile' => $colorMobile === '' ? '' : (hex_color($colorMobile) ?? ''),
             'image'   => null,

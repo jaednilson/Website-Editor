@@ -204,9 +204,13 @@ export function desktopPrefixes(def) {
   return [...new Set(out)];
 }
 
-/** A aba filha tem algum campo por dispositivo? (senão o seletor mostra All fixo) */
+/**
+ * A aba filha tem algum campo por dispositivo? (senão o seletor mostra All fixo)
+ * Component.deviceAware (2026-12-15): o painel lê a prop device (ex.: Container › Modelos, Cor do texto, Botão) mesmo
+ * sem caminho "...Mobile" nos errorPrefixes — antes o seletor travava em All e o Mobile não ficava editável ali.
+ */
 export function childHasDevices(child) {
-  return Boolean(child?.device || child?.errorPrefixesByDevice
+  return Boolean(child?.device || child?.Component?.deviceAware || child?.errorPrefixesByDevice
     || (child?.errorPrefixes ?? []).some((p) => /Mobile$/.test(p))
     || (child?.props?.items ?? []).some((item) => item.mobilePath));
 }

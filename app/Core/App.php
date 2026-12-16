@@ -157,12 +157,13 @@ final class App
      */
     public function renderComponent(string $name, array $data, bool $editable, string $currentPath): string
     {
-        return $this->view()->render('components/' . $name, [
-            'h'           => $data, // o template do header usa $h
-            'data'        => $data,
+        // Camada Mobile (2026-12-15): com ajustes só do celular, renderiza Desktop e Mobile e junta (MobileLayer)
+        return \App\Content\MobileLayer::render($name, $data, fn (array $d): string => $this->view()->render('components/' . $name, [
+            'h'           => $d, // o template do header usa $h
+            'data'        => $d,
             'editable'    => $editable,
             'currentPath' => $currentPath,
-        ]);
+        ]));
     }
 
     public function media(): MediaLibrary

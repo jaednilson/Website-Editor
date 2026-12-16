@@ -69,8 +69,15 @@ final class ContentService
         if ($name === 'header') {
             $stored = $this->migrateHeader($stored);
         }
-        [$data] = $schema->normalize($stored);
+        [$data] = $this->normalize($name, $stored);
         return $data;
+    }
+
+    /** Normaliza com a camada Mobile (<componente>._mobile; App\Content\MobileLayer). @return array{0: array, 1: array} */
+    private function normalize(string $name, array $input): array
+    {
+        $schema = $this->schemas()[$name];
+        return MobileLayer::normalize($name, $input, static fn (array $in): array => $schema->normalize($in));
     }
 
     /** Instalação nova: nenhum componente tem conteúdo salvo ainda (site de cliente novo). */
@@ -93,7 +100,7 @@ final class ContentService
     /** Normaliza sem bloquear (prévia ao vivo do editor). */
     public function preview(string $name, array $input): array
     {
-        [$data, $errors] = $this->schemas()[$name]->normalize($input);
+        [$data, $errors] = $this->normalize($name, $input);
         return ['data' => $data, 'errors' => $errors];
     }
 
@@ -114,7 +121,7 @@ final class ContentService
                 $errors[$name] = ['_' => 'Componente inválido.'];
                 continue;
             }
-            [$data, $err] = $this->schemas()[$name]->normalize($input);
+            [$data, $err] = $this->normalize($name, $input);
             if ($err) {
                 $errors[$name] = $err;
             }

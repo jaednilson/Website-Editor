@@ -72,7 +72,9 @@ export function replaceComponent(name, html) {
 
   const tpl = document.createElement('template');
   tpl.innerHTML = html.trim();
-  const next = tpl.content.firstElementChild;
+  // A raiz marcada (data-ed-component), não a 1ª tag: um <style>/<script> solto antes dela não pode virar o componente
+  const next = [...tpl.content.children].find((el) => el.dataset.edComponent === name) ?? tpl.content.firstElementChild;
+  if (!next) return null;
   if (wasOpen) {
     next.classList.add('is-open');
     next.querySelector('.site-header__toggle')?.setAttribute('aria-expanded', 'true');

@@ -122,3 +122,6 @@ export function listTextColorsTab(listPath, fields, bgPath) {
     }),
   };
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+TextColorPanel.deviceAware = true;

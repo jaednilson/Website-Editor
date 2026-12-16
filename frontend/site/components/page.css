@@ -1,5 +1,5 @@
 /* Páginas internas (About, Services...) — topo + blocos de conteúdo.
-   Blocos com a mesma regra da home (.site-block: altura do conteúdo + 20svh em cima e embaixo).
+   Blocos com a mesma regra da home (.site-block: altura do conteúdo + 20 px em cima e embaixo).
    O topo é mais baixo: é uma página interna. */
 /* .site-block (altura da tela: home.css). Visual padrão dos blocos com prioridade zero (:where):
    blocos com cor própria (ex.: os da Home) continuam mandando. */
@@ -56,9 +56,16 @@
   isolation: isolate;
   display: flex;
   overflow: hidden;
-  min-height: clamp(320px, 52svh, 560px);
+  min-height: var(--block-h-vh, clamp(320px, 52vh, 560px)); /* Estilo › Layout › Altura do bloco (2026-12-15) */
+  min-height: var(--block-h, clamp(320px, 52svh, 560px));
   background: var(--hero-bg, var(--color-primary));
   color: var(--hero-text);
+}
+@media (max-width: 767.98px) { /* Altura do bloco no celular (--block-h-m, 2026-12-15); sem ela, a do Desktop */
+  .site-banner-small {
+    min-height: var(--block-h-m-vh, var(--block-h-vh, clamp(320px, 52vh, 560px)));
+    min-height: var(--block-h-m, var(--block-h, clamp(320px, 52svh, 560px)));
+  }
 }
 .site-banner-small.is-dark { --hero-text: var(--text-on-dark); }
 .site-banner-small__bg { position: absolute; inset: 0; z-index: -1; }

@@ -1,4 +1,5 @@
 /** Header › Modelos (mesmos valores de HeaderSchema::MODELS no PHP). */
+import { CustomHeaderToggle, headerPageModels, updatePageModels } from './headerPageModels.jsx';
 
 const ACCENT = '#c2410c';
 const isDarkHex = (hex) => {
@@ -48,6 +49,18 @@ const Cta = ({ x, y }) => <rect x={x} y={y} width="26" height="10" rx="5" fill={
 
 const MODELS = [
   {
+    id: 'overlay', name: 'Transparente sobre o banner',
+    desc: 'No desktop, o header começa transparente e aparece sobre o banner de abertura de cada página.',
+    wire: () => (
+      <svg className="ed-wire" viewBox="0 0 240 76" aria-hidden="true">
+        <rect width="240" height="76" fill="#25354e" />
+        <path d="M0 74L62 48L99 64L180 37L240 55V76H0Z" fill="#526580" />
+        <Logo x={12} y={7} fg="#fff" /><Nav x={92} y={11} fg="#fff" /><Cta x={202} y={7} />
+        <rect x="85" y="37" width="70" height="5" rx="2" fill="#fff" />
+      </svg>
+    ),
+  },
+  {
     id: 'classic', name: 'Clássico (original)',
     desc: 'Uma linha, com posição livre: você arrasta os elementos para onde quiser.',
     wire: (bg) => <Wire bg={bg}>{(fg) => (<><Logo x={12} y={7} fg={fg} /><Nav x={92} y={10.5} fg={fg} /><Cta x={202} y={7} /></>)}</Wire>,
@@ -79,18 +92,28 @@ const MODELS = [
   },
 ];
 
-export default function HeaderModelsPanel({ draft, update }) {
-  const model = draft.model ?? 'classic';
+export default function HeaderModelsPanel({ draft, update, pagePath }) {
+  const page = headerPageModels(draft, pagePath);
+  const model = page.model ?? 'classic';
+  function select(id) {
+    if (page.path !== '/') {
+      updatePageModels(page, update, { model: id, layout: PRESETS[id] ?? page.layout });
+    } else {
+      update('model', id);
+      if (PRESETS[id]) update('layout', PRESETS[id]);
+    }
+  }
   const bg = draft.background.color;
   return (
     <>
+      <CustomHeaderToggle page={page} update={update} />
       <p className="ed-recommend" role="status">
         O modelo muda só a arrumação e a moldura do header. Logo, menu, telefone, botões, cores e CSS continuam os mesmos.
       </p>
       <div className="ed-models" role="radiogroup" aria-label="Modelo do header">
-        {MODELS.map((m) => (
+        {MODELS.filter((m) => page.custom || m.id === model).map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={model === m.id}
-            className={`ed-model${model === m.id ? ' is-active' : ''}`} onClick={() => { update('model', m.id); if (PRESETS[m.id]) update('layout', PRESETS[m.id]); }}>
+            disabled={!page.custom} className={`ed-model${model === m.id ? ' is-active' : ''}`} onClick={() => select(m.id)}>
             <span className="ed-model__preview ed-model__preview--wire">{m.wire(bg)}</span>
             <span className="ed-model__name">{m.name}</span>
             <span className="ed-model__desc">{m.desc}</span>

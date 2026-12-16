@@ -16,6 +16,8 @@ namespace App\Content;
  *  model     Modelos (2026-12-15): null | text-image | image-text | image-top | text-top — o Container ocupa a
  *            largura do conteúdo, com a Imagem relativa numa coluna (ou linha) e o resto numa caixa de texto
  *            (.container-element__text). Sem a Imagem relativa dentro, o Container fica como sempre.
+ *  (2026-12-15) imgCol(+Mobile), gap(+Mobile) e marginX/Y(+Mobile) continuam no conteúdo, mas não valem mais e não
+ *            têm controle: espaço fixo de 20 px, coluna da imagem = img_container, Container a 0 px da posição.
  *  imgCol    Modelos lado a lado › Largura da coluna da imagem (% do Container, 10–80; null = automático = a largura
  *            da foto, no máximo 60%). A imagem diminui junto (nunca passa da coluna).
  *  marginX / marginY (+Mobile)  Posição › Margens (px, 0–240): a posição escolhida encosta em 0 px na borda do bloco
@@ -170,27 +172,26 @@ final class ContainerElement
         $isHero = str_contains(' ' . $block->getAttribute('class') . ' ', ' site-banner-small ');
         // Footer (.site-footer, 2026-12-14): o mesmo Container, com a área no fluxo como no Topo da página
         $isFooter = str_contains(' ' . $block->getAttribute('class') . ' ', ' site-footer ');
+        // Nossa história (2026-12-15; modelo dos .site-block): área do bloco inteiro, como no Sobre — a Posição do
+        // container encosta em 0 px nas bordas (em cima/embaixo: as do bloco; lados: a largura do conteúdo) e "no
+        // meio" fica no centro do bloco. O celular usa a mesma grade 5 × 3 (positionMobile {x, y, ax, ay}).
+        $isStory = str_contains(' ' . $block->getAttribute('class') . ' ', ' page-story ');
 
-        // Protótipo (2026-12-15; BlockRegistry::isProto): largura = a dos filhos, posição sem margens (0 px),
-        // Modelos sem Largura da coluna nem Espaço (a Imagem relativa é o img_container, com margens próprias)
-        $proto = BlockRegistry::isProto(null, $id);
-        if ($proto) {
-            $c['marginX'] = $c['marginY'] = 0;
-            $c['marginXMobile'] = $c['marginYMobile'] = $c['imgCol'] = $c['imgColMobile'] = $c['gap'] = $c['gapMobile'] = null;
-        }
-        // Topo da página › Modelos (2026-12-15): sem Largura da coluna da imagem nem Espaço entre imagem e texto —
-        // valores salvos antes são ignorados (padrão: espaço 48/32 px, coluna automática)
-        // Topo da página › Posição (2026-12-15): sem Margem vertical/horizontal — o Container fica a 0 px (salvas: ignoradas)
-        if ($isHero) {
-            $c['imgCol'] = $c['imgColMobile'] = $c['gap'] = $c['gapMobile'] = null;
-            $c['marginX'] = $c['marginY'] = 0;
-            $c['marginXMobile'] = $c['marginYMobile'] = null;
-        }
+        // Todo Container (2026-12-15, a partir do Topo da página): Modelos sem Largura da coluna da imagem nem Espaço entre
+        // imagem e texto (espaço fixo de 20 px, CSS) e Posição sem Margem vertical/horizontal (0 px) — valores salvos
+        // antes são ignorados. A largura e a altura são as dos filhos (CSS).
+        $c['imgCol'] = $c['imgColMobile'] = $c['gap'] = $c['gapMobile'] = null;
+        $c['marginX'] = $c['marginY'] = 0;
+        $c['marginXMobile'] = $c['marginYMobile'] = null;
         $box = $doc->createElement('div');
         [$hx, $ay, $vy] = self::anchors($c['position']);
         $alignM = $c['alignMobile'] ?? null;
-        $box->setAttribute('class', 'container-element container-element--' . $c['align'] . ($alignM ? ' container-element--m-' . $alignM : '') . ($proto ? ' container-element--box' : ''));
-        $box->setAttribute('style', "--cel-x:{$hx}%;--cel-y:{$vy}%" . ($isAbout || $isHero || $isFooter ? ";--cel-ay:{$ay}" : ''));
+        $box->setAttribute('class', 'container-element container-element--' . $c['align'] . ($alignM ? ' container-element--m-' . $alignM : ''));
+        $box->setAttribute('style', "--cel-x:{$hx}%;--cel-y:{$vy}%" . ($isAbout || $isHero || $isFooter || $isStory ? ";--cel-ay:{$ay}" : ''));
+        if ($isStory && is_int($c['positionMobile']['x'] ?? null)) {
+            [$hxm, $aym] = self::anchors($c['positionMobile']);
+            $box->setAttribute('style', $box->getAttribute('style') . ";--cel-x-m:{$hxm}%;--cel-ay-m:{$aym}");
+        }
         if ($editable) {
             $box->setAttribute('data-ed-type', $id . '-container');
             $box->setAttribute('data-ed-label', 'Container');
@@ -240,33 +241,15 @@ final class ContainerElement
             $box->setAttribute('class', $box->getAttribute('class')
                 . ($model !== null ? ' container-element--model container-element--model-' . $model : '')
                 . ($mm !== null ? ' container-element--mm-' . $mm . ($mm !== 'none' ? ' container-element--mmodel' : '') : ''));
-            // Coluna da imagem = largura da foto (+ margens horizontais), copiada da própria Imagem relativa; espaço escolhido
-            $vars = '';
-            if (!$proto && preg_match_all('/--ri-(w|w-m|mx|mx-m):([0-9.]+px)/', $img->getAttribute('style'), $mm, PREG_SET_ORDER)) {
-                foreach ($mm as [, $k, $v]) {
-                    $vars .= ";--cel-img-{$k}:{$v}";
-                }
-            }
-            if (($c['imgCol'] ?? null) !== null) {
-                $vars .= ';--cel-img-col-set:' . (int) $c['imgCol'] . '%';
-            }
-            if (($c['imgColMobile'] ?? null) !== null) {
-                $vars .= ';--cel-img-col-set-m:' . (int) $c['imgColMobile'] . '%';
-            }
-            foreach (['gap' => 'gap', 'gapMobile' => 'gap-m'] as $f => $k) {
-                if (($c[$f] ?? null) !== null) {
-                    $vars .= ";--cel-{$k}:" . (int) $c[$f] . 'px';
-                }
-            }
-            $box->setAttribute('style', $box->getAttribute('style') . $vars);
+            // A coluna da imagem tem o tamanho do img_container (auto) e o espaço até o texto é fixo (20 px): só CSS
         }
 
-        if ($isBanner || $isAbout || $isHero || $isFooter) {
+        if ($isBanner || $isAbout || $isHero || $isFooter || $isStory) {
             // Área = largura do conteúdo × altura do Banner (mesma da imagem do Banner); no Sobre, a do bloco
             $area = $doc->createElement('div');
             $area->setAttribute('class', 'cel-area');
             $mobile = $c['positionMobile'] ?? null;
-            if ($mobile !== null) {
+            if ($mobile !== null && !$isStory) {
                 $x = self::MOBILE_X[$mobile['x']];
                 $y = self::MOBILE_Y[$mobile['y']];
                 $order = $mobile['y'] === 'bottom' ? 1 : -1;

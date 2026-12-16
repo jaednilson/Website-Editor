@@ -70,3 +70,6 @@ export default function BannerBackgroundPanel({
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BannerBackgroundPanel.deviceAware = true;

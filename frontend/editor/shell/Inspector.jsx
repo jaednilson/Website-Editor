@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { blockRename, childrenForDevice, errorDevicesFor, hasErrorIn, panelOf, parentTrail, renameProps, titleOf } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
 import { childHasDevices } from '../lib/deviceSync.js';
+import { hasMobileLayer } from '../lib/mobileLayer.js';
 import { isBlockOn, pageOf, setBlockOn } from '../lib/pageBlocks.js';
 
 /**
@@ -33,7 +34,8 @@ export default function Inspector({
       if (hasError && c.device) deviceErrors.add(c.device);
       return { ...c, hasError };
     });
-    const visibleChildren = childrenForDevice({ ...t, children }, device);
+    const visibleChildren = childrenForDevice({ ...t, children }, device)
+      .filter((c) => !c.visible || c.visible(panelProps.draft, device));
     return { ...t, children: visibleChildren, hasError: visibleChildren.some((c) => c.hasError) };
   });
 
@@ -62,7 +64,8 @@ export default function Inspector({
       deviceMode={deviceMode}
       onDeviceMode={onDeviceMode}
       onDeviceReset={onDeviceReset}
-      deviceAware={childHasDevices(child)}
+      // Camada Mobile (2026-12-15): todo ajuste de home/about/services/contact/footer/site tem versão Mobile
+      deviceAware={childHasDevices(child) || hasMobileLayer(String(selected ?? '').split(':')[0])}
       deviceErrors={[...deviceErrors]}
       restoreLabel={restoreLabel}
       onRestore={onRestore}
@@ -74,7 +77,7 @@ export default function Inspector({
       onNavigate={(key) => { const [comp, ...rest] = key.split(':'); panelProps.selectIn(comp, rest.join(':')); }}
     >
       {/* Nome do bloco (Config ⚙): textos das propriedades com o nome digitado no lugar do fixo */}
-      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} {...(renameProps(child.props, blockRename(selected, panelProps.site)) ?? {})} />
+      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} deviceMode={deviceMode} {...(renameProps(child.props, blockRename(selected, panelProps.site)) ?? {})} />
     </WindowEdit>
   );
 }

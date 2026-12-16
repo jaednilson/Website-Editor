@@ -53,3 +53,6 @@ export default function HeaderHeightPanel({ draft, update, device }) {
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+HeaderHeightPanel.deviceAware = true;

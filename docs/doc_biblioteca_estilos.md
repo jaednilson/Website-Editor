@@ -109,3 +109,10 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 .edweb_texto_input
     .edweb_rotulo
     .edweb_input
+## Local dos controles na janela de edição
+
+Quando um pedido indicar um controle com `##`, consulte a seção correspondente nesta biblioteca e siga a estrutura e as classes documentadas. Se faltar a referência, pergunte ao solicitante como padronizar os nomes das classes antes de implementar o controle.
+
+Todo novo input deve ficar dentro de `.window_edit__body`. Reserve a região de `.abas_filhos` exclusivamente para a navegação entre abas.
+
+Em Header › Estilo › Imagem de fundo, organize os controles do modelo transparente em `.window_edit__body` nesta ordem: Rolagem, Transparência durante a rolagem, Imagem de fundo e Cor de fundo. O switch **Header fixo** controla a posição do header durante a rolagem.

@@ -1,7 +1,18 @@
 import { dropErrors, getIn, setIn } from './lib/path.js';
 import { PANELS, deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
-import { desktopPrefixes, registerItemPairs, resetMobile, syncMobile } from './lib/deviceSync.js';
+import { desktopPrefixes, pairFor, registerItemPairs, resetMobile, syncMobile } from './lib/deviceSync.js';
+import { applyMobile, changedLeaves, desktopSync, hasMobileLayer, isDirect, resetLayer } from './lib/mobileLayer.js';
 import { selKey } from './lib/headerDom.js';
+import { changeLabel } from './lib/changeLabel.js';
+
+/**
+ * Camada Mobile (2026-12-15, lib/mobileLayer.js): header, home, about, services, contact, footer e site têm versão
+ * Mobile de todo ajuste (<componente>._mobile). Cookies não: lá, no Mobile, uma mudança num campo sem versão Mobile
+ * vale também para o Desktop e o editor avisa (sharedNotice).
+ */
+function sharedOnMobile(component, path, before, after) {
+  return changedLeaves(before, after, path).filter((p) => !isDirect(p));
+}
 
 const UNDO_MAX = 50;
 registerItemPairs(PANELS); // visibilidade por dispositivo dos Elementos (path / mobilePath)
@@ -86,6 +97,16 @@ function setSocialModelPreview(state, socialModelPreview) {
 
 const dismissSocialModelPreview = (state) => state.socialModelPreview ? setSocialModelPreview(state, null) : state;
 
+/** No Mobile: aviso quando a mudança atinge um campo sem versão Mobile (vale para Desktop e Mobile). */
+function sharedNotice(state, component, path, value) {
+  const shared = sharedOnMobile(component, path, getIn(state.draft[component], path), value);
+  if (!shared.length) return {};
+  let label = '';
+  try { label = changeLabel(component, shared[0], state.draft) || ''; } catch { label = ''; }
+  if (label === 'Última alteração') label = '';
+  return { notice: { type: 'warning', text: `${label ? `"${label}"` : 'Este ajuste'} não tem versão Mobile: a mudança vale para Desktop e Mobile.` } };
+}
+
 function closeSettings(state) {
   if (!state.settingsReturn) return state;
   const { device, ...view } = state.settingsReturn;
@@ -109,7 +130,20 @@ function showView(state, view) {
   return { ...state, ...view, deployOpen: false, win: view.selected === state.selected ? state.win : null };
 }
 
+/**
+ * Dispositivo × seletor sempre juntos (2026-12-15): device 'mobile' ⇔ deviceMode 'mobile'. Algumas ações mudam só o
+ * device (janela aberta na aba de erro do Mobile, onDevice da janela do Deploy...) e o seletor ficava em All/Desktop
+ * com a prévia/painéis no Mobile (ou o contrário).
+ */
 export function reducer(state, action) {
+  const next = baseReducer(state, action);
+  if (next === state || !next) return next;
+  if (next.device === 'mobile' && next.deviceMode !== 'mobile') return { ...next, deviceMode: 'mobile' };
+  if (next.device !== 'mobile' && next.deviceMode === 'mobile') return { ...next, deviceMode: 'desktop' };
+  return next;
+}
+
+function baseReducer(state, action) {
   switch (action.type) {
     case 'edit:start':
       return { ...state, ...CLOSED, mode: 'edit', draft: state.saved, dirty: false, errors: {}, notice: null, renderVersions: {} };
@@ -180,7 +214,15 @@ export function reducer(state, action) {
       if (!selected) return state;
       const component = selected.split(':')[0];
       if (!state.draft[component]) return state;
-      const { draft: compDraft, paths } = resetMobile(component, state.draft[component], desktopPrefixes(panelOf(selected)));
+      const reset = resetMobile(component, state.draft[component], desktopPrefixes(panelOf(selected)));
+      let compDraft = reset.draft;
+      const paths = [...reset.paths];
+      if (hasMobileLayer(component)) {
+        const prefixes = [...new Set((panelOf(selected)?.tabs ?? []).flatMap((t) => t.children ?? [])
+          .flatMap((c) => [...(c.errorPrefixes ?? []), ...(c.errorPrefixesByDevice?.desktop ?? [])]))];
+        const cleared = resetLayer(compDraft, prefixes);
+        if (cleared !== compDraft) { compDraft = cleared; paths.push('_mobile'); }
+      }
       if (!paths.length || compDraft === state.draft[component]) {
         return { ...state, notice: { type: 'warning', text: 'Nada para resetar: este elemento não tem configurações de Mobile.' } };
       }
@@ -221,7 +263,20 @@ export function reducer(state, action) {
         ? [...state.undo.slice(0, -1), { ...last, at }]
         : [...state.undo, { draft: state.draft, component, path, at }].slice(-UNDO_MAX);
       // All / Desktop: o Mobile acompanha (All) ou fica como estava (Desktop) — lib/deviceSync.js
-      const synced = syncMobile(component, path, state.draft[component], setIn(state.draft[component], path, value), state.deviceMode);
+      // Camada Mobile: no Mobile, grava no _mobile; no Desktop, All/Desktop também valem para o _mobile (lib/mobileLayer.js)
+      const layer = hasMobileLayer(component);
+      const before = state.draft[component];
+      let synced;
+      if (layer && state.device === 'mobile') {
+        synced = applyMobile(before, path, value);
+      } else {
+        synced = syncMobile(component, path, before, setIn(before, path, value), state.deviceMode);
+        if (layer) {
+          // campos com par Mobile próprio (xMobile / deviceSync) já seguem a regra deles
+          const own = (leaf) => pairFor(component, leaf, synced.draft) || getIn(synced.draft, `${leaf}Mobile`) !== undefined;
+          synced = { ...synced, draft: desktopSync(before, synced.draft, path, state.deviceMode, own) };
+        }
+      }
       // Restaurar: guarda como cada componente estava antes da 1ª alteração feita nesta janela.
       let win = state.win;
       if (state.selected) {
@@ -241,6 +296,7 @@ export function reducer(state, action) {
         versions: bump(state.versions, component),
         renderVersions: rerender === false ? state.renderVersions : bump(state.renderVersions, component),
         errors: { ...state.errors, [component]: dropErrors(state.errors[component] ?? {}, path) },
+        ...(state.device === 'mobile' && !layer ? sharedNotice(state, component, path, value) : {}),
       };
     }
 

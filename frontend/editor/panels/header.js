@@ -65,7 +65,8 @@ export const HEADER_PANELS = {
         label: 'Modelos',
         children: [
           { id: 'desktop', label: 'Desktop', device: 'desktop', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
-          { id: 'mobile', label: 'Mobile', device: 'mobile', Component: HeaderMobileModelsPanel, errorPrefixes: ['mobileModel'] },
+          { id: 'mobile', label: 'Nav menu', device: 'mobile', Component: HeaderMobileModelsPanel, props: { part: 'bar' } },
+          { id: 'site-nav', label: 'Site nav', device: 'mobile', Component: HeaderMobileModelsPanel, props: { part: 'nav' } },
         ],
       },
     ],
@@ -250,7 +251,7 @@ export function headerRegionOf(key) {
   if (head === 'ctaStyle') return 'cta';
   if (head === 'navCurrent') return 'nav';
   if (head === 'elements') return 'background';
-  if (head === 'model' || head === 'mobileModel' || head === 'height' || head === 'heightMobile') return 'background';
+  if (head === 'model' || head === 'mobileModel' || head === 'mobilePageModels' || head === 'height' || head === 'heightMobile') return 'background';
   if (head === 'favicon') return 'favicon';
   if (head === 'themeColor') return 'theme';
   if (head === 'css') {

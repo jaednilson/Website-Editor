@@ -43,7 +43,7 @@ $infoIcon = static fn (string $type, int $size) => '<span class="site-footer__ic
 ?>
 <?php ob_start(); // Container (2026-12-14): o HTML do footer passa por ContainerElement::apply no fim ?>
 <footer id="site-footer" class="<?= e($cClasses) ?>" style="<?= e($cStyle) ?>"<?= $c['titleVisible'] ? ' aria-labelledby="contact-title"' : ' aria-label="Footer"' ?><?= $ed(['component' => 'footer', 'type' => 'contact', 'label' => 'Footer']) ?>>
-  <?= BlockBg::html($c['bg'] ?? null) /* Estilo › Imagem de fundo */ ?><?= BlockAddons::image('contact', $c, $editable) /* Imagem absoluta */ ?><style><?= FooterSchema::css($c) ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? 'var(--text-on-dark)' : 'var(--text-on-light)' ?>}</style>
+  <?= BlockBg::html($c['bg'] ?? null) /* Estilo › Imagem de fundo */ ?><?= BlockAddons::image('contact', $c, $editable) /* Imagem absoluta */ ?><style><?= FooterSchema::css($c) ?><?= \App\Content\BlockBox::mobileCss($c['box'], '.site-footer') /* Margem Mobile */ ?>:root{--footer-bg:<?= e($c['background']) ?>;--footer-fg:<?= color_is_dark($c['background']) ? 'var(--text-on-dark)' : 'var(--text-on-light)' ?>}</style>
   <div class="container site-footer__inner">
     <div class="site-footer__box">
       <div class="site-footer__main">

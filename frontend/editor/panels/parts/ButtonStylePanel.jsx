@@ -286,3 +286,6 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+ButtonStylePanel.deviceAware = true;

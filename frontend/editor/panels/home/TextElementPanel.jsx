@@ -84,3 +84,6 @@ export default function TextElementPanel(props) {
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+TextElementPanel.deviceAware = true;

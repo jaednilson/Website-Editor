@@ -74,7 +74,7 @@ export function blockWindow({ title, block, elements, blockChildren, models, ext
         label: 'Elementos',
         children: [{ id: 'list', label: 'Adicionar ou remover', Component: BlockElementsPanel, props: { items: elements, cel }, errorPrefixes: [`blocks.container.${block}`] }],
       },
-      ...(box ? [{ id: 'block', label: 'Bloco', children: [boxChild('height', 'Altura'), boxChild('margin', 'Margem')] }] : []),
+      ...(box ? [{ id: 'block', label: 'Bloco', children: [boxChild('height', 'Altura')] }] : []), // Margem: fora de todo bloco (2026-12-15)
       {
         id: 'style',
         label: 'Estilo',

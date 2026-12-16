@@ -11,12 +11,16 @@
   --hdr-search-ph: var(--color-muted);
   --hdr-search-btn: var(--color-primary);
   --hdr-search-hover: var(--color-surface);
-  position: sticky;
-  top: 0;
   z-index: var(--z-header);
   background: var(--header-bg, var(--color-bg));
   border-bottom: 1px solid var(--hdr-border);
   box-shadow: var(--shadow-sm);
+}
+
+/* Header rola com a página desmarcado (overlayFixed): o header fica fixo no topo. */
+.site-header--overlay-fixed {
+  position: sticky;
+  top: 0;
 }
 
 .site-header--dark {

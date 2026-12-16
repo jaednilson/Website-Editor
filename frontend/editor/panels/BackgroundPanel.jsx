@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, Icon, RangeField } from '../ui/index.js';
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
 import ImagePosition from './parts/ImagePosition.jsx';
@@ -20,7 +20,9 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   const palette = draft.logo.image?.palette;
   // Padrão das amostras (.edweb_cores_nohover): cores do logotipo + "Cores da marca" (+ "Cor personalizada" no fim)
   const groups = useMemo(() => [...(logoSuggestions(palette) ?? []), { label: 'Cores da marca', items: BRAND_SWATCHES }], [palette]);
-  const own = mobile ? (bg.colorMobile ?? '') : bg.color;
+  const scrollBackground = !mobile && draft.model === 'overlay';
+  const colorField = scrollBackground ? 'background.scrollColor' : 'background.color';
+  const own = mobile ? (bg.colorMobile ?? '') : (scrollBackground && bg.scrollColor) || bg.color;
   const shown = own || bg.color;
   const logoHidden = palette?.length > 0 && contrast(shown, mainColor(palette)) < LOGO_MIN_CONTRAST;
 
@@ -28,14 +30,14 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
     <>
       {/* Mesmo controle "Cor de Fundo" (.edweb_cores_nohover) no Desktop e no Mobile; uma dica .edweb_hint para cada */}
       {mobile ? (
-        <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={own} automaticColor={bg.color} groups={groups}
+        <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={own} automaticColor={bg.color} groups={groups}
           specials={[{ value: '', name: 'Mesma do Desktop' }]} error={errors['background.colorMobile']}
           hint="Cor do header no celular. Em “Mesma do Desktop”, segue a cor do Desktop. A cor do texto é ajustada automaticamente para manter a leitura."
           onChange={(v) => update('background.colorMobile', v)} />
       ) : (
-        <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={bg.color} groups={groups} error={errors['background.color']}
-          hint="Cor do header no computador. A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura."
-          onChange={(v) => update('background.color', v)} />
+        <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={own} groups={groups} error={errors[colorField]}
+          hint={scrollBackground ? 'Cor do fundo do header durante a rolagem.' : 'Cor do header no computador. A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura.'}
+          onChange={(v) => update(colorField, v)} />
       )}
       {logoHidden && (
         <p className="ed-warning" role="status">
@@ -75,6 +77,7 @@ function HeaderImagePosition({ media, value, onChange, mobile }) {
 
 /** Header › Estilo › Imagem de fundo (Desktop | Mobile) + posicionamento + película + cor de fundo. */
 export function BackgroundImagePanel(props) {
+  const fixedSwitchId = useId();
   const { draft, update, api, errors, limits, images, device } = props;
   const bg = draft.background;
   const mobile = device === 'mobile';
@@ -90,6 +93,21 @@ export function BackgroundImagePanel(props) {
 
   return (
     <>
+      {!mobile && draft.model === 'overlay' && (
+        <>
+        <div className="edweb_toggle_switch">
+          <div className="edweb_rotulo">Rolagem
+            <input id={fixedSwitchId} className="edweb_input_switch" type="checkbox" role="switch"
+              checked={Boolean(draft.overlayFixed)} onChange={(e) => update('overlayFixed', e.target.checked)} />
+            <label className="edweb_label" htmlFor={fixedSwitchId}>Header rola com a página</label>
+          </div>
+        </div>
+        <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
+          label="Transparência durante a rolagem" unit="%" min={0} max={100}
+          value={bg.scrollTransparency ?? 0} onChange={(v) => update('background.scrollTransparency', v)}
+          hint="0% deixa o fundo sólido. Aumente para ver mais da página por trás do header." />
+        </>
+      )}
       {/* .edweb_preview_header (fundo do header): faixa larga e baixa; a imagem cobre a faixa com o foco ↑ ↓;
           sem imagem, .edweb_placeholder cinza com a resolução recomendada */}
       <div className="edweb_preview_header">
@@ -121,16 +139,18 @@ export function BackgroundImagePanel(props) {
           onChange={(v) => update(`background.${posField}`, v)} />
       )}
 
-      {/* Cor de fundo (.edweb_cores_nohover) passou para cá (antes era Estilo › Cor de fundo) */}
-      <BackgroundColorPanel {...props} />
-
-      {/* Película de cor por último */}
+      {/* Película da imagem */}
       {(image || fallback) && (
         <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
           label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
           value={bg.overlay} onChange={(v) => update('background.overlay', v)}
           hint="0% = imagem pura · 100% = só a cor de fundo. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem." />
       )}
+      <BackgroundColorPanel {...props} />
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BackgroundColorPanel.deviceAware = true;
+BackgroundImagePanel.deviceAware = true;

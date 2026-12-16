@@ -3,7 +3,7 @@
    Modelos (site-footer--m-*): classic (original), split, band, card, tiles, phone.
    O modelo muda só o layout; título, texto, botão e contatos são os mesmos. */
 .site-footer {
-  /* Bloco › Altura (--block-h) e Margem (--block-pt/pb); sem eles: tela cheia e 48 px */
+  /* Bloco › Altura (--block-h) e Margem (--block-pt/pb); sem eles: tela cheia e 20 px (2026-12-15; antes 48 px) */
   min-height: var(--block-h-vh, calc(100vh - var(--site-header-h, 73px)));
   min-height: var(--block-h, calc(100svh - var(--site-header-h, 73px)));
   --contact-text: var(--text-on-light);
@@ -13,15 +13,21 @@
   background: var(--contact-bg, var(--color-primary));
   color: var(--contact-text);
 }
+@media (max-width: 767.98px) { /* Altura do bloco no celular (--block-h-m, 2026-12-15); sem ela, a do Desktop */
+  .site-footer {
+    min-height: var(--block-h-m-vh, var(--block-h-vh, calc(100vh - var(--site-header-h, 73px))));
+    min-height: var(--block-h-m, var(--block-h, calc(100svh - var(--site-header-h, 73px))));
+  }
+}
 .site-footer--dark { --contact-text: var(--text-on-dark); --contact-muted: color-mix(in srgb, var(--text-on-dark) 85%, transparent); }
 .site-footer--dark.tone-mid { --contact-muted: var(--text-on-dark); }
 
 .site-footer__inner {
   display: flex; flex: 1; flex-direction: column; justify-content: center;
-  padding-top: var(--block-pt-vh, var(--space-8));
-  padding-top: var(--block-pt, var(--space-8));
-  padding-bottom: var(--block-pb-vh, var(--space-8));
-  padding-bottom: var(--block-pb, var(--space-8));
+  padding-top: var(--block-pt-vh, 20px);
+  padding-top: var(--block-pt, 20px);
+  padding-bottom: var(--block-pb-vh, 20px);
+  padding-bottom: var(--block-pb, 20px);
 }
 .site-footer__box { display: flex; flex-direction: column; gap: var(--space-6); }
 .site-footer__main { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
@@ -201,10 +207,10 @@ a.site-footer__item:hover .site-footer__label > span { text-decoration: underlin
   display: grid;
   align-self: stretch;
   margin-inline: max(var(--gutter), calc((100% - var(--container)) / 2));
-  padding-top: var(--block-pt-vh, var(--space-8));
-  padding-top: var(--block-pt, var(--space-8));
-  padding-bottom: var(--block-pb-vh, var(--space-8));
-  padding-bottom: var(--block-pb, var(--space-8));
+  padding-top: var(--block-pt-vh, 20px);
+  padding-top: var(--block-pt, 20px);
+  padding-bottom: var(--block-pb-vh, 20px);
+  padding-bottom: var(--block-pb, 20px);
 }
 .site-footer > .cel-area > .container-element {
   position: relative;

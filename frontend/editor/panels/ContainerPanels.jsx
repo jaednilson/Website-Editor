@@ -4,11 +4,11 @@
  * (mesmo formato de App\Content\ContainerElement no PHP). Sempre gravado como objeto inteiro:
  * o PHP manda {} vazio como [] e um caminho aninhado não funcionaria.
  */
-import { CssField, Field, RangeField, Segmented } from '../ui/index.js';
+import { CssField, Field, Segmented } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 import { BannerImagePositionPanel } from './home/BannerImagePanel.jsx';
 import { PosicaoTexto } from '../ui/PosicaoTexto.jsx';
-import { blockGlobals, blockProto } from './globals.js';
+import { blockGlobals } from './globals.js';
 
 export const CEL_NAMES = { title: 'Título', subtitle: 'Subtítulo', text: 'Subtítulo', nav: 'Navegação', stats: 'Números', button: 'Botão', info: 'Contatos', relImage: 'Imagem relativa', eyebrow: 'Epígrafe' };
 /** Blocos com o Container do Banner (área + Posicionamento 5 × 3 + Mobile): Banner, Sobre, Topo da página e Footer ('contact'). */
@@ -71,8 +71,9 @@ function BannerContainerPoints({ position, onPick, hint }) {
     onChange={(key) => onPick(CEL_POINTS.find((p) => p.key === key).pos)} />;
 }
 
-/** margins false (protótipo, 2026-12-15): sem Margem vertical/horizontal — o Container fica a 0 px na posição. */
-export function ContainerPositionPanel({ draft, update, block, grid, withAlign = false, margins = true }) {
+/** Sem Margem vertical/horizontal (2026-12-15, todo Container): o Container fica a 0 px na posição escolhida. */
+/** hint: dica própria da grade (Nossa história, 2026-12-15: área do bloco inteiro). */
+export function ContainerPositionPanel({ draft, update, block, grid, withAlign = false, hint = null }) {
   const [cel, save] = useContainer(draft, update, block);
   return (
     <>
@@ -83,7 +84,7 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
         : !grid ? (
           // Demais .site-block (2026-12-14): o mesmo .edweb_preview_position do Sobre; no site, linha acima/abaixo do conteúdo
           <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })}
-            hint="Linhas de cima e do meio: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. Use o ícone Mobile para o alinhamento no celular." />
+            hint={hint ?? 'Linhas de cima e do meio: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. Use o ícone Mobile para o alinhamento no celular.'} />
         ) : (
           <>
             <BannerImagePositionPanel grid={grid} noun="do container" value={cel.position} onPick={(position) => save({ position })} />
@@ -91,7 +92,6 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
           </>
         )}
       {withAlign && <TextAlign cel={cel} save={save} />}
-      {margins && <ContainerMargins cel={cel} save={save} />}
       {/* Sobre: a margem (blocks.box.about) foi para Estilo › Layout (2026-12-12) */}
     </>
   );
@@ -101,7 +101,7 @@ const MOBILE_COLUMNS = [['left', 'esquerda'], ['center', 'centro'], ['right', 'd
 const MOBILE_ROWS = [['top', 'Topo'], ['middle', 'Meio'], ['bottom', 'Base']];
 
 /** Container (Banner) › Posição, no modo Mobile. */
-export function ContainerMobilePositionPanel({ draft, update, block, withAlign = false, where = 'do Banner', margins = true }) {
+export function ContainerMobilePositionPanel({ draft, update, block, withAlign = false, where = 'do Banner' }) {
   const [cel, save] = useContainer(draft, update, block);
   const position = cel.positionMobile ?? null;
 
@@ -133,19 +133,18 @@ export function ContainerMobilePositionPanel({ draft, update, block, withAlign =
       )}
     </Field>
     {withAlign && <TextAlign cel={cel} save={save} mobile />}
-    {margins && <ContainerMargins cel={cel} save={save} mobile />}
     </>
   );
 }
 
-/** Container › Posição no Mobile dos demais .site-block: posição própria do celular (2026-12-15; null = a do Desktop), Alinhamento de Texto e Margens (Mobile). */
-export function ContainerMobileAlignPanel({ draft, update, block, margins = true }) {
+/** Container › Posição no Mobile dos demais .site-block: posição própria do celular (2026-12-15; null = a do Desktop), Alinhamento de Texto (Mobile). */
+export function ContainerMobileAlignPanel({ draft, update, block, hint = null }) {
   const [cel, save] = useContainer(draft, update, block);
   const own = cel.positionMobile ?? null;
   return (
     <>
       <BannerContainerPoints position={own ?? cel.position} onPick={(positionMobile) => save({ positionMobile })}
-        hint={own ? 'Posição própria do celular: linhas de cima e do meio = acima do conteúdo; de baixo = abaixo. A coluna define o lado.' : 'Segue a posição do Desktop até você escolher outra para o celular.'} />
+        hint={own ? (hint ?? 'Posição própria do celular: linhas de cima e do meio = acima do conteúdo; de baixo = abaixo. A coluna define o lado.') : 'Segue a posição do Desktop até você escolher outra para o celular.'} />
       {own && (
         <div className="edweb_buttons">
           <button type="button" className="edweb_btn" onClick={() => save({ positionMobile: null })}>
@@ -154,7 +153,6 @@ export function ContainerMobileAlignPanel({ draft, update, block, margins = true
         </div>
       )}
       <TextAlign cel={cel} save={save} mobile />
-      {margins && <ContainerMargins cel={cel} save={save} mobile />}
     </>
   );
 }
@@ -192,7 +190,8 @@ export function ContainerCssPanel({ draft, update, errors, block, device }) {
  * Container › Modelos (2026-12-15; App\Content\ContainerElement::MODELS). Escolher um modelo monta tudo:
  * liga a Epígrafe, o Título, o Subtítulo e a Imagem relativa, coloca Epígrafe, Título, Subtítulo, Botão CTA e
  * Imagem relativa dentro do Container (os outros membros que já estavam continuam, antes do Botão) e muda o layout.
- * "Sem modelo" volta o Container a uma coluna só (os elementos continuam dentro).
+ * Só se escolhe o design (2026-12-15, todo Container): sem Largura da coluna, Espaço entre imagem e texto e "Sem modelo";
+ * o espaço é fixo (20 px) e a coluna da imagem tem o tamanho do img_container.
  * comp: componente do bloco (o registro dos globais diz o que o bloco tem).
  */
 export const CONTAINER_MODELS = [
@@ -214,24 +213,14 @@ function ModelThumb({ id }) {
   return <span className={`ed-model__preview ed-celmodel ed-celmodel--${id}`} aria-hidden="true">{parts}</span>;
 }
 
-const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
-/** Padrões = home.css (--space-8 no computador, --space-6 no celular); máximo = ContainerElement::GAP_MAX. */
-const GAP = { desktop: 48, mobile: 32, max: 240 };
-/** = ContainerElement::IMG_COL. */
-const IMG_COL = { min: 10, max: 80 };
-
 export function ContainerModelsPanel({ draft, update, block, comp, device }) {
   const [cel, save] = useContainer(draft, update, block);
   const mobile = device === 'mobile';
   const g = blockGlobals(comp, block) ?? {};
   const b = draft[block] ?? {};
   const apply = (m) => {
-    if (mobile && (m === null || m === 'none')) {
-      save({ modelMobile: m }); // Igual ao Desktop | Sem modelo no celular
-      return;
-    }
-    if (!m) {
-      save({ model: null });
+    if (mobile && m === null) {
+      save({ modelMobile: null }); // Igual ao Desktop
       return;
     }
     const sub = g.subtitle ? (g.subtitle.field === 'text' ? 'text' : 'subtitle') : null;
@@ -260,39 +249,6 @@ export function ContainerModelsPanel({ draft, update, block, comp, device }) {
     save(mobile ? { members, modelMobile: m.id, alignMobile: m.align } : { members, model: m.id, align: m.align, alignMobile: null });
   };
   const current = mobile ? cel.modelMobile ?? null : cel.model ?? null;
-  // Lado a lado no dispositivo selecionado (para a Largura da coluna da imagem)
-  const side = (x) => x === 'text-image' || x === 'image-text';
-  // Protótipo (2026-12-15): só se escolhe o design; largura e espaço ficam com o img_container (Imagem relativa).
-  // Topo da página (hero, 2026-12-15): também só o design (o site ignora gap/imgCol salvos: ContainerElement::apply)
-  const proto = blockProto(comp, block);
-  if (proto || block === 'hero') {
-    return (
-      <>
-        {mobile && (
-          <div className="edweb_buttons">
-            <button type="button" className={`edweb_btn${current === null ? ' is-active' : ''}`} aria-pressed={current === null} onClick={() => apply(null)}>
-              <span className="edweb_texto">Igual ao Desktop</span>
-            </button>
-          </div>
-        )}
-        <div className="ed-models ed-models--grid" role="radiogroup" aria-label="Modelo do Container">
-          {CONTAINER_MODELS.map((m) => (
-            <button key={m.id} type="button" role="radio" aria-checked={current === m.id}
-              className={`ed-model${current === m.id ? ' is-active' : ''}`} onClick={() => apply(m)}>
-              <ModelThumb id={m.id} />
-              <span className="ed-model__name">{m.name}</span>
-              <span className="ed-model__desc">{m.desc}</span>
-            </button>
-          ))}
-        </div>
-        <p className="edweb_hint">
-          {proto
-            ? 'Escolha o design. Tamanho da imagem, largura do img_container e margens: na janela da Imagem relativa › Posição.'
-            : 'Escolha o design. Tamanho, Aspecto e foto: na janela da Imagem relativa.'}
-        </p>
-      </>
-    );
-  }
   return (
     <>
       {mobile && (
@@ -300,15 +256,8 @@ export function ContainerModelsPanel({ draft, update, block, comp, device }) {
           <button type="button" className={`edweb_btn${current === null ? ' is-active' : ''}`} aria-pressed={current === null} onClick={() => apply(null)}>
             <span className="edweb_texto">Igual ao Desktop</span>
           </button>
-          <button type="button" className={`edweb_btn${current === 'none' ? ' is-active' : ''}`} aria-pressed={current === 'none'} onClick={() => apply('none')}>
-            <span className="edweb_texto">Sem modelo</span>
-          </button>
         </div>
       )}
-      <p className="ed-recommend" role="status">
-        {mobile ? 'Modelo só do celular. Igual ao Desktop = o modelo do computador numa coluna só. ' : ''}O modelo monta o Container: liga a Epígrafe, o Título, o Subtítulo e a Imagem relativa, coloca todos dentro dele
-        (com o Botão CTA, se ligado) e usa a largura do conteúdo. No celular fica uma coluna, na ordem do modelo.
-      </p>
       <div className="ed-models ed-models--grid" role="radiogroup" aria-label="Modelo do Container">
         {CONTAINER_MODELS.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={current === m.id}
@@ -319,96 +268,11 @@ export function ContainerModelsPanel({ draft, update, block, comp, device }) {
           </button>
         ))}
       </div>
-      {side(mobile ? cel.modelMobile : cel.model) && <ImgColRange cel={cel} save={save} mobile={mobile} />}
-      {(cel.model || (cel.modelMobile && cel.modelMobile !== 'none')) && <GapRange cel={cel} save={save} mobile={mobile} />}
-      {!mobile && current && (
-        <div className="edweb_buttons">
-          <button type="button" className="edweb_btn" onClick={() => apply(null)}>
-            <span className="edweb_texto">Sem modelo (uma coluna)</span>
-          </button>
-        </div>
-      )}
-      <p className="ed-field__hint">
-        Depois de escolher, a ordem dos elementos continua sendo a do arrastar em Elementos; a imagem fica sempre no
-        lugar do modelo. Tamanho, Aspecto e foto: na janela da Imagem relativa.
-      </p>
+      <p className="edweb_hint">Escolha o design. Tamanho, Aspecto e foto: na janela da Imagem relativa.</p>
     </>
   );
 }
 
-/**
- * Modelos › Espaço entre imagem e texto (px). Desktop: null = padrão (48). Mobile: null = segue o Desktop (ou 32).
- * Nos modelos lado a lado a coluna da imagem tem o tamanho da foto: este é o único espaço entre os dois.
- */
-function GapRange({ cel, save, mobile }) {
-  const desk = cel.gap ?? GAP.desktop;
-  const own = mobile ? cel.gapMobile ?? null : cel.gap ?? null;
-  const value = mobile ? own ?? cel.gap ?? GAP.mobile : desk;
-  const key = mobile ? 'gapMobile' : 'gap';
-  return (
-    <RangeField classes={RANGE_CLASSES} label={`Espaço entre imagem e texto (${mobile ? 'Mobile' : 'Desktop'})`} unit="px"
-      min={0} max={GAP.max} value={value} onChange={(v) => save({ [key]: v })}
-      hint={mobile && own === null ? 'Automático no celular até você mover.' : 'Distância entre a imagem e o texto (ao lado, em cima ou embaixo).'}
-      after={own !== null && (
-        <span className="edweb_buttons">
-          <button type="button" className="edweb_btn" onClick={() => save({ [key]: null })}>
-            <span className="edweb_texto">{mobile ? 'Igual ao Desktop' : `Voltar para ${GAP.desktop} px`}</span>
-          </button>
-        </span>
-      )} />
-  );
-}
-
-/**
- * Modelos lado a lado › Largura da coluna da imagem (% do Container). null = Automático: a coluna tem a largura da
- * foto (Tamanho + margens), no máximo 60%. A imagem diminui junto. No celular é uma coluna só (não se aplica).
- */
-function ImgColRange({ cel, save, mobile }) {
-  const key = mobile ? 'imgColMobile' : 'imgCol';
-  const auto = cel[key] == null;
-  return (
-    <RangeField classes={RANGE_CLASSES} label={`Largura da coluna da imagem (${mobile ? 'Mobile' : 'Desktop'})${auto ? ' — Automático' : ''}`} unit="%"
-      min={IMG_COL.min} max={IMG_COL.max} value={cel[key] ?? 50} onChange={(v) => save({ [key]: v })}
-      hint={auto ? 'Automático = a largura da foto (no máximo 60%). Mova para escolher: a imagem diminui junto.' : 'Parte do Container ocupada pela imagem; o texto fica com o resto.'}
-      after={!auto && (
-        <span className="edweb_buttons">
-          <button type="button" className="edweb_btn" onClick={() => save({ [key]: null })}>
-            <span className="edweb_texto">Voltar para Automático</span>
-          </button>
-        </span>
-      )} />
-  );
-}
-
-/** = ContainerElement::MARGIN_MAX. */
-const MARGIN_MAX = 240;
-/**
- * Posição › Margens do container (px): a posição escolhida encosta em 0 px na borda do bloco (em cima/embaixo) e na
- * largura do conteúdo do site (lados); estes ranges afastam dali. Mobile: null = segue o Desktop.
- */
-function ContainerMargins({ cel, save, mobile = false }) {
-  const row = (axis, label, what) => {
-    const desk = cel[`margin${axis}`] ?? 0;
-    const own = mobile ? cel[`margin${axis}Mobile`] ?? null : null;
-    const key = `margin${axis}${mobile ? 'Mobile' : ''}`;
-    const changed = mobile ? own !== null : desk !== 0;
-    return (
-      <RangeField key={axis} classes={RANGE_CLASSES} label={`${label} (${mobile ? 'Mobile' : 'Desktop'})`} unit="px" min={0} max={MARGIN_MAX}
-        value={own ?? desk} onChange={(v) => save({ [key]: v })}
-        hint={mobile && own === null ? `Segue o Desktop (${desk} px) até você mover.` : what}
-        after={changed && (
-          <span className="edweb_buttons">
-            <button type="button" className="edweb_btn" onClick={() => save({ [key]: mobile ? null : 0 })}>
-              <span className="edweb_texto">{mobile ? 'Igual ao Desktop' : 'Voltar para 0 px'}</span>
-            </button>
-          </span>
-        )} />
-    );
-  };
-  return (
-    <>
-      {row('Y', 'Margem vertical', '0 px = colado na borda do bloco (em cima ou embaixo, conforme a posição). Mais = afasta da borda.')}
-      {row('X', 'Margem horizontal', '0 px = na largura do conteúdo do site (onde o texto começa). Mais = afasta dos lados.')}
-    </>
-  );
-}
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+ContainerCssPanel.deviceAware = true;
+ContainerModelsPanel.deviceAware = true;

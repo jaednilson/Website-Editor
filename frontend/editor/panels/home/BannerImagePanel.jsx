@@ -30,7 +30,7 @@ const sizeAt = (size, pct, ratio) => { const s = scaled(size, pct, ratio); retur
  * mobileFile (Imagem relativa): no Mobile, envia outro arquivo só para o celular (`${field}SrcMobile`; sem ele, o do Desktop).
  */
 export default function BannerImagePanel({ draft, update, api, errors, limits, images, device, block = 'banner', preset = 'banner-image', field = 'image',
-  edgeHint = 'A imagem nunca passa das bordas do bloco: se não couber, para no limite.', focus = false, mobileFile = false, scale: withScale = true, aspect: withAspect = true }) {
+  edgeHint = 'A imagem nunca passa das bordas do bloco: se não couber, para no limite.', mobileFile = false, scale: withScale = true, aspect: withAspect = true }) {
   const banner = draft[block];
   // Desktop e Mobile independentes: Tamanho e Aspecto do dispositivo selecionado
   const mob = device === 'mobile';
@@ -104,8 +104,6 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
         </>
       )}
       {withAspect && <AspectField value={aspect} mob={mob} onChange={(v) => update(`${block}.${aspectKey}`, v)} />}
-      {/* Foco do recorte (Imagem relativa): só quando o Aspecto recorta a foto */}
-      {focus && ratio && <ImageFocus b={banner} update={update} block={block} field={field} mob={mob} />}
     </>
   );
 }
@@ -134,28 +132,6 @@ function AspectField({ value, mob, onChange }) {
       <p className="edweb_hint">
         Original = a proporção da própria foto. Nas outras, a foto é recortada no centro para caber na proporção escolhida.
         Desktop e Mobile são independentes: o que muda aqui vale só para o {mob ? 'celular' : 'computador'}.
-      </p>
-    </div>
-  );
-}
-
-/** Mesmas chaves de App\Content\BlockGlobals::REL_FOCUS. */
-const FOCUS = [
-  { value: 'top', label: 'Em cima' },
-  { value: 'center', label: 'Centro' },
-  { value: 'bottom', label: 'Embaixo' },
-];
-/** Foco da imagem: que parte da foto fica visível quando o Aspecto recorta. Mobile vazio = igual ao Desktop. */
-function ImageFocus({ b, update, block, field, mob }) {
-  const options = mob ? [{ value: '', label: 'Igual ao Desktop' }, ...FOCUS] : FOCUS;
-  const value = mob ? (b[`${field}FocusMobile`] ?? '') : (b[`${field}Focus`] ?? 'center');
-  return (
-    <div className="edweb_botoes_segmentados">
-      <span className="edweb_rotulo">Foco da imagem ({mob ? 'Mobile' : 'Desktop'})</span>
-      <Segmented label="Foco da imagem" value={value} options={options} classes={SEGMENTED_CLASSES}
-        onChange={(v) => update(`${block}.${field}Focus${mob ? 'Mobile' : ''}`, mob ? (v || null) : v)} />
-      <p className="edweb_hint">
-        Com o Aspecto recortando a foto, escolhe a parte que fica visível (ex.: Em cima = não corta a cabeça de uma pessoa).
       </p>
     </div>
   );
@@ -263,8 +239,11 @@ const REL_ALIGNS = [
   { value: 'center', label: 'Centro' },
   { value: 'right', label: 'Direita' },
 ];
-/** sizeAspect (Topo da página, 2026-12-15): Tamanho e Aspecto vêm da aba Imagem para cá, logo depois do Alinhamento. */
-export function RelImageAlignPanel({ draft, update, device, block, images, limits, proto = false, sizeAspect = false, preset = 'block-image' }) {
+/**
+ * Imagem relativa › Posição (2026-12-15, todo bloco; nasceu no Topo da página): Alinhamento (dentro do img_container),
+ * Tamanho, Aspecto, Margens e, por último, o Arredondamento. Sem os botões "Voltar para …" no Desktop.
+ */
+export function RelImageAlignPanel({ draft, update, device, block, images, limits, preset = 'block-image' }) {
   const mob = device === 'mobile';
   const b = draft[block] ?? {};
   const options = mob ? [{ value: '', label: 'Igual ao Desktop' }, ...REL_ALIGNS] : REL_ALIGNS;
@@ -280,70 +259,17 @@ export function RelImageAlignPanel({ draft, update, device, block, images, limit
       <Segmented label="Alinhamento da imagem" value={value} options={options} classes={SEGMENTED_CLASSES}
         onChange={(v) => update(`${block}.${mob ? 'relImageAlignMobile' : 'relImageAlign'}`, mob ? (v || null) : v)} />
       <p className="edweb_hint">
-        {proto
-          ? 'Alinha a imagem dentro do img_container. '
-          : 'A imagem fica no fluxo do bloco (não passa por cima do texto), logo depois do Botão CTA; no Container, a ordem segue o arrastar. '}
+        Alinha a imagem dentro do img_container. No Container, a ordem segue o arrastar.{' '}
         {mob ? 'Igual ao Desktop = usa o alinhamento do computador.' : 'O Mobile pode ter um alinhamento próprio.'}
       </p>
     </div>
-    {sizeAspect && (
-      <>
-        <ScaleField b={b} update={update} block={block} field="relImage" mob={mob} size={size}
-          ratio={ASPECTS.find((a) => a.value === aspect)?.ratio ?? null}
-          edgeHint="A altura acompanha (Aspecto); o img_container tem o tamanho da imagem." />
-        <AspectField value={aspect} mob={mob} onChange={(v) => update(`${block}.${aspectKey}`, v)} />
-      </>
-    )}
-    {proto ? (
-      <>
-        <AspectField value={b[aspectKey] ?? b.relImageAspect ?? ''} mob={mob} onChange={(v) => update(`${block}.${aspectKey}`, v)} />
-        <RelImageBox b={b} update={update} block={block} mob={mob} />
-      </>
-    ) : <RelImageMargins b={b} update={update} block={block} mob={mob} reset={!sizeAspect} />}
-    {/* Topo da página (2026-12-15): o Arredondamento veio de Estilo › Aparência e é o último ajuste da Posição */}
-    {sizeAspect && (
-      <RangeField classes={RANGE_CLASSES} label="Arredondamento (border-radius)" unit="px" min={0} max={limits?.imageRadiusMax ?? 40}
-        value={b.relImageRadius ?? 16} onChange={(v) => update(`${block}.relImageRadius`, v)} />
-    )}
-    </>
-  );
-}
-
-/** = App\Content\BlockGlobals::REL_BOX (+ REL_MARGIN.max para as margens). */
-const REL_BOX = { sizeMin: 10, boxMin: 80, boxMax: 1600, marginMax: 160 };
-const REL_SIDES = [['Mt', 'Margem top'], ['Mr', 'Margem right'], ['Mb', 'Margem bottom'], ['Ml', 'Margem left']];
-/**
- * img_container (protótipo, 2026-12-15): Tamanho da imagem (% do img_container; a altura acompanha), Largura do
- * img_container (px) e as margens dele dentro do Container. Mobile: sem valor próprio, mostra e segue o Desktop;
- * ao mover, o celular usa o escolhido ("Igual ao Desktop" volta).
- * Largura sem valor salvo = automático: a largura real da foto × o Tamanho antigo (o visual de antes).
- */
-function RelImageBox({ b, update, block, mob }) {
-  const img = (mob ? b.relImageSrcMobile : null) ?? b.relImage;
-  const autoBox = Math.max(REL_BOX.boxMin, Math.min(REL_BOX.boxMax, Math.round(((img?.width ?? 400) * (b[mob ? 'relImageScaleMobile' : 'relImageScale'] ?? b.relImageScale ?? 100)) / 100)));
-  const field = (name, label, unit, min, max, desk, what) => {
-    const own = mob ? b[`${name}Mobile`] ?? null : null;
-    const key = `${block}.${name}${mob ? 'Mobile' : ''}`;
-    return (
-      <RangeField key={name} classes={RANGE_CLASSES} label={`${label} (${mob ? 'Mobile' : 'Desktop'})`} unit={unit} min={min} max={max}
-        value={own ?? desk} onChange={(v) => update(key, v)}
-        hint={mob && own === null ? `Segue o Desktop (${desk} ${unit}) até você mover.` : what}
-        after={mob && own !== null && (
-          <span className="edweb_buttons">
-            <button type="button" className="edweb_btn" onClick={() => update(key, null)}>
-              <span className="edweb_texto">Igual ao Desktop</span>
-            </button>
-          </span>
-        )} />
-    );
-  };
-  return (
-    <>
-      {field('relImageSize', 'Tamanho', '%', REL_BOX.sizeMin, 100, b.relImageSize ?? 100, 'Largura da imagem em % do img_container; a altura acompanha (Aspecto).')}
-      {field('relImageBox', 'Largura do img_container', 'px', REL_BOX.boxMin, REL_BOX.boxMax, b.relImageBox ?? autoBox,
-        b.relImageBox == null && !mob ? 'Automático (largura real da foto) até você mover. Nunca passa da largura do Container.' : 'Largura da caixa da imagem. Nunca passa da largura do Container.')}
-      {REL_SIDES.map(([s, label]) => field(`relImage${s}`, label, 'px', 0, REL_BOX.marginMax, b[`relImage${s}`] ?? (s === 'Mt' || s === 'Mb' ? b.relImageMarginY ?? 12 : b.relImageMarginX ?? 0),
-        'Espaço do img_container dentro do Container.'))}
+    <ScaleField b={b} update={update} block={block} field="relImage" mob={mob} size={size}
+      ratio={ASPECTS.find((a) => a.value === aspect)?.ratio ?? null}
+      edgeHint="A altura acompanha (Aspecto); o img_container tem o tamanho da imagem." />
+    <AspectField value={aspect} mob={mob} onChange={(v) => update(`${block}.${aspectKey}`, v)} />
+    <RelImageMargins b={b} update={update} block={block} mob={mob} />
+    <RangeField classes={RANGE_CLASSES} label="Arredondamento (border-radius)" unit="px" min={0} max={limits?.imageRadiusMax ?? 40}
+      value={b.relImageRadius ?? 16} onChange={(v) => update(`${block}.relImageRadius`, v)} />
     </>
   );
 }
@@ -354,8 +280,8 @@ const REL_MARGIN = { max: 160, X: 0, Y: 12 };
  * Imagem relativa › Posição › Margens: horizontal (dos lados) e vertical (em cima e embaixo), em px.
  * Mobile: sem valor próprio, mostra e segue o Desktop; ao mover, o celular usa exatamente o escolhido.
  */
-// reset false (Topo da página, 2026-12-15): sem "Voltar para 0 px / 12 px" no Desktop; o "Igual ao Desktop" do Mobile fica
-function RelImageMargins({ b, update, block, mob, reset = true }) {
+// Sem "Voltar para 0 px / 12 px" no Desktop (2026-12-15); o "Igual ao Desktop" do Mobile fica
+function RelImageMargins({ b, update, block, mob }) {
   const row = (axis, label, what) => {
     const desk = b[`relImageMargin${axis}`] ?? REL_MARGIN[axis];
     const own = mob ? b[`relImageMargin${axis}Mobile`] ?? null : null;
@@ -366,7 +292,7 @@ function RelImageMargins({ b, update, block, mob, reset = true }) {
       <RangeField key={axis} classes={RANGE_CLASSES} label={`${label} (${mob ? 'Mobile' : 'Desktop'})`} unit="px" min={0} max={REL_MARGIN.max}
         value={value} onChange={(v) => update(key, v)}
         hint={mob && own === null ? `Segue o Desktop (${desk} px) até você mover.` : what}
-        after={!isDefault && (mob || reset) && (
+        after={mob && !isDefault && (
           <span className="edweb_buttons">
             <button type="button" className="edweb_btn" onClick={() => update(key, mob ? null : REL_MARGIN[axis])}>
               <span className="edweb_texto">{mob ? 'Igual ao Desktop' : `Voltar para ${REL_MARGIN[axis]} px`}</span>
@@ -382,3 +308,9 @@ function RelImageMargins({ b, update, block, mob, reset = true }) {
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BannerImagePanel.deviceAware = true;
+ImagePositionPanel.deviceAware = true;
+BannerImagePositionPanel.deviceAware = true;
+RelImageAlignPanel.deviceAware = true;

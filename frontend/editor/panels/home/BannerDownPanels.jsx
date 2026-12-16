@@ -196,3 +196,9 @@ export function BannerDownColorsPanel({ draft, device, site, update, errors, lim
     </>
   );
 }
+
+// Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
+BannerDownLinkPanel.deviceAware = true;
+BannerDownModelsPanel.deviceAware = true;
+BannerDownIconPanel.deviceAware = true;
+BannerDownColorsPanel.deviceAware = true;

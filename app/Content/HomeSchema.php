@@ -490,6 +490,7 @@ final class HomeSchema
                 'overlay' => $clamp($bg['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['background']['overlay']),
                 'focus'   => self::focus($bg['focus'] ?? null) ?? $d['background']['focus'],
                 'focusMobile' => self::focus($bg['focusMobile'] ?? null),
+                'colorMobile' => BlockBg::colorMobile($bg['colorMobile'] ?? null, 'banner.background.colorMobile', $errors),
             ],
             'image' => null,
             'imageVisible' => (bool) ($b['imageVisible'] ?? false),
@@ -860,6 +861,7 @@ final class HomeSchema
             'focus'       => self::focus($bgIn['focus'] ?? null) ?? 'center center',
             'focusMobile' => self::focus($bgIn['focusMobile'] ?? null),
             'overlay'     => $clamp($bgIn['overlay'] ?? null, $L['overlayMin'], $L['overlayMax'], $d['bg']['overlay']),
+            'colorMobile' => BlockBg::colorMobile($bgIn['colorMobile'] ?? null, 'about.bg.colorMobile', $errors),
         ];
         foreach (['image' => 'block-bg', 'imageMobile' => 'block-bg-mobile'] as $field => $preset) {
             if (!empty($bgIn[$field])) {
