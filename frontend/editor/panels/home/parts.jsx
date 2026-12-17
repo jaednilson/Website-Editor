@@ -1,7 +1,7 @@
 /**
  * Painéis genéricos dos blocos da home (cada bloco só informa os caminhos no registro).
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCookiePreview } from '../../lib/cookiePreview.js';
 import { Icon } from '../../ui/Icon.jsx';
 
@@ -73,7 +73,21 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
     end();
   };
 
-  const row = (el, child = false) => {
+  // Elementos desta página (2026-12-17): o nome pode ser trocado (clique no nome; Enter ou clique fora salva; Esc desiste)
+  const renamable = (el) => el.unique && draft.elementNames !== undefined;
+  const nameOf = (el) => (renamable(el) && !Array.isArray(draft.elementNames) && draft.elementNames[el.id]) || el.name;
+  const rename = (el, value) => {
+    const names = Array.isArray(draft.elementNames) ? {} : { ...draft.elementNames };
+    const v = value.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!v || v === el.name) delete names[el.id];
+    else names[el.id] = v;
+    if ((names[el.id] ?? '') !== ((Array.isArray(draft.elementNames) ? null : draft.elementNames[el.id]) ?? '')) {
+      update('elementNames', names, { allDevices: true });
+    }
+  };
+
+  const row = (el0, child = false) => {
+    const el = { ...el0, name: nameOf(el0) };
     const on = isOn(el);
     const desc = typeof el.desc === 'function' ? el.desc(draft) : el.desc;
     const m = memberOf(el);
@@ -121,7 +135,10 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
         <span className="ed-elements__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={el.icon} /></svg>
         </span>
-        <span className="ed-elements__text"><strong>{el.name}</strong>{!child && <span>{desc}</span>}</span>
+        <span className="ed-elements__text">
+          {renamable(el0) ? <ElementName name={el.name} fallback={el0.name} onSave={(v) => rename(el0, v)} /> : <strong>{el.name}</strong>}
+          {!child && <span>{desc}</span>}
+        </span>
         <button type="button" className="ed-chip ed-chip--sm" onClick={() => (el.target ? selectIn(...el.target.split(':')) : select(el.id))}
           disabled={!on && !el.editableWhenOff} aria-label={`Editar ${el.name}`}>Editar</button>
         {el.eye ? (
@@ -178,6 +195,41 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
         </section>
       )}
     </>
+  );
+}
+
+/**
+ * Nome editável de um elemento (Elementos desta página, 2026-12-17): só o nome é clicável; vira um campo de texto.
+ * Enter ou clique fora salva · Esc desiste · vazio volta ao nome padrão (fallback).
+ */
+function ElementName({ name, fallback, onSave }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const input = useRef(null);
+  useEffect(() => { if (editing) input.current?.select(); }, [editing]);
+  if (!editing) {
+    return (
+      <strong className="elements__name" role="button" tabIndex={0} title="Clique para renomear"
+        aria-label={`${name}: clique para renomear`}
+        onClick={() => { setValue(name); setEditing(true); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); setValue(name); setEditing(true); } }}>
+        {name}
+      </strong>
+    );
+  }
+  const done = (save) => {
+    setEditing(false);
+    if (save) onSave(value);
+  };
+  return (
+    <input ref={input} className="edweb_input elements__name-input" value={value} maxLength={40} placeholder={fallback}
+      aria-label="Nome do elemento (Enter salva, Esc desiste)"
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={() => done(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') { e.preventDefault(); done(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+      }} />
   );
 }
 

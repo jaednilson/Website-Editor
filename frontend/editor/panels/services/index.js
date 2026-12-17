@@ -21,8 +21,9 @@ export const SERVICES_PANELS = {
     elements: [
       // unique: elemento só desta página (caixa .elements, abaixo dos elementos globais dos blocos)
       { id: 'list-items', name: 'Serviços', desc: (d) => `${d.list.items.length} serviço(s) com ícone, texto, itens incluídos e foto.`, path: 'list.itemsVisible', unique: true, offWhenOn: ['list.items2Visible'], icon: I.cards },
-      // Serviços 2 (2026-12-16): lista própria, outro visual (foto larga | cartão com borda e ícone); ligar um desliga o outro
-      { id: 'list-items2', name: 'Serviços 2', desc: (d) => `${d.list.items2.length} serviço(s): foto larga e cartão com nome, texto, itens e ícone.`, path: 'list.items2Visible', unique: true, offWhenOn: ['list.itemsVisible'], icon: I.cards },
+      // Serviços 2 (2026-12-16): outro visual (foto larga | cartão com borda e ícone); ligar um desliga o outro.
+      // Mesma lista do Serviços (2026-12-17): fotos, textos, itens e ícones iguais nos dois
+      { id: 'list-items2', name: 'Serviços 2', desc: (d) => `${d.list.items.length} serviço(s), os mesmos do Serviços: foto larga e cartão com nome, texto, itens e ícone.`, path: 'list.items2Visible', unique: true, offWhenOn: ['list.itemsVisible'], icon: I.cards },
       { id: 'list-button', name: 'Botão de cada serviço', desc: 'Botão em cada serviço (ex.: Get a free estimate).', path: 'list.button.visible', icon: I.button },
     ],
     blockChildren: [colorChild('list'), headLayout('list', 'serviços', false)],
@@ -34,8 +35,8 @@ export const SERVICES_PANELS = {
   }),
   'list-items2': (() => {
     const w = listWindow({
-      title: 'Serviços 2', block: 'list', Component: ServicesList2Panel, errorPrefix: 'list.items2', cssLabel: 'em cada serviço',
-      colors: listTextColorsTab('list.items2', { title: 'Título', text: 'Texto', features: 'Itens incluídos' }, 'list.background'),
+      title: 'Serviços 2', block: 'list', Component: ServicesList2Panel, errorPrefix: 'list.items', cssLabel: 'em cada serviço',
+      colors: listTextColorsTab('list.items', { title: 'Título', text: 'Texto', features: 'Itens incluídos' }, 'list.background'),
     });
     // CSS de cada serviço do Serviços 2 (escopo item2 = .page-services2__item)
     return { ...w, tabs: w.tabs.map((t) => (t?.id === 'style' ? { ...t, children: [blockCss('list', 'item2', 'em cada serviço')] } : t)) };

@@ -194,6 +194,9 @@ final class Deployer
         if (is_file($this->storage . '/project.json')) { // nome, domínio e idioma da empresa (sem segredos)
             $files['storage/project.json'] = $this->storage . '/project.json';
         }
+        if (is_file($this->storage . '/element-names.json')) { // nomes dos elementos do editor: em todo envio (2026-12-17)
+            $files['storage/element-names.json'] = $this->storage . '/element-names.json';
+        }
         $this->addTree($files, $buildDir, 'public/build');
         $this->addTree($files, $this->root . '/public/login-assets', 'public/login-assets');
         if ($withContent) {

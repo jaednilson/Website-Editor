@@ -8,7 +8,7 @@ import { ItemList, Textarea, ValuesItemsPanel } from '../about/AboutPagePanels.j
 export const WhyItemsPanel = (props) => <ValuesItemsPanel {...props} block="why" />;
 
 /** Serviços › Lista: ícone, nome, descrição, itens incluídos e foto de cada serviço.
- *  path: list.items (Serviços) ou list.items2 (Serviços 2, lista própria — 2026-12-16). */
+ *  path: list.items — Serviços e Serviços 2 usam a mesma lista (2026-12-17). */
 export function ServicesListPanel({ path = 'list.items', ...props }) {
   const { update, api, errors, limits, images } = props;
   return (
@@ -56,8 +56,8 @@ export function ServicesListPanel({ path = 'list.items', ...props }) {
   );
 }
 
-/** Serviços 2 › Lista: mesmo painel, na lista própria (list.items2). */
-export const ServicesList2Panel = (props) => <ServicesListPanel {...props} path="list.items2" />;
+/** Serviços 2 › Lista: a mesma lista do Serviços (list.items) — mexer num muda o outro (2026-12-17). */
+export const ServicesList2Panel = (props) => <ServicesListPanel {...props} path="list.items" />;
 
 /** Itens incluídos de um serviço (lista curta com ✓). */
 function Features({ value, max, maxLength, onChange }) {

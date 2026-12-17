@@ -24,6 +24,7 @@ storage/css-backups/
 /storage/media/
 /storage/routes.json
 /storage/project.json
+/storage/element-names.json
 # Instalador: pasta de preparo e .exe gerados por npm run instalador
 /installer/staging/
 /installer/staging.tar

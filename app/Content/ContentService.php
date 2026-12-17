@@ -70,6 +70,27 @@ final class ContentService
             $stored = $this->migrateHeader($stored);
         }
         [$data] = $this->normalize($name, $stored);
+        return $this->withElementNames($name, $data);
+    }
+
+    /**
+     * Nomes dos elementos (Elementos desta página, 2026-12-17): ficam em storage/element-names.json
+     * ({ componente: { id: nome } }), fora do conteúdo, para irem em TODO Deploy (App\Deploy\Deployer), como o
+     * código — decisão do usuário: o nome do computador substitui o do servidor. O editor continua vendo e gravando
+     * <componente>.elementNames; aqui o arquivo é a fonte.
+     */
+    public const ELEMENT_NAMES = 'element-names';
+
+    private function withElementNames(string $name, array $data): array
+    {
+        if (!array_key_exists('elementNames', $data)) {
+            return $data;
+        }
+        $all = $this->store->read(self::ELEMENT_NAMES);
+        if (is_array($all) && array_key_exists($name, $all)) {
+            [$normalized] = $this->normalize($name, ['elementNames' => (array) $all[$name]] + $data);
+            $data['elementNames'] = $normalized['elementNames'];
+        }
         return $data;
     }
 
@@ -170,6 +191,14 @@ final class ContentService
         }
 
         foreach ($valid + $extra as $name => $data) {
+            // Nomes dos elementos: no arquivo próprio (vai em todo Deploy), não no conteúdo
+            if (isset($valid[$name]) && array_key_exists('elementNames', $data)) {
+                $all = $this->store->read(self::ELEMENT_NAMES);
+                $all = is_array($all) ? $all : [];
+                $all[$name] = (object) $data['elementNames'];
+                $this->store->write(self::ELEMENT_NAMES, $all);
+            }
+            unset($data['elementNames']);
             $current = $this->store->read('content/' . $name);
             if ($current !== null) {
                 $this->store->write("revisions/{$name}/" . date('Ymd-His') . '-' . bin2hex(random_bytes(3)), [

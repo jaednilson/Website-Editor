@@ -82,9 +82,9 @@ $hb = $h['background'];
         <?php endforeach; ?>
       </div>
       <?php endif; ?>
-      <?php if ($l['items2Visible'] ?? false): // Elementos › Serviços 2 (2026-12-16): foto larga | cartão com borda; lados alternados ?>
+      <?php if ($l['items2Visible'] ?? false): // Elementos › Serviços 2 (2026-12-16): foto larga | cartão com borda; lados alternados — mesma lista do Serviços (2026-12-17) ?>
       <div class="page-services2"<?= $ed(['type' => 'list-items2', 'label' => 'Serviços 2']) ?>>
-        <?php foreach ($l['items2'] as $i => $it): ?>
+        <?php foreach ($l['items'] as $i => $it): ?>
           <article class="page-services2__item" id="<?= e(ServicesPageSchema::anchor($it['title'])) ?>" aria-labelledby="service2-<?= $i ?>">
             <div class="page-services2__media">
               <?php if ($it['image']): ?>
@@ -98,9 +98,9 @@ $hb = $h['background'];
               <?php endif; ?>
             </div>
             <div class="page-services2__card">
-              <h3 class="page-services2__title" id="service2-<?= $i ?>"<?= $ed(['text' => "list.items2.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
+              <h3 class="page-services2__title" id="service2-<?= $i ?>"<?= $ed(['text' => "list.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
               <?php if ($it['text'] !== ''): ?>
-                <p class="page-services2__text"<?= $ed(['text' => "list.items2.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
+                <p class="page-services2__text"<?= $ed(['text' => "list.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
               <?php endif; ?>
               <?php if ($it['features']): ?>
                 <ul class="page-services2__features">

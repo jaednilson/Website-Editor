@@ -85,6 +85,9 @@ final class ServicesPageSchema
         ];
         return [
             'blocks' => PageBlocks::defaults(self::BLOCKS),
+            // List › Elementos › Elementos desta página (2026-12-17): nome dado pelo usuário a cada elemento (id → nome);
+            // ausente = o nome padrão do editor. Só aparece no editor.
+            'elementNames' => [],
             'seo' => [
                 'title'       => 'Construction Services — ' . DefaultBrand::name(),
                 'description' => 'Residential and commercial construction, remodeling and renovations delivered on time and on budget by ' . DefaultBrand::name() . '. Get a free estimate.',
@@ -108,17 +111,12 @@ final class ServicesPageSchema
                 'headAlign'       => 'center',
                 'imageRadius'     => 16,
                 'itemsVisible'    => true, // Elementos › .elements (únicos da página) › Serviços: liga/desliga (2026-12-16)
-                // Serviços 2 (2026-12-16): lista própria, outro visual (foto larga | cartão com borda e ícone); só um dos dois ligado
+                // Serviços 2 (2026-12-16): outro visual (foto larga | cartão com borda e ícone); só um dos dois ligado.
+                // Usa a MESMA lista do Serviços (list.items): fotos, textos, itens e ícones iguais nos dois (2026-12-17)
                 'items2Visible'   => false,
                 'button'          => ['visible' => true, 'label' => 'Get a free estimate', 'href' => '/contact'],
                 'buttonStyle'     => ButtonStyle::defaults(8),
                 'items'           => [
-                    $service('home', 'Residential Construction', 'Custom homes and additions built with quality materials, clear timelines and constant communication.', ['New custom homes', 'Room additions', 'Garages and outdoor living', 'Permits and inspections handled']),
-                    $service('building', 'Commercial Construction', 'Offices, retail and light industrial spaces delivered on schedule, with minimal disruption to your business.', ['Office and retail build-outs', 'Tenant improvements', 'Light industrial', 'Code compliance']),
-                    $service('tools', 'Remodeling & Renovation', 'Kitchens, bathrooms and whole-home renovations that add comfort and value to your property.', ['Kitchen remodeling', 'Bathroom remodeling', 'Whole-home renovations', 'Flooring and finishes']),
-                    $service('roof', 'Repairs & Maintenance', 'Fast, reliable repairs that protect your investment, from roofing and siding to storm damage.', ['Roofing and siding', 'Storm damage repair', 'Drywall and paint', 'Preventive maintenance']),
-                ],
-                'items2'          => [
                     $service('home', 'Residential Construction', 'Custom homes and additions built with quality materials, clear timelines and constant communication.', ['New custom homes', 'Room additions', 'Garages and outdoor living', 'Permits and inspections handled']),
                     $service('building', 'Commercial Construction', 'Offices, retail and light industrial spaces delivered on schedule, with minimal disruption to your business.', ['Office and retail build-outs', 'Tenant improvements', 'Light industrial', 'Code compliance']),
                     $service('tools', 'Remodeling & Renovation', 'Kitchens, bathrooms and whole-home renovations that add comfort and value to your property.', ['Kitchen remodeling', 'Bathroom remodeling', 'Whole-home renovations', 'Flooring and finishes']),
@@ -206,10 +204,9 @@ final class ServicesPageSchema
             'buttonStyle' => ButtonStyle::normalize($l['buttonStyle'] ?? null, 'list.buttonStyle', 8, $errors),
             'items'       => [],
             'items2Visible' => (bool) ($l['items2Visible'] ?? $d['items2Visible']),
-            'items2'      => [],
         ];
-        // Serviços e Serviços 2 (lista própria): mesmos campos por serviço
-        foreach (['items', 'items2'] as $key) {
+        // Serviços (e Serviços 2, que mostra a mesma lista com outro visual)
+        foreach (['items'] as $key) {
         foreach ($this->items($l[$key] ?? null, $d[$key], $L['servicesMax'], "list.{$key}", 'serviços', $errors) as $i => $it) {
             $item = [
                 'icon'     => isset(HomeSchema::ICONS[$it['icon'] ?? '']) ? $it['icon'] : 'home',
@@ -295,6 +292,17 @@ final class ServicesPageSchema
         // Imagem de fundo de cada bloco (Estilo › Imagem de fundo; App\Content\BlockBg), como o Sobre da Home
         foreach (['list', 'why', 'areas', 'faq'] as $k) {
             $out[$k]['bg'] = BlockBg::normalize(is_array($in[$k] ?? null) ? ($in[$k]['bg'] ?? null) : null, $this->media, "{$k}.bg", $errors);
+        }
+        // Nome dos elementos desta página (2026-12-17): só no editor; vazio volta ao nome padrão
+        $out['elementNames'] = [];
+        foreach ((array) ($in['elementNames'] ?? []) as $id => $name) {
+            if (!is_string($id) || !preg_match('/^[a-z0-9-]{1,40}$/', $id) || !is_string($name)) {
+                continue;
+            }
+            $name = trim((string) preg_replace('/\s+/u', ' ', $name));
+            if ($name !== '') {
+                $out['elementNames'][$id] = mb_substr($name, 0, 40);
+            }
         }
         // Nome do bloco (Config ⚙, 2026-12-13): âncora e nome de cada bloco, como o Sobre da Home
         BlockName::normalizeAll($in, $out, ['list', 'why', 'areas', 'faq'], $errors);
