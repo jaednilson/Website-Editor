@@ -14,7 +14,7 @@ import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPa
 import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import ServicesCardModelsPanel from './ServicesCardModelsPanel.jsx';
-import { ServicesParallaxItemsPanel, ServicesParallaxModelsPanel, ServicesParallaxStylePanel } from './ServicesParallaxPanels.jsx';
+import { ServicesLocksStylePanel, ServicesParallaxItemsPanel, ServicesParallaxModelsPanel, ServicesParallaxStylePanel } from './ServicesParallaxPanels.jsx';
 import { AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS } from './floatImage.js';
@@ -205,8 +205,12 @@ export const HOME_PANELS = {
     title: 'Serviços',
     block: 'services',
     elements: [
-      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, path: 'services.cardsVisible', icon: I.cards },
-      { id: 'services-parallax', name: 'Cards Parallax', desc: (d) => `${d.services.parallax.items.length} card(s) com foto; o texto aparece ao passar o mouse.`, path: 'services.parallaxVisible', icon: I.image },
+      // Elementos desta página (2026-12-17), como Serviços | Serviços 2 em /services: caixa .elements, só um ligado,
+      // sempre Desktop e Mobile, nome editável (clique no nome)
+      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, path: 'services.cardsVisible', unique: true, offWhenOn: ['services.parallaxVisible', 'services.locksVisible'], icon: I.cards },
+      { id: 'services-parallax', name: 'Cards Parallax', desc: (d) => `${d.services.parallax.items.length} card(s) com foto; o texto aparece ao passar o mouse.`, path: 'services.parallaxVisible', unique: true, offWhenOn: ['services.cardsVisible', 'services.locksVisible'], icon: I.image },
+      // Locks (2026-12-17): card de projeto — foto em cima com zoom, título, texto e link com seta; os mesmos cards do Parallax
+      { id: 'services-locks', name: 'Locks', desc: (d) => `${d.services.parallax.items.length} card(s) com foto em cima, texto e link com seta.`, path: 'services.locksVisible', unique: true, offWhenOn: ['services.cardsVisible', 'services.parallaxVisible'], icon: 'M4 4h16v9H4zM4 13v7h16v-7M8 17h5M15 8l2 2' },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'services.background' }, errorPrefixes: ['services.background'] },
@@ -262,6 +266,27 @@ export const HOME_PANELS = {
         children: [
           { id: 'look', label: 'Aparência', Component: ServicesParallaxStylePanel, errorPrefixes: ['services.parallax.columns', 'services.parallax.height', 'services.parallax.radius'] },
           blockCss('services', 'parallax', 'em cada card parallax'),
+        ],
+      },
+    ],
+  },
+
+  // Locks (2026-12-17): card de projeto (conceito: foto com zoom + conteúdo + link de chamada), feito do zero
+  'services-locks': {
+    title: 'Locks',
+    defaultTab: 'cards',
+    tabs: [
+      {
+        id: 'cards',
+        label: 'Cards',
+        children: [{ id: 'list', label: 'Lista de cards', Component: ServicesParallaxItemsPanel, props: { locks: true }, errorPrefixes: ['services.parallax.items'] }],
+      },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'look', label: 'Aparência', Component: ServicesLocksStylePanel, errorPrefixes: ['services.locks'] },
+          blockCss('services', 'locks', 'em cada card Locks'),
         ],
       },
     ],
@@ -379,7 +404,8 @@ export function homeRegionOf(key) {
     return 'banner';
   }
   if (block === 'services') {
-    if (field === 'css') return { title: 'services-title', subtitle: 'services-subtitle', card: 'services-cards', parallax: 'services-parallax' }[sub] ?? 'services';
+    if (field === 'css') return { title: 'services-title', subtitle: 'services-subtitle', card: 'services-cards', parallax: 'services-parallax', locks: 'services-locks' }[sub] ?? 'services';
+    if (field === 'locks' || field === 'locksVisible') return 'services-locks';
     if (field === 'parallax' || field === 'parallaxVisible') return 'services-parallax';
     if (textElementFields('title').includes(field)) return 'services-title';
     if (textElementFields('subtitle').includes(field)) return 'services-subtitle';

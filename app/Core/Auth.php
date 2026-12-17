@@ -81,7 +81,8 @@ final class Auth
 
     public function canEdit(): bool
     {
-        return ($this->user()['role'] ?? null) === $this->editorRole;
+        // Smartphone: nunca edita (o editor não é carregado; as APIs de edição recusam) — 2026-12-17
+        return ($this->user()['role'] ?? null) === $this->editorRole && !Http::isPhone();
     }
 
     public function logout(): void

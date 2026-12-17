@@ -13,9 +13,6 @@ export function ServicesListPanel({ path = 'list.items', ...props }) {
   const { update, api, errors, limits, images } = props;
   return (
     <>
-      <p className="ed-field__hint">
-        Cada serviço ganha um endereço próprio (ex.: /services#kitchen-remodeling): use nos links dos cards da home.
-      </p>
       <ItemList {...props} path={path} max={limits.servicesMax} noun="serviço"
         newItem={{ icon: 'tools', title: 'New service', text: '', features: [], image: null, alt: '' }}
         head={(it, i) => ({

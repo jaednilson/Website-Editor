@@ -109,6 +109,16 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 .edweb_texto_input
     .edweb_rotulo
     .edweb_input
+## Ícones múltiplos
+.edweb_icones_multiplos
+    .edweb_rotulo
+    .edweb_icones_grid
+        .edweb_icone_btn
+            .edweb_icone_ordem
+    .edweb_hint
+
+Escolher vários ícones numa grade (ex.: Values › Locks, até 5). O botão escolhido recebe .is-active e aria-pressed="true"; .edweb_icone_ordem mostra a ordem (1, 2, 3...). Atingido o máximo, os outros botões ficam desativados.
+
 ## Local dos controles na janela de edição
 
 Quando um pedido indicar um controle com `##`, consulte a seção correspondente nesta biblioteca e siga a estrutura e as classes documentadas. Se faltar a referência, pergunte ao solicitante como padronizar os nomes das classes antes de implementar o controle.

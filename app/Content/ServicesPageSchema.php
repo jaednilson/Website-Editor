@@ -294,16 +294,7 @@ final class ServicesPageSchema
             $out[$k]['bg'] = BlockBg::normalize(is_array($in[$k] ?? null) ? ($in[$k]['bg'] ?? null) : null, $this->media, "{$k}.bg", $errors);
         }
         // Nome dos elementos desta página (2026-12-17): só no editor; vazio volta ao nome padrão
-        $out['elementNames'] = [];
-        foreach ((array) ($in['elementNames'] ?? []) as $id => $name) {
-            if (!is_string($id) || !preg_match('/^[a-z0-9-]{1,40}$/', $id) || !is_string($name)) {
-                continue;
-            }
-            $name = trim((string) preg_replace('/\s+/u', ' ', $name));
-            if ($name !== '') {
-                $out['elementNames'][$id] = mb_substr($name, 0, 40);
-            }
-        }
+        $out['elementNames'] = ElementNames::normalize($in['elementNames'] ?? null);
         // Nome do bloco (Config ⚙, 2026-12-13): âncora e nome de cada bloco, como o Sobre da Home
         BlockName::normalizeAll($in, $out, ['list', 'why', 'areas', 'faq'], $errors);
         // Topo da página › Nome do bloco = endereço da página (2026-12-14; App\Content\PageRoutes): sem nome, o padrão

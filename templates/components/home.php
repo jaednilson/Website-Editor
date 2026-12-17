@@ -205,6 +205,43 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
         <?php endforeach; ?>
       </ul>
       <?php endif; ?>
+      <?php if ($s['locksVisible'] ?? false): // Elementos › Locks (2026-12-17): card de projeto — foto em cima (zoom ao passar o mouse), título, texto e link com seta; os cards são os do Parallax
+        $lk = $s['locks'];
+        $lkSizes = '(min-width: 960px) ' . (int) ceil(1200 / $lk['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
+      ?>
+      <ul class="home-services__lk" role="list" style="<?= e("--lk-cols:{$lk['columns']};--lk-radius:{$lk['radius']}px;--lk-ratio:{$lk['ratio']}") ?>"<?= $ed(['type' => 'services-locks', 'label' => 'Locks']) ?>>
+        <?php foreach ($s['parallax']['items'] as $i => $item):
+          $lkLabel = $item['button']['label'] !== '' ? $item['button']['label'] : $s['linkLabel'];
+        ?>
+          <li class="home-services__lk-card">
+            <div class="home-services__lk-media<?= $item['image'] ? '' : ' home-services__lk-media--empty' ?>">
+              <?php if ($item['image']): ?>
+                <?= Img::tag($item['image'], [
+                    'alt' => $item['alt'], 'class' => 'home-services__lk-img', 'sizes' => $lkSizes,
+                    'width' => $item['image']['width'], 'height' => $item['image']['height'],
+                ]) ?>
+              <?php endif; ?>
+              <?php if ($item['button']['href'] !== ''): ?>
+                <span class="home-services__lk-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </span>
+              <?php endif; ?>
+            </div>
+            <div class="home-services__lk-body">
+              <h3 class="home-services__lk-title"<?= $ed(['text' => "services.parallax.items.{$i}.title"]) ?>><?= t($item['title']) ?></h3>
+              <?php if ($item['text'] !== '' || $editable): ?>
+                <p class="home-services__lk-text"<?= $ed(['text' => "services.parallax.items.{$i}.text"]) ?>><?= t($item['text']) ?></p>
+              <?php endif; ?>
+              <?php if ($item['button']['href'] !== '' && $lkLabel !== ''): ?>
+                <a class="home-services__lk-link" href="<?= e($item['button']['href']) ?>"><?= e($lkLabel) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span>
+                  <svg class="home-services__lk-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              <?php endif; ?>
+            </div>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
     </div>
   </section>
   <?php $html['services'] = ob_get_clean(); ob_start(); ?>

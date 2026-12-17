@@ -6,7 +6,7 @@ import { ColumnsLayoutPanel } from '../home/LayoutPanels.jsx';
 import { I, blockCss, blockWindow } from '../home/index.js';
 import NavElementPanel from './NavElementPanel.jsx';
 import {
-  HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, TeamMembersPanel, ValuesItemsPanel,
+  HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, TeamMembersPanel, ValuesItemsPanel, ValuesLocksStylePanel,
 } from './AboutPagePanels.jsx';
 
 export const ICON = {
@@ -103,7 +103,10 @@ export const ABOUT_PANELS = {
     title: 'Missão, visão e valores',
     block: 'values',
     elements: [
-      { id: 'values-items', name: 'Cards', desc: (d) => `${d.values.items.length} card(s) com ícone, título e texto.`, fixed: true, icon: ICON.values },
+      // Elementos desta página (2026-12-17), como em /services: caixa .elements, liga/desliga (Desktop e Mobile) e nome editável
+      { id: 'values-items', name: 'Cards', desc: (d) => `${d.values.items.length} card(s) com ícone, título e texto.`, path: 'values.itemsVisible', unique: true, offWhenOn: ['values.locksVisible'], icon: ICON.values },
+      // Locks (2026-12-17; conceito "feature cards", feito do zero): os mesmos cards, com até 5 ícones que se alternam no topo
+      { id: 'values-locks', name: 'Locks', desc: (d) => `${d.values.items.length} card(s); no topo, ícones que se alternam.`, path: 'values.locksVisible', unique: true, offWhenOn: ['values.itemsVisible'], icon: 'M4 4h16v16H4zM9 9l3-3 3 3M9 15l3 3 3-3' },
     ],
     blockChildren: [colorChild('values'), headLayout('values', 'cards')],
   }),
@@ -112,6 +115,24 @@ export const ABOUT_PANELS = {
     colors: listTextColorsTab('values.items', { title: 'Título', text: 'Texto' }),
     look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'values.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['values.radius'] },
   }),
+
+  'values-locks': {
+    title: 'Locks',
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: 'Cards', children: [{ id: 'list', label: 'Lista', Component: ValuesItemsPanel, props: { locks: true }, errorPrefixes: ['values.items'] }] },
+      listTextColorsTab('values.items', { title: 'Título', text: 'Texto' }),
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'motion', label: 'Ícones', Component: ValuesLocksStylePanel, errorPrefixes: ['values.locks'] },
+          { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'values.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['values.radius'] },
+          blockCss('values', 'locks', 'em cada card Locks'),
+        ],
+      },
+    ],
+  },
 
   // ---------- Como trabalhamos ----------
   process: blockWindow({
@@ -155,6 +176,7 @@ export function aboutRegionOf(key) {
   if (field === 'css') {
     if (sub === block) return block;
     const map = { title: `${block}-title`, subtitle: `${block}-subtitle`, text: `${block}-text`, stats: 'story-stats', image: `${block}-image` };
+    if (block === 'values' && sub === 'locks') return 'values-locks';
     if (sub === 'item') return { values: 'values-items', process: 'process-steps', team: 'team-members' }[block];
     return map[sub] ?? block;
   }
@@ -162,6 +184,7 @@ export function aboutRegionOf(key) {
   if (field === 'subtitle') return `${block}-subtitle`;
   if (field === 'text') return `${block}-text`;
   if (block === 'story' && field === 'stats') return 'story-stats';
+  if (block === 'values' && (field === 'locks' || field === 'locksVisible')) return 'values-locks';
   if (block === 'values' && (field === 'items' || field === 'radius')) return 'values-items';
   if (block === 'process' && field === 'steps') return 'process-steps';
   if (block === 'team' && (field === 'members' || field === 'radius')) return 'team-members';

@@ -5,7 +5,7 @@ import { Button, Field, IconButton, ImageUpload, RangeField, Segmented, TextFiel
 const P = 'services.parallax';
 
 /** Cards Parallax › Cards: adicionar, remover, reordenar e editar cada card. */
-export function ServicesParallaxItemsPanel({ draft, update, api, errors, limits, images }) {
+export function ServicesParallaxItemsPanel({ draft, update, api, errors, limits, images, locks = false }) {
   const items = draft.services.parallax.items;
   const [open, setOpen] = useState(0);
   const setItems = (next) => update(`${P}.items`, next);
@@ -23,7 +23,10 @@ export function ServicesParallaxItemsPanel({ draft, update, api, errors, limits,
 
   return (
     <>
-      <p className="ed-field__hint">Só o título aparece na foto. Ao passar o mouse, a foto sobe devagar e revela o texto e o botão. No celular, tudo já aparece aberto.</p>
+      {/* locks (2026-12-17): a mesma lista mostrada pelo elemento Locks (card de projeto) */}
+      <p className="ed-field__hint">{locks
+        ? 'Os mesmos cards do Cards Parallax: foto, título, texto e link são compartilhados.'
+        : 'Só o título aparece na foto. Ao passar o mouse, a foto sobe devagar e revela o texto e o botão. No celular, tudo já aparece aberto.'}</p>
       {errors[`${P}.items`] && <p className="ed-field__error">{errors[`${P}.items`]}</p>}
       <ol className="ed-list">
         {items.map((item, i) => {
@@ -61,17 +64,17 @@ export function ServicesParallaxItemsPanel({ draft, update, api, errors, limits,
                       value={item.alt} maxLength={limits.imageAltMax} error={errors[`${key}.alt`]}
                       onChange={(v) => update(`${key}.alt`, v)} />
                   )}
-                  <TextField label="Título" hint="Sempre visível sobre a foto." value={item.title} maxLength={limits.parallaxTitleMax}
+                  <TextField label="Título" hint={locks ? 'Embaixo da foto.' : 'Sempre visível sobre a foto.'} value={item.title} maxLength={limits.parallaxTitleMax}
                     error={errors[`${key}.title`]} onChange={(v) => update(`${key}.title`, v)} />
-                  <Field label="Texto" hint="Aparece ao passar o mouse." error={errors[`${key}.text`]}>
+                  <Field label="Texto" hint={locks ? 'Embaixo do título.' : 'Aparece ao passar o mouse.'} error={errors[`${key}.text`]}>
                     {(a11y) => (
                       <textarea className="ed-input" rows={3} maxLength={limits.parallaxTextMax} value={item.text}
                         onChange={(e) => update(`${key}.text`, e.target.value.replace(/\s*\n\s*/g, ' '))} {...a11y} />
                     )}
                   </Field>
-                  <TextField label="Texto do botão" placeholder="Saiba mais" value={item.button.label} maxLength={limits.parallaxLabelMax}
+                  <TextField label={locks ? 'Texto do link' : 'Texto do botão'} placeholder={locks ? draft.services.linkLabel : 'Saiba mais'} value={item.button.label} maxLength={limits.parallaxLabelMax}
                     error={errors[`${key}.button.label`]} onChange={(v) => update(`${key}.button.label`, v)} />
-                  <TextField label="Link do botão (opcional)" hint="Sem link, o card fica sem botão." placeholder="/services, #secao ou https://..."
+                  <TextField label={locks ? 'Link (opcional)' : 'Link do botão (opcional)'} hint={locks ? 'Sem link, o card fica sem o link com seta.' : 'Sem link, o card fica sem botão.'} placeholder="/services, #secao ou https://..."
                     value={item.button.href} error={errors[`${key}.button.href`]} onChange={(v) => update(`${key}.button.href`, v)} />
                 </div>
               )}
@@ -101,6 +104,34 @@ export function ServicesParallaxStylePanel({ draft, update, limits }) {
         value={px.height} onChange={(v) => update(`${P}.height`, v)} />
       <RangeField label="Arredondamento (border-radius)" unit="px" min={0} max={limits.cardRadiusMax}
         value={px.radius} onChange={(v) => update(`${P}.radius`, v)} />
+    </>
+  );
+}
+
+/** Locks › Estilo › Aparência (2026-12-17): colunas, proporção da foto e cantos. */
+const LK_RATIOS = [
+  { value: '16/9', label: '16:9' }, { value: '4/3', label: '4:3' }, { value: '1/1', label: '1:1' }, { value: '3/4', label: '3:4' },
+];
+// Biblioteca de estilos (docs/doc_biblioteca_estilos.md): ## Botoes Segmentados e ## Input Range
+const LK_SEGMENTED = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
+const LK_RANGE = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+export function ServicesLocksStylePanel({ draft, update, limits }) {
+  const lk = draft.services.locks;
+  return (
+    <>
+      <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Colunas (desktop)</span>
+        <Segmented label="Colunas" value={String(lk.columns)} classes={LK_SEGMENTED} onChange={(v) => update('services.locks.columns', Number(v))}
+          options={limits.columns.map((c) => ({ value: String(c), label: `${c} colunas` }))} />
+        <p className="edweb_hint">No tablet são 2 colunas e no celular 1.</p>
+      </div>
+      <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Proporção da foto</span>
+        <Segmented label="Proporção da foto" value={lk.ratio} classes={LK_SEGMENTED} onChange={(v) => update('services.locks.ratio', v)} options={LK_RATIOS} />
+        <p className="edweb_hint">A foto é recortada no centro. 3:4 mostra a foto inteira (retrato).</p>
+      </div>
+      <RangeField classes={LK_RANGE} label="Arredondamento (border-radius)" unit="px" min={0} max={limits.cardRadiusMax}
+        value={lk.radius} onChange={(v) => update('services.locks.radius', v)} />
     </>
   );
 }

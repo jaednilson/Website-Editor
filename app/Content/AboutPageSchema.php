@@ -58,10 +58,18 @@ final class AboutPageSchema
         'personRoleMax'     => 60,
         'columns'           => [2, 3, 4],
         'icons'             => HomeSchema::ICONS,
+        'locksIconsMax'     => 5,   // Values › Locks (2026-12-17): ícones que se alternam por card (= LOCKS_ICONS_MAX)
+        'locksIntervalMin'  => 2,   // segundos de cada ícone
+        'locksIntervalMax'  => 8,
         'memberPlaceholder' => self::MEMBER_PLACEHOLDER,
     ];
 
     /** Blocos da página, na ordem padrão (ordem e liga/desliga em PageBlocks). */
+    /** Values › Locks (2026-12-17): até 5 ícones por card; segundos de cada ícone; tipo de troca */
+    public const LOCKS_ICONS_MAX = 5;
+    public const LOCKS_INTERVAL = [2, 8];
+    public const LOCKS_TRANSITIONS = ['slide', 'fade', 'flip', 'zoom'];
+
     public const BLOCKS = ['hero', 'story', 'values', 'process', 'team'];
     /** Nome do componente no registro de blocos (App\Content\BlockRegistry). */
     private const COMPONENT = 'about';
@@ -73,7 +81,7 @@ final class AboutPageSchema
     public const SCOPES = [
         'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
         'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .block-image', 'relImage' => '.page-story .block-rel-image', 'eyebrow' => '.page-story .block-eyebrow', 'button' => '.page-story .block-cta__btn'],
-        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow'],
+        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'locks' => '.page-values .page-values__lk-card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow'],
         'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step', 'button' => '.page-process .block-cta__btn', 'image' => '.page-process .block-image', 'relImage' => '.page-process .block-rel-image', 'eyebrow' => '.page-process .block-eyebrow'],
         'team'    => ['team' => '.page-team', 'title' => '.page-team .page-head__title', 'subtitle' => '.page-team .page-head__subtitle', 'item' => '.page-team .page-team__member', 'button' => '.page-team .block-cta__btn', 'image' => '.page-team .block-image', 'relImage' => '.page-team .block-rel-image', 'eyebrow' => '.page-team .block-eyebrow'],
     ];
@@ -104,6 +112,8 @@ final class AboutPageSchema
         $member = ['photo' => null, 'alt' => '', 'name' => self::MEMBER_PLACEHOLDER, 'role' => 'Role · Replace with a real person'];
         return [
             'blocks' => PageBlocks::defaults(self::BLOCKS),
+            // Elementos desta página (2026-12-17; App\Content\ElementNames): Values › Cards
+            'elementNames' => [],
             'seo' => [
                 'title'       => 'About Us — ' . DefaultBrand::name(),
                 'description' => 'Meet ' . DefaultBrand::name() . ': our story, values and the team that delivers quality residential and commercial construction on time and on budget.',
@@ -148,6 +158,11 @@ final class AboutPageSchema
                 'headAlign'       => 'center',
                 'columns'         => 3,
                 'radius'          => 12,
+                'itemsVisible'    => true, // Elementos desta página › Cards: liga/desliga (2026-12-17)
+                // Elementos desta página › Locks (2026-12-17): os mesmos cards, com ícones que se alternam no topo (até 5 por card,
+                // items[].icons; vazio = só o ícone do card). Só um de Cards | Locks ligado.
+                'locksVisible'    => false,
+                'locks'           => ['interval' => 3, 'transition' => 'slide'],
                 'items'           => [
                     ['icon' => 'ruler', 'title' => 'Our Mission', 'text' => 'Deliver well-built spaces with honest pricing, clear timelines and a team that communicates every step of the way.'],
                     ['icon' => 'building', 'title' => 'Our Vision', 'text' => 'Be the most trusted construction partner in our community, known for quality that lasts for generations.'],
@@ -239,11 +254,19 @@ final class AboutPageSchema
         $out['values'] = $this->head($v, 'values', $D['values'], $errors) + [
             'columns' => in_array((int) ($v['columns'] ?? 0), $L['columns'], true) ? (int) $v['columns'] : $D['values']['columns'],
             'radius'  => $this->clamp($v['radius'] ?? null, 0, $L['cardRadiusMax'], $D['values']['radius']),
+            'itemsVisible' => (bool) ($v['itemsVisible'] ?? $D['values']['itemsVisible']),
+            'locksVisible' => (bool) ($v['locksVisible'] ?? $D['values']['locksVisible']),
+            'locks'   => [
+                'interval'   => $this->clamp(is_array($v['locks'] ?? null) ? ($v['locks']['interval'] ?? null) : null, self::LOCKS_INTERVAL[0], self::LOCKS_INTERVAL[1], $D['values']['locks']['interval']),
+                'transition' => in_array(is_array($v['locks'] ?? null) ? ($v['locks']['transition'] ?? '') : '', self::LOCKS_TRANSITIONS, true) ? $v['locks']['transition'] : $D['values']['locks']['transition'],
+            ],
             'items'   => [],
         ];
         foreach ($this->items($v['items'] ?? null, $D['values']['items'], $L['itemsMax'], 'values.items', 'cards', $errors) as $i => $it) {
             $item = [
                 'icon'  => isset(HomeSchema::ICONS[$it['icon'] ?? '']) ? $it['icon'] : 'home',
+                // Locks: ícones que se alternam (até LOCKS_ICONS_MAX, sem repetir, na ordem escolhida)
+                'icons' => array_slice(array_values(array_unique(array_filter((array) ($it['icons'] ?? []), static fn ($k) => is_string($k) && isset(HomeSchema::ICONS[$k])))), 0, self::LOCKS_ICONS_MAX),
                 'title' => clean_text($it['title'] ?? '', $L['itemTitleMax']),
                 'text'  => clean_text($it['text'] ?? '', $L['itemTextMax']),
             ];
@@ -252,6 +275,9 @@ final class AboutPageSchema
             }
             $item['textColors'] = TextColors::normalize($it, ['title', 'text'], "values.items.{$i}", $errors);
             $out['values']['items'][] = $item;
+        }
+        if ($out['values']['locksVisible']) {
+            $out['values']['itemsVisible'] = false; // só um de Cards | Locks (como Serviços | Serviços 2)
         }
         $out['values']['css'] = $this->css($v, 'values', $errors);
 
@@ -294,6 +320,8 @@ final class AboutPageSchema
         foreach (['story', 'values', 'process', 'team'] as $k) {
             $out[$k]['bg'] = BlockBg::normalize(is_array($in[$k] ?? null) ? ($in[$k]['bg'] ?? null) : null, $this->media, "{$k}.bg", $errors);
         }
+        // Nome dos elementos desta página (2026-12-17): só no editor; vazio volta ao nome padrão
+        $out['elementNames'] = ElementNames::normalize($in['elementNames'] ?? null);
         // Nome do bloco (Config ⚙, 2026-12-13): âncora e nome de cada bloco, como o Sobre da Home
         BlockName::normalizeAll($in, $out, ['story', 'values', 'process', 'team'], $errors);
         // Topo da página › Nome do bloco = endereço da página (2026-12-14; App\Content\PageRoutes): sem nome, o padrão

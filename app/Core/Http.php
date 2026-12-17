@@ -17,6 +17,19 @@ final class Http
         return rtrim($path, '/') ?: '/';
     }
 
+    /**
+     * Smartphone (2026-12-17): o editor nunca abre no celular — o site aparece como para um visitante e o login
+     * mostra um aviso. Tablets e computadores continuam com o editor. (Sec-CH-UA-Mobile: ?1 = Chrome no celular.)
+     */
+    public static function isPhone(): bool
+    {
+        if (($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? '') === '?1') {
+            return true;
+        }
+        $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+        return (bool) preg_match('/iPhone|iPod|Android.+Mobile|Windows Phone|IEMobile|Opera Mini|BlackBerry|webOS|Mobile Safari(?!.*iPad)/i', $ua);
+    }
+
     public static function isHttps(): bool
     {
         return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')

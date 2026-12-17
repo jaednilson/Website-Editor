@@ -72,6 +72,7 @@ $hb = $h['background'];
     <?= $style('values', $v) ?>
     <div class="container site-block__inner">
       <?= $head('values', $v) ?>
+      <?php if ($v['itemsVisible'] ?? true): // Elementos desta página › Cards: liga/desliga (2026-12-17) ?>
       <ul class="page-values__grid" role="list"<?= $ed(['type' => 'values-items', 'label' => 'Cards']) ?>>
         <?php foreach ($v['items'] as $i => $it): ?>
           <li class="page-values__card">
@@ -83,6 +84,26 @@ $hb = $h['background'];
           </li>
         <?php endforeach; ?>
       </ul>
+      <?php endif; ?>
+      <?php if ($v['locksVisible'] ?? false): // Elementos desta página › Locks (2026-12-17): os mesmos cards; no topo, até 5 ícones se alternam (só CSS) ?>
+      <ul class="page-values__grid page-values__lk page-values__lk--<?= e($v['locks']['transition']) ?>" role="list" style="--lk-time:<?= (int) $v['locks']['interval'] ?>s"<?= $ed(['type' => 'values-locks', 'label' => 'Locks']) ?>>
+        <?php foreach ($v['items'] as $i => $it):
+          $lkIcons = $it['icons'] !== [] ? $it['icons'] : [$it['icon']];
+        ?>
+          <li class="page-values__lk-card">
+            <div class="page-values__lk-stage page-values__lk-stage--n<?= count($lkIcons) ?>" aria-hidden="true">
+              <?php foreach ($lkIcons as $k => $name): ?>
+                <span class="page-values__lk-icon" style="--i:<?= $k ?>;--n:<?= count($lkIcons) ?>"><?= $icon($name, 64) ?></span>
+              <?php endforeach; ?>
+            </div>
+            <h3 class="page-values__title"<?= $ed(['text' => "values.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
+            <?php if ($it['text'] !== ''): ?>
+              <p class="page-values__text"<?= $ed(['text' => "values.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
     </div>
   </section>
   <?php $html['values'] = ob_get_clean(); ob_start(); ?>

@@ -18,6 +18,7 @@ $titles = [
     'first'   => ['Primeiro acesso', 'Informe seu usuário e o código de 6 dígitos que você recebeu por e-mail.'],
     'setpass' => [$first ? 'Crie sua senha' : 'Crie uma nova senha', 'Use pelo menos 10 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.'],
     'forgot'  => ['Esqueci minha senha', 'Informe seu usuário. Enviaremos um código para o e-mail cadastrado.'],
+    'phone'   => ['Editor só no computador', 'O editor do site não abre no celular. Para editar o conteúdo, entre pelo computador.'],
     'reset'   => ['Digite o código', 'Se o usuário estiver cadastrado, enviamos um código de 6 dígitos para o e-mail dele. Ele vale por 30 minutos.'],
 ];
 [$title, $intro] = $titles[$step] ?? $titles['login'];
@@ -113,6 +114,9 @@ $code = static fn (string $d) => '<div class="login-field">
           <button class="login-submit" type="submit">Enviar código</button>
         </form>
         <p class="login-links"><a href="/login">Voltar ao login</a></p>
+
+        <?php elseif ($step === 'phone'): // smartphone (2026-12-17): sem formulário ?>
+        <p class="login-links"><a href="/">Voltar ao site</a></p>
 
         <?php elseif ($step === 'reset'): ?>
         <form class="login-form" method="post" action="/login/redefinir">

@@ -138,7 +138,7 @@ export function RadiusPanel({ draft, update, limits, path, maxKey, label, classe
 
 /** Cards com ícone (Missão/visão/valores, Por que nos escolher...). block = chave do bloco. */
 export function ValuesItemsPanel(props) {
-  const { update, errors, limits, block = 'values' } = props;
+  const { update, errors, limits, block = 'values', locks = false } = props;
   return (
     <ItemList {...props} path={`${block}.items`} max={limits.itemsMax} noun="card"
       newItem={{ icon: 'home', title: 'New value', text: '' }}
@@ -148,6 +148,7 @@ export function ValuesItemsPanel(props) {
       })}>
       {(it, i, p) => (
         <>
+          {locks ? <LocksIconsField it={it} p={p} update={update} limits={limits} /> : (
           <Field label="Ícone">
             {() => (
               <div className="ed-icon-grid" role="radiogroup" aria-label="Ícone do card">
@@ -161,12 +162,71 @@ export function ValuesItemsPanel(props) {
               </div>
             )}
           </Field>
+          )}
           <TextField label="Título" value={it.title} maxLength={limits.itemTitleMax}
             error={errors[`${p}.title`]} onChange={(v) => update(`${p}.title`, v)} />
           <Textarea label="Texto" value={it.text} max={limits.itemTextMax} onChange={(v) => update(`${p}.text`, v)} />
         </>
       )}
     </ItemList>
+  );
+}
+
+/**
+ * Values › Locks › Ícones (2026-12-17): até limits.locksIconsMax ícones que se alternam no topo do card.
+ * Clique liga/desliga; o número mostra a ordem da troca. Nenhum escolhido = só o ícone do card (o dos Cards).
+ */
+function LocksIconsField({ it, p, update, limits }) {
+  const max = limits.locksIconsMax ?? 5;
+  const picked = Array.isArray(it.icons) ? it.icons : [];
+  const toggle = (key) => {
+    if (picked.includes(key)) update(`${p}.icons`, picked.filter((k) => k !== key));
+    else if (picked.length < max) update(`${p}.icons`, [...picked, key]);
+  };
+  return (
+    <Field classes={{ root: 'edweb_icones_multiplos', label: 'edweb_rotulo', hint: 'edweb_hint' }} label={`Ícones que se alternam (${picked.length}/${max})`}
+      hint={picked.length ? 'A ordem dos números é a ordem da troca. Clique de novo para tirar.' : `Nenhum escolhido: fica só o ícone do card. Escolha até ${max}.`}>
+      {() => (
+        <div className="edweb_icones_grid" role="group" aria-label="Ícones que se alternam no card">
+          {Object.entries(limits.icons).map(([key, d]) => {
+            const n = picked.indexOf(key);
+            const full = n < 0 && picked.length >= max;
+            return (
+              <button key={key} type="button" aria-pressed={n >= 0} disabled={full}
+                title={full ? `Máximo de ${max} ícones` : (ICON_NAMES[key] ?? key)}
+                className={`edweb_icone_btn${n >= 0 ? ' is-active' : ''}`}
+                onClick={() => toggle(key)}>
+                <ServiceIcon path={d} />
+                {n >= 0 && <span className="edweb_icone_ordem" aria-hidden="true">{n + 1}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Field>
+  );
+}
+
+/** Values › Locks › Estilo › Aparência (2026-12-17): tipo de troca e tempo de cada ícone. */
+const LK_TRANSITIONS = [
+  { value: 'slide', label: 'Subir' }, { value: 'fade', label: 'Esmaecer' }, { value: 'flip', label: 'Girar' }, { value: 'zoom', label: 'Zoom' },
+];
+// Biblioteca de estilos (docs/doc_biblioteca_estilos.md): ## Botoes Segmentados e ## Input Range
+const LK_SEGMENTED = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
+const LK_RANGE = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+export function ValuesLocksStylePanel({ draft, update, limits }) {
+  const lk = draft.values.locks;
+  return (
+    <>
+      <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Troca dos ícones</span>
+        <Segmented label="Troca dos ícones" value={lk.transition} options={LK_TRANSITIONS} classes={LK_SEGMENTED}
+          onChange={(v) => update('values.locks.transition', v)} />
+        <p className="edweb_hint">Mouse em cima do card pausa a troca. Quem pede menos movimento no sistema vê só o primeiro ícone.</p>
+      </div>
+      <RangeField classes={LK_RANGE} label="Tempo de cada ícone" unit="s" min={limits.locksIntervalMin ?? 2} max={limits.locksIntervalMax ?? 8}
+        value={lk.interval} onChange={(v) => update('values.locks.interval', v)} />
+    </>
   );
 }
 

@@ -36,6 +36,9 @@ final class AuthController
 
     public function showLogin(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         $this->app->session()->resume();
         if ($this->loggedIn()) {
             Http::redirect('/');
@@ -48,6 +51,9 @@ final class AuthController
 
     public function showFirstAccess(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         $this->app->session()->resume();
         if ($this->loggedIn()) {
             Http::redirect('/');
@@ -58,6 +64,9 @@ final class AuthController
 
     public function showForgot(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         $this->app->session()->resume();
         if ($this->loggedIn()) {
             Http::redirect('/');
@@ -70,6 +79,9 @@ final class AuthController
 
     public function login(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         if (!$this->guardPost()) {
             return;
         }
@@ -114,6 +126,9 @@ final class AuthController
     /** Código do aparelho novo. */
     public function deviceCode(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         if (!$this->guardPost()) {
             return;
         }
@@ -146,6 +161,9 @@ final class AuthController
 
     public function firstAccess(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         if (!$this->guardPost()) {
             return;
         }
@@ -183,6 +201,9 @@ final class AuthController
 
     public function forgot(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         if (!$this->guardPost()) {
             return;
         }
@@ -214,6 +235,9 @@ final class AuthController
 
     public function resetCode(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         if (!$this->guardPost()) {
             return;
         }
@@ -258,6 +282,9 @@ final class AuthController
 
     public function setPassword(): void
     {
+        if ($this->phoneOnly()) {
+            return;
+        }
         if (!$this->guardPost()) {
             return;
         }
@@ -452,6 +479,16 @@ final class AuthController
     }
 
     /** @param 'login'|'device'|'first'|'setpass'|'forgot'|'reset' $step */
+    /** Smartphone (2026-12-17): o editor só abre no computador — no lugar do login, um aviso (sem formulário). */
+    private function phoneOnly(): bool
+    {
+        if (!Http::isPhone()) {
+            return false;
+        }
+        $this->render('phone');
+        return true;
+    }
+
     private function render(string $step, ?string $error = null, int $status = 200, array $vars = []): void
     {
         header("Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "

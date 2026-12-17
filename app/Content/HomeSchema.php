@@ -152,6 +152,8 @@ final class HomeSchema
     ];
 
     public const COLUMNS = [2, 3, 4];
+    /** Locks (Serviços › Elementos, 2026-12-17): proporção da foto no topo do card */
+    public const LOCKS_RATIOS = ['16/9', '4/3', '1/1', '3/4'];
 
     /** Modelos dos Cards de serviço (Serviços › Cards › Modelos; classe home-services--cards-<modelo>). */
     public const CARD_MODELS = ['classic', 'side', 'centered', 'topline', 'outline'];
@@ -169,6 +171,7 @@ final class HomeSchema
         'subtitle' => '.home-services .home-services__subtitle',
         'card'     => '.home-services .home-services__card',
         'parallax' => '.home-services .home-services__px-card',
+        'locks'    => '.home-services .home-services__lk-card', // Locks (2026-12-17)
         'button'   => '.home-services .block-cta__btn', // Botão CTA e Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
         'image'    => '.home-services .block-image', 'relImage' => '.home-services .block-rel-image', 'eyebrow' => '.home-services .block-eyebrow',
     ];
@@ -324,6 +327,8 @@ final class HomeSchema
     {
         return [
             'blocks' => PageBlocks::defaults(self::BLOCKS),
+            // Elementos desta página (2026-12-17; App\Content\ElementNames): Serviços › Cards | Cards Parallax
+            'elementNames' => [],
             // SEO da Home (Banner › SEO): título e descrição no Google e na aba do navegador
             'seo' => [
                 'title'       => DefaultBrand::name(),
@@ -379,6 +384,9 @@ final class HomeSchema
                 // Cards Parallax: desligado; sem "items" salvos, nascem dos Cards de serviço (ver normalizeParallax)
                 'parallaxVisible' => false,
                 'parallax'        => ['model' => 'rise', 'columns' => 4, 'height' => 350, 'radius' => 0],
+                // Locks (2026-12-17): card de projeto (foto em cima com zoom, título, texto e link com seta); usa os cards do Parallax
+                'locksVisible'    => false,
+                'locks'           => ['columns' => 3, 'radius' => 16, 'ratio' => '4/3'],
                 'items'           => [
                     ['icon' => 'home', 'title' => 'Residential Construction', 'text' => 'Custom homes and additions built with quality materials and clear timelines.', 'href' => '/services'],
                     ['icon' => 'building', 'title' => 'Commercial Construction', 'text' => 'Offices, retail and light industrial projects delivered on schedule.', 'href' => '/services'],
@@ -578,7 +586,7 @@ final class HomeSchema
         }
 
         return [
-            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS, $errors), 'seo' => $seo, 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
+            ['blocks' => PageBlocks::normalize($in['blocks'] ?? null, self::BLOCKS, $errors), 'elementNames' => ElementNames::normalize($in['elementNames'] ?? null), 'seo' => $seo, 'banner' => $out, 'services' => $services, 'about' => $about, 'projects' => $projects, 'testimonials' => $testimonials],
             $errors + $cssErrors + $servicesErrors + $aboutErrors + $projectsErrors + $testimonialsErrors + $bgErrors,
         ];
     }
@@ -959,6 +967,20 @@ final class HomeSchema
         ];
 
         $out['parallaxVisible'] = (bool) ($s['parallaxVisible'] ?? $d['parallaxVisible']);
+        $out['locksVisible'] = (bool) ($s['locksVisible'] ?? $d['locksVisible']);
+        // Elementos desta página (2026-12-17): Cards | Cards Parallax | Locks — só um por vez (como Serviços | Serviços 2)
+        if ($out['locksVisible']) {
+            $out['parallaxVisible'] = false;
+        }
+        if ($out['locksVisible'] || $out['parallaxVisible']) {
+            $out['cardsVisible'] = false;
+        }
+        $lk = is_array($s['locks'] ?? null) ? $s['locks'] : [];
+        $out['locks'] = [
+            'columns' => in_array((int) ($lk['columns'] ?? 0), self::COLUMNS, true) ? (int) $lk['columns'] : $d['locks']['columns'],
+            'radius'  => $clamp($lk['radius'] ?? null, 0, $L['cardRadiusMax'], $d['locks']['radius']),
+            'ratio'   => in_array($lk['ratio'] ?? '', self::LOCKS_RATIOS, true) ? $lk['ratio'] : $d['locks']['ratio'],
+        ];
         $out['parallax'] = $this->normalizeParallax($s['parallax'] ?? null, $out, $errors);
 
         $out['css'] = [];
@@ -1034,8 +1056,8 @@ final class HomeSchema
                 'button' => ['label' => $label, 'href' => $href ?? ''],
             ];
         }
-        if ($out['items'] === [] && $services['parallaxVisible']) {
-            $errors['services.parallax.items'] = 'Adicione pelo menos um card (ou desligue os Cards Parallax em Elementos).';
+        if ($out['items'] === [] && ($services['parallaxVisible'] || ($services['locksVisible'] ?? false))) {
+            $errors['services.parallax.items'] = 'Adicione pelo menos um card (ou desligue os Cards Parallax e o Locks em Elementos).';
         }
         return $out;
     }

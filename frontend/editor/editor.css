@@ -409,7 +409,7 @@
 
 .window_edit__body {
   display: grid;
-  gap: 0px;
+  gap: 10px;
   padding: 18px;
   overflow-y: auto;
 }
@@ -466,10 +466,10 @@
 .ed-file.is-busy, .edweb_upload_button.is-busy, .edweb_btn.is-busy { opacity: 0.6; }
 
 /* ---------- Campos ---------- */
-.ed-field, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_texto_input, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group { display: grid; gap: 4px; }
+.ed-field, .edweb_icones_multiplos, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_texto_input, .edweb_cores_hover, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group { display: grid; gap: 4px; }
 .ed-field__label, .edweb_cores_estado_label, .edweb_estado_label, .edweb_input_select_with_hover .edweb_label { font-weight: 600; font-size: 13px; }
 /* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
-.window_edit--std .ed-field, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_texto_input, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
+.window_edit--std .ed-field, .window_edit--std .edweb_icones_multiplos, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_texto_input, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
 .window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label, .window_edit--std .edweb_estado_label, .window_edit--std .edweb_input_select_with_hover .edweb_label { font-weight: 700; }
 .ed-field__hint, .edweb_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
 .edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
@@ -1003,6 +1003,40 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 }
 .ed-icon-grid__cell:hover { border-color: #cfcfcf; color: var(--ed-ink); }
 .ed-icon-grid__cell.is-active { border-color: var(--ed-blue); background: var(--ed-blue-soft); color: var(--ed-blue); }
+/* ## Ícones múltiplos (docs/doc_biblioteca_estilos.md, 2026-12-17): escolher vários ícones (ex.: Values › Locks, até 5);
+   o número no canto = ordem da troca */
+.edweb_icones_grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.edweb_icone_btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #4b5563;
+  cursor: pointer;
+}
+.edweb_icone_btn:hover { border-color: #cfcfcf; color: var(--ed-ink); }
+.edweb_icone_btn.is-active { border-color: var(--ed-blue); background: var(--ed-blue-soft); color: var(--ed-blue); }
+.edweb_icone_btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.edweb_icone_btn:focus-visible { outline: 2px solid var(--ed-blue); outline-offset: 2px; }
+.edweb_icone_ordem {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--ed-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
 
 /* Projetos › Lista: miniatura da foto no item e na prévia de envio */
 .ed-card-item__thumb {
@@ -1182,7 +1216,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   padding: 0 10px 10px; border-radius: 28px; background: #1b1f24;
   box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .6); font-family: var(--ed-font, system-ui, sans-serif);
 }
-html.ed-sidebar .ed-phone { right: calc(var(--ed-page-end, 400px) + 20px); }
+html.ed-sidebar .ed-phone { right: calc(var(--ed-page-end, 472px) + 20px); }
 .ed-phone.is-dragging, .cssview.is-dragging, .ed-css-popup.is-dragging { opacity: .92; }
 .ed-phone__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 44px; padding: 0 4px 0 10px; color: #e5e7eb; }
 .ed-phone__bar, .ed-css-popup__head { cursor: grab; user-select: none; touch-action: none; }
@@ -1445,7 +1479,7 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 @media (min-width: 900px) {
   /* --ed-page-end: onde a página termina = a coluna + a barra de rolagem da página (.ed-page-scroll), à esquerda dela.
      A barra nativa some (ficaria na borda da tela): a borda direita da tela fica com a barra da .window_edit. */
-  html.ed-sidebar { --ed-side: 400px; --ed-page-scroll: 12px; --ed-page-end: calc(var(--ed-side) + var(--ed-page-scroll)); scrollbar-width: none; }
+  html.ed-sidebar { --ed-side: 460px; /* 2026-12-17: era 400 px — o conteúdo (ex.: lista de serviços com lixeira) pedia ~430 px e cortava */ --ed-page-scroll: 12px; --ed-page-end: calc(var(--ed-side) + var(--ed-page-scroll)); scrollbar-width: none; }
   html.ed-sidebar::-webkit-scrollbar { display: none; }
   html.ed-sidebar body { margin-right: var(--ed-page-end); }
   html.ed-sidebar .ed-page-scroll { display: block; }
@@ -1495,7 +1529,7 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 
 /* .ed-page-scroll (2026-12-16; shell/PageScrollbar.jsx): barra de rolagem da PÁGINA, encostada à esquerda da
    .window_edit encaixada; só aparece com html.ed-sidebar (telas de 900 px ou mais). */
-.ed-page-scroll { display: none; position: fixed; top: 0; bottom: 0; right: var(--ed-side, 400px); z-index: 2147483000; width: var(--ed-page-scroll, 12px); background: #f1f1f1; border-left: 1px solid #e2e2e2; touch-action: none; }
+.ed-page-scroll { display: none; position: fixed; top: 0; bottom: 0; right: var(--ed-side, 460px); z-index: 2147483000; width: var(--ed-page-scroll, 12px); background: #f1f1f1; border-left: 1px solid #e2e2e2; touch-action: none; }
 .ed-page-scroll.is-hidden .ed-page-scroll__thumb { display: none; }
 .ed-page-scroll__thumb { position: absolute; left: 2px; right: 2px; border-radius: 999px; background: #c1c1c1; cursor: default; }
 .ed-page-scroll__thumb:hover, .ed-page-scroll__thumb.is-dragging, .ed-page-scroll__thumb:active { background: #8f8f8f; }

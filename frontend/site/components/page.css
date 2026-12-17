@@ -214,6 +214,58 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+/*
+ * Values › Locks (Elementos desta página, 2026-12-17): card suave (sem borda) com um "palco" no topo onde até 5 ícones
+ * se alternam, e título e texto embaixo. Só CSS: cada ícone tem a mesma animação (duração = n × tempo de cada ícone),
+ * atrasada pela sua vez (--i); um conjunto de keyframes por quantidade de ícones (2 a 5). O tipo de troca vem da
+ * classe da lista (--lk-in = de onde entra, --lk-out = para onde sai). Mouse em cima pausa; movimento reduzido = só o 1º.
+ */
+.page-values__lk { --lk-in: translateY(70%); --lk-out: translateY(-70%); }
+.page-values__lk--fade { --lk-in: none; --lk-out: none; }
+.page-values__lk--flip { --lk-in: rotateY(90deg); --lk-out: rotateY(-90deg); }
+.page-values__lk--zoom { --lk-in: scale(0.3); --lk-out: scale(1.6); }
+.page-values__lk-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-radius: var(--card-radius, 12px);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.page-values__lk-stage {
+  display: grid;
+  place-items: center;
+  height: 150px;
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  color: var(--color-accent);
+  perspective: 600px;
+}
+.is-dark .page-values__lk-stage { color: inherit; }
+.page-values__lk-icon {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  opacity: 0;
+  animation: var(--lk-anim, none) calc(var(--n) * var(--lk-time, 3s)) infinite both;
+  animation-delay: calc(var(--i) * var(--lk-time, 3s));
+}
+.page-values__lk-icon svg { width: 64px; height: 64px; stroke-width: 1.6; }
+.page-values__lk-stage--n1 .page-values__lk-icon { opacity: 1; }
+.page-values__lk-stage--n2 { --lk-anim: page-lk-2; }
+.page-values__lk-stage--n3 { --lk-anim: page-lk-3; }
+.page-values__lk-stage--n4 { --lk-anim: page-lk-4; }
+.page-values__lk-stage--n5 { --lk-anim: page-lk-5; }
+.page-values__lk-card:hover .page-values__lk-icon { animation-play-state: paused; }
+@keyframes page-lk-2 { 0% { opacity: 0; transform: var(--lk-in); } 6%, 44% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: var(--lk-out); } }
+@keyframes page-lk-3 { 0% { opacity: 0; transform: var(--lk-in); } 4%, 29.333% { opacity: 1; transform: none; } 33.333%, 100% { opacity: 0; transform: var(--lk-out); } }
+@keyframes page-lk-4 { 0% { opacity: 0; transform: var(--lk-in); } 3%, 22% { opacity: 1; transform: none; } 25%, 100% { opacity: 0; transform: var(--lk-out); } }
+@keyframes page-lk-5 { 0% { opacity: 0; transform: var(--lk-in); } 2.4%, 17.6% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: var(--lk-out); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-values__lk-icon { animation: none; }
+  .page-values__lk-icon:first-child { opacity: 1; }
+}
+
 .page-values__title,
 .page-process__title,
 .page-team__name { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
