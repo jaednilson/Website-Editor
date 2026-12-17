@@ -31,6 +31,11 @@ $homeModels = $h['mobilePageModels']['/'] ?? [];
 $local = $h['mobilePageModels'][$path] ?? [];
 $custom = $path !== '/' && ($local['custom'] ?? (isset($local['bar']) || isset($local['nav'])));
 $pageModels = $custom ? $local : [];
+// Altura do header da página (2026-12-16): vale mesmo sem "Header personalizado"; ausente = a global
+if ($path !== '/') {
+    $h['height'] = $local['height'] ?? $h['height'] ?? null;
+    $h['heightMobile'] = $local['heightMobile'] ?? $h['heightMobile'] ?? null;
+}
 $model = $h['model'] = $pageModels['model'] ?? $h['model'];
 $h['layout'] = $pageModels['layout'] ?? $h['layout'];
 $mobileModel = $pageModels['bar'] ?? $homeModels['bar'] ?? $h['mobileModel'] ?? 'original';

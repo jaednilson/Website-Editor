@@ -91,7 +91,10 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
   useEffect(() => {
     if (!editing) return undefined;
     const html = document.documentElement;
-    snapshotRef.current = Object.fromEntries(allRoots().map((r) => [r.dataset.edComponent, r.outerHTML]));
+    // Voltando com rascunho não salvo (X da .window_edit): a foto continua a do publicado (Cancelar restaura ela)
+    if (!stateRef.current.dirty || !Object.keys(snapshotRef.current).length) {
+      snapshotRef.current = Object.fromEntries(allRoots().map((r) => [r.dataset.edComponent, r.outerHTML]));
+    }
     renderedRef.current = {};
     html.classList.add('ed-editing');
     allRoots().forEach(enableInline);
@@ -228,9 +231,9 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
   }, [editing, selected, state.device, domVersion]);
 
   // Prévia ao vivo: para cada componente com mudança estrutural, o PHP renderiza o rascunho.
+  // Também no modo visualização (2026-12-16): o Desfazer do .ed-status redesenha a página com o rascunho.
   const timersRef = useRef({});
   useEffect(() => {
-    if (!editing) return;
     Object.entries(state.renderVersions).forEach(([component, version]) => {
       if (renderedRef.current[component] === version) return;
       renderedRef.current[component] = version;
@@ -249,7 +252,8 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
             dispatch({ type: 'rerender', component }); // houve edição durante a requisição
             return;
           }
-          applyHtml(component, res.html, true);
+          if (stateRef.current.mode === 'edit') applyHtml(component, res.html, true);
+          else if (replaceComponent(component, res.html)) setDomVersion((v) => v + 1);
           dispatch({ type: 'preview:done', component, errors: res.errors });
         } catch (err) {
           if (err.name !== 'AbortError') dispatch({ type: 'notice', notice: { type: 'error', text: err.message } });

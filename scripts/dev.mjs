@@ -91,6 +91,13 @@ async function stopOldSession() {
         const { pid } = JSON.parse(readFileSync(`${lockDir}/${f}`, 'utf8'));
         const p = table.get(pid);
         if (pid !== process.pid && p && /vite/.test(p.cmd)) old.add(table.get(p.parent)?.cmd.includes('dev.mjs') ? p.parent : pid);
+        // Trava órfã (2026-12-17): o PID dela não é mais um Vite (o PC desligou com o npm run dev aberto e o Windows
+        // reaproveitou o número para outro programa, ex.: atieclxx.exe). Nada a encerrar: só apaga a trava, senão o
+        // Vite para em "Found another Vite build process". Só com a lista de processos em mãos (table cheia).
+        else if (win && table.size && pid !== process.pid) {
+          rmSync(`${lockDir}/${f}`, { force: true });
+          console.log(`\n  Trava antiga do Vite removida (PID ${pid} não é mais deste projeto).`);
+        }
       } catch { /* trava ilegível: o Vite trata */ }
     }
   } catch { /* sem travas */ }

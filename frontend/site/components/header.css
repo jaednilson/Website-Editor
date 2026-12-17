@@ -11,6 +11,9 @@
   --hdr-search-ph: var(--color-muted);
   --hdr-search-btn: var(--color-primary);
   --hdr-search-hover: var(--color-surface);
+  /* relative (2026-12-16): rola com a página, mas o z-index vale — sem isto o painel do menu ☰ (position: fixed)
+     ficava ATRÁS do banner/conteúdo no celular, e a imagem de fundo (.site-header__bg) perdia a referência */
+  position: relative;
   z-index: var(--z-header);
   background: var(--header-bg, var(--color-bg));
   border-bottom: 1px solid var(--hdr-border);

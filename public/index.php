@@ -35,7 +35,8 @@ try {
 $csp = static fn (string $dir, string $base): string => trim($base . ' ' . implode(' ', $cspExtra[$dir] ?? []));
 header("Content-Security-Policy: default-src 'self'; script-src " . $csp('script-src', "'self' 'unsafe-inline'") . "; style-src 'self' 'unsafe-inline'; "
     . 'img-src ' . $csp('img-src', "'self' data: blob:") . "; font-src 'self' data:; connect-src " . $csp('connect-src', "'self'")
-    . '; frame-src ' . ($cspExtra['frame-src'] ? implode(' ', $cspExtra['frame-src']) : "'none'") . "; object-src 'none'; "
+    // frame-src 'self' (2026-12-16): o celular do editor no modo app abre páginas do próprio site num iframe
+    . '; frame-src ' . $csp('frame-src', "'self'") . "; object-src 'none'; "
     . "base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');

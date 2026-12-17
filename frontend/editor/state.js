@@ -34,11 +34,16 @@ const SETTINGS = selKey('site', 'settings');
  *  win:            o que a janela aberta alterou (botão Restaurar): { snap: { componente: rascunho ao abrir }, paths: [{ component, path }] }
  *  settingsReturn: janela preservada enquanto as Configurações do site estão abertas
  */
+/** Saiu do modo edição (X da .window_edit, 2026-12-16): fica no modo visualização até clicar em "Editar site". */
+export const VIEW_KEY = 'edweb:view-mode';
+const startsInView = () => { try { return localStorage.getItem(VIEW_KEY) === '1'; } catch { return false; } };
+
 export function initState(boot) {
   return {
     // Logado: a página já abre em "Editar site" (2026-12-15), com a .window_edit aberta na tela inicial.
-    // Cancelar volta ao modo visualização (lápis na barra).
-    mode: 'edit',
+    // Exceto depois de sair pelo X (2026-12-16): fica no modo visualização, em todas as páginas e ao recarregar,
+    // até o clique em "Editar site" (lápis do .ed-status ou da coluna) — ver VIEW_KEY.
+    mode: startsInView() ? 'view' : 'edit',
     saved: boot.components,
     draft: boot.components,
     selected: null,
@@ -146,7 +151,14 @@ export function reducer(state, action) {
 function baseReducer(state, action) {
   switch (action.type) {
     case 'edit:start':
+      // Voltando com rascunho não salvo (X da .window_edit, 2026-12-16): continua dele, com o Ctrl+Z
+      if (state.dirty) return { ...state, ...CLOSED, undo: state.undo, mode: 'edit', notice: null };
       return { ...state, ...CLOSED, mode: 'edit', draft: state.saved, dirty: false, errors: {}, notice: null, renderVersions: {} };
+
+    case 'edit:pause':
+      // X da .window_edit (2026-12-16): sai do modo edição mantendo o rascunho (a página continua mostrando-o);
+      // o status no canto superior direito avisa e salva; "Editar" volta (edit:start) de onde parou.
+      return { ...state, ...CLOSED, undo: state.undo, mode: 'view', deployOpen: false };
 
     case 'edit:cancel':
       return { ...state, ...CLOSED, mode: 'view', draft: state.saved, dirty: false, errors: {}, renderVersions: {} };
@@ -180,7 +192,8 @@ function baseReducer(state, action) {
       // X / Esc: janela aberta dentro de outra (Header › Logotipo) volta para a mãe; senão, fecha.
       const parent = parentKeyOf(state.selected, state.draft);
       if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device) };
-      return { ...state, win: null, selected: null, tab: null, child: null };
+      // X de uma janela principal (2026-12-16): sai do modo edição (o rascunho fica)
+      return { ...state, ...CLOSED, undo: state.undo, mode: 'view', deployOpen: false };
     }
 
     // Esc (regra 2026-12-15: só o X fecha a .window_edit): volta (Deploy/Configurações → janela anterior,
@@ -322,7 +335,8 @@ function baseReducer(state, action) {
         // o servidor redesenha o componente (inclusive textos editados na página)
         renderVersions: bump(state.renderVersions, last.component),
       };
-      // Mostra o elemento que foi desfeito, se for outro.
+      // Mostra o elemento que foi desfeito, se for outro (no modo visualização, só a página muda: .ed-status Desfazer)
+      if (state.mode === 'view') return undone;
       return key && key !== state.selected ? showView(undone, initialView(key, state.errors, state.device)) : undone;
     }
 

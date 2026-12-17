@@ -407,7 +407,12 @@
 .window_edit .ed-btn--primary { background: var(--cs-orange-ink); }
 .window_edit .ed-btn--primary:hover:not(:disabled) { background: #a34100; }
 
-.window_edit__body { display: grid; gap: 14px; padding: 18px; overflow-y: auto; }
+.window_edit__body {
+  display: grid;
+  gap: 0px;
+  padding: 18px;
+  overflow-y: auto;
+}
 /* .window_tool: faixa fixa no rodapé da janela (Configurações, Deploy, Salvar); o corpo rola por cima dela */
 .window_tool {
   display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-top: auto;
@@ -1179,8 +1184,23 @@ html.ed-sidebar .ed-phone { right: calc(var(--ed-page-end, 400px) + 20px); }
 .ed-phone__actions { display: flex; gap: 6px; }
 .ed-phone__btn { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
 .ed-phone__btn:hover { background: #fd6600; }
-.ed-phone__screen { flex: 1; min-height: 0; overflow: hidden; border-radius: 18px; background: #fff; }
-.ed-phone__frame { display: block; width: var(--ed-phone-w, 390px); height: 100%; border: 0; }
+.ed-phone__screen { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; border-radius: 18px; background: #fff; }
+.ed-phone__frame { display: block; flex: 1; min-height: 0; width: var(--ed-phone-w, 390px); border: 0; }
+/* Modo app (2026-12-16; fora do modo edição): barra de status e botões do Android, toque com onda */
+/* fica abaixo dos botões do .ed-status quando eles estão em cima (16 + container de 2 linhas) */
+.ed-phone--app { height: min(calc(var(--ed-phone-h, 844px) + 54px + 70px), calc(100vh - 160px)); }
+.ed-phone__status, .ed-phone__nav { display: none; }
+.ed-phone--app .ed-phone__status { display: flex; align-items: center; justify-content: space-between; flex: none; height: 30px; padding: 0 16px 0 20px;
+  color: #1b1f24; font: 600 13px/1 Roboto, system-ui, sans-serif; transition: background-color .2s ease; }
+.ed-phone--app .ed-phone__status.is-light { color: #fff; }
+.ed-phone__sys { display: inline-flex; align-items: center; gap: 6px; }
+.ed-phone__battery { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
+.ed-phone--app .ed-phone__nav { display: flex; align-items: center; justify-content: space-around; flex: none; height: 40px; padding: 0 48px; background: #000; }
+.ed-phone__navbtn { display: grid; place-items: center; width: 44px; height: 32px; border: 0; border-radius: 16px; background: none; color: #e5e7eb; cursor: pointer; }
+.ed-phone__navbtn:hover { background: rgba(255, 255, 255, .14); }
+.ed-phone__tap { position: absolute; z-index: 2; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(15, 23, 42, .22);
+  pointer-events: none; animation: ed-phone-tap .45s ease-out forwards; }
+@keyframes ed-phone-tap { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 
 /* Coluna flutuante à esquerda (SideRail): Editar site, Configurações, Subir projeto, Briefing, usuário, Sair.
    Só ícones; com o mouse em cima (ou foco pelo teclado) abre com o nome de cada botão. */
@@ -1435,6 +1455,36 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
   html.ed-sidebar .ed-dock--right { left: auto; right: calc(var(--ed-page-end) + 20px); }
 }
 .window_edit--empty .ed-sidebar-empty { flex: 1; min-height: 0; }
+
+/* .ed-status (2026-12-16; shell/AdminBar.jsx): canto superior direito do modo visualização.
+   Bolinha: verde = tudo salvo · laranja = não salvo (clique salva) · azul girando = salvando. Ao lado: Editar. */
+/* Container arrastável (alça em cima), 3 colunas × 2 linhas; encosta numa das 4 bordas (left/top pelo JS) */
+.ed-status { position: fixed; top: 16px; left: calc(100vw - 180px); z-index: 2147483000; display: grid; grid-template-columns: repeat(3, 40px); gap: 8px;
+  padding: 4px 8px 8px; border-radius: 16px; background: rgba(255, 255, 255, .92); box-shadow: 0 10px 30px -12px rgba(15, 42, 68, .5), 0 0 0 1px rgba(15, 42, 68, .08);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: left .22s ease, top .22s ease; }
+.ed-status.is-dragging { transition: none; opacity: .92; box-shadow: 0 18px 40px -12px rgba(15, 42, 68, .6), 0 0 0 1px rgba(15, 42, 68, .12); }
+.ed-status__grip { grid-column: 1 / -1; display: grid; place-items: center; height: 14px; padding: 0; border: 0; border-radius: 6px; background: none; color: #94a3b8;
+  cursor: grab; touch-action: none; }
+.ed-status__grip:hover, .ed-status__grip:focus-visible { color: #0f2a44; background: rgba(15, 42, 68, .06); outline: none; }
+.ed-status.is-dragging .ed-status__grip { cursor: grabbing; }
+.ed-status__btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer;
+  box-shadow: 0 4px 14px -4px rgba(15, 42, 68, 0.45); transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+.ed-status__btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px -6px rgba(15, 42, 68, 0.55); }
+.ed-status__btn:focus-visible { outline: 2px solid #0f2a44; outline-offset: 2px; }
+.ed-status__btn:disabled { cursor: default; }
+.ed-status__dot.is-saved { background: #16a34a; }
+.ed-status__dot.is-dirty { background: #ea580c; animation: ed-status-pulse 1.8s ease-out infinite; }
+.ed-status__dot.is-saving { background: #2563eb; }
+.ed-status__dot.is-saving .ed-icon { animation: ed-status-spin 1s linear infinite; }
+.ed-status__edit { background: #0f2a44; }
+.ed-status__undo { background: #fff; color: #0f2a44; box-shadow: 0 4px 14px -4px rgba(15, 42, 68, 0.45), inset 0 0 0 1px #d5dbe3; }
+.ed-status__tool { background: #fff; color: #0f2a44; box-shadow: 0 4px 14px -4px rgba(15, 42, 68, 0.45), inset 0 0 0 1px #d5dbe3; }
+.ed-status__tool.is-active { background: #0f2a44; color: #fff; }
+.ed-status__undo:disabled { color: #a9b4c2; box-shadow: inset 0 0 0 1px #e2e7ee; }
+.ed-status__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes ed-status-pulse { 0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(234, 88, 12, 0); } }
+@keyframes ed-status-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ed-status__dot.is-dirty, .ed-status__dot.is-saving .ed-icon { animation: none; } }
 
 /* .ed-page-scroll (2026-12-16; shell/PageScrollbar.jsx): barra de rolagem da PÁGINA, encostada à esquerda da
    .window_edit encaixada; só aparece com html.ed-sidebar (telas de 900 px ou mais). */

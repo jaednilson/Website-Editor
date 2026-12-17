@@ -246,6 +246,12 @@ final class HeaderSchema
                 if (in_array($models['model'] ?? '', self::MODELS, true)) {
                     $out['mobilePageModels'][$path]['model'] = $models['model'];
                 }
+                // Altura do header só desta página (2026-12-16); ausente = a altura global
+                foreach (['height', 'heightMobile'] as $k) {
+                    if (is_numeric($models[$k] ?? null)) {
+                        $out['mobilePageModels'][$path][$k] = max(self::HEIGHT_MIN, min(self::HEIGHT_MAX, (int) $models[$k]));
+                    }
+                }
                 $order = $models['layout']['order'] ?? null;
                 if (is_array($order) && count($order) === count(self::ITEMS)
                     && count(array_filter($order, 'is_string')) === count(self::ITEMS)

@@ -166,8 +166,9 @@ export function DetachProvider({ onEscape, onUndo, onBlocked, children }) {
  * underneath: há um bloco por baixo delas (para onde elas voltam ao fechar).
  * Regra (2026-12-15): só o usuário fecha a .window_edit, pelo X. Entrar no modo edição já abre a tela inicial
  * ("Editar site"); Esc, clique fora, engrenagem ou Deploy nunca fecham: sem bloco por baixo, voltam para ela.
+ * onExit (2026-12-16): o X da tela inicial sai do modo edição (o rascunho fica; ver state.js edit:pause).
  */
-export function WindowHost({ active, overlay = false, underneath = false, editing = false, children }) {
+export function WindowHost({ active, overlay = false, underneath = false, editing = false, onExit = null, children }) {
   const { detached, root, open, toggle } = useDetach();
   // Destacada, mas a janela ainda não existe nesta página: abre no clique que selecionou o elemento.
   useEffect(() => {
@@ -209,8 +210,8 @@ export function WindowHost({ active, overlay = false, underneath = false, editin
               title="Destacar janela (abre numa janela própria para levar a outro monitor)" aria-label="Destacar janela">
               <svg className="ed-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v16H4zM14 4v16M8 9l3 3-3 3" /></svg>
             </button>
-            <button type="button" className="window_edit__btn window_edit__btn--close" onClick={() => setIntro(false)}
-              title="Fechar (Esc)" aria-label="Fechar a coluna de edição">
+            <button type="button" className="window_edit__btn window_edit__btn--close" onClick={() => (onExit ? onExit() : setIntro(false))}
+              title="Fechar e sair do modo edição" aria-label="Fechar e sair do modo edição">
               <svg className="ed-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>

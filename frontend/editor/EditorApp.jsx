@@ -4,7 +4,7 @@ import { applyCookiePreview } from './lib/cookiePreview.js';
 import { createApi } from './lib/api.js';
 import { copyText } from './lib/copyText.js';
 import { WindowToolCtx } from './shell/WindowTool.jsx';
-import { changedComponents, initState, reducer, withSocialModel } from './state.js';
+import { VIEW_KEY, changedComponents, initState, reducer, withSocialModel } from './state.js';
 import { useEditing } from './useEditing.js';
 import AdminBar from './shell/AdminBar.jsx';
 import { DeployWindow } from './shell/DeployWindow.jsx';
@@ -21,7 +21,7 @@ import { changeLabel } from './lib/changeLabel.js';
 import { parseSel, selKey } from './lib/headerDom.js';
 import { manifestSnapshot, reloadCss } from './lib/cssReload.js';
 import { startPopupDrag } from './lib/startPopupDrag.js';
-import { setPhoneSelectHandler } from './shell/MobilePreview.js';
+import { setPhoneAppMode, setPhoneSelectHandler } from './shell/MobilePreview.js';
 import { APPLY_KEY, briefingUpdates } from './lib/briefingApply.js';
 
 const APPLY_NAMES = { site: 'Idioma do site', header: 'Header', footer: 'Footer', home: 'Home', services: 'Services', contact: 'Contact' };
@@ -30,6 +30,15 @@ const APPLY_PATHS = { home: '/', services: '/services', contact: '/contact' };
 export default function EditorApp({ boot }) {
   const api = useMemo(() => createApi(boot), [boot]);
   const [state, dispatch] = useReducer(reducer, boot, initState);
+  // .ed-phone fora do modo edição vira um app navegável (shell/MobilePreview.js)
+  useEffect(() => { setPhoneAppMode(state.mode === 'view'); }, [state.mode]);
+  // Modo visualização lembrado (2026-12-16): depois de sair, outras páginas e o recarregar não abrem a .window_edit
+  useEffect(() => {
+    try {
+      if (state.mode === 'view') localStorage.setItem(VIEW_KEY, '1');
+      else localStorage.removeItem(VIEW_KEY);
+    } catch { /* armazenamento indisponível */ }
+  }, [state.mode]);
   const renderDraft = useMemo(() => withSocialModel(state.draft, state.socialModelPreview), [state.draft, state.socialModelPreview]);
   const pageHeader = headerPageModels(state.draft.header, boot.path);
   const [inspectedNode, setInspectedNode] = useState(null);
@@ -115,6 +124,8 @@ export default function EditorApp({ boot }) {
   const editorView = settingsReturn ?? state;
   const { component, type } = parseSel(editorView.selected);
   const toggleDeploy = boot.deploy ? () => dispatch({ type: 'deploy:toggle' }) : null;
+  // Desfazer do .ed-status (modo visualização, 2026-12-16): um passo do Ctrl+Z; a página se redesenha pelo PHP
+  const undoInView = useCallback(() => dispatch({ type: 'undo' }), []);
   const toggleSettings = () => {
     if (state.mode === 'view') dispatch({ type: 'edit:start' });
     dispatch({ type: 'settings:toggle' });
@@ -231,7 +242,9 @@ export default function EditorApp({ boot }) {
       <AdminBar user={boot.user} version={boot.version} setupUrl={boot.cssEdit ? '/setup' : null} csrf={boot.csrf} logoutUrl={boot.endpoints.logout}
         notice={state.notice} onEdit={() => dispatch({ type: 'edit:start' })}
         onSettings={toggleSettings}
-        onDeploy={toggleDeploy} deployOpen={deployOpen} />
+        onDeploy={toggleDeploy} deployOpen={deployOpen}
+        dirty={state.dirty || Boolean(state.socialModelPreview)} saving={state.saving} onSave={save}
+        canUndo={state.undo.length > 0 || Boolean(state.socialModelPreview)} onUndo={undoInView} />
       </>
     );
   }
@@ -308,7 +321,8 @@ export default function EditorApp({ boot }) {
       <DragHandle selected={component === 'header' && pageHeader.custom && !FIXED_LAYOUT_MODELS.includes(pageHeader.model) ? type : null} layout={pageHeader.layout}
         fixed={pageHeader.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => pageHeader.path === '/' ? updates.header('layout', layout) : updatePageModels(pageHeader, updates.header, { layout })} />
-      <WindowHost active={windowOpen} overlay={settingsOpen || deployOpen} underneath={Boolean(editorView.selected)} editing>
+      <WindowHost active={windowOpen} overlay={settingsOpen || deployOpen} underneath={Boolean(editorView.selected)} editing
+        onExit={() => dispatch({ type: 'edit:pause' })}>
       <Activity mode={settingsOpen || deployOpen ? 'hidden' : 'visible'}>
         {renderInspector(editorView)}
       </Activity>

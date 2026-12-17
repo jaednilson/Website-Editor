@@ -77,7 +77,8 @@ final class PageController
     {
         $this->app->session()->resume();
         $auth = $this->app->auth();
-        $canEdit = $auth->canEdit();
+        // ?ed-visitor=1 (2026-12-16): a página como um visitante vê, sem o editor (celular do editor no modo app)
+        $canEdit = $auth->canEdit() && !isset($_GET['ed-visitor']);
         $content = $this->app->content();
 
         $names = ['header', 'site', ...$components, 'footer', 'cookies'];
@@ -135,7 +136,7 @@ final class PageController
             'editor'  => $editor,
         ]);
 
-        Http::sendHtml($document, public: !$canEdit, status: $status);
+        Http::sendHtml($document, public: !$auth->canEdit(), status: $status);
     }
 
     /**

@@ -13,6 +13,7 @@ const PATHS = {
   video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
   image: 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6',
   check: 'M5 12l5 5L20 7',
+  save: 'M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   back: 'M15 6l-6 6 6 6',
   undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
