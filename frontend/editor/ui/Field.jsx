@@ -17,7 +17,7 @@ export function Field({ label, hint, error, children, classes = {}, extraClass =
   const root = classes.root ?? 'ed-field';
 
   return (
-    <div className={`${root}${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
+    <div className={`${root} edweb-control${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
       <label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {error && <p className={classes.error ?? 'ed-field__error'} id={errorId}>{error}</p>}
@@ -55,7 +55,7 @@ export function RangeField({ label, hint, value, onChange, min, max, step = 1, u
 }
 
 /**
- * classes (opcional): { input, label } — exibe <label> com input.edweb_input_switch + span.edweb_rotulo_line na mesma linha.
+ * classes (opcional): { input, label } — exibe <label className="edweb-control"> com input.edweb_input_switch + span.edweb_rotulo_line na mesma linha.
  *   Sem classes, mantém .ed-toggle > input + .ed-toggle__track + span.
  */
 export function Toggle({ label, checked, onChange, classes = {} }) {
@@ -68,7 +68,7 @@ export function Toggle({ label, checked, onChange, classes = {} }) {
     );
   }
   return (
-    <label className="ed-toggle">
+    <label className="ed-toggle edweb-control">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="ed-toggle__track" aria-hidden="true" />
       <span>{label}</span>

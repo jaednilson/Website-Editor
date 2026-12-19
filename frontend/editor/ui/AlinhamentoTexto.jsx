@@ -17,7 +17,7 @@ const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' }
  */
 export function AlinhamentoTexto({ label = 'Alinhamento de Texto', value, onChange, options = ALINHAMENTOS_TEXTO }) {
   return (
-    <div className="edweb_botoes_segmentados">
+    <div className="edweb_botoes_segmentados edweb-control">
       <span className="edweb_rotulo">{label}</span>
       <Segmented label={label} value={value} options={options} onChange={onChange} classes={SEGMENTED_CLASSES} />
     </div>

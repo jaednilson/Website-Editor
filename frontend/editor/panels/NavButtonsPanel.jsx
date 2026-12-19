@@ -38,18 +38,17 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
   const id = useId();
   return (
     <>
-      <div className="edweb_toggle_switch">
-        <div className="edweb_rotulo">
-          Borda da Pagina Atual
-          <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
-            onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
-          <label className="edweb_label" htmlFor={id}>Página atual</label>
-        </div>
+      <div className="edweb_toggle_switch edweb-control">
+        <div className="edweb_rotulo">Borda da Pagina Atual</div>
+        <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
+          onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
+        <label className="edweb_label" htmlFor={id}>Página atual</label>
+        <p className="edweb_hint">
+          O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui.
+        </p>
+        {!on && <p className="edweb_hint">Sem destaque visual. Leitores de tela continuam informando a página atual.</p>}
       </div>
-      <p className="edweb_hint">
-        O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui.
-      </p>
-      {on ? (
+      {on && (
         <>
           <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }} label="Espessura do sublinhado" unit="px" min={1} max={limits.currentMax}
             value={cur.width} onChange={(v) => update(`${base}.width`, v)} />
@@ -58,8 +57,6 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
             component="edweb_cores_nohover"
             onChange={(v) => update(`${base}.color`, v)} />
         </>
-      ) : (
-        <p className="edweb_hint">Sem destaque visual. Leitores de tela continuam informando a página atual.</p>
       )}
     </>
   );

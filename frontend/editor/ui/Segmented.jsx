@@ -24,7 +24,7 @@ export function Segmented({ label, value, options, onChange, classes = {} }) {
 const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
 export function SegmentedField({ label, groupLabel, hint, error, value, options, onChange }) {
   return (
-    <div className="edweb_botoes_segmentados">
+    <div className="edweb_botoes_segmentados edweb-control">
       <span className="edweb_rotulo">{label}</span>
       <Segmented label={groupLabel ?? label} value={value} options={options} onChange={onChange} classes={SEGMENTED_CLASSES} />
       {error && <p className="edweb_error">{error}</p>}

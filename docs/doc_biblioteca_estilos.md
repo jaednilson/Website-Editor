@@ -19,23 +19,48 @@ Para qualquer controle os tilulos ficam sempre em: .edweb_rotulo;
         .edweb_segmented_btn        
 
 
-## Cores de fundo sem hover;
-.edweb_cores_nohover
+## Cores de fundo sem hover
+
+Em Header › Theme, cada cor do logotipo gera um grupo de quatro amostras. O exemplo mostra um logotipo com duas cores, seguido das cinco cores da marca e do seletor personalizado.
+
+```text
+.edweb_cores_nohover.edweb-control
     .edweb_rotulo
+    .edweb_btn_wrap
+        .edweb_btn_automatico
     .edweb_cores_wrap
         .edweb_cores_amostras
-            .edweb_btn_automatico
-            .edweb_btn_automatico
         .edweb_cores_group
             .edweb_cores_group_label
             .edweb_cores_amostras
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+        .edweb_cores_group
+            .edweb_cores_group_label
+            .edweb_cores_amostras
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+        .edweb_cores_group
+            .edweb_cores_group_label
+            .edweb_cores_amostras
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+                .edweb_cores_swatch
+                .edweb_cores_swatch
                 .edweb_cores_swatch
         .edweb_cores_group
             .edweb_cores_group_label
             .edweb_cores
                 .edweb_cores_selector
                 .edweb_input
-    .edweb_error
+    .edweb_hint
+```
+
+Quando há erro de validação, o controle exibe também um filho direto `.edweb_error`.
 
 ## Erro em vermelho
 .edweb_error            
@@ -72,6 +97,20 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
             .edweb_placeholder
                 span
 
+.edweb_preview_header
+    .edweb_rotulo
+    .edweb_viewer
+        .edweb_viewer_wrap
+            .edweb_placeholder
+                span
+    .edweb_buttons
+        .edweb_btn
+            .edweb_icon
+            .edweb_texto
+        .edweb_btn
+            .edweb_texto  
+    .edweb_recommend
+        .edweb_recommend_strong
 
 ## Input Select
 .edweb_input_select
@@ -97,8 +136,8 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 ## Toggle Switch em linha
 .edweb_toggle_switch
     .edweb_rotulo 
-        .edweb_input_switch
-        .edweb_label
+    .edweb_input_switch
+    .edweb_label
 
 ## Input Range
 .edweb_input_range
@@ -109,6 +148,7 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
 .edweb_texto_input
     .edweb_rotulo
     .edweb_input
+
 ## Ícones múltiplos
 .edweb_icones_multiplos
     .edweb_rotulo
@@ -123,6 +163,6 @@ Escolher vários ícones numa grade (ex.: Values › Locks, até 5). O botão es
 
 Quando um pedido indicar um controle com `##`, consulte a seção correspondente nesta biblioteca e siga a estrutura e as classes documentadas. Se faltar a referência, pergunte ao solicitante como padronizar os nomes das classes antes de implementar o controle.
 
-Todo novo input deve ficar dentro de `.window_edit__body`. Reserve a região de `.abas_filhos` exclusivamente para a navegação entre abas.
+Na janela do Header, adicione `.edweb-control` ao próprio elemento raiz de cada controle. Por exemplo, use `class="edweb_toggle_switch edweb-control"` no switch. Coloque a dica `.edweb_hint` como filha direta do controle que ela explica. Todo novo input deve ficar dentro de `.window_edit__body`. Reserve a região de `.abas_filhos` exclusivamente para a navegação entre abas.
 
-Em Header › Estilo › Imagem de fundo, organize os controles do modelo transparente em `.window_edit__body` nesta ordem: Rolagem, Transparência durante a rolagem, Imagem de fundo e Cor de fundo. O switch **Header fixo** controla a posição do header durante a rolagem.
+Em Header › Estilo › Imagem de fundo, ficam os ajustes da imagem e da cor de fundo. Na engrenagem, Altura reúne os ajustes de altura do header. Configuração reúne o switch **Header rola junto com a página** e os ajustes de transparência de rolagem. Com o switch desativado, o header fica fixo no topo.

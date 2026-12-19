@@ -29,7 +29,7 @@ const EDWEB = {
  *   O rótulo (label) fica só para leitores de tela, no código da cor.
  * hintTone (opcional, com embedded): "low" | "ok" → .edweb_hint--low (vermelho) / --ok (verde).
  */
-export function ColorField({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, hintTone = '', component, embedded = false }) {
+export function ColorField({ label, value, onChange, groups = [], specials = [], automaticOption, automaticValue = '', automaticColor, error, hint, hintTone = '', component, embedded = false }) {
   const ownId = useId();
   const v = value ?? '';
   const c = component ? EDWEB : ED;
@@ -41,49 +41,60 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
   const commitText = (t) => {
     setText(t);
     if (HEX.test(t)) onChange(t.toLowerCase());
+    else if (t === '' && automaticOption) onChange(automaticValue);
     else if (t === '' && specials.some((s) => s.value === '')) onChange('');
   };
 
   const body = (a11y) => (
-        <div className={c.wrap}>
-          {specials.length > 0 && (
-            <div className={c.swatches} role="group" aria-label="Opções">
-              {specials.map((s) => (
-                <button key={s.value || 'auto'} type="button" className={c.chip} aria-pressed={v === s.value}
-                  onClick={() => onChange(s.value)}>{s.name}</button>
+    <>
+      {automaticOption && (
+        <div className="edweb_btn_wrap">
+          <button type="button" className={c.chip} aria-pressed={v === automaticValue} onClick={() => onChange(automaticValue)}>
+            {automaticOption}
+          </button>
+        </div>
+      )}
+      <div className={c.wrap}>
+        {automaticOption && !specials.length && <div className={c.swatches} aria-hidden="true" />}
+        {specials.length > 0 && (
+          <div className={c.swatches} role="group" aria-label="Opções">
+            {specials.map((s) => (
+              <button key={s.value || 'auto'} type="button" className={c.chip} aria-pressed={v === s.value}
+                onClick={() => onChange(s.value)}>{s.name}</button>
+            ))}
+          </div>
+        )}
+        {groups.filter((g) => g.items.length).map((g) => (
+          <div key={g.label} className={c.group}>
+            <span className={c.groupLabel}>{g.label}</span>
+            <div className={c.swatches} role="group" aria-label={g.label}>
+              {g.items.map((s) => (
+                <button key={s.value} type="button"
+                  className={`${c.swatch}${s.low ? ` ${c.swatch}--low` : ''}${s.original ? ` ${c.swatch}--original` : ''}`}
+                  title={`${s.name}${s.low ? ' (pouco contraste)' : ''}\n${s.value}`} aria-label={`${s.name} ${s.value}`}
+                  aria-pressed={v.toLowerCase() === s.value} style={{ background: s.value }}
+                  onClick={() => onChange(s.value)} />
               ))}
             </div>
-          )}
-          {groups.filter((g) => g.items.length).map((g) => (
-            <div key={g.label} className={c.group}>
-              <span className={c.groupLabel}>{g.label}</span>
-              <div className={c.swatches} role="group" aria-label={g.label}>
-                {g.items.map((s) => (
-                  <button key={s.value} type="button"
-                    className={`${c.swatch}${s.low ? ` ${c.swatch}--low` : ''}${s.original ? ` ${c.swatch}--original` : ''}`}
-                    title={`${s.name}${s.low ? ' (pouco contraste)' : ''}\n${s.value}`} aria-label={`${s.name} ${s.value}`}
-                    aria-pressed={v.toLowerCase() === s.value} style={{ background: s.value }}
-                    onClick={() => onChange(s.value)} />
-                ))}
-              </div>
+          </div>
+        ))}
+        {(() => {
+          const custom = (
+            <div className={c.color}>
+              <input type="color" className={c.selector || undefined} value={HEX.test(pickerColor) ? pickerColor : '#ffffff'} aria-label={`${label} (seletor livre)`}
+                onChange={(e) => onChange(e.target.value.toLowerCase())} />
+              <input className={c.input} type="text" value={text} maxLength={11}
+                placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (specials.length ? 'automático' : '')}
+                spellCheck={false} onChange={(e) => commitText(e.target.value.trim())} {...a11y} />
             </div>
-          ))}
-          {(() => {
-            const custom = (
-              <div className={c.color}>
-                <input type="color" className={c.selector || undefined} value={HEX.test(pickerColor) ? pickerColor : '#ffffff'} aria-label={`${label} (seletor livre)`}
-                  onChange={(e) => onChange(e.target.value.toLowerCase())} />
-                <input className={c.input} type="text" value={text} maxLength={11}
-                  placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (specials.length ? 'automático' : '')}
-                  spellCheck={false} onChange={(e) => commitText(e.target.value.trim())} {...a11y} />
-              </div>
-            );
-            // Componente edweb_: o seletor + código vira o grupo "Cor personalizada" (ao lado de "Cores da marca")
-            return component
-              ? <div className={c.group}><span className={c.groupLabel}>Cor personalizada</span>{custom}</div>
-              : custom;
-          })()}
-        </div>
+          );
+          // Componente edweb_: o seletor + código vira o grupo "Cor personalizada" (ao lado de "Cores da marca")
+          return component
+            ? <div className={c.group}><span className={c.groupLabel}>Cor personalizada</span>{custom}</div>
+            : custom;
+        })()}
+      </div>
+    </>
   );
 
   if (component && embedded) {

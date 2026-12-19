@@ -16,7 +16,7 @@ import { ColorField } from './ColorField.jsx';
  */
 export function CoresHover({ label, states, groups = [], specials = [], labelBefore = null, hints = [] }) {
   return (
-    <div className="edweb_cores_hover" role="group" aria-label={label}>
+    <div className="edweb_cores_hover edweb-control" role="group" aria-label={label}>
       <span className="edweb_rotulo">{labelBefore}{label}</span>
       <div className="edweb_cores_estados">
         {states.map((s) => (

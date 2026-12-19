@@ -44,10 +44,10 @@ function BorderRow({ label, value, onChange, max }) {
  * title: o título vai junto da chave, no padrão .edweb_toggle_switch (docs/doc_biblioteca_estilos):
  * .edweb_toggle_switch
  *     .edweb_rotulo            (title, ex.: "Borda")
- *         .edweb_input_switch
- *         .edweb_label         ("Mesma borda nos 4 lados")
+ *     .edweb_input_switch
+ *     .edweb_label         ("Mesma borda nos 4 lados")
  */
-export function BorderEditor({ value, onChange, max = 10, title = null }) {
+export function BorderEditor({ value, onChange, max = 10, title = null, hint }) {
   const allSame = SIDES.every(([s]) => same(value[s], value.top));
   const [linked, setLinked] = useState(allSame);
   const switchId = useId();
@@ -56,15 +56,13 @@ export function BorderEditor({ value, onChange, max = 10, title = null }) {
   const setAll = (b) => onChange(Object.fromEntries(SIDES.map(([s]) => [s, b])));
 
   return (
-    <div className="ed-border">
+    <div className="ed-border edweb-control">
       {title ? (
-        <div className="edweb_toggle_switch">
-          <div className="edweb_rotulo">
-            {title}
-            <input id={switchId} className="edweb_input_switch" type="checkbox" role="switch" checked={linked}
-              onChange={(e) => setLinkedAll(e.target.checked)} />
-            <label className="edweb_label" htmlFor={switchId}>Mesma borda nos 4 lados</label>
-          </div>
+        <div className="edweb_toggle_switch edweb-control">
+          <div className="edweb_rotulo">{title}</div>
+          <input id={switchId} className="edweb_input_switch" type="checkbox" role="switch" checked={linked}
+            onChange={(e) => setLinkedAll(e.target.checked)} />
+          <label className="edweb_label" htmlFor={switchId}>Mesma borda nos 4 lados</label>
         </div>
       ) : (
         <Toggle label="Mesma borda nos 4 lados" checked={linked} onChange={setLinkedAll} />
@@ -77,6 +75,7 @@ export function BorderEditor({ value, onChange, max = 10, title = null }) {
             onChange={(b) => onChange({ ...value, [side]: b })} />
         ))
       )}
+      {hint && <p className="edweb_hint">{hint}</p>}
     </div>
   );
 }

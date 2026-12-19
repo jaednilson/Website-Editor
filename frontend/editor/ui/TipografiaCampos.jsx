@@ -17,7 +17,7 @@ import { useId } from 'react';
 export function TipografiaCampos({ fields, after = null, extraClass = '' }) {
   const id = useId();
   return (
-    <div className={`edweb_texto_input${extraClass ? ` ${extraClass}` : ''}`}>
+    <div className={`edweb_texto_input edweb-control${extraClass ? ` ${extraClass}` : ''}`}>
       {fields.map(({ key, label, value, onChange, error, counter = false, labelBefore = null, hint = '', ...input }) => {
         const inputId = `${id}-${key}`;
         const errorId = error ? `${inputId}-error` : undefined;

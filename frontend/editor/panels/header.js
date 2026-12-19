@@ -19,6 +19,7 @@ import CtaModelsPanel from './CtaModelsPanel.jsx';
 import NavModelsPanel from './NavModelsPanel.jsx';
 import FaviconPanel from './FaviconPanel.jsx';
 import HeaderHeightPanel from './HeaderHeightPanel.jsx';
+import { HeaderSettingsPanel } from './HeaderScrollPanels.jsx';
 
 /** Aba filha padrão de CSS personalizado de um componente (HeaderStyles::SCOPES no PHP). */
 const cssTab = (scope, scopeLabel, extra = {}) => ({
@@ -39,7 +40,9 @@ export const HEADER_PANELS = {
         id: 'elements',
         label: 'Elementos',
         children: [
-          { id: 'list', label: 'Elementos do header', Component: ElementsPanel, errorPrefixes: ['elements'] },
+          // 2026-12-18 (modelo do usuário): Elementos de Página | Elementos Opcionais
+          { id: 'list', label: 'Elementos de Página', Component: ElementsPanel, props: { group: 'theme' }, errorPrefixes: ['elements'] },
+          { id: 'page', label: 'Elementos Opcionais', Component: ElementsPanel, props: { group: 'page' }, errorPrefixes: ['elements.social'] },
         ],
       },
       {
@@ -52,11 +55,6 @@ export const HEADER_PANELS = {
             errorPrefixes: ['background.overlay'],
             errorPrefixesByDevice: { desktop: ['background.image', 'background.posY', 'background.color'], mobile: ['background.imageMobile', 'background.posYMobile', 'background.colorMobile'] },
           },
-          // Estilo › Altura (2026-12-08): altura da barra, Desktop e Mobile
-          {
-            id: 'height', label: 'Altura', Component: HeaderHeightPanel,
-            errorPrefixesByDevice: { desktop: ['height'], mobile: ['heightMobile'] },
-          },
           cssTab('header', 'no header inteiro'),
         ],
       },
@@ -67,6 +65,19 @@ export const HEADER_PANELS = {
           { id: 'desktop', label: 'Desktop', device: 'desktop', Component: HeaderModelsPanel, errorPrefixes: ['model'] },
           { id: 'mobile', label: 'Nav menu', device: 'mobile', Component: HeaderMobileModelsPanel, props: { part: 'bar' } },
           { id: 'site-nav', label: 'Site nav', device: 'mobile', Component: HeaderMobileModelsPanel, props: { part: 'nav' } },
+        ],
+      },
+      // ⚙ (2026-12-18): Altura (antes em Estilo) e a rolagem (antes em Estilo › Imagem de fundo)
+      {
+        id: 'gear',
+        label: 'Configurações do header',
+        icon: 'gear',
+        children: [
+          {
+            id: 'height', label: 'Altura', Component: HeaderHeightPanel,
+            errorPrefixesByDevice: { desktop: ['height'], mobile: ['heightMobile'] },
+          },
+          { id: 'settings', label: 'Configuração', Component: HeaderSettingsPanel, errorPrefixes: ['overlayFixed', 'transparent', 'background.scrollTransparency'] },
         ],
       },
     ],
@@ -251,6 +262,7 @@ export function headerRegionOf(key) {
   if (head === 'ctaStyle') return 'cta';
   if (head === 'navCurrent') return 'nav';
   if (head === 'elements') return 'background';
+  if (head === 'overlayFixed' || head === 'transparent') return 'background'; // ⚙ (2026-12-18)
   if (head === 'model' || head === 'mobileModel' || head === 'mobilePageModels' || head === 'height' || head === 'heightMobile') return 'background';
   if (head === 'favicon') return 'favicon';
   if (head === 'themeColor') return 'theme';

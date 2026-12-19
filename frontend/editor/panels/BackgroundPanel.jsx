@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { isTransparent } from './HeaderScrollPanels.jsx';
 import { ColorField, Icon, RangeField } from '../ui/index.js';
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
 import ImagePosition from './parts/ImagePosition.jsx';
@@ -22,24 +23,25 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   const groups = useMemo(() => [...(logoSuggestions(palette) ?? []), { label: 'Cores da marca', items: BRAND_SWATCHES }], [palette]);
   // Transparente sobre o banner (modelo "overlay" ou a chave de Imagem de fundo): a cor vale durante a rolagem
   const scrollBackground = !mobile && isTransparent(draft);
-  const colorField = scrollBackground ? 'background.scrollColor' : 'background.color';
-  const own = mobile ? (bg.colorMobile ?? '') : (scrollBackground && bg.scrollColor) || bg.color;
-  const shown = own || bg.color;
+  const field = mobile ? 'colorMobile' : scrollBackground ? 'scrollColor' : 'color';
+  const inheritsDesktop = field !== 'color';
+  const automaticValue = inheritsDesktop ? '' : '#ffffff';
+  const automaticColor = inheritsDesktop ? bg.color : automaticValue;
+  const own = bg[field] ?? automaticValue;
+  const shown = own || automaticColor;
   const logoHidden = palette?.length > 0 && contrast(shown, mainColor(palette)) < LOGO_MIN_CONTRAST;
+  const hint = mobile
+    ? 'No celular, Automático acompanha a cor de fundo do Desktop.'
+    : scrollBackground
+      ? 'Durante a rolagem, Automático usa a cor de fundo do Desktop.'
+      : 'No Desktop, Automático restaura o fundo branco. A cor do texto se ajusta ao fundo.';
 
   return (
     <>
-      {/* Mesmo controle "Cor de Fundo" (.edweb_cores_nohover) no Desktop e no Mobile; uma dica .edweb_hint para cada */}
-      {mobile ? (
-        <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={own} automaticColor={bg.color} groups={groups}
-          specials={[{ value: '', name: 'Mesma do Desktop' }]} error={errors['background.colorMobile']}
-          hint="Cor do header no celular. Em “Mesma do Desktop”, segue a cor do Desktop. A cor do texto é ajustada automaticamente para manter a leitura."
-          onChange={(v) => update('background.colorMobile', v)} />
-      ) : (
-        <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={own} groups={groups} error={errors[colorField]}
-          hint={scrollBackground ? 'Cor do fundo do header durante a rolagem.' : 'Cor do header no computador. A cor do texto (clara ou escura) é ajustada automaticamente para manter a leitura.'}
-          onChange={(v) => update(colorField, v)} />
-      )}
+      <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={own}
+        automaticOption="Automático" automaticValue={automaticValue} automaticColor={automaticColor}
+        groups={groups} error={errors[`background.${field}`]} hint={hint}
+        onChange={(v) => update(`background.${field}`, v)} />
       {logoHidden && (
         <p className="ed-warning" role="status">
           O logotipo fica pouco visível sobre esta cor. Prefira uma opção sem a bolinha laranja.
@@ -76,13 +78,9 @@ function HeaderImagePosition({ media, value, onChange, mobile }) {
   );
 }
 
-/** Transparente sobre o banner: o modelo "overlay" (Header › Modelos) ou a chave de Estilo › Imagem de fundo (qualquer modelo). */
-const isTransparent = (draft) => draft.model === 'overlay' || Boolean(draft.transparent);
 
 /** Header › Estilo › Imagem de fundo (Desktop | Mobile) + posicionamento + película + cor de fundo. */
 export function BackgroundImagePanel(props) {
-  const fixedSwitchId = useId();
-  const transparentSwitchId = useId();
   const { draft, update, api, errors, limits, images, device } = props;
   const bg = draft.background;
   const mobile = device === 'mobile';
@@ -98,36 +96,8 @@ export function BackgroundImagePanel(props) {
 
   return (
     <>
-      {!mobile && (
-        <>
-        <div className="edweb_toggle_switch">
-          <div className="edweb_rotulo">Rolagem
-            <input id={fixedSwitchId} className="edweb_input_switch" type="checkbox" role="switch"
-              checked={Boolean(draft.overlayFixed)} onChange={(e) => update('overlayFixed', e.target.checked)} />
-            <label className="edweb_label" htmlFor={fixedSwitchId}>Header rola com a página</label>
-          </div>
-        </div>
-        {/* 2026-12-16: o efeito do modelo "Transparente sobre o banner" em qualquer modelo (o Flutuante e a Faixa mantêm a moldura).
-            Com o próprio modelo Transparente escolhido em Modelos, a chave não aparece (o modelo já liga o efeito). */}
-        {draft.model !== 'overlay' && (
-        <div className="edweb_toggle_switch">
-          <div className="edweb_rotulo">Transparente sobre o banner
-            <input id={transparentSwitchId} className="edweb_input_switch" type="checkbox" role="switch"
-              checked={Boolean(draft.transparent)} onChange={(e) => update('transparent', e.target.checked)} />
-            <label className="edweb_label" htmlFor={transparentSwitchId}>Header transparente sobre o banner de abertura</label>
-          </div>
-          <p className="edweb_hint">No computador, o header começa transparente sobre o banner de cada página e ganha a Cor de fundo ao rolar. Vale em todos os modelos.</p>
-        </div>
-        )}
-        {isTransparent(draft) && <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
-          label="Transparência durante a rolagem" unit="%" min={0} max={100}
-          value={bg.scrollTransparency ?? 0} onChange={(v) => update('background.scrollTransparency', v)}
-          hint="0% deixa o fundo sólido. Aumente para ver mais da página por trás do header." />}
-        </>
-      )}
-      {/* .edweb_preview_header (fundo do header): faixa larga e baixa; a imagem cobre a faixa com o foco ↑ ↓;
-          sem imagem, .edweb_placeholder cinza com a resolução recomendada */}
-      <div className="edweb_preview_header">
+      {/* Rolagem e Transparência foram para Header › ⚙ (HeaderScrollPanels.jsx, 2026-12-18) */}
+      <div className="edweb_preview_header edweb-control">
         <span className="edweb_rotulo">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</span>
         <div className="edweb_viewer">
           <div className="edweb_viewer_wrap" style={{ '--ed-image-focus': `50% ${bg[posField] ?? 50}%` }}>
@@ -135,33 +105,33 @@ export function BackgroundImagePanel(props) {
               classes={{ img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }} />
           </div>
         </div>
+        <div className="edweb_buttons edweb-control">
+          <label className={`edweb_btn${upload.busy ? ' is-busy' : ''}`}>
+            <span className="edweb_icon"><Icon name="upload" /></span>
+            <span className="edweb_texto">{upload.busy ? 'Otimizando…' : image ? 'Trocar imagem' : 'Enviar imagem'}</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload.onFile} disabled={upload.busy} />
+          </label>
+          {image && <button type="button" className="edweb_btn" onClick={() => setImage(null)}><span className="edweb_texto">Remover imagem</span></button>}
+        </div>
+        {policy?.recommend && (
+          <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
+        )}
+        {mobile && fallback && !image && <p className="edweb_hint">Usando a imagem Desktop no celular. Envie uma foto para ter um fundo próprio.</p>}
+        <ImageUploadDetails value={image} className="edweb_meta" />
+        {uploadError && <p className="edweb_error" role="alert">{uploadError}</p>}
       </div>
-      {mobile && fallback && !image && <p className="edweb_hint">Usando a imagem Desktop no celular. Envie uma foto para ter um fundo próprio.</p>}
-      <ImageUploadDetails value={image} className="edweb_meta" />
-      <div className="edweb_buttons">
-        <label className={`edweb_btn${upload.busy ? ' is-busy' : ''}`}>
-          <span className="edweb_icon"><Icon name="upload" /></span>
-          <span className="edweb_texto">{upload.busy ? 'Otimizando…' : image ? 'Trocar imagem' : 'Enviar imagem'}</span>
-          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload.onFile} disabled={upload.busy} />
-        </label>
-        {image && <button type="button" className="edweb_btn" onClick={() => setImage(null)}><span className="edweb_texto">Remover imagem</span></button>}
-      </div>
-      {uploadError && <p className="edweb_error" role="alert">{uploadError}</p>}
-      {policy?.recommend && (
-        <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
-      )}
 
       {(image || fallback) && (
         <HeaderImagePosition key={device} media={image || fallback} mobile={mobile} value={bg[posField] ?? 50}
-          onChange={(v) => update(`background.${posField}`, v)} />
+        onChange={(v) => update(`background.${posField}`, v)} />
       )}
 
       {/* Película da imagem */}
       {(image || fallback) && (
         <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
-          label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
-          value={bg.overlay} onChange={(v) => update('background.overlay', v)}
-          hint="0% = imagem pura · 100% = só a cor de fundo. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem." />
+        label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
+        value={bg.overlay} onChange={(v) => update('background.overlay', v)}
+        hint="0% = imagem pura · 100% = só a cor de fundo. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem." />
       )}
       <BackgroundColorPanel {...props} />
     </>

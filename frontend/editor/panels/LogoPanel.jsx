@@ -25,7 +25,7 @@ export default function LogoPanel({ draft, update, api, errors, limits, images }
 
   return (
     <>
-      <PreviewPadrao className="edweb_preview_90px" title="Logo atual" policy={images.logo}
+      <PreviewPadrao className="edweb_preview_90px edweb-control" title="Logo atual" policy={images.logo}
         after={<ImageUploadDetails value={logo.image} className="edweb_meta" />} button={
         <>
           <div className="edweb_buttons">

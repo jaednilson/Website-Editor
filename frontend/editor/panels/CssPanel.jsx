@@ -11,9 +11,7 @@ import { getIn } from '../lib/path.js';
 export default function CssPanel({ draft, update, errors, scope, scopeLabel, cssPath = 'css', placeholder, FieldComponent = CssField }) {
   const key = `${cssPath}.${scope}`;
   return (
-    <>
-      <FieldComponent selector={scopeLabel} value={getIn(draft, key)} error={errors[key]}
-        placeholder={placeholder} onChange={(v) => update(key, v)} />
-    </>
+    <FieldComponent selector={scopeLabel} value={getIn(draft, key)} error={errors[key]}
+      placeholder={placeholder} onChange={(v) => update(key, v)} />
   );
 }

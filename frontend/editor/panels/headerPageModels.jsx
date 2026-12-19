@@ -24,12 +24,11 @@ export function CustomHeaderToggle({ page, update }) {
   const id = useId();
   if (page.path === '/') return null;
   return (
-    <div className="edweb_toggle_switch">
-      <div className="edweb_rotulo">Modelos desta página
-        <input className="edweb_input_switch" id={id} type="checkbox" role="switch" checked={page.custom}
-          onChange={(e) => updatePageModels(page, update, { custom: e.target.checked })} />
-        <label className="edweb_label" htmlFor={id}>Header personalizado</label>
-      </div>
+    <div className="edweb_toggle_switch edweb-control">
+      <div className="edweb_rotulo">Modelos desta página</div>
+      <input className="edweb_input_switch" id={id} type="checkbox" role="switch" checked={page.custom}
+        onChange={(e) => updatePageModels(page, update, { custom: e.target.checked })} />
+      <label className="edweb_label" htmlFor={id}>Header personalizado</label>
     </div>
   );
 }

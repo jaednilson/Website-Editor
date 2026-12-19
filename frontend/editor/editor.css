@@ -409,9 +409,15 @@
 
 .window_edit__body {
   display: grid;
-  gap: 10px;
-  padding: 18px;
+  gap: 23px;
+  padding: 10px 18px 0 18px;
   overflow-y: auto;
+}
+:where(.edweb-control) { min-width: 0; }
+.edweb-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 /* .window_tool: faixa fixa no rodapé da janela (Configurações, Deploy, Salvar); o corpo rola por cima dela */
 .window_tool {
@@ -516,8 +522,9 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 /* ---------- Folha CSS global para componentes (docs/doc_estilos.md §1) ---------- */
 .sistema_titulo, .edweb_rotulo {
   font-weight: bold;
-  font-size: 13px;
-  margin: 10px 0 0 0;
+  font-size: 14px;
+  padding: 8px;
+  border-bottom: 1px #ffeadd solid;
 }
 .edweb_rotulo_line {
   font-weight: bold;
@@ -527,10 +534,19 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
    com o texto ao lado. Switch e .edweb_label são irmãos dentro do .edweb_rotulo: o texto fica no fluxo (recuado
    46 px = switch 36 + 10) e o switch é posicionado na altura do seu texto (linhas de 20 px, 10 px entre elas). */
 .edweb_toggle_switch > .edweb_rotulo { position: relative; line-height: 20px; }
-.edweb_toggle_switch .edweb_input_switch { position: absolute; left: 0; }
-.edweb_toggle_switch .edweb_input_switch:nth-of-type(1) { top: 30px; } /* título 20 + 10 */
-.edweb_toggle_switch .edweb_input_switch:nth-of-type(2) { top: 60px; } /* + texto 20 + 10 */
-.edweb_toggle_switch .edweb_label { display: block; margin-top: 10px; padding-left: 46px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.edweb_toggle_switch > .edweb_rotulo > .edweb_input_switch { position: absolute; left: 0; }
+.edweb_toggle_switch > .edweb_rotulo > .edweb_input_switch:nth-of-type(1) { top: 30px; } /* título 20 + 10 */
+.edweb_toggle_switch > .edweb_rotulo > .edweb_input_switch:nth-of-type(2) { top: 60px; } /* + texto 20 + 10 */
+.edweb_toggle_switch > .edweb_rotulo > .edweb_label { display: block; margin-top: 10px; padding-left: 46px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+
+.edweb_toggle_switch:has(> .edweb_input_switch) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.edweb_toggle_switch > :is(.edweb_rotulo, .edweb_hint) { grid-column: 1 / -1; }
+.edweb_toggle_switch > .edweb_label { cursor: pointer; font-weight: 600; }
 
 /* ---------- Conteúdo dos painéis ---------- */
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -689,9 +705,15 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_cores_nohover .edweb_cores_wrap, .edweb_texto_input .edweb_cores_wrap { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; }
 .edweb_cores_nohover .edweb_cores_wrap::before, .edweb_texto_input .edweb_cores_wrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--ed-line); pointer-events: none; }
 /* Com a linha do "Automático" em cima, a divisória começa abaixo dela (botão de 28px + 12px de espaço) */
-.edweb_cores_nohover .edweb_cores_wrap:has(> .edweb_cores_amostras)::before, .edweb_texto_input .edweb_cores_wrap:has(> .edweb_cores_amostras)::before { top: 40px; }
+.edweb_cores_nohover .edweb_cores_wrap:has(> .edweb_cores_amostras:not(:empty))::before, .edweb_texto_input .edweb_cores_wrap:has(> .edweb_cores_amostras:not(:empty))::before { top: 40px; }
 .edweb_cores_nohover .edweb_cores_group, .edweb_texto_input .edweb_cores_group { min-width: 0; align-content: start; }
 .edweb_cores_nohover .edweb_cores_wrap > .edweb_cores_amostras, .edweb_texto_input .edweb_cores_wrap > .edweb_cores_amostras { grid-column: 1 / -1; justify-self: start; } /* "Automático", em linha própria */
+.edweb_cores_nohover > .edweb_btn_wrap { justify-self: start; }
+.edweb_btn_wrap {
+  display: flex;
+  margin: 6px 0 3px 10px;
+}
+.edweb_cores_nohover > .edweb_cores_wrap > .edweb_cores_amostras:empty { display: none; }
 .edweb_cores_nohover .edweb_cores_group:nth-last-child(2), .edweb_texto_input .edweb_cores_group:nth-last-child(2) { grid-column: 1; } /* Cores da marca */
 .edweb_cores_nohover .edweb_cores_group:last-child, .edweb_texto_input .edweb_cores_group:last-child { grid-column: 2; }        /* Cor personalizada */
 .edweb_cores_nohover .edweb_cores_group_label, .edweb_texto_input .edweb_cores_group_label { font-size: 11px; }

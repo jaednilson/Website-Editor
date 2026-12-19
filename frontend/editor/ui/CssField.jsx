@@ -20,7 +20,7 @@ export function CssField({ label = 'CSS', error, selector, value, onChange, plac
   const errorId = `${id}-error`;
   const text = value ?? '';
   return (
-    <div className="edweb_css">
+    <div className="edweb_css edweb-control">
       <label className="edweb_rotulo" htmlFor={id}>{label}</label>
       <span className="edweb_counter">{text.length}/{maxLength}</span>
       <textarea className="edweb_input" id={id} rows={8} spellCheck={false} maxLength={maxLength}

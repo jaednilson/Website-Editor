@@ -50,7 +50,7 @@ export default function ImagePosition({ media, x = 50, y = 50, onChange, viewAsp
     : `Parte visível: ${roomX ? `horizontal ${describe(x, 'esquerda', 'direita')}` : ''}${roomX && roomY ? ', ' : ''}${roomY ? `vertical ${describe(y, 'topo', 'base')}` : ''}${!roomX && !roomY ? 'a imagem inteira' : ''}.`;
 
   return (
-    <div className="ed-field">
+    <div className="ed-field edweb-control">
       <span className="ed-field__label">Posicionamento da imagem</span>
       <div className="ed-imgpos">
         <div className="ed-imgpos__preview" style={{ aspectRatio: String(imgAspect) }} aria-hidden="true">
