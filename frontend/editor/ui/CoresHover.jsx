@@ -14,15 +14,15 @@ import { ColorField } from './ColorField.jsx';
  * states: [{ key, label, value, error?, hint?, hintTone?, specials?, onChange }] (specials do estado troca o geral)
  * hints:  [{ key, text, tone? }] — mensagens do componente inteiro (ex.: contraste que reprovou no Normal/Hover)
  */
-export function CoresHover({ label, states, groups = [], specials = [], labelBefore = null, hints = [] }) {
+export function CoresHover({ label, states, headerPalette = false, groups = [], specials = [], labelBefore = null, hints = [] }) {
   return (
     <div className="edweb_cores_hover edweb-control" role="group" aria-label={label}>
       <span className="edweb_rotulo">{labelBefore}{label}</span>
       <div className="edweb_cores_estados">
         {states.map((s) => (
           <div key={s.key} className={`edweb_cores_estado${s.error ? ' edweb_cores_estado--invalid' : ''}`}>
-            <span className="edweb_cores_estado_label">{s.label}</span>
-            <ColorField embedded component="edweb_cores_hover" label={`${label} · ${s.label}`} value={s.value}
+            {!headerPalette && <span className="edweb_cores_estado_label">{s.label}</span>}
+            <ColorField headerPalette={headerPalette} embedded={!headerPalette} component="edweb_cores_hover" label={headerPalette ? s.label : `${label} · ${s.label}`} value={s.value}
               groups={groups} specials={s.specials ?? specials} error={s.error} hint={s.hint} hintTone={s.hintTone} onChange={s.onChange} />
           </div>
         ))}

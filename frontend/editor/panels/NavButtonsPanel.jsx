@@ -54,7 +54,7 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
             value={cur.width} onChange={(v) => update(`${base}.width`, v)} />
           <ColorField label="Cor do sublinhado" value={cur.color} groups={groups} error={errors[`${base}.color`]}
             specials={[{ value: '', name: 'Automático (cor da logo)' }]}
-            component="edweb_cores_nohover"
+            headerPalette
             onChange={(v) => update(`${base}.color`, v)} />
         </>
       )}
@@ -66,7 +66,7 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
 export default function NavButtonsPanel(props) {
   return (
     <ButtonStylePanel {...props} path="navStyle" previewKey="nav" colorsFor={navColors}
-      noun="Os botões do menu" weight fitCheck pair coresHover deviceBorders
+      noun="Os botões do menu" weight fitCheck pair headerPalette coresHover deviceBorders
       extra={({ groups }) => <CurrentPage {...props} groups={groups} />} />
   );
 }

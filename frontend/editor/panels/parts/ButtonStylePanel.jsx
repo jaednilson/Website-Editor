@@ -61,7 +61,7 @@ const SIZE_SEGMENTED_CLASSES = {
  *  coresHover  (com pair) Cor de fundo no componente .edweb_cores_hover (docs/doc_estilos.md); hoje só no Menu.
  *  deviceBorders  Borda (Normal) e Cantos com versão Mobile em <path>.mobile (só o que o Mobile mudou); hoje só no Menu.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, weight = false, fitCheck = false, pair = false, coresHover = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, weight = false, fitCheck = false, pair = false, headerPalette = false, coresHover = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
   const [state, setState] = useState('normal');
   const fixedWidthId = useId();
   const style = getIn(draft, path);
@@ -114,7 +114,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
       <span className="ed-field__label">{backgroundCoresHover && key === 'color' && inkStatus}{label}</span>
       <div className="ed-color-pair">
         {['normal', 'hover'].map((st) => (
-          <ColorField key={st} label={st === 'normal' ? 'Normal' : 'Hover'} value={style[st][key]} groups={groups}
+          <ColorField headerPalette={headerPalette} key={st} label={st === 'normal' ? 'Normal' : 'Hover'} value={style[st][key]} groups={groups}
             error={errors[`${path}.${st}.${key}`]} specials={specials(autoName(backgroundCoresHover ? { fromLogo: false } : brand, st === 'hover'))}
             onChange={(v) => update(`${path}.${st}.${key}`, v)} />
         ))}
@@ -125,7 +125,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   // Normal e Hover no componente .edweb_cores_hover; só "Automático" (sem "Padrão" nem "(cor da logo)").
   // ink (só na Cor da fonte): contraste por estado → .edweb_hint--low na largura toda, um por estado que reprova.
   const coresHoverField = (label, key, specials, { labelBefore = null, ink = null } = {}) => (
-    <CoresHover label={label} groups={groups} specials={specials} labelBefore={labelBefore}
+    <CoresHover headerPalette={headerPalette} label={label} groups={groups} specials={specials} labelBefore={labelBefore}
       hints={ink ? ['normal', 'hover'].filter((st) => statusHint(ink[st])).map((st) => ({
         key: st, tone: 'low', text: `${st === 'normal' ? 'Normal' : 'Hover'}: ${ink[st].hint}`,
       })) : []}

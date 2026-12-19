@@ -1,9 +1,3 @@
-## Nome dos controles
-.edweb_rotulo 
-
-Esta classe é onde fica os nomes dos controles, exemplo: "Imagem de fundo Desktop";
-Para qualquer controle os tilulos ficam sempre em: .edweb_rotulo; 
-
 ## Botões
 .edweb_buttons
     .edweb_btn
@@ -20,13 +14,9 @@ Para qualquer controle os tilulos ficam sempre em: .edweb_rotulo;
 
 
 ## Cores de fundo sem hover
-
-Em Header › Theme, cada cor do logotipo gera um grupo de quatro amostras. O exemplo mostra um logotipo com duas cores, seguido das cinco cores da marca e do seletor personalizado.
-
-```text
 .edweb_cores_nohover.edweb-control
     .edweb_rotulo
-    .edweb_btn_wrap
+    .edweb_wrap
         .edweb_btn_automatico
     .edweb_cores_wrap
         .edweb_cores_amostras
@@ -58,9 +48,14 @@ Em Header › Theme, cada cor do logotipo gera um grupo de quatro amostras. O ex
                 .edweb_cores_selector
                 .edweb_input
     .edweb_hint
-```
 
-Quando há erro de validação, o controle exibe também um filho direto `.edweb_error`.
+## CSS
+.edweb_css
+    .edweb_title
+        .edweb_rotulo
+        .edweb_counter
+    .edweb_input
+    .edweb_hint
 
 ## Erro em vermelho
 .edweb_error            
@@ -68,10 +63,6 @@ Quando há erro de validação, o controle exibe também um filho direto `.edweb
 ## Texto de recomendações
 .edweb_recommend
     .edweb_recommend_strong
-
-"Resolução ideal
-PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."    
-
 
 ## Texto informativo
 .edweb_meta
@@ -157,12 +148,3 @@ PNG com fundo transparente, 192 px de altura ou mais (mínimo 88 px)."
             .edweb_icone_ordem
     .edweb_hint
 
-Escolher vários ícones numa grade (ex.: Values › Locks, até 5). O botão escolhido recebe .is-active e aria-pressed="true"; .edweb_icone_ordem mostra a ordem (1, 2, 3...). Atingido o máximo, os outros botões ficam desativados.
-
-## Local dos controles na janela de edição
-
-Quando um pedido indicar um controle com `##`, consulte a seção correspondente nesta biblioteca e siga a estrutura e as classes documentadas. Se faltar a referência, pergunte ao solicitante como padronizar os nomes das classes antes de implementar o controle.
-
-Na janela do Header, adicione `.edweb-control` ao próprio elemento raiz de cada controle. Por exemplo, use `class="edweb_toggle_switch edweb-control"` no switch. Coloque a dica `.edweb_hint` como filha direta do controle que ela explica. Todo novo input deve ficar dentro de `.window_edit__body`. Reserve a região de `.abas_filhos` exclusivamente para a navegação entre abas.
-
-Em Header › Estilo › Imagem de fundo, ficam os ajustes da imagem e da cor de fundo. Na engrenagem, Altura reúne os ajustes de altura do header. Configuração reúne o switch **Header rola junto com a página** e os ajustes de transparência de rolagem. Com o switch desativado, o header fica fixo no topo.

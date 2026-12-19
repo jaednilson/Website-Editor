@@ -29,7 +29,11 @@ const EDWEB = {
  *   O rótulo (label) fica só para leitores de tela, no código da cor.
  * hintTone (opcional, com embedded): "low" | "ok" → .edweb_hint--low (vermelho) / --ok (verde).
  */
-export function ColorField({ label, value, onChange, groups = [], specials = [], automaticOption, automaticValue = '', automaticColor, error, hint, hintTone = '', component, embedded = false }) {
+export function ColorField({ label, value, onChange, groups = [], specials: options = [], headerPalette = false, automaticOption, automaticValue = '', automaticColor, error, hint, hintTone = '', component, embedded = false }) {
+  const defaultOption = headerPalette ? options.find((option) => option.value === '') : undefined;
+  const specials = defaultOption ? options.filter((option) => option !== defaultOption) : options;
+  if (headerPalette) component = 'edweb_cores_nohover';
+  automaticOption ??= defaultOption?.name;
   const ownId = useId();
   const v = value ?? '';
   const c = component ? EDWEB : ED;
@@ -48,7 +52,7 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
   const body = (a11y) => (
     <>
       {automaticOption && (
-        <div className="edweb_btn_wrap">
+        <div className="edweb_wrap">
           <button type="button" className={c.chip} aria-pressed={v === automaticValue} onClick={() => onChange(automaticValue)}>
             {automaticOption}
           </button>
@@ -84,7 +88,7 @@ export function ColorField({ label, value, onChange, groups = [], specials = [],
               <input type="color" className={c.selector || undefined} value={HEX.test(pickerColor) ? pickerColor : '#ffffff'} aria-label={`${label} (seletor livre)`}
                 onChange={(e) => onChange(e.target.value.toLowerCase())} />
               <input className={c.input} type="text" value={text} maxLength={11}
-                placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (specials.length ? 'automático' : '')}
+                placeholder={v === 'transparent' ? 'transparente' : automaticColor ?? (options.length ? 'automático' : '')}
                 spellCheck={false} onChange={(e) => commitText(e.target.value.trim())} {...a11y} />
             </div>
           );

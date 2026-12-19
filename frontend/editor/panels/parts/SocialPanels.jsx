@@ -182,7 +182,7 @@ function SocialIconsPanel(props) {
     const key = `${path}.style.${field}`;
     const specials = [{ value: '', name: automatic }];
     if (transparent) specials.push({ value: 'transparent', name: 'Transparente' });
-    return <ColorField component={component} label={label} value={style[field]} error={errors[key]} groups={groups}
+    return <ColorField headerPalette={path === 'social'} component={component} label={label} value={style[field]} error={errors[key]} groups={groups}
       specials={specials} onChange={(value) => update(key, value)} />;
   };
   return (
@@ -196,13 +196,13 @@ function SocialIconsPanel(props) {
       <SocialRange {...props} field="gap" label="Gap" />
       <SocialRange {...props} field="padding" label="Padding" />
       {/* Cor do Ícone: .edweb_cores_hover, só "Automático" (sem "Do modelo"/"Mesmo do Normal") */}
-      <CoresHover label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
+      <CoresHover headerPalette={path === 'social'} label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
         states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],
           onChange: (value) => update(`${path}.style.${field}`, value),
         }))} />
       {/* Cor dos botões (antes "Fundo Botões"): .edweb_cores_hover, só "Automático" + "Transparente" */}
-      <CoresHover label="Cor dos botões" groups={groups}
+      <CoresHover headerPalette={path === 'social'} label="Cor dos botões" groups={groups}
         specials={[{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }]}
         states={[['buttonBackground', 'Normal'], ['buttonHoverBackground', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],

@@ -524,7 +524,6 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   font-weight: bold;
   font-size: 14px;
   padding: 8px;
-  border-bottom: 1px #ffeadd solid;
 }
 .edweb_rotulo_line {
   font-weight: bold;
@@ -686,11 +685,14 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .ed-border-row :disabled { opacity: 0.4; }
 
 .ed-code, .edweb_css > .edweb_input { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; tab-size: 2; }
-.edweb_css { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr) auto; }
-/* .edweb_css: o contador fica na linha do rótulo (vem logo depois dele no HTML) */
-.edweb_css > * { grid-column: 1 / -1; }
-.edweb_css > .edweb_rotulo { grid-column: 1; }
-.edweb_css > .edweb_rotulo + .edweb_counter { grid-column: 2; align-self: end; }
+.edweb_css { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
+.edweb_css > .edweb_title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px #ffeadd solid;
+}
 .ed-counter, .edweb_counter { justify-self: end; color: var(--ed-muted); font-size: 11px; }
 /* .edweb_texto_input: o contador sobe para a linha do rótulo (só CSS; a ordem do HTML não muda) */
 .edweb_texto_input { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; }
@@ -708,8 +710,9 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_cores_nohover .edweb_cores_wrap:has(> .edweb_cores_amostras:not(:empty))::before, .edweb_texto_input .edweb_cores_wrap:has(> .edweb_cores_amostras:not(:empty))::before { top: 40px; }
 .edweb_cores_nohover .edweb_cores_group, .edweb_texto_input .edweb_cores_group { min-width: 0; align-content: start; }
 .edweb_cores_nohover .edweb_cores_wrap > .edweb_cores_amostras, .edweb_texto_input .edweb_cores_wrap > .edweb_cores_amostras { grid-column: 1 / -1; justify-self: start; } /* "Automático", em linha própria */
-.edweb_cores_nohover > .edweb_btn_wrap { justify-self: start; }
-.edweb_btn_wrap {
+
+.edweb_cores_nohover > .edweb_wrap {
+  justify-self: start;
   display: flex;
   margin: 6px 0 3px 10px;
 }
