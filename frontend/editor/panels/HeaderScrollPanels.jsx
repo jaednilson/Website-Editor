@@ -1,4 +1,4 @@
-import { ControlTitle } from '../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap } from '../ui/ControlTitle.jsx';
 import { useId } from 'react';
 import { RangeField } from '../ui/index.js';
 
@@ -18,9 +18,11 @@ function HeaderScrollPanel({ draft, update }) {
   return (
     <div className="edweb_toggle_switch edweb-control">
       <ControlTitle><div className="edweb_rotulo">Rolagem</div></ControlTitle>
-      <input id={id} className="edweb_input_switch" type="checkbox" role="switch"
-        checked={!draft.overlayFixed} onChange={(e) => update('overlayFixed', !e.target.checked)} />
-      <label className="edweb_label" htmlFor={id}>Header rola junto com a página</label>
+      <HeaderToggleWrap>
+        <input id={id} className="edweb_input_switch" type="checkbox" role="switch"
+          checked={!draft.overlayFixed} onChange={(e) => update('overlayFixed', !e.target.checked)} />
+        <label className="edweb_label" htmlFor={id}>Header rola junto com a página</label>
+      </HeaderToggleWrap>
     </div>
   );
 }
@@ -35,9 +37,11 @@ function HeaderTransparencyPanel({ draft, update }) {
       {draft.model !== 'overlay' && (
         <div className="edweb_toggle_switch edweb-control">
           <ControlTitle><div className="edweb_rotulo">Transparente sobre o banner</div></ControlTitle>
-          <input id={id} className="edweb_input_switch" type="checkbox" role="switch"
-            checked={Boolean(draft.transparent)} onChange={(e) => update('transparent', e.target.checked)} />
-          <label className="edweb_label" htmlFor={id}>Header transparente sobre o banner de abertura</label>
+          <HeaderToggleWrap>
+            <input id={id} className="edweb_input_switch" type="checkbox" role="switch"
+              checked={Boolean(draft.transparent)} onChange={(e) => update('transparent', e.target.checked)} />
+            <label className="edweb_label" htmlFor={id}>Header transparente sobre o banner de abertura</label>
+          </HeaderToggleWrap>
           <p className="edweb_hint">No computador, o header começa transparente sobre o banner de cada página e ganha a Cor de fundo ao rolar. Vale em todos os modelos.</p>
           {!isTransparent(draft) && <p className="edweb_hint">Ligue “Transparente sobre o banner” para ajustar a transparência durante a rolagem.</p>}
         </div>

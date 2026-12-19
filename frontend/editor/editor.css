@@ -685,9 +685,6 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .ed-border-row :disabled { opacity: 0.4; }
 .edweb_toggle_switch:has(> .edweb_select) { grid-template-columns: 76px minmax(0, 1fr) auto; }
 .edweb_toggle_switch > .edweb_wrap_toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
-.edweb_wrap_toggle {
-  margin: 0px 0 5px 0;
-}
 .edweb_toggle_switch:has(> .edweb_border_side) { grid-template-columns: max-content 76px minmax(0, 1fr) auto; column-gap: 6px; }
 .edweb_toggle_switch > .edweb_border_side { grid-column: 1; font-weight: 600; }
 .edweb_toggle_switch > .edweb_wrap { display: flex; align-items: center; gap: 4px; }

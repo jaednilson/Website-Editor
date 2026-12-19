@@ -1,4 +1,4 @@
-import { ControlTitle } from '../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap } from '../ui/ControlTitle.jsx';
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
 import { ColorField, RangeField } from '../ui/index.js';
 import { useId } from 'react';
@@ -41,9 +41,11 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
     <>
       <div className="edweb_toggle_switch edweb-control">
         <ControlTitle><div className="edweb_rotulo">Borda da Pagina Atual</div></ControlTitle>
-        <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
-          onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
-        <label className="edweb_label" htmlFor={id}>Página atual</label>
+        <HeaderToggleWrap>
+          <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
+            onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
+          <label className="edweb_label" htmlFor={id}>Página atual</label>
+        </HeaderToggleWrap>
         <p className="edweb_hint">
           O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui.
         </p>

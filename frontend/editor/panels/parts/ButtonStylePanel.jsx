@@ -1,4 +1,4 @@
-import { ControlTitle } from '../../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap } from '../../ui/ControlTitle.jsx';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, CssField, RangeField, Segmented, SegmentedField } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
@@ -243,9 +243,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     <>
       <div className="edweb_toggle_switch edweb-control">
         <ControlTitle><div className="edweb_rotulo">Largura</div></ControlTitle>
-        <input id={fixedWidthId} className="edweb_input_switch" type="checkbox" role="switch" checked={fixedWidth}
-          onChange={(e) => update(`${path}.width`, e.target.checked ? Math.max(limits.btnWidthMin, 120) : 0)} />
-        <label className="edweb_label" htmlFor={fixedWidthId}>Largura fixa</label>
+        <HeaderToggleWrap>
+          <input id={fixedWidthId} className="edweb_input_switch" type="checkbox" role="switch" checked={fixedWidth}
+            onChange={(e) => update(`${path}.width`, e.target.checked ? Math.max(limits.btnWidthMin, 120) : 0)} />
+          <label className="edweb_label" htmlFor={fixedWidthId}>Largura fixa</label>
+        </HeaderToggleWrap>
         {!fixedWidth && <p className="edweb_hint">Automática: a largura acompanha o texto.</p>}
       </div>
       {fixedWidth && (

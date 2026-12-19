@@ -154,7 +154,7 @@
         .edweb_rotulo
     .edweb_wrap_toggle
         .edweb_input_switch
-        .edweb_label 
+        .edweb_label
 
 ## Input Range
 .edweb_input_range

@@ -1,4 +1,4 @@
-import { ControlTitle } from '../../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap } from '../../ui/ControlTitle.jsx';
 import { Fragment, useId, useState } from 'react';
 import { Toggle } from '../../ui/index.js';
 
@@ -48,13 +48,14 @@ function BorderRow({ label, value, onChange, max, lineColor, showSide }) {
  * Editor das 4 bordas (superior, direita, inferior, esquerda), com opção de vincular os lados.
  * title: o título vai junto da chave, no padrão .edweb_toggle_switch (docs/doc_biblioteca_estilos):
  * .edweb_toggle_switch
- *     .edweb_rotulo            (title, ex.: "Borda")
- *     .edweb_input_switch
- *     .edweb_label         ("Mesma borda nos 4 lados")
+ *     .edweb_title
+ *         .edweb_rotulo
+ *     .edweb_wrap_toggle
+ *         .edweb_input_switch
+ *         .edweb_label         ("Mesma borda nos 4 lados")
  */
 export function BorderEditor({ value, onChange, max = 10, title = null, hint, lineColor = false }) {
   const SwitchWrap = lineColor ? Fragment : 'div';
-  const ControlWrap = lineColor ? 'div' : Fragment;
   const allSame = SIDES.every(([s]) => same(value[s], value.top));
   const [linked, setLinked] = useState(allSame);
   const switchId = useId();
@@ -73,10 +74,10 @@ export function BorderEditor({ value, onChange, max = 10, title = null, hint, li
           <ControlTitle>
             <div className="edweb_rotulo">{title}</div>
           </ControlTitle>
-          <ControlWrap {...(lineColor ? { className: 'edweb_wrap_toggle' } : {})}>
+          <HeaderToggleWrap>
             {linkSwitch}
             <label className="edweb_label" htmlFor={switchId}>Mesma borda nos 4 lados</label>
-          </ControlWrap>
+          </HeaderToggleWrap>
         </SwitchWrap>
       ) : (
         <Toggle label="Mesma borda nos 4 lados" checked={linked} onChange={setLinkedAll} />
