@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ColorField } from '../../ui/index.js';
 import { colorGroups } from '../../lib/colorGroups.js';
 import { contrast } from '../../lib/color.js';
@@ -51,10 +51,12 @@ export function textColorChild(textPath, label, bgPath) {
  * Cores de um texto em todos os itens de uma lista (cards, contatos...).
  * Padrão: "Todos os itens" (a cor vale para a lista inteira, numa alteração só); dá para escolher um item.
  */
-function ListTextColorPanel({ listPath, field, bgPath, label, ...props }) {
+/** itemLabel: rótulo do seletor de item (padrão "Item"; ex.: "Item pergunta" no Faq › Aparência). */
+export function ListTextColorPanel({ listPath, field, bgPath, label, itemLabel = 'Item', ...props }) {
   const items = getIn(props.draft, listPath) ?? [];
   const [selected, setSelected] = useState('all');
-  if (!items.length) return <p className="ed-field__hint">Adicione um item à lista.</p>;
+  const selectId = useId();
+  if (!items.length) return <p className="edweb_hint">Adicione um item à lista.</p>;
   const index = selected === 'all' ? 'all' : Math.min(selected, items.length - 1);
 
   let panel;
@@ -91,15 +93,16 @@ function ListTextColorPanel({ listPath, field, bgPath, label, ...props }) {
 
   return (
     <>
-      <label className="ed-field">
-        <span className="ed-field__label">Item</span>
-        <select className="ed-select" value={index} onChange={(event) => setSelected(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
+      {/* ## Input Select da biblioteca (docs/doc_biblioteca_estilos.md, 2026-12-17) */}
+      <div className="edweb_input_select">
+        <label className="edweb_rotulo" htmlFor={selectId}>{itemLabel}</label>
+        <select className="edweb_select" id={selectId} value={index} onChange={(event) => setSelected(event.target.value === 'all' ? 'all' : Number(event.target.value))}>
           <option value="all">Todos os itens ({items.length})</option>
           {items.map((item, i) => (
             <option value={i} key={i}>{item.title || item.name || item.label || item.q || item.value || `Item ${i + 1}`}</option>
           ))}
         </select>
-      </label>
+      </div>
       {panel}
     </>
   );
@@ -122,6 +125,20 @@ export function listTextColorsTab(listPath, fields, bgPath) {
     }),
   };
 }
+
+/**
+ * Faq › Perguntas › Estilo › Aparência (2026-12-17): Item pergunta + Cor de pergunta, Item resposta + Cor de resposta.
+ * Biblioteca: ## Input Select (.edweb_input_select) e as cores do TextColorPanel.
+ */
+export function FaqLookPanel(props) {
+  return (
+    <>
+      <ListTextColorPanel {...props} listPath="faq.items" field="q" label="Cor de pergunta" itemLabel="Item pergunta" />
+      <ListTextColorPanel {...props} listPath="faq.items" field="a" label="Cor de resposta" itemLabel="Item resposta" />
+    </>
+  );
+}
+FaqLookPanel.deviceAware = true;
 
 // Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
 TextColorPanel.deviceAware = true;

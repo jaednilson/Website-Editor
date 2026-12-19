@@ -1,6 +1,6 @@
 /** Serviços › Cards Parallax: lista de cards (foto, título, texto e botão) e Aparência. */
 import { useState } from 'react';
-import { Button, Field, IconButton, ImageUpload, RangeField, Segmented, TextField } from '../../ui/index.js';
+import { Button, Field, IconButton, ImageUpload, RangeField, Segmented, TextField, SegmentedField } from '../../ui/index.js';
 
 const P = 'services.parallax';
 
@@ -94,12 +94,8 @@ export function ServicesParallaxStylePanel({ draft, update, limits }) {
   const px = draft.services.parallax;
   return (
     <>
-      <Field label="Colunas (desktop)" hint="No tablet são 2 colunas e no celular 1.">
-        {() => (
-          <Segmented label="Colunas" value={String(px.columns)} onChange={(v) => update(`${P}.columns`, Number(v))}
+      <SegmentedField label="Colunas (desktop)" groupLabel="Colunas" hint="No tablet são 2 colunas e no celular 1." value={String(px.columns)} onChange={(v) => update(`${P}.columns`, Number(v))}
             options={limits.columns.map((c) => ({ value: String(c), label: `${c} colunas` }))} />
-        )}
-      </Field>
       <RangeField label="Altura dos cards" unit="px" min={limits.parallaxHeightMin} max={limits.parallaxHeightMax}
         value={px.height} onChange={(v) => update(`${P}.height`, v)} />
       <RangeField label="Arredondamento (border-radius)" unit="px" min={0} max={limits.cardRadiusMax}

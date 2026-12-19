@@ -43,14 +43,45 @@ final class ContentService
         return ['header' => $this->header, 'home' => $this->home, 'about' => $this->about, 'footer' => $this->footer, 'services' => $this->services, 'contact' => $this->contact, 'site' => $this->site, 'cookies' => $this->cookies];
     }
 
+    /** Schema de um componente; páginas novas ("page-04", SitePages): CustomPageSchema. */
+    private function schema(string $name): object
+    {
+        return $this->schemas()[$name] ?? (SitePages::isCustom($name)
+            ? new CustomPageSchema($this->media, $name)
+            : throw new \InvalidArgumentException("Componente desconhecido: {$name}"));
+    }
+
+    /** @return string[] todos os componentes, com as páginas novas */
+    public function names(): array
+    {
+        return [...array_keys($this->schemas()), ...array_keys(SitePages::customSlugs())];
+    }
+
     public function has(string $name): bool
     {
-        return isset($this->schemas()[$name]);
+        return isset($this->schemas()[$name]) || SitePages::isCustom($name);
+    }
+
+    /**
+     * Exclui de vez o conteúdo de uma página (Gerenciamento de páginas): conteúdo, revisões e nomes dos elementos.
+     */
+    public function remove(string $name): void
+    {
+        @unlink($this->store->file('content/' . $name));
+        foreach (glob(dirname($this->store->file("revisions/{$name}/x")) . '/*.json') ?: [] as $file) {
+            @unlink($file);
+        }
+        @rmdir(dirname($this->store->file("revisions/{$name}/x")));
+        $all = $this->store->read(self::ELEMENT_NAMES);
+        if (is_array($all) && array_key_exists($name, $all)) {
+            unset($all[$name]);
+            $this->store->write(self::ELEMENT_NAMES, (object) $all);
+        }
     }
 
     public function limits(string $name): array
     {
-        $schema = $this->schemas()[$name];
+        $schema = $this->schema($name);
         // Schema com limites calculados (ex.: Header › ícones sociais medidos): editorLimits(); senão a constante
         return method_exists($schema, 'editorLimits') ? $schema::editorLimits() : $schema::LIMITS;
     }
@@ -58,7 +89,7 @@ final class ContentService
     /** Conteúdo publicado de um componente (normalizado). */
     public function get(string $name): array
     {
-        $schema = $this->schemas()[$name];
+        $schema = $this->schema($name);
         $stored = $this->store->read('content/' . $name);
         if (!is_array($stored) && $name === 'footer') {
             $stored = $this->migrateFooter();
@@ -97,7 +128,7 @@ final class ContentService
     /** Normaliza com a camada Mobile (<componente>._mobile; App\Content\MobileLayer). @return array{0: array, 1: array} */
     private function normalize(string $name, array $input): array
     {
-        $schema = $this->schemas()[$name];
+        $schema = $this->schema($name);
         return MobileLayer::normalize($name, $input, static fn (array $in): array => $schema->normalize($in));
     }
 
@@ -151,7 +182,7 @@ final class ContentService
         // Endereço das páginas (Topo da página › Nome do bloco; PageRoutes): não pode repetir o de outra página
         $routesBefore = PageRoutes::current($this);
         $routesAfter = $routesBefore;
-        foreach (array_keys(PageRoutes::PAGES) as $page) {
+        foreach (array_keys(SitePages::defaultSlugs()) as $page) {
             if (isset($valid[$page])) {
                 $routesAfter[$page] = PageRoutes::slug($valid[$page]['hero'] ?? null, $page);
             }
@@ -166,7 +197,7 @@ final class ContentService
         }
         // Página com endereço novo: o antigo redireciona para o novo e os links do conteúdo passam a apontar para ele
         $extra = []; // componentes que não estavam no salvar, mas tinham links para o endereço antigo
-        $moved = array_filter(array_keys(PageRoutes::PAGES), static fn ($p) => $routesAfter[$p] !== $routesBefore[$p]);
+        $moved = array_filter(array_keys(SitePages::defaultSlugs()), static fn ($p) => $routesAfter[$p] !== $routesBefore[$p]);
         foreach ($moved as $page) {
             // Todos os endereços antigos da página (o de agora, os anteriores e o padrão) passam a ser o novo
             $olds = array_keys(PageRoutes::redirects($this->store, $routesBefore), $page, true);
@@ -177,7 +208,7 @@ final class ContentService
                 foreach ($valid as $name => $data) {
                     $valid[$name] = PageRoutes::relink($data, $old, $routesAfter[$page])[0];
                 }
-                foreach (array_keys($this->schemas()) as $name) {
+                foreach ($this->names() as $name) {
                     $stored = isset($valid[$name]) ? null : ($extra[$name] ?? $this->store->read('content/' . $name));
                     if (!is_array($stored)) {
                         continue;

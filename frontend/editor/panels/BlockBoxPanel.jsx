@@ -1,4 +1,4 @@
-import { Field, RangeField, Segmented } from '../ui/index.js';
+import { Field, RangeField, Segmented, SegmentedField } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 
 /** Mesmos limites de App\Content\BlockBox::LIMITS no PHP (% da tela). */
@@ -28,16 +28,12 @@ export default function BlockBoxPanel({ draft, update, which, block, footer = fa
     const custom = box.height !== null;
     return (
       <>
-        <Field label="Altura do bloco">
-          {() => (
-            <Segmented label="Altura do bloco" value={custom ? 'custom' : 'default'}
+        <SegmentedField label="Altura do bloco" value={custom ? 'custom' : 'default'}
               onChange={(v) => set({ height: v === 'custom' ? (footer ? 100 : 60) : null })}
               options={[
                 { value: 'default', label: footer ? 'Padrão (tela cheia)' : 'Padrão (conteúdo)' },
                 { value: 'custom', label: 'Personalizada' },
               ]} />
-          )}
-        </Field>
         {custom && (
           <RangeField label="Altura mínima" unit="% da tela" min={LIMITS.heightMin} max={LIMITS.heightMax}
             value={box.height} onChange={(v) => set({ height: v })} />
@@ -55,16 +51,12 @@ export default function BlockBoxPanel({ draft, update, which, block, footer = fa
   const base = startAt ?? (footer ? 5 : 20); // ponto de partida ao personalizar (footer: 48 px ≈ 5% da tela)
   return (
     <>
-      <Field label="Margem (espaço em cima e embaixo)">
-        {() => (
-          <Segmented label="Margem" value={custom ? 'custom' : 'default'}
+      <SegmentedField label="Margem (espaço em cima e embaixo)" groupLabel="Margem" value={custom ? 'custom' : 'default'}
             onChange={(v) => set(v === 'custom' ? { top: base, bottom: base } : { top: null, bottom: null })}
             options={[
               { value: 'default', label: defaultLabel ?? (footer ? 'Padrão (48 px)' : 'Padrão (20% da tela)') },
               { value: 'custom', label: 'Personalizada' },
             ]} />
-        )}
-      </Field>
       {custom && (
         <>
           <RangeField label="Em cima" unit="% da tela" min={0} max={Math.min(maxMargin, LIMITS.marginMax)}
@@ -164,6 +156,7 @@ export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = 
           ? 'O bloco ocupa pelo menos essa parte da tela; o conteúdo fica centralizado. Se o conteúdo for maior, o bloco cresce junto.'
           : defaultHint} />
       <div className="edweb_botoes_segmentados">
+        <span className="edweb_rotulo">Altura do bloco</span>
         <Segmented label="Altura do bloco" value={customH ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
           onChange={(v) => set({ height: v === 'custom' ? hStart : null, ...mobileOnDesktopChange })}
           options={[{ value: 'default', label: hLabel }, { value: 'custom', label: 'Personalizada' }]} />
@@ -175,6 +168,7 @@ export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = 
             onChange={(v) => set({ margin: v, ...marginMobileOnChange })}
             hint="Espaço interno do bloco, em cima e embaixo: o fundo continua de ponta a ponta." />
           <div className="edweb_botoes_segmentados">
+            <span className="edweb_rotulo">Margem (em cima e embaixo)</span>
             <Segmented label="Margem" value={customPx ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
               onChange={(v) => set({ margin: v === 'custom' ? MARGIN_DEFAULT : null, ...marginMobileOnChange })}
               options={[{ value: 'default', label: `Padrão (${MARGIN_DEFAULT} px)` }, { value: 'custom', label: 'Personalizada' }]} />

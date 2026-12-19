@@ -39,9 +39,11 @@ export function TextField({ label, hint, error, value, onChange, classes = {}, i
 
 /**
  * classes (opcional): { root, label, range, hint } — classes de componente (ex.: .edweb_input_range > .edweb_rotulo + .edweb_range + .edweb_hint).
- *   Sem classes, continua .ed-field > .ed-field__label + .ed-range.
+ *   Sem classes, usa a da biblioteca: .edweb_input_range > .edweb_rotulo + .edweb_range (+ .edweb_hint).
  */
-export function RangeField({ label, hint, value, onChange, min, max, step = 1, unit = '', classes = {}, after = null }) {
+// ## Input Range da biblioteca (docs/doc_biblioteca_estilos.md): padrão de todo RangeField desde 2026-12-17
+const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+export function RangeField({ label, hint, value, onChange, min, max, step = 1, unit = '', classes = RANGE_CLASSES, after = null }) {
   return (
     <Field label={`${label}: ${value}${unit}`} hint={hint} classes={classes} after={after}>
       {(a11y) => (

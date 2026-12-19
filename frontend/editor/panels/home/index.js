@@ -1,4 +1,6 @@
 import CssPanel from '../CssPanel.jsx';
+import { itemTextWindows } from '../parts/ItemTextPanel.jsx';
+import { ITEM_TEXTS } from '../itemTexts.js';
 import { CssPadrao } from '../../ui/CssField.jsx';
 import BlockBoxPanel from '../BlockBoxPanel.jsx';
 import { listTextColorsTab } from './TextColorPanel.jsx';
@@ -291,6 +293,9 @@ export const HOME_PANELS = {
       },
     ],
   },
+
+  // Título / Subtítulo dos itens (2026-12-18): janelas próprias geradas de ../itemTexts.js
+  ...itemTextWindows(ITEM_TEXTS.home),
 
   // ---------- Bloco 3 — sobre a empresa ----------
   about: blockWindow({

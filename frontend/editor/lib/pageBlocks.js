@@ -30,6 +30,10 @@ export const PAGE_BLOCKS = {
     hero: { name: 'Topo da página', h1: true },
     form: { name: 'Formulário de contato' },
   },
+  // Páginas novas do Gerenciamento de páginas (CustomPageSchema)
+  page: {
+    hero: { name: 'Topo da página', h1: true },
+  },
 };
 
 /**

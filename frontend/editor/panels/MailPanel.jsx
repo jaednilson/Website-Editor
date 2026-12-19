@@ -66,13 +66,13 @@ export default function MailPanel({ api }) {
         {field('host', 'Servidor SMTP', { placeholder: 'mail.minhaempresa.com.br' })}
         {field('port', 'Porta', { type: 'number', min: 1, max: 65535 })}
       </div>
-      <label className="ed-field">
-        <span className="ed-field__label">Segurança</span>
-        <select className="ed-select" value={cfg.security} onChange={(e) => securityChange(e.target.value)}>
+      <div className="edweb_input_select">
+        <label className="edweb_rotulo" htmlFor="ed-mail-security">Segurança</label>
+        <select className="edweb_select" id="ed-mail-security" value={cfg.security} onChange={(e) => securityChange(e.target.value)}>
           <option value="ssl">SSL (porta 465)</option>
           <option value="tls">TLS / STARTTLS (porta 587)</option>
         </select>
-      </label>
+      </div>
       <label className="ed-field">
         <span className="ed-field__label">Senha da conta</span>
         <input className="ed-input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}

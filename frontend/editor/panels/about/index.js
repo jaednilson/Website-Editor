@@ -1,12 +1,15 @@
 /** Janelas de edição do componente "about" (página /about), no mesmo padrão da home. */
 import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
+import { itemTextWindows } from '../parts/ItemTextPanel.jsx';
+import { ITEM_TEXTS } from '../itemTexts.js';
 import BannerBackgroundPanel from '../home/BannerBackgroundPanel.jsx';
 import { BlockColorPanel } from '../home/parts.jsx';
 import { ColumnsLayoutPanel } from '../home/LayoutPanels.jsx';
 import { I, blockCss, blockWindow } from '../home/index.js';
 import NavElementPanel from './NavElementPanel.jsx';
 import {
-  HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, TeamMembersPanel, ValuesItemsPanel, ValuesLocksStylePanel,
+  CaseartTransitionPanel,
+  HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, TeamMembersPanel, ValuesItemsPanel, ValuesLocksLookPanel, ValuesLocksStylePanel,
 } from './AboutPagePanels.jsx';
 
 export const ICON = {
@@ -35,10 +38,45 @@ export const listWindow = ({ title, block, Component, errorPrefix, look, cssLabe
     { id: 'items', label: title, children: [{ id: 'list', label: 'Lista', Component, errorPrefixes: [errorPrefix] }] },
     colors,
     { id: 'style', label: 'Estilo', children: [...(look ? [look] : []), blockCss(block, 'item', cssLabel)] },
-  ],
+  ].filter(Boolean), // sem colors (ex.: Faq › Perguntas, cores na Aparência): só lista | Estilo
 });
 
+export const valuesWindow = (advantage, block = 'values') => ({
+    title: advantage ? (block === 'why' ? 'Advantage' : 'Cards') : 'Locks',
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: 'Cards', children: [{ id: 'list', label: 'Lista', Component: ValuesItemsPanel, props: { advantage, block, rotating: true }, errorPrefixes: [`${block}.items`] }] },
+      // Comportamento (2026-12-17): como os ícones se alternam
+      { id: 'behavior', label: 'Comportamento', children: [{ id: 'motion', label: 'Ícones', Component: ValuesLocksStylePanel, props: { advantage, block, rotating: true }, errorPrefixes: [`${block}.${advantage ? 'advantage' : 'locks'}`] }] },
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          // Aparência (2026-12-17): seletor de item + fundo, ícones, título, texto, alinhamento (e arredondamento)
+          { id: 'look', label: 'Aparência', Component: ValuesLocksLookPanel, props: { advantage, block, rotating: true }, errorPrefixes: [`${block}.radius`, new RegExp(`^${block}\\.items\\.\\d+\\.(lk|advantage|textColors)\\.`)] },
+          { ...blockCss(block, advantage ? (block === 'why' ? 'advantage' : 'item') : 'locks', 'em cada card'), label: 'CSS' },
+        ],
+      },
+    ],
+  });
+
+const stepsWindow = (title, images = false, transitions = false) => ({
+    title,
+    keepOrder: true,
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: 'Etapas', children: [{ id: 'list', label: 'Lista', Component: ProcessStepsPanel, props: { locks: images }, errorPrefixes: ['process.steps'] }] },
+      { id: 'style', label: 'Estilo', children: [
+        { id: 'look', label: 'Aparência', Component: ValuesLocksLookPanel, props: { steps: true }, errorPrefixes: ['process.radius', /^process\.steps\.\d+\.(appearance|textColors)\./] },
+        ...(transitions ? [{ id: 'transition', label: 'Transição', Component: CaseartTransitionPanel, errorPrefixes: ['process.caseartTransition'] }] : []),
+        { ...blockCss('process', 'item', 'em cada etapa'), label: 'CSS' },
+      ] },
+    ],
+  });
+
 export const ABOUT_PANELS = {
+  // Título / Subtítulo dos itens (2026-12-18): janelas próprias geradas de ../itemTexts.js
+  ...itemTextWindows(ITEM_TEXTS.about),
   // ---------- Topo da página ----------
   hero: {
     ...blockWindow({
@@ -110,43 +148,23 @@ export const ABOUT_PANELS = {
     ],
     blockChildren: [colorChild('values'), headLayout('values', 'cards')],
   }),
-  'values-items': listWindow({
-    title: 'Cards', block: 'values', Component: ValuesItemsPanel, errorPrefix: 'values.items', cssLabel: 'em cada card',
-    colors: listTextColorsTab('values.items', { title: 'Título', text: 'Texto' }),
-    look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'values.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['values.radius'] },
-  }),
-
-  'values-locks': {
-    title: 'Locks',
-    defaultTab: 'items',
-    tabs: [
-      { id: 'items', label: 'Cards', children: [{ id: 'list', label: 'Lista', Component: ValuesItemsPanel, props: { locks: true }, errorPrefixes: ['values.items'] }] },
-      listTextColorsTab('values.items', { title: 'Título', text: 'Texto' }),
-      {
-        id: 'style',
-        label: 'Estilo',
-        children: [
-          { id: 'motion', label: 'Ícones', Component: ValuesLocksStylePanel, errorPrefixes: ['values.locks'] },
-          { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'values.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['values.radius'] },
-          blockCss('values', 'locks', 'em cada card Locks'),
-        ],
-      },
-    ],
-  },
+  'values-items': valuesWindow(true),
+  'values-locks': valuesWindow(false),
 
   // ---------- Como trabalhamos ----------
   process: blockWindow({
     title: 'Como trabalhamos',
     block: 'process',
     elements: [
-      { id: 'process-steps', name: 'Etapas', desc: (d) => `${d.process.steps.length} etapa(s) numeradas.`, fixed: true, icon: ICON.steps },
+      { id: 'process-steps', name: 'Etapas', desc: (d) => `${d.process.steps.length} etapa(s) numeradas.`, path: 'process.stepsVisible', unique: true, offWhenOn: ['process.locksVisible', 'process.caseartVisible'], icon: ICON.steps },
+      { id: 'process-locks', name: 'Etapas Locks', desc: 'Etapas animadas com uma imagem por passo.', path: 'process.locksVisible', unique: true, offWhenOn: ['process.stepsVisible', 'process.caseartVisible'], icon: ICON.steps },
+      { id: 'process-caseart', name: 'Caseart', desc: 'Painel fotográfico com índice de etapas.', path: 'process.caseartVisible', unique: true, offWhenOn: ['process.stepsVisible', 'process.locksVisible'], icon: ICON.steps },
     ],
     blockChildren: [colorChild('process'), headLayout('process', 'etapas', false)],
   }),
-  'process-steps': listWindow({
-    title: 'Etapas', block: 'process', Component: ProcessStepsPanel, errorPrefix: 'process.steps', cssLabel: 'em cada etapa',
-    colors: listTextColorsTab('process.steps', { title: 'Título', text: 'Texto' }),
-  }),
+  'process-steps': stepsWindow('Etapas'),
+  'process-locks': stepsWindow('Etapas Locks', true),
+  'process-caseart': stepsWindow('Caseart', true, true),
 
   // ---------- Equipe ----------
   team: blockWindow({
@@ -185,8 +203,10 @@ export function aboutRegionOf(key) {
   if (field === 'text') return `${block}-text`;
   if (block === 'story' && field === 'stats') return 'story-stats';
   if (block === 'values' && (field === 'locks' || field === 'locksVisible')) return 'values-locks';
-  if (block === 'values' && (field === 'items' || field === 'radius')) return 'values-items';
-  if (block === 'process' && field === 'steps') return 'process-steps';
+  if (block === 'values' && (field === 'advantage' || field === 'items' || field === 'radius')) return 'values-items';
+  if (block === 'process' && (field === 'caseartVisible' || field === 'caseartTransition')) return 'process-caseart';
+  if (block === 'process' && field === 'locksVisible') return 'process-locks';
+  if (block === 'process' && (field === 'steps' || field === 'stepsVisible' || field === 'radius')) return 'process-steps';
   if (block === 'team' && (field === 'members' || field === 'radius')) return 'team-members';
   return block;
 }

@@ -209,7 +209,16 @@ function GoogleFont({ family, error, onSelect }) {
 }
 
 /** Configurações › Layout: largura máxima do conteúdo. */
+// Transição do hover (## Input Select): chaves de SiteSchema::HOVER_TIMES
+const HOVER_OPTIONS = [['none', 'Sem transição (instantânea)'], ['fast', 'Rápida (0,15 s)'], ['smooth', 'Suave (0,3 s)'], ['slow', 'Lenta (0,5 s)'], ['silk', 'Extra suave (0,8 s)']];
+// Efeitos de hover (## Input Select): chaves de SiteSchema::HOVER_EFFECTS
+const HOVER_FX = [['none', 'Nenhum'], ['fade', 'Esmaecimento'], ['lift', 'Elevar'], ['grow', 'Aumentar'], ['shrink', 'Encolher'], ['glow', 'Brilho'],
+  ['ring', 'Contorno'], ['tilt', 'Inclinar'], ['slide', 'Deslizar'], ['pulse', 'Pulsar'], ['wobble', 'Balançar']];
+
+/** Ícone Engrenagem › Site Config (2026-12-18): largura máxima do conteúdo + transição do hover. */
 export function SiteLayoutPanel({ draft, update, limits }) {
+  const hoverId = useId();
+  const fxId = useId();
   return (
     <>
       <RangeField label="Largura máxima do conteúdo" unit="px" min={limits.containerMin} max={limits.containerMax} step={20}
@@ -217,9 +226,59 @@ export function SiteLayoutPanel({ draft, update, limits }) {
       <p className="ed-field__hint">
         Até onde textos e blocos se estendem em telas grandes (as linhas tracejadas do editor). Os fundos dos blocos continuam de ponta a ponta. Recomendado: 1200 px.
       </p>
+      <div className="edweb_input_select">
+        <label className="edweb_rotulo" htmlFor={hoverId}>Transição do hover</label>
+        <select className="edweb_select" id={hoverId} value={draft.layout.hover ?? 'fast'} onChange={(e) => update('layout.hover', e.target.value)}>
+          {HOVER_OPTIONS.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+        </select>
+        <p className="edweb_hint">Velocidade da troca de cor (e do efeito) ao passar o mouse nos botões, no menu e nos itens do rodapé.</p>
+      </div>
+      <div className="edweb_input_select">
+        <label className="edweb_rotulo" htmlFor={fxId}>Efeitos de hover</label>
+        <select className="edweb_select" id={fxId} value={draft.layout.hoverFx ?? 'none'} onChange={(e) => update('layout.hoverFx', e.target.value)}>
+          {HOVER_FX.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+        </select>
+        <p className="edweb_hint">Animação dos botões e dos links do menu ao passar o mouse, no site inteiro. Passe o mouse num botão para ver.</p>
+      </div>
     </>
   );
 }
 
 // Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
 SiteFontsPanel.deviceAware = true;
+
+/**
+ * Estilo › Fontes / Cores (2026-12-18): as opções de antes (Título | Texto | Menu; Fundo | Textos | Botões) num
+ * ## Input Select no topo; abre na primeira opção com erro.
+ */
+function GroupPanel({ options, label, ...props }) {
+  const id = useId();
+  const withError = options.find((o) => Object.keys(props.errors ?? {}).some((k) => o.errors.some((p) => k.startsWith(p))));
+  const [key, setKey] = useState((withError ?? options[0]).id);
+  const opt = options.find((o) => o.id === key) ?? options[0];
+  const { Component } = opt;
+  return (
+    <>
+      <div className="edweb_input_select">
+        <label className="edweb_rotulo" htmlFor={id}>{label}</label>
+        <select className="edweb_select" id={id} value={opt.id} onChange={(e) => setKey(e.target.value)}>
+          {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+        </select>
+      </div>
+      <Component key={opt.id} {...props} {...(opt.props ?? {})} />
+    </>
+  );
+}
+const FONT_OPTIONS = [['heading', 'Título'], ['body', 'Texto'], ['menu', 'Menu']].map(([which, label]) => ({
+  id: which, label, Component: SiteFontsPanel, props: { which }, errors: [`fonts.${which}`, `fonts.mobile.${which}`, ...(which === 'body' ? ['fonts.baseSize'] : [])],
+}));
+const COLOR_OPTIONS = [
+  { id: 'bg', label: 'Fundo', Component: SiteBgColorsPanel, errors: ['colors.bg', 'colors.surface', 'colors.mobile.bg', 'colors.mobile.surface'] },
+  { id: 'text', label: 'Textos', Component: SiteTextColorsPanel, errors: ['colors.text', 'colors.textDark', 'colors.mobile.text', 'colors.mobile.textDark'] },
+  { id: 'buttons', label: 'Botões', Component: SiteButtonColorsPanel, errors: ['colors.accent', 'colors.primary', 'colors.mobile.accent', 'colors.mobile.primary'] },
+];
+export function SiteFontsGroupPanel(props) { return <GroupPanel {...props} label="Fonte de" options={FONT_OPTIONS} />; }
+export function SiteColorsGroupPanel(props) { return <GroupPanel {...props} label="Cores de" options={COLOR_OPTIONS} />; }
+SiteFontsGroupPanel.deviceAware = true;
+SiteColorsGroupPanel.deviceAware = true;
+

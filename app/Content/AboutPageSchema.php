@@ -21,6 +21,13 @@ final class AboutPageSchema
     use PageSchemaTools;
 
     public const LIMITS = [
+        'caseartTransitions' => [
+            'right' => 'Revelar para a direita', 'left' => 'Revelar para a esquerda',
+            'down' => 'Revelar para baixo', 'up' => 'Revelar para cima',
+            'fade' => 'Dissolver', 'circle' => 'Abrir em círculo',
+            'diagonal' => 'Corte diagonal', 'doors' => 'Abrir do centro',
+            'none' => 'Sem animação',
+        ],
         'seoTitleMax'       => 70,
         'seoDescriptionMax' => 170,
         'titleMax'          => 100,
@@ -50,6 +57,7 @@ final class AboutPageSchema
         'imageRadiusMax'    => 40,
         'cardRadiusMax'     => 32,
         'itemsMax'          => 6,
+        'cardGapMax'        => 64,  // Values › Locks/Advantage › Aparência: espaço entre os cards / dentro do card (px)
         'itemTitleMax'      => 60,
         'itemTextMax'       => 260,
         'stepsMax'          => 6,
@@ -81,8 +89,8 @@ final class AboutPageSchema
     public const SCOPES = [
         'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
         'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .block-image', 'relImage' => '.page-story .block-rel-image', 'eyebrow' => '.page-story .block-eyebrow', 'button' => '.page-story .block-cta__btn'],
-        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'locks' => '.page-values .page-values__lk-card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow'],
-        'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step', 'button' => '.page-process .block-cta__btn', 'image' => '.page-process .block-image', 'relImage' => '.page-process .block-rel-image', 'eyebrow' => '.page-process .block-eyebrow'],
+        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'itemsTitle' => '.page-values .page-values__card .page-values__title', 'itemsText' => '.page-values .page-values__card .page-values__text', 'locksTitle' => '.page-values .page-values__lk-card .page-values__title', 'locksText' => '.page-values .page-values__lk-card .page-values__text', 'locks' => '.page-values .page-values__lk-card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow'],
+        'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step', 'stepsTitle' => '.page-process .page-process__steps--plain .page-process__title', 'stepsText' => '.page-process .page-process__steps--plain .page-process__text', 'locksTitle' => '.page-process process-locks:not(.process-caseart) .page-process__title', 'locksText' => '.page-process process-locks:not(.process-caseart) .page-process__text', 'caseartTitle' => '.page-process .process-caseart .page-process__title', 'caseartText' => '.page-process .process-caseart .page-process__text', 'button' => '.page-process .block-cta__btn', 'image' => '.page-process .block-image', 'relImage' => '.page-process .block-rel-image', 'eyebrow' => '.page-process .block-eyebrow'],
         'team'    => ['team' => '.page-team', 'title' => '.page-team .page-head__title', 'subtitle' => '.page-team .page-head__subtitle', 'item' => '.page-team .page-team__member', 'button' => '.page-team .block-cta__btn', 'image' => '.page-team .block-image', 'relImage' => '.page-team .block-rel-image', 'eyebrow' => '.page-team .block-eyebrow'],
     ];
 
@@ -163,6 +171,7 @@ final class AboutPageSchema
                 // items[].icons; vazio = só o ícone do card). Só um de Cards | Locks ligado.
                 'locksVisible'    => false,
                 'locks'           => ['interval' => 3, 'transition' => 'slide'],
+                'advantage'           => ['interval' => 3, 'transition' => 'slide'],
                 'items'           => [
                     ['icon' => 'ruler', 'title' => 'Our Mission', 'text' => 'Deliver well-built spaces with honest pricing, clear timelines and a team that communicates every step of the way.'],
                     ['icon' => 'building', 'title' => 'Our Vision', 'text' => 'Be the most trusted construction partner in our community, known for quality that lasts for generations.'],
@@ -177,6 +186,11 @@ final class AboutPageSchema
                 'subtitleVisible' => true,
                 'titleSize'       => 40,
                 'headAlign'       => 'center',
+                'radius'          => 0,
+                'stepsVisible'    => true,
+                'caseartVisible'   => false,
+                'caseartTransition' => 'right',
+                'locksVisible'    => false,
                 'steps'           => [
                     ['title' => 'Consultation', 'text' => 'We visit the site, listen to your goals and answer your questions.'],
                     ['title' => 'Planning & estimate', 'text' => 'You receive a detailed scope, timeline and transparent estimate.'],
@@ -256,26 +270,7 @@ final class AboutPageSchema
             'radius'  => $this->clamp($v['radius'] ?? null, 0, $L['cardRadiusMax'], $D['values']['radius']),
             'itemsVisible' => (bool) ($v['itemsVisible'] ?? $D['values']['itemsVisible']),
             'locksVisible' => (bool) ($v['locksVisible'] ?? $D['values']['locksVisible']),
-            'locks'   => [
-                'interval'   => $this->clamp(is_array($v['locks'] ?? null) ? ($v['locks']['interval'] ?? null) : null, self::LOCKS_INTERVAL[0], self::LOCKS_INTERVAL[1], $D['values']['locks']['interval']),
-                'transition' => in_array(is_array($v['locks'] ?? null) ? ($v['locks']['transition'] ?? '') : '', self::LOCKS_TRANSITIONS, true) ? $v['locks']['transition'] : $D['values']['locks']['transition'],
-            ],
-            'items'   => [],
-        ];
-        foreach ($this->items($v['items'] ?? null, $D['values']['items'], $L['itemsMax'], 'values.items', 'cards', $errors) as $i => $it) {
-            $item = [
-                'icon'  => isset(HomeSchema::ICONS[$it['icon'] ?? '']) ? $it['icon'] : 'home',
-                // Locks: ícones que se alternam (até LOCKS_ICONS_MAX, sem repetir, na ordem escolhida)
-                'icons' => array_slice(array_values(array_unique(array_filter((array) ($it['icons'] ?? []), static fn ($k) => is_string($k) && isset(HomeSchema::ICONS[$k])))), 0, self::LOCKS_ICONS_MAX),
-                'title' => clean_text($it['title'] ?? '', $L['itemTitleMax']),
-                'text'  => clean_text($it['text'] ?? '', $L['itemTextMax']),
-            ];
-            if ($item['title'] === '') {
-                $errors["values.items.{$i}.title"] = 'Título obrigatório.';
-            }
-            $item['textColors'] = TextColors::normalize($it, ['title', 'text'], "values.items.{$i}", $errors);
-            $out['values']['items'][] = $item;
-        }
+        ] + $this->cardVariants($v, $D['values'], 'values', $errors);
         if ($out['values']['locksVisible']) {
             $out['values']['itemsVisible'] = false; // só um de Cards | Locks (como Serviços | Serviços 2)
         }
@@ -283,13 +278,31 @@ final class AboutPageSchema
 
         // Como trabalhamos
         $p = $blk('process');
-        $out['process'] = $this->head($p, 'process', $D['process'], $errors) + ['steps' => []];
+        $out['process'] = $this->head($p, 'process', $D['process'], $errors) + [
+            'radius' => $this->clamp($p['radius'] ?? null, 0, $L['cardRadiusMax'], 0),
+            'stepsVisible' => empty($p['caseartVisible']) && empty($p['locksVisible']) && (bool) ($p['stepsVisible'] ?? $D['process']['stepsVisible']),
+            'locksVisible' => empty($p['caseartVisible']) && (bool) ($p['locksVisible'] ?? false),
+            'caseartVisible' => (bool) ($p['caseartVisible'] ?? false),
+            'caseartTransition' => is_string($p['caseartTransition'] ?? null) && isset($L['caseartTransitions'][$p['caseartTransition']]) ? $p['caseartTransition'] : 'right',
+            'steps' => [],
+        ];
         foreach ($this->items($p['steps'] ?? null, $D['process']['steps'], $L['stepsMax'], 'process.steps', 'etapas', $errors) as $i => $st) {
             $step = ['title' => clean_text($st['title'] ?? '', $L['itemTitleMax']), 'text' => clean_text($st['text'] ?? '', $L['itemTextMax'])];
             if ($step['title'] === '') {
                 $errors["process.steps.{$i}.title"] = 'Título obrigatório.';
             }
             $step['textColors'] = TextColors::normalize($st, ['title', 'text'], "process.steps.{$i}", $errors);
+            $step['image'] = $this->image($st['image'] ?? null, 'about-img', "process.steps.{$i}.image", $errors);
+            $step['alt'] = clean_text($st['alt'] ?? '', $L['imageAltMax']);
+            $look = (array) ($st['appearance'] ?? []);
+            $step['appearance'] = ['align' => in_array($look['align'] ?? '', ['left', 'center', 'right'], true) ? $look['align'] : 'left'];
+            foreach (['bg', 'number'] as $key) {
+                $value = $look[$key] ?? '';
+                $step['appearance'][$key] = hex_color($value) ?? '';
+                if ($value !== '' && $step['appearance'][$key] === '') {
+                    $errors["process.steps.{$i}.appearance.{$key}"] = 'Cor inválida. Use #RRGGBB.';
+                }
+            }
             $out['process']['steps'][] = $step;
         }
         $out['process']['css'] = $this->css($p, 'process', $errors);

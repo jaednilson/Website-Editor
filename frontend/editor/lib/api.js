@@ -48,6 +48,8 @@ export function createApi({ csrf, endpoints }) {
     /** Botão Commit do Inspector Classes (só no npm run dev local). */
     gitStatus: () => post('/api/git/status', { json: {} }),
     gitCommit: (message, push) => post('/api/git/commit', { json: { message, push } }),
+    /** Gerenciamento de páginas (Configurações do site › Paginas): list | add | rename | delete. */
+    pages: (action, json = {}) => post(`/api/pages/${action}`, { json }),
     /** Subir projeto (só no computador local): status | save | test | run. */
     deploy: (action, json = {}) => post(`/api/deploy/${action}`, { json }),
     /** Deploy com o andamento: onStep({ step, n, total }) a cada etapa; devolve o resultado final. */

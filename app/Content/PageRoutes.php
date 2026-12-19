@@ -31,7 +31,13 @@ final class PageRoutes
     public static function slug(?array $hero, string $page): string
     {
         $name = is_string($hero['blockName'] ?? null) ? ltrim(trim($hero['blockName']), '#/') : '';
-        return $name !== '' ? $name : self::PAGES[$page];
+        return $name !== '' ? $name : self::defaultOf($page);
+    }
+
+    /** Endereço padrão da página: o fixo (about, services, contact) ou o da página nova (SitePages). */
+    public static function defaultOf(string $page): string
+    {
+        return self::PAGES[$page] ?? SitePages::customSlugs()[$page] ?? $page;
     }
 
     /** "/cafe" */
@@ -44,7 +50,7 @@ final class PageRoutes
     public static function current(ContentService $content): array
     {
         $out = [];
-        foreach (array_keys(self::PAGES) as $page) {
+        foreach (array_keys(SitePages::defaultSlugs()) as $page) { // páginas ativas (Gerenciamento de páginas)
             $out[$page] = self::slug($content->get($page)['hero'] ?? null, $page);
         }
         return $out;
@@ -56,10 +62,11 @@ final class PageRoutes
         $saved = $store->read(self::STORE);
         $map = is_array($saved['redirects'] ?? null) ? $saved['redirects'] : [];
         // Os endereços padrão sempre levam à página (ex.: /services depois de virar /cafe)
-        foreach (self::PAGES as $page => $slug) {
+        $active = SitePages::defaultSlugs();
+        foreach ($active as $page => $slug) {
             $map[$slug] ??= $page;
         }
-        return array_filter($map, static fn ($page, $slug) => isset(self::PAGES[$page]) && !in_array($slug, $current, true), ARRAY_FILTER_USE_BOTH);
+        return array_filter($map, static fn ($page, $slug) => isset($active[$page]) && !in_array($slug, $current, true), ARRAY_FILTER_USE_BOTH);
     }
 
     /** Guarda o endereço antigo de uma página que mudou de endereço (para o redirecionamento). */
@@ -80,7 +87,7 @@ final class PageRoutes
         $tmp = [];
         $name = BlockName::normalize($raw, $page, [], $tmp);
         $slug = ltrim($name, '#');
-        if (trim(ltrim(is_string($raw) ? trim($raw) : '', '#/')) === '' || $slug === self::PAGES[$page]) {
+        if (trim(ltrim(is_string($raw) ? trim($raw) : '', '#/')) === '' || $slug === self::defaultOf($page)) {
             return null; // vazio ou o próprio padrão: sem nome salvo
         }
         if (in_array($slug, self::RESERVED, true)) {

@@ -59,8 +59,8 @@ function SocialLinksPanel({ path, draft, update, errors, limits, api, images }) 
         })}>
         {(item, _i, row) => (
           <>
-            <Field label="Rede social">
-              {(a11y) => <select className="ed-select" value={item.network} onChange={(e) => update(`${row}.network`, e.target.value)} {...a11y}>
+            <Field label="Rede social" classes={{ root: 'edweb_input_select', label: 'edweb_rotulo', hint: 'edweb_hint', error: 'edweb_error' }}>
+              {(a11y) => <select className="edweb_select" value={item.network} onChange={(e) => update(`${row}.network`, e.target.value)} {...a11y}>
                 {Object.entries(networks).map(([id, network]) => <option key={id} value={id}>{network.label}</option>)}
               </select>}
             </Field>

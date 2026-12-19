@@ -227,7 +227,7 @@ export default function EditorApp({ boot }) {
       // navegador perguntaria se quer sair da página)
       if (blockNameChanged(state.saved, saved)) {
         reloadAfterSave.current = true;
-        pathAfterSave.current = pagePathAfter(saved);
+        pathAfterSave.current = pagePathAfter(saved, boot.pageDefault);
       }
     } catch (err) {
       dispatch({ type: 'save:error', errors: err.errors, message: err.message });
@@ -372,11 +372,12 @@ function blockNameChanged(before, after) {
 }
 
 /** Endereço da página depois do salvar, se o Topo da página (hero.blockName) dela foi salvo: "/cafe" ou o padrão. */
-function pagePathAfter(saved) {
-  const page = ['about', 'services', 'contact'].find((c) => saved[c]?.hero);
+function pagePathAfter(saved, pageDefault) {
+  // page = página nova do Gerenciamento de páginas (endereço padrão: boot.pageDefault)
+  const page = ['about', 'services', 'contact', 'page'].find((c) => saved[c]?.hero);
   if (!page) return null;
   const name = String(saved[page].hero.blockName ?? '').replace(/^[#/]+/, '');
-  return `/${name || page}`;
+  return `/${name || pageDefault || page}`;
 }
 
 function saveResume(view, cssTarget, path = location.pathname) {

@@ -36,7 +36,7 @@ $val = static fn (string $k): string => e($state['values'][$k] ?? '');
 $h = $data['hero'];
 $hb = $h['background'];
 ?>
-<div class="contact-page"<?= $ed(['component' => 'contact']) ?>>
+<div class="page-03"<?= $ed(['component' => 'contact']) ?>>
   <?php $html = []; ob_start(); ?>
   <?php // Topo da página: h1, subtítulo e trilha (imagem opcional = LCP, pré-carregada no <head>) ?>
   <?php $comp = 'contact'; $crumb = 'Contact'; include __DIR__ . '/blocks/page-hero.php'; // Topo da página: o mesmo nas 3 páginas ?>

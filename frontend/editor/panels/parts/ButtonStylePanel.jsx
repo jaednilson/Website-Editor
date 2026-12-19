@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { ColorField, CssField, RangeField, Segmented } from '../../ui/index.js';
+import { ColorField, CssField, RangeField, Segmented, SegmentedField } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
 import { CoresHover } from '../../ui/CoresHover.jsx';
 import { contrast } from '../../lib/color.js';
@@ -13,6 +13,13 @@ const AUTOMATICO = { value: '', name: 'Automático' };
 const MIN_TEXT_CONTRAST = 4.5; // WCAG AA (Acessibilidade no PageSpeed)
 
 // Mesmos valores de ButtonStyle::TRANSFORMS no PHP.
+// Peso do texto (2026-12-18): os pesos que o site baixa de cada fonte (HomeSchema::WEIGHTS)
+const WEIGHTS = [
+  { value: 400, label: 'Normal' },
+  { value: 600, label: 'Seminegrito' },
+  { value: 700, label: 'Negrito' },
+  { value: 800, label: 'Extra' },
+];
 const TRANSFORMS = [
   { value: 'none', label: 'Como digitado' },
   { value: 'uppercase', label: 'MAIÚSCULAS' },
@@ -54,7 +61,7 @@ const SIZE_SEGMENTED_CLASSES = {
  *  coresHover  (com pair) Cor de fundo no componente .edweb_cores_hover (docs/doc_estilos.md); hoje só no Menu.
  *  deviceBorders  Borda (Normal) e Cantos com versão Mobile em <path>.mobile (só o que o Mobile mudou); hoje só no Menu.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, fitCheck = false, pair = false, coresHover = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, weight = false, fitCheck = false, pair = false, coresHover = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
   const [state, setState] = useState('normal');
   const fixedWidthId = useId();
   const style = getIn(draft, path);
@@ -173,11 +180,9 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     </>
   ) : (
     <>
-      <Segmented label="Estado do botão" value={state} onChange={setState}
-        options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]} />
-      {state === 'hover' && (
-        <p className="ed-field__hint">{noun} no header está mostrando o estado hover para você ver o resultado.</p>
-      )}
+      <SegmentedField label="Estado do botão" value={state} onChange={setState}
+        options={[{ value: 'normal', label: 'Normal' }, { value: 'hover', label: 'Hover (mouse em cima)' }]}
+        hint={state === 'hover' ? `${noun} no header está mostrando o estado hover para você ver o resultado.` : undefined} />
       <ColorField label="Fundo" value={s.bg} groups={groups} error={errors[`${statePath}.bg`]}
         specials={[{ value: '', name: auto }, { value: 'transparent', name: 'Transparente' }]}
         onChange={(v) => update(`${statePath}.bg`, v)} />
@@ -207,6 +212,15 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
         <p className="ed-warning" role="status">
           Fonte pequena: difícil de ler no celular. Abaixo de 12 px o Google marca o texto como ilegível (nota de SEO).
         </p>
+      )}
+      {/* ## Botoes Segmentados: peso do texto (por enquanto só no Header › Menu) */}
+      {weight && (
+        <div className="edweb_botoes_segmentados">
+          <span className="edweb_rotulo">Peso do texto</span>
+          <Segmented label="Peso do texto" value={style.weight ?? 400} onChange={(v) => update(`${path}.weight`, v)}
+            options={WEIGHTS} classes={SIZE_SEGMENTED_CLASSES} />
+          <p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). Vale para todos os botões do menu.</p>
+        </div>
       )}
       <div className="edweb_botoes_segmentados">
         <span className="edweb_rotulo">Maiúsculas e minúsculas</span>

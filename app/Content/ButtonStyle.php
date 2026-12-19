@@ -43,6 +43,8 @@ final class ButtonStyle
             'fontSize' => max(self::FONT_MIN, min(self::FONT_MAX, (int) ($in['fontSize'] ?? $d['fontSize']))),
             'width'    => $width <= 0 ? 0 : max(self::WIDTH_MIN, min(self::WIDTH_MAX, $width)),
             'transform' => in_array($in['transform'] ?? '', self::TRANSFORMS, true) ? $in['transform'] : 'none',
+            // Peso do texto (2026-12-18; hoje só no Header › Menu): null = o do tema; valores = HomeSchema::WEIGHTS
+            'weight'   => in_array((int) ($in['weight'] ?? 0), HomeSchema::WEIGHTS, true) ? (int) $in['weight'] : null,
         ];
         foreach (['normal', 'hover'] as $state) {
             $st = is_array($in[$state] ?? null) ? $in[$state] : [];
@@ -74,6 +76,9 @@ final class ButtonStyle
         $normal = ['border-radius' => $s['radius'] . 'px', 'font-size' => $s['fontSize'] . 'px'];
         if ($s['transform'] !== 'none') {
             $normal['text-transform'] = $s['transform'];
+        }
+        if (($s['weight'] ?? null) !== null) {
+            $normal['font-weight'] = (string) $s['weight'];
         }
         if ($s['width'] > 0) {
             // Largura mínima: texto maior que a largura aumenta o botão em vez de ser cortado.

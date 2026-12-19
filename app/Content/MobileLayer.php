@@ -29,7 +29,7 @@ final class MobileLayer
 
     public static function supports(string $name): bool
     {
-        return in_array($name, self::COMPONENTS, true);
+        return in_array($name, self::COMPONENTS, true) || SitePages::isCustomKey($name); // páginas novas (page-04…)
     }
 
     /** Conteúdo do celular: o do Desktop com o que muda no celular por cima. */

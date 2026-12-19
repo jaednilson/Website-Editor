@@ -22,7 +22,8 @@ final class EditorApiController
             return;
         }
         $body = Http::json();
-        $name = (string) ($body['component'] ?? '');
+        // Página nova: o editor chama de "page"; o componente de verdade ("page-04") vem do endereço aberto
+        $name = $this->real((string) ($body['component'] ?? ''), (string) ($body['path'] ?? '/'));
         // Corpo inválido nunca vira "conteúdo vazio": é rejeitado antes de tocar nos dados.
         if (!$this->app->content()->has($name) || !is_array($body['data'] ?? null) || $body['data'] === []) {
             Http::sendJson(['message' => 'Requisição inválida.'], 400);
@@ -47,16 +48,26 @@ final class EditorApiController
             Http::sendJson(['message' => 'Requisição inválida.'], 400);
             return;
         }
+        $path = (string) ($body['path'] ?? '/');
+        $page = isset($components['page']) ? $this->real('page', $path) : null;
+        if ($page !== null) {
+            $components[$page] = $components['page'];
+            unset($components['page']);
+        }
+        $alias = static fn (string $name): string => $name === $page ? 'page' : $name;
         try {
             $saved = $this->app->content()->saveMany($components, $this->app->auth()->user()['username']);
         } catch (ValidationException $e) {
-            Http::sendJson(['message' => $e->getMessage(), 'errors' => $e->errors], 422);
+            $errors = [];
+            foreach ($e->errors as $name => $list) {
+                $errors[$alias((string) $name)] = $list;
+            }
+            Http::sendJson(['message' => $e->getMessage(), 'errors' => $errors], 422);
             return;
         }
-        $path = (string) ($body['path'] ?? '/');
         $out = [];
         foreach ($saved as $name => $data) {
-            $out[$name] = ['data' => $data, 'html' => $this->render($name, $data, $path)];
+            $out[$alias((string) $name)] = ['data' => $data, 'html' => $this->render($name, $data, $path)];
         }
         Http::sendJson(['components' => $out]);
     }
@@ -77,6 +88,17 @@ final class EditorApiController
             return;
         }
         Http::sendJson($media, 201);
+    }
+
+    /** "page" (página nova no editor) => componente da página aberta ("page-04"); os outros ficam iguais. */
+    private function real(string $name, string $path): string
+    {
+        if ($name !== 'page') {
+            return $name;
+        }
+        $slug = trim((string) (parse_url($path, PHP_URL_PATH) ?: ''), '/');
+        $key = array_search($slug, \App\Content\PageRoutes::current($this->app->content()), true);
+        return is_string($key) && \App\Content\SitePages::isCustomKey($key) ? $key : '';
     }
 
     private function render(string $name, array $data, string $path): string

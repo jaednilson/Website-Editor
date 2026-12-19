@@ -1,6 +1,6 @@
 /** Cookie Banner (componente "cookies"): painéis da .window_edit. */
 import { useMemo } from 'react';
-import { ColorField, CssField, Field, Segmented, TextField } from '../ui/index.js';
+import { ColorField, CssField, Field, Segmented, TextField, SegmentedField } from '../ui/index.js';
 import { colorGroups } from '../lib/colorGroups.js';
 
 /** Os 10 estilos prontos (só aparência; a posição é sempre a barra no rodapé). */
@@ -93,12 +93,8 @@ export function CookieModePanel({ draft, update }) {
   const shown = draft.mode === 'always' || (draft.mode === 'auto' && hasTags);
   return (
     <>
-      <Field label="Mostrar banner">
-        {() => (
-          <Segmented label="Mostrar banner" value={draft.mode} onChange={(v) => update('mode', v)}
+      <SegmentedField label="Mostrar banner" value={draft.mode} onChange={(v) => update('mode', v)}
             options={[{ value: 'auto', label: 'Automático' }, { value: 'always', label: 'Sempre' }, { value: 'never', label: 'Nunca' }]} />
-        )}
-      </Field>
       <p className="ed-field__hint">
         <strong>Automático</strong>: aparece só quando há alguma tag (Google ou Meta). Sem tags o site não usa cookies de visitante.
       </p>

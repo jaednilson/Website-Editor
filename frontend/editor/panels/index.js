@@ -7,6 +7,8 @@ import { CONTACT_PANELS, contactRegionOf } from './contact/index.js';
 import { SITE_PANELS, siteRegionOf } from './site.js';
 import { COOKIES_PANELS, cookiesRegionOf } from './cookies.js';
 import { parseSel } from '../lib/headerDom.js';
+import { itemTextRegion } from './parts/ItemTextPanel.jsx';
+import { ITEM_TEXTS } from './itemTexts.js';
 import { CssPadrao } from '../ui/CssField.jsx';
 import { BlockLayoutPanel } from './BlockBoxPanel.jsx';
 import BlockConfigPanel from './BlockConfigPanel.jsx';
@@ -37,6 +39,8 @@ export const PANELS = {
   about: ABOUT_PANELS,
   services: SERVICES_PANELS,
   contact: CONTACT_PANELS,
+  // Páginas novas do Gerenciamento de páginas (2026-12-18): só o Topo da página, o mesmo das outras páginas
+  page: { hero: CONTACT_PANELS.hero, 'hero-nav': CONTACT_PANELS['hero-nav'] },
   site: SITE_PANELS,
   footer: FOOTER_PANELS,
   cookies: COOKIES_PANELS,
@@ -102,7 +106,7 @@ const containerWindow = (block, blockTitle, comp) => {
     ],
   };
 };
-for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
+for (const comp of ['home', 'about', 'services', 'contact', 'page', 'footer']) {
   Object.entries(PANELS[comp]).forEach(([type, def]) => {
     if (def?.container) PANELS[comp][`${type}-container`] = containerWindow(type, def.title, comp);
   });
@@ -262,7 +266,7 @@ for (const comp of ['home', 'about', 'services', 'contact', 'footer']) {
   hero.keepOrder = true;
   hero.plainSingle = true;
 }
-for (const comp of ['about', 'services', 'contact']) {
+for (const comp of ['about', 'services', 'contact', 'page']) {
   const P = PANELS[comp];
   if (P['hero-container']) {
     P['hero-container'].keepOrder = true;
@@ -278,7 +282,7 @@ for (const comp of ['about', 'services', 'contact']) {
 // cada elemento abre "dentro" do seu bloco (ex.: Equipe › Título; Footer › Botão): o caminho
 // aparece no topo da .window_edit e o X volta para o bloco. Mãe = o tipo mais longo que prefixa o
 // tipo do elemento ("values-items" → "values"). Quem já tem mãe (Header, Banner, Sobre, Cookies) fica como está.
-for (const comp of ['home', 'about', 'services', 'contact', 'footer', 'site']) {
+for (const comp of ['home', 'about', 'services', 'contact', 'page', 'footer', 'site']) {
   const panels = PANELS[comp];
   for (const [type, def] of Object.entries(panels)) {
     if (!def || def.parent) continue;
@@ -296,6 +300,7 @@ const REGION_OF = {
   about: aboutRegionOf,
   services: servicesRegionOf,
   contact: contactRegionOf,
+  page: contactRegionOf, // só o Topo da página: as mesmas regras
   site: siteRegionOf,
   footer: footerRegionOf,
   cookies: cookiesRegionOf,
@@ -360,10 +365,22 @@ export function renameProps(props, rename) {
   return out;
 }
 
+/**
+ * Elementos desta página (2026-12-17): nome dado pelo usuário ao elemento (site[componente].elementNames[id]), ou ''.
+ * Elemento renomeado → a janela usa o novo nome no título, na trilha e na aba que leva o nome do elemento.
+ */
+export function elementName(key, site = null) {
+  const { component, type } = parseSel(key);
+  const names = site?.[component]?.elementNames;
+  return names && !Array.isArray(names) && typeof names[type] === 'string' ? names[type].trim() : '';
+}
+
 /** Título da janela, com o Nome do bloco (Config ⚙) no lugar do nome fixo (ex.: "Sobre" → "Olha"; "Imagem do Sobre" → "Imagem do Olha"). */
 export function titleOf(key, site = null) {
   const def = panelOf(key);
   if (!def) return null;
+  const custom = elementName(key, site);
+  if (custom) return custom;
   const title = renameText(def.title, blockRename(key, site));
   return title ? title.charAt(0).toLocaleUpperCase('pt-BR') + title.slice(1) : title; // nome na .window_edit: primeira maiúscula
 }
@@ -420,5 +437,5 @@ export function regionOfError(component, key) {
   const cel = /^blocks\.container\.([a-z]+)/.exec(key);
   if (cel) return `${cel[1]}-container`;
   const color = /^([^.]+)\.textColors\.([^.]+)\./.exec(key);
-  return globalRegionOf(component, key) ?? REGION_OF[component]?.(color ? `${color[1]}.${color[2]}` : key) ?? null;
+  return itemTextRegion(ITEM_TEXTS[component], key) ?? globalRegionOf(component, key) ?? REGION_OF[component]?.(color ? `${color[1]}.${color[2]}` : key) ?? null;
 }

@@ -23,7 +23,8 @@ use App\Media\Img;
  */
 $floatImage = static fn (array $d, array $img): array => \App\Content\BlockAddons::floatStyle($d, $img);
 
-$ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
+// Elementos desta página (2026-12-17): elemento renomeado → a etiqueta do editor (data-ed-label) usa o novo nome
+$ed = static fn (array $attrs): string => $editable ? ed_attrs(isset($attrs['type'], $attrs['label']) && is_string($data['elementNames'][$attrs['type']] ?? null) && trim($data['elementNames'][$attrs['type']]) !== '' ? ['label' => trim($data['elementNames'][$attrs['type']])] + $attrs : $attrs) : '';
 $b = $data['banner'];
 $bg = $b['background'];
 $slides = BannerSlider::visibleSlides($b['slider']);
@@ -165,9 +166,9 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
               <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg>
             </span>
             <div class="home-services__body">
-              <h3 class="home-services__card-title"<?= $ed(['text' => "services.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
+              <h3 class="home-services__card-title"<?= $ed(['type' => 'services-cards-title', 'label' => 'Título', 'text' => "services.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
               <?php if ($item['text'] !== '' || $editable): ?>
-                <p class="home-services__card-text"<?= $ed(['text' => "services.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
+                <p class="home-services__card-text"<?= $ed(['type' => 'services-cards-text', 'label' => 'Subtítulo', 'text' => "services.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
               <?php endif; ?>
               <?php if ($item['href'] !== ''): ?>
                 <?php // o texto escondido dá contexto ao link (Acessibilidade: "Saiba mais sobre ...") ?>
@@ -193,9 +194,9 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
             <?php endif; ?>
             <span class="home-services__px-shade" aria-hidden="true"></span>
             <div class="home-services__px-content">
-              <h3 class="home-services__px-title"<?= $ed(['text' => "services.parallax.items.{$i}.title"]) ?>><?= t($item['title']) ?></h3>
+              <h3 class="home-services__px-title"<?= $ed(['type' => 'services-parallax-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
               <?php if ($item['text'] !== '' || $editable): ?>
-                <p class="home-services__px-text"<?= $ed(['text' => "services.parallax.items.{$i}.text"]) ?>><?= t($item['text']) ?></p>
+                <p class="home-services__px-text"<?= $ed(['type' => 'services-parallax-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
               <?php endif; ?>
               <?php if ($item['button']['href'] !== '' && $item['button']['label'] !== ''): ?>
                 <a class="home-services__px-btn" href="<?= e($item['button']['href']) ?>"><?= e($item['button']['label']) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span></a>
@@ -228,9 +229,9 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
               <?php endif; ?>
             </div>
             <div class="home-services__lk-body">
-              <h3 class="home-services__lk-title"<?= $ed(['text' => "services.parallax.items.{$i}.title"]) ?>><?= t($item['title']) ?></h3>
+              <h3 class="home-services__lk-title"<?= $ed(['type' => 'services-locks-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
               <?php if ($item['text'] !== '' || $editable): ?>
-                <p class="home-services__lk-text"<?= $ed(['text' => "services.parallax.items.{$i}.text"]) ?>><?= t($item['text']) ?></p>
+                <p class="home-services__lk-text"<?= $ed(['type' => 'services-locks-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
               <?php endif; ?>
               <?php if ($item['button']['href'] !== '' && $lkLabel !== ''): ?>
                 <a class="home-services__lk-link" href="<?= e($item['button']['href']) ?>"><?= e($lkLabel) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span>

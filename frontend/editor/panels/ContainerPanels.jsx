@@ -4,7 +4,7 @@
  * (mesmo formato de App\Content\ContainerElement no PHP). Sempre gravado como objeto inteiro:
  * o PHP manda {} vazio como [] e um caminho aninhado não funcionaria.
  */
-import { CssField, Field, Segmented } from '../ui/index.js';
+import { CssField, Field, Segmented, SegmentedField } from '../ui/index.js';
 import { getIn } from '../lib/path.js';
 import { BannerImagePositionPanel } from './home/BannerImagePanel.jsx';
 import { PosicaoTexto } from '../ui/PosicaoTexto.jsx';
@@ -161,12 +161,8 @@ export function ContainerMobileAlignPanel({ draft, update, block, hint = null })
 export function ContainerAlignPanel({ draft, update, block }) {
   const [cel, save] = useContainer(draft, update, block);
   return (
-    <Field label="Alinhamento dentro do container">
-      {() => (
-        <Segmented label="Alinhamento" value={cel.align} onChange={(align) => save({ align })}
+    <SegmentedField label="Alinhamento dentro do container" groupLabel="Alinhamento" value={cel.align} onChange={(align) => save({ align })}
           options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }]} />
-      )}
-    </Field>
   );
 }
 

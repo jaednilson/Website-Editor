@@ -1,6 +1,8 @@
 /** Painéis específicos da página Services (componente "services"). */
-import { useState } from 'react';
-import { Button, Field, IconButton, ImageUpload, TextField } from '../../ui/index.js';
+import { useId, useMemo, useState } from 'react';
+import { Button, ColorField, Field, IconButton, ImageUpload, RangeField, SegmentedField, TextField } from '../../ui/index.js';
+import { colorGroups } from '../../lib/colorGroups.js';
+import { contrast } from '../../lib/color.js';
 import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
 import { ItemList, Textarea, ValuesItemsPanel } from '../about/AboutPagePanels.jsx';
 
@@ -92,6 +94,132 @@ export function AreasPanel({ draft, update, errors, limits }) {
         {(a11y) => <textarea className="ed-input" rows={10} value={text} onChange={(e) => onChange(e.target.value)} {...a11y} />}
       </Field>
       <p className="ed-field__hint">{draft.areas.items.length} cidade(s) na página.</p>
+    </>
+  );
+}
+
+/* ---------- Areas › States (2026-12-17): sede e estados atendidos ---------- */
+// Biblioteca (docs/doc_biblioteca_estilos.md): ## Input de texto, ## Input Select, ## Cores de fundo sem hover
+const TXT = { root: 'edweb_texto_input', label: 'edweb_rotulo', hint: 'edweb_hint', error: 'edweb_error' };
+const txt = (label, value, onChange, opts = {}) => (
+  <TextField classes={TXT} inputClass="edweb_input" label={label} value={value} onChange={onChange} {...opts} />
+);
+
+function LibSelect({ label, value, options, onChange, hint, error }) {
+  const id = useId();
+  return (
+    <div className="edweb_input_select">
+      <label className="edweb_rotulo" htmlFor={id}>{label}</label>
+      <select className="edweb_select" id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {Object.entries(options).map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+      </select>
+      {error && <p className="edweb_error">{error}</p>}
+      {hint && <p className="edweb_hint">{hint}</p>}
+    </div>
+  );
+}
+
+/** States › Sede: card da sede (título, texto, selo com link) e o marcador no mapa. */
+export function AreasHqPanel({ draft, update, errors, limits }) {
+  const hq = draft.areas.states.hq;
+  const set = (k) => (v) => update(`areas.states.hq.${k}`, v);
+  return (
+    <>
+      {txt('Nome da sede', hq.title, set('title'), { maxLength: limits.hqTitleMax, hint: 'Ex.: Marietta, GA (Headquarters). Vazio = sem o card da sede.' })}
+      {txt('Texto da sede', hq.text, set('text'), { maxLength: limits.hqTextMax })}
+      {txt('Texto do botão', hq.badge, set('badge'), { maxLength: limits.labelMax, hint: 'Botão com telefone à direita do card (ex.: Contact). Vazio = sem botão. Mostrar ou não: Estilo › Aparência.' })}
+      {txt('Link do botão', hq.href, set('href'), { error: errors['areas.states.hq.href'], hint: 'Ex.: /contact ou tel:+14045551234. Vazio = botão sem link.' })}
+    </>
+  );
+}
+
+/** States › Estados: cada estado atendido (estado, nome, texto, cor da silhueta). */
+export function AreasStatesPanel(props) {
+  const { draft, update, errors, limits, site } = props;
+  const list = limits.statesList ?? {};
+  const palette = limits.statePalette ?? ['#2f6fd6'];
+  const items = draft.areas.states.items;
+  const free = Object.keys(list).find((c) => !items.some((it) => it.code === c)) ?? 'GA';
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      {errors['areas.states.items'] && <p className="edweb_error">{errors['areas.states.items']}</p>}
+      <ItemList {...props} path="areas.states.items" max={limits.statesMax} noun="estado"
+        newItem={{ code: free, title: list[free] ?? '', text: '', color: palette[items.length % palette.length] }}
+        head={(it) => ({ title: it.title || list[it.code] || 'Estado' })}>
+        {(it, i, p) => (
+          <>
+            <LibSelect label="Estado" value={it.code} options={list} error={errors[`${p}.code`]}
+              onChange={(v) => { update(`${p}.code`, v); if (!it.title || it.title === list[it.code]) update(`${p}.title`, list[v]); }} />
+            {txt('Nome no card', it.title, (v) => update(`${p}.title`, v), { maxLength: limits.stateTitleMax })}
+            <Textarea label="Texto" value={it.text} max={limits.stateTextMax} onChange={(v) => update(`${p}.text`, v)} />
+            <ColorField component="edweb_cores_nohover" label="Cor do estado" value={it.color} groups={groups}
+              error={errors[`${p}.color`]} hint="Cor da silhueta do estado no card." onChange={(v) => update(`${p}.color`, v)} />
+          </>
+        )}
+      </ItemList>
+    </>
+  );
+}
+
+/**
+ * States › Estilo › Aparência (2026-12-17). Biblioteca: ## Cores de fundo sem hover (.edweb_cores_nohover),
+ * ## Toggle Switch em linha (.edweb_toggle_switch), ## Botoes Segmentados (SegmentedField).
+ */
+export function AreasStatesLookPanel({ draft, update, errors, site, limits }) {
+  const look = { bg: '', title: '', text: '', badge: true, align: 'left', hqAlign: 'left', lines: true, gap: 16, vgap: 24, radius: 14, ...(draft.areas.states.look ?? {}) };
+  const set = (k) => (v) => update(`areas.states.look.${k}`, v);
+  const switchId = useId();
+  const linesId = useId();
+  const ALIGN = [{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }];
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Cor de fundo: também "Transparente" (2026-12-17) — os cards mostram o fundo do bloco
+  const color = (k, label, hint) => (
+    <ColorField component="edweb_cores_nohover" label={label} value={look[k] ?? ''} groups={groups}
+      specials={k === 'bg' ? [{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }] : [{ value: '', name: 'Automático' }]}
+      error={errors[`areas.states.look.${k}`]} hint={hint} onChange={set(k)} />
+  );
+  // Pouco contraste entre a cor escolhida e o fundo escolhido (só quando os dois são cores definidas)
+  const lowContrast = (k) => {
+    if (!/^#[0-9a-f]{6}$/i.test(look[k] ?? '') || !/^#[0-9a-f]{6}$/i.test(look.bg ?? '')) return null;
+    const r = contrast(look[k], look.bg);
+    return r < 4.5 ? <p className="ed-warning" role="status">Pouco contraste com o fundo dos cards ({r.toFixed(1)}:1). O ideal é 4.5:1 ou mais.</p> : null;
+  };
+  return (
+    <>
+      {color('bg', 'Cor de fundo', 'Fundo do card da sede e dos cards dos estados. Automático = o tom dos cards do bloco; Transparente = sem fundo (aparece o fundo do bloco). Fundo escuro deixa o texto claro.')}
+      {color('title', 'Cor dos títulos', 'Nome da sede e nome de cada estado.')}
+      {lowContrast('title')}
+      {color('text', 'Cor do texto da Sede', 'Texto abaixo do nome da sede.')}
+      {lowContrast('text')}
+      <div className="edweb_toggle_switch">
+        <div className="edweb_rotulo">Botão Contato
+          <input id={switchId} className="edweb_input_switch" type="checkbox" role="switch"
+            checked={look.badge !== false} onChange={(e) => set('badge')(e.target.checked)} />
+          <label className="edweb_label" htmlFor={switchId}>Exibir o botão no card da sede</label>
+        </div>
+        <p className="edweb_hint">Texto e link do botão ficam em Áreas › Sede.</p>
+      </div>
+      <SegmentedField label="Alinhamento do texto da Sede" value={look.hqAlign ?? 'left'} options={ALIGN} onChange={set('hqAlign')}
+        hint="Só o nome e o texto da sede (ex.: Marietta, GA (Headquarters))." />
+      <SegmentedField label="Alinhamento do texto dos estados" value={look.align ?? 'left'} options={ALIGN} onChange={set('align')}
+        hint="Silhueta, nome e texto de cada estado." />
+      <div className="edweb_toggle_switch">
+        <div className="edweb_rotulo">Linhas
+          <input id={linesId} className="edweb_input_switch" type="checkbox" role="switch"
+            checked={look.lines !== false} onChange={(e) => set('lines')(e.target.checked)} />
+          <label className="edweb_label" htmlFor={linesId}>Contorno fino nos cards</label>
+        </div>
+      </div>
+      {/* ## Input Range (RangeField usa .edweb_input_range por padrão) */}
+      <RangeField label="Espaço entre os cards (horizontal)" unit="px" min={0} max={limits.statesGapMax ?? 64} value={look.gap ?? 16}
+        onChange={set('gap')} hint="Distância lado a lado entre os cards dos estados." />
+      <RangeField label="Espaço entre os cards (vertical)" unit="px" min={0} max={limits.statesGapMax ?? 64} value={look.vgap ?? 24}
+        onChange={set('vgap')} hint="Distância entre o card da sede e os cards dos estados (e entre linhas de cards, no celular)." />
+      <RangeField label="Arredondamento de cantos" unit="px" min={0} max={limits.cardRadiusMax ?? 32} value={look.radius ?? 14}
+        onChange={set('radius')} hint="Cantos do card da sede e dos cards dos estados." />
     </>
   );
 }

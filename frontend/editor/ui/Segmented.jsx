@@ -15,3 +15,20 @@ export function Segmented({ label, value, options, onChange, classes = {} }) {
     </div>
   );
 }
+
+/**
+ * ## Botoes Segmentados da biblioteca (docs/doc_biblioteca_estilos.md, 2026-12-17):
+ * .edweb_botoes_segmentados > .edweb_rotulo + .edweb_segmented > .edweb_segmented_btn (+ .edweb_hint / .edweb_error).
+ * label = rótulo visível (e nome do grupo para leitores de tela, salvo groupLabel).
+ */
+const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
+export function SegmentedField({ label, groupLabel, hint, error, value, options, onChange }) {
+  return (
+    <div className="edweb_botoes_segmentados">
+      <span className="edweb_rotulo">{label}</span>
+      <Segmented label={groupLabel ?? label} value={value} options={options} onChange={onChange} classes={SEGMENTED_CLASSES} />
+      {error && <p className="edweb_error">{error}</p>}
+      {hint && <p className="edweb_hint">{hint}</p>}
+    </div>
+  );
+}

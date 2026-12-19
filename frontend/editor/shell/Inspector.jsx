@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { blockRename, childrenForDevice, errorDevicesFor, hasErrorIn, panelOf, parentTrail, renameProps, titleOf } from '../panels/index.js';
+import { blockRename, childrenForDevice, elementName, errorDevicesFor, hasErrorIn, panelOf, parentTrail, renameProps, titleOf } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
 import { childHasDevices } from '../lib/deviceSync.js';
 import { hasMobileLayer } from '../lib/mobileLayer.js';
@@ -26,6 +26,7 @@ export default function Inspector({
 
   // Erros de opções ocultas continuam sinalizados no respectivo dispositivo.
   const deviceErrors = new Set();
+  const customName = elementName(selected, panelProps.site);
   const tabs = def.tabs.filter((t) => !t.visible || t.visible(panelProps.draft)).map((t) => {
     const children = t.children.map((c) => {
       const errorsByDevice = errorDevicesFor(c, panelProps.errors);
@@ -36,7 +37,9 @@ export default function Inspector({
     });
     const visibleChildren = childrenForDevice({ ...t, children }, device)
       .filter((c) => !c.visible || c.visible(panelProps.draft, device));
-    return { ...t, children: visibleChildren, hasError: visibleChildren.some((c) => c.hasError) };
+    // Aba com o nome do elemento (ex.: "Serviços 2") segue o nome dado em Elementos desta página
+    const label = customName && t.label === def.title ? customName : t.label;
+    return { ...t, label, children: visibleChildren, hasError: visibleChildren.some((c) => c.hasError) };
   });
 
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];

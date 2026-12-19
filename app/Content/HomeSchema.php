@@ -172,6 +172,12 @@ final class HomeSchema
         'card'     => '.home-services .home-services__card',
         'parallax' => '.home-services .home-services__px-card',
         'locks'    => '.home-services .home-services__lk-card', // Locks (2026-12-17)
+        'locksTitle' => '.home-services .home-services__lk-title', // Locks › Título (menu próprio ao clicar no título, 2026-12-18)
+        'locksText'  => '.home-services .home-services__lk-text',  // Locks › Subtítulo (texto do card, menu próprio)
+        'parallaxTitle' => '.home-services .home-services__px-title', // Caseart (Cards Parallax) › Título / Subtítulo
+        'parallaxText'  => '.home-services .home-services__px-text',
+        'cardTitle'  => '.home-services .home-services__card-title',  // Advantage (Cards) › Título / Subtítulo
+        'cardText'   => '.home-services .home-services__card-text',
         'button'   => '.home-services .block-cta__btn', // Botão CTA e Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
         'image'    => '.home-services .block-image', 'relImage' => '.home-services .block-rel-image', 'eyebrow' => '.home-services .block-eyebrow',
     ];
@@ -1054,6 +1060,8 @@ final class HomeSchema
                 'title'  => $title,
                 'text'   => clean_text($item['text'] ?? '', $L['parallaxTextMax']),
                 'button' => ['label' => $label, 'href' => $href ?? ''],
+                // Locks › Título / Subtítulo (2026-12-18): cor do título e do texto de cada card (desktop/mobile)
+                'textColors' => TextColors::normalize($item, ['title', 'text'], $key, $errors),
             ];
         }
         if ($out['items'] === [] && ($services['parallaxVisible'] || ($services['locksVisible'] ?? false))) {

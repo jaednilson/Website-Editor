@@ -46,12 +46,13 @@ final class BriefingController
                 'member'      => AboutPageSchema::MEMBER_PLACEHOLDER,
             ],
             // Páginas e blocos que o sistema já tem (o questionário só deixa escolher entre eles).
-            'pages' => [
+            // Página excluída no Gerenciamento de páginas (SitePages) sai da lista
+            'pages' => array_values(array_filter([
                 ['id' => 'home', 'name' => 'Home', 'path' => '/', 'blocks' => HomeSchema::BLOCKS],
                 ['id' => 'about', 'name' => 'About', 'path' => PageRoutes::path($content->get('about')['hero'] ?? null, 'about'), 'blocks' => AboutPageSchema::BLOCKS],
                 ['id' => 'services', 'name' => 'Services', 'path' => PageRoutes::path($content->get('services')['hero'] ?? null, 'services'), 'blocks' => ServicesPageSchema::BLOCKS],
                 ['id' => 'contact', 'name' => 'Contact', 'path' => PageRoutes::path($content->get('contact')['hero'] ?? null, 'contact'), 'blocks' => ContactPageSchema::BLOCKS],
-            ],
+            ], static fn (array $p): bool => !\App\Content\SitePages::isDeleted($p['id']))),
         ];
         $html = $this->app->view()->render('pages/briefing', [
             'assets' => $this->app->assets(),

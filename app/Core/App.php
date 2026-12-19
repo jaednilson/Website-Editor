@@ -136,6 +136,7 @@ final class App
     {
         // Textos padrão dos schemas usam o nome do projeto (instalação nova sem dados de outra empresa)
         \App\Content\DefaultBrand::set((string) $this->project()->load()['name']);
+        \App\Content\SitePages::boot($this->store()); // páginas novas e excluídas (Gerenciamento de páginas)
         return $this->services[__FUNCTION__] ??= new ContentService(
             $this->store(),
             $this->headerSchema(),
@@ -158,7 +159,10 @@ final class App
     public function renderComponent(string $name, array $data, bool $editable, string $currentPath): string
     {
         // Camada Mobile (2026-12-15): com ajustes só do celular, renderiza Desktop e Mobile e junta (MobileLayer)
-        return \App\Content\MobileLayer::render($name, $data, fn (array $d): string => $this->view()->render('components/' . $name, [
+        // Página nova ("page-04"; Gerenciamento de páginas): template único components/page.php
+        $custom = \App\Content\SitePages::isCustomKey($name);
+        return \App\Content\MobileLayer::render($name, $data, fn (array $d): string => $this->view()->render('components/' . ($custom ? 'page' : $name), [
+            'pageKey'     => $name,
             'h'           => $d, // o template do header usa $h
             'data'        => $d,
             'editable'    => $editable,

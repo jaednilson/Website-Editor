@@ -54,6 +54,15 @@ final class PageController
         ], $status, ['contact' => $form]);
     }
 
+    /** Página nova do Gerenciamento de páginas ("page-04"; App\Content\SitePages): só header, Topo e footer. */
+    public function custom(string $key): void
+    {
+        $this->page($this->pathOf($key), 'pages/page', [$key], static fn (array $data): array => [
+            'title'       => $data['page']['seo']['title'],
+            'description' => $data['page']['seo']['description'],
+        ]);
+    }
+
     /** Endereço atual da página (Topo da página › Nome do bloco; App\Content\PageRoutes). */
     private function pathOf(string $page): string
     {
@@ -85,10 +94,13 @@ final class PageController
         $data = [];
         $html = [];
         foreach ($names as $name) {
-            $data[$name] = $content->get($name);
-            $render = isset($state[$name]) ? $data[$name] + ['_state' => $state[$name]] : $data[$name];
-            $html[$name] = $this->app->renderComponent($name, $render, $canEdit, $path);
+            // Página nova ("page-04"): no editor e no template da página o componente se chama "page"
+            $key = \App\Content\SitePages::isCustomKey($name) ? 'page' : $name;
+            $data[$key] = $content->get($name);
+            $render = isset($state[$name]) ? $data[$key] + ['_state' => $state[$name]] : $data[$key];
+            $html[$key] = $this->app->renderComponent($name, $render, $canEdit, $path);
         }
+        $pageKey = array_values(array_filter($components, static fn ($c) => isset(\App\Content\SitePages::defaultSlugs()[$c])))[0] ?? null;
 
         if (is_callable($meta)) {
             $meta = $meta($data);
@@ -103,7 +115,8 @@ final class PageController
                 'csrf'       => $this->app->csrf()->token(),
                 'path'       => $path,
                 'components' => $data,
-                'limits'     => array_combine($names, array_map([$content, 'limits'], $names)),
+                'limits'     => array_combine(array_keys($data), array_map([$content, 'limits'], $names)),
+                'pageDefault' => $pageKey !== null ? \App\Content\PageRoutes::defaultOf($pageKey) : null, // endereço padrão da página aberta
                 'images'     => ImagePresets::forEditor(),
                 'blocks'     => \App\Content\BlockRegistry::forEditor(), // globais + únicos de cada bloco (panels/globals.js)
                 'deploy'     => DeployController::available(), // botão "Subir projeto": só no computador local
@@ -160,7 +173,8 @@ final class PageController
         $background = ($on('home', 'banner') ? $data['home']['banner']['background'] : null)
             ?? ($on('about', 'hero') ? $data['about']['hero']['background'] : null)
             ?? ($on('services', 'hero') ? $data['services']['hero']['background'] : null)
-            ?? ($on('contact', 'hero') ? $data['contact']['hero']['background'] : null);
+            ?? ($on('contact', 'hero') ? $data['contact']['hero']['background'] : null)
+            ?? ($on('page', 'hero') ? $data['page']['hero']['background'] : null);
         return Img::backgroundPreload($background ?? []);
     }
 }

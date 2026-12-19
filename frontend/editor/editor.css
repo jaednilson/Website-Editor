@@ -33,7 +33,7 @@
   outline-offset: 4px;
   border-radius: 4px;
   cursor: pointer;
-  transition: outline-color 0.12s, box-shadow 0.12s;
+  /* sem transition aqui (2026-12-18): ela sobrescrevia a do site e a Transição/Efeitos de hover não apareciam na edição */
 }
 /* Bug do Título (Chrome): num texto editável com "text-wrap: balance", a etiqueta do elemento (::after) conta como
    conteúdo e cria uma linha vazia embaixo. Por isso o texto só fica editável enquanto se digita (makeEditable) e,

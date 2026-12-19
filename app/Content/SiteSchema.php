@@ -140,6 +140,9 @@ final class SiteSchema
 
         $l = is_array($in['layout'] ?? null) ? $in['layout'] : $d['layout'];
         $layout = ['container' => max($L['containerMin'], min($L['containerMax'], (int) ($l['container'] ?? $d['layout']['container'])))];
+        // Site Config › Transição do hover (2026-12-18): velocidade da troca de cor ao passar o mouse (botões, menu, rodapé)
+        $layout['hover'] = isset(self::HOVER_TIMES[$l['hover'] ?? '']) ? $l['hover'] : 'fast';
+        $layout['hoverFx'] = isset(self::HOVER_EFFECTS[$l['hoverFx'] ?? '']) ? $l['hoverFx'] : 'none'; // Efeitos de hover
 
         [$css, $error] = CssSanitizer::clean($in['css']['site'] ?? '');
         if ($error !== null) {
@@ -199,6 +202,28 @@ final class SiteSchema
         return $fonts;
     }
 
+    /** Transição do hover: chave => duração (--hover-time). */
+    public const HOVER_TIMES = ['none' => '0s', 'fast' => '0.15s', 'smooth' => '0.3s', 'slow' => '0.5s', 'silk' => '0.8s'];
+
+    /**
+     * Efeitos de hover (2026-12-18): o que acontece com botões (.btn) e links do menu ao passar o mouse.
+     * chave => [declarações no :hover, @keyframes opcional]. A velocidade vem da Transição do hover (--hover-time).
+     */
+    public const HOVER_EFFECTS = [
+        'none'   => ['', ''],
+        'fade'   => ['opacity:.7', ''],
+        'lift'   => ['transform:translateY(-3px);box-shadow:0 10px 20px -10px rgb(0 0 0/.45)', ''],
+        'grow'   => ['transform:scale(1.06)', ''],
+        'shrink' => ['transform:scale(.95)', ''],
+        'glow'   => ['filter:brightness(1.18)', ''],
+        'ring'   => ['box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent)', ''],
+        'tilt'   => ['transform:rotate(-2deg)', ''],
+        'slide'  => ['transform:translateX(4px)', ''],
+        'pulse'  => ['animation:hfx-pulse 1.1s ease-in-out infinite', '@keyframes hfx-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'],
+        'wobble' => ['animation:hfx-wobble .6s ease-in-out', '@keyframes hfx-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}'],
+    ];
+    private const HOVER_TARGETS = 'html body .btn,html body .site-nav__link';
+
     /** Variáveis globais (sobrescrevem tokens.css) + CSS personalizado. */
     public static function css(array $s): string
     {
@@ -207,7 +232,7 @@ final class SiteSchema
         $mobileColorVars = self::colorVars(array_replace($c, $c['mobile'] ?? []));
         $desktop = $s['fonts'];
         $desktopFonts = self::fontVars($desktop);
-        $vars = $colorVars + $desktopFonts + ['--container' => $s['layout']['container'] . 'px'];
+        $vars = $colorVars + $desktopFonts + ['--container' => $s['layout']['container'] . 'px', '--hover-time' => self::HOVER_TIMES[$s['layout']['hover'] ?? 'fast'] ?? '0.15s'];
         $out = $s['fonts']['faces'] ?? '';
         $out .= ':root' . self::declarations($vars);
         $mobile = $desktop;
@@ -219,6 +244,13 @@ final class SiteSchema
         }
         $out .= self::mobileCss('data-ed-device', array_diff_assoc($mobileColorVars, $colorVars));
         $out .= self::mobileCss('data-ed-font-device', array_diff_assoc(self::fontVars($mobile), $desktopFonts));
+        // Efeitos de hover: transição também de movimento/opacidade/brilho/sombra, e o efeito escolhido no :hover
+        [$fx, $keyframes] = self::HOVER_EFFECTS[$s['layout']['hoverFx'] ?? 'none'] ?? ['', ''];
+        if ($fx !== '') {
+            $hover = implode(',', array_map(static fn ($sel) => $sel . ':hover', explode(',', self::HOVER_TARGETS)));
+            $out .= self::HOVER_TARGETS . '{transition-property:color,background-color,border-color,transform,opacity,filter,box-shadow;transition-duration:var(--hover-time,.15s);transition-timing-function:var(--ease)}'
+                . $hover . '{' . $fx . '}' . $keyframes;
+        }
         if ($s['fonts']['baseSize'] !== 16) {
             $out .= 'html{font-size:' . round($s['fonts']['baseSize'] / 16 * 100, 2) . '%}';
         }

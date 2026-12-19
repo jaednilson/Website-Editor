@@ -1,17 +1,12 @@
 /** Painéis do footer (global): chamada final + contatos, layout e modelos. */
 import { useState } from 'react';
-import { Button, Field, IconButton, Segmented, TextField } from '../../ui/index.js';
+import { Button, Field, IconButton, Segmented, TextField, SegmentedField } from '../../ui/index.js';
 
 /** Contato › Estilo › Layout: alinhamento do conteúdo. */
 export function ContactLayoutPanel({ draft, update }) {
   return (
-    <Field label="Alinhamento do conteúdo"
-      hint={['split', 'band'].includes(draft.contact.model) ? 'O modelo atual (Dividido/Faixa) já tem arrumação própria, sempre à esquerda.' : undefined}>
-      {() => (
-        <Segmented label="Alinhamento" value={draft.contact.align} onChange={(v) => update('contact.align', v)}
+    <SegmentedField label="Alinhamento do conteúdo" groupLabel="Alinhamento" hint={['split', 'band'].includes(draft.contact.model) ? 'O modelo atual (Dividido/Faixa) já tem arrumação própria, sempre à esquerda.' : undefined} value={draft.contact.align} onChange={(v) => update('contact.align', v)}
           options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }]} />
-      )}
-    </Field>
   );
 }
 
@@ -74,9 +69,9 @@ export function ContactInfoPanel({ draft, update, errors, limits, path = 'contac
 
               {open === i && (
                 <div className="ed-card-item__body">
-                  <Field label="Tipo">
+                  <Field label="Tipo" classes={{ root: 'edweb_input_select', label: 'edweb_rotulo', hint: 'edweb_hint', error: 'edweb_error' }}>
                     {(a11y) => (
-                      <select className="ed-select" value={item.type} onChange={(e) => setType(i, e.target.value)} {...a11y}>
+                      <select className="edweb_select" value={item.type} onChange={(e) => setType(i, e.target.value)} {...a11y}>
                         {Object.entries(types).map(([id, t]) => <option key={id} value={id}>{t.name}</option>)}
                       </select>
                     )}

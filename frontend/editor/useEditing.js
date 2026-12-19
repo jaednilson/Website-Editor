@@ -99,16 +99,21 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
     html.classList.add('ed-editing');
     allRoots().forEach(enableInline);
 
+    // Onde o clique COMEÇOU (2026-12-18): se o elemento se mexe entre apertar e soltar (ex.: card Caseart, que sobe o
+    // conteúdo com o texto em edição), o navegador entrega o click ao ancestral comum — vale o elemento apertado.
+    let pressed = null;
     const onClick = (e) => {
+      const target = pressed?.isConnected && e.target !== pressed && e.target.contains?.(pressed) ? pressed : e.target;
+      pressed = null;
       // Cliques no próprio editor (janela, coluna, popup do celular, popups de confirmação fora do #ed-root) não desfazem a seleção
       if (e.target.closest('#ed-root, .ed-phone, .ed-uploading, [aria-modal="true"]')) return;
       // Botões do aviso de cookies (Accept all, Reject all, Salvar, Preferences): só a prévia do editor
       if (handleCookieClick(e, document)) return;
-      const component = componentOf(e.target);
+      const component = componentOf(target);
       // Fora dos componentes: nada muda (regra 2026-12-15: só o X fecha a .window_edit)
       if (!component) return;
-      if (e.target.closest('a')) e.preventDefault();
-      const region = e.target.closest('[data-ed-type]');
+      if (e.target.closest('a') || target.closest('a')) e.preventDefault();
+      const region = target.closest('[data-ed-type]');
       if (region && componentOf(region) === component) {
         dispatch({ type: 'select', selected: selKey(component, region.dataset.edType) });
       }
@@ -191,6 +196,7 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
 
     // Texto na página: editável só enquanto se digita (ver makeEditable)
     const onPointerDown = (e) => {
+      pressed = e.button === 0 && e.target.nodeType === Node.ELEMENT_NODE ? e.target : null;
       if (e.button === 0) makeEditable(e.target.closest?.('[data-ed-text]'));
     };
     const onFocusOut = (e) => {

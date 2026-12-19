@@ -11,6 +11,58 @@ namespace App\Content;
  */
 trait PageSchemaTools
 {
+    /** $advantage = false: sem o elemento Advantage (Services › Why, 2026-12-17: removido a pedido). */
+    private function cardVariants(array $v, array $defaults, string $block, array &$errors, bool $advantage = true): array
+    {
+        $L = self::LIMITS;
+        $cards = ['items' => []];
+        foreach ($advantage ? ['locks', 'advantage'] : ['locks'] as $variant) {
+            $motion = (array) ($v[$variant] ?? []);
+            $cards[$variant] = [
+                'interval' => $this->clamp($motion['interval'] ?? null, AboutPageSchema::LOCKS_INTERVAL[0], AboutPageSchema::LOCKS_INTERVAL[1], 3),
+                'transition' => in_array($motion['transition'] ?? '', AboutPageSchema::LOCKS_TRANSITIONS, true) ? $motion['transition'] : 'slide',
+                // Estilo › Aparência (2026-12-17): espaço horizontal entre os cards e vertical dentro de cada card (px)
+                'gapX' => $this->clamp($motion['gapX'] ?? null, 0, $L['cardGapMax'] ?? 64, 24),
+                'gapY' => $this->clamp($motion['gapY'] ?? null, 0, $L['cardGapMax'] ?? 64, 12),
+            ];
+        }
+        foreach ($this->items($v['items'] ?? null, $defaults['items'], $L['itemsMax'], "{$block}.items", 'cards', $errors) as $i => $it) {
+            $item = [
+                'icon'  => isset(HomeSchema::ICONS[$it['icon'] ?? '']) ? $it['icon'] : 'home',
+                // Locks: ícones que se alternam (até LOCKS_ICONS_MAX, sem repetir, na ordem escolhida)
+                'icons' => array_slice(array_values(array_unique(array_filter((array) ($it['icons'] ?? []), static fn ($k) => is_string($k) && isset(HomeSchema::ICONS[$k])))), 0, AboutPageSchema::LOCKS_ICONS_MAX),
+                'advantageIcons' => array_slice(array_values(array_unique(array_filter((array) ($it['advantageIcons'] ?? []), static fn ($k) => is_string($k) && isset(HomeSchema::ICONS[$k])))), 0, AboutPageSchema::LOCKS_ICONS_MAX),
+                'title' => clean_text($it['title'] ?? '', $L['itemTitleMax']),
+                'text'  => clean_text($it['text'] ?? '', $L['itemTextMax']),
+            ];
+            if (!$advantage) {
+                unset($item['advantageIcons']);
+            }
+            if ($item['title'] === '') {
+                $errors["{$block}.items.{$i}.title"] = 'Título obrigatório.';
+            }
+            $item['textColors'] = TextColors::normalize($it, ['title', 'text'], "{$block}.items.{$i}", $errors);
+            // Locks › Estilo › Aparência (2026-12-17): fundo do card, cor dos ícones ('' = automático) e alinhamento do texto
+            foreach ($advantage ? ['lk', 'advantage'] : ['lk'] as $appearance) {
+                $lk = is_array($it[$appearance] ?? null) ? $it[$appearance] : [];
+                $item[$appearance] = ['bg' => '', 'icon' => '', 'align' => in_array($lk['align'] ?? '', ['left', 'center', 'right'], true) ? $lk['align'] : 'left'];
+                foreach (['bg', 'icon'] as $k) {
+                    if (($lk[$k] ?? '') === '') {
+                        continue;
+                    }
+                    $hex = hex_color($lk[$k]);
+                    if ($hex === null) {
+                        $errors["{$block}.items.{$i}.{$appearance}.{$k}"] = 'Cor inválida. Use o formato #RRGGBB.';
+                    } else {
+                        $item[$appearance][$k] = $hex;
+                    }
+                }
+            }
+            $cards['items'][] = $item;
+        }
+        return $cards;
+    }
+
     /** CSS personalizado de um bloco, inline junto do bloco. */
     public static function blockCss(string $block, array $b): string
     {

@@ -16,7 +16,8 @@ use App\Content\BlockText;
 use App\Content\BlockName;
 use App\Media\Img;
 
-$ed = static fn (array $attrs): string => $editable ? ed_attrs($attrs) : '';
+// Elementos desta página (2026-12-17): elemento renomeado → a etiqueta do editor (data-ed-label) usa o novo nome
+$ed = static fn (array $attrs): string => $editable ? ed_attrs(isset($attrs['type'], $attrs['label']) && is_string($data['elementNames'][$attrs['type']] ?? null) && trim($data['elementNames'][$attrs['type']]) !== '' ? ['label' => trim($data['elementNames'][$attrs['type']])] + $attrs : $attrs) : '';
 $dark = static fn (string $color): string => (color_is_dark($color) ? ' is-dark' : '') . color_tone($color);
 // CSS do bloco + camada da imagem de fundo (BlockBg; sem "bg", como o Topo da página, nada muda)
 $style = static fn (string $block, array $b): string => '<style>' . AboutPageSchema::blockCss($block, $b) . '</style>' . BlockBg::html($b['bg'] ?? null)
@@ -30,7 +31,7 @@ $icon = static fn (string $name, int $size = 26): string => '<svg viewBox="0 0 2
 $h = $data['hero'];
 $hb = $h['background'];
 ?>
-<div class="about-page"<?= $ed(['component' => 'about']) ?>>
+<div class="page-01"<?= $ed(['component' => 'about']) ?>>
   <?php // Cada bloco é capturado; a página monta na ordem escolhida (desativados viram Faixa Fina no editor) ?>
   <?php $html = []; ob_start(); ?>
   <?php // Topo da página: h1, subtítulo e trilha (imagem opcional = LCP, pré-carregada no <head>) ?>
@@ -72,38 +73,9 @@ $hb = $h['background'];
     <?= $style('values', $v) ?>
     <div class="container site-block__inner">
       <?= $head('values', $v) ?>
-      <?php if ($v['itemsVisible'] ?? true): // Elementos desta página › Cards: liga/desliga (2026-12-17) ?>
-      <ul class="page-values__grid" role="list"<?= $ed(['type' => 'values-items', 'label' => 'Cards']) ?>>
-        <?php foreach ($v['items'] as $i => $it): ?>
-          <li class="page-values__card">
-            <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-            <h3 class="page-values__title"<?= $ed(['text' => "values.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
-            <?php if ($it['text'] !== ''): ?>
-              <p class="page-values__text"<?= $ed(['text' => "values.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
-            <?php endif; ?>
-          </li>
-        <?php endforeach; ?>
-      </ul>
-      <?php endif; ?>
-      <?php if ($v['locksVisible'] ?? false): // Elementos desta página › Locks (2026-12-17): os mesmos cards; no topo, até 5 ícones se alternam (só CSS) ?>
-      <ul class="page-values__grid page-values__lk page-values__lk--<?= e($v['locks']['transition']) ?>" role="list" style="--lk-time:<?= (int) $v['locks']['interval'] ?>s"<?= $ed(['type' => 'values-locks', 'label' => 'Locks']) ?>>
-        <?php foreach ($v['items'] as $i => $it):
-          $lkIcons = $it['icons'] !== [] ? $it['icons'] : [$it['icon']];
-        ?>
-          <li class="page-values__lk-card">
-            <div class="page-values__lk-stage page-values__lk-stage--n<?= count($lkIcons) ?>" aria-hidden="true">
-              <?php foreach ($lkIcons as $k => $name): ?>
-                <span class="page-values__lk-icon" style="--i:<?= $k ?>;--n:<?= count($lkIcons) ?>"><?= $icon($name, 64) ?></span>
-              <?php endforeach; ?>
-            </div>
-            <h3 class="page-values__title"<?= $ed(['text' => "values.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
-            <?php if ($it['text'] !== ''): ?>
-              <p class="page-values__text"<?= $ed(['text' => "values.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
-            <?php endif; ?>
-          </li>
-        <?php endforeach; ?>
-      </ul>
-      <?php endif; ?>
+      <?php $cardBlock = 'values'; $advantageType = 'values-items'; $advantageLabel = 'Cards';
+      $showAdvantage = $v['itemsVisible'] ?? true;
+      include __DIR__ . '/value-cards.php'; ?>
     </div>
   </section>
   <?php $html['values'] = ob_get_clean(); ob_start(); ?>
@@ -115,17 +87,51 @@ $hb = $h['background'];
     <?= $style('process', $p) ?>
     <div class="container site-block__inner">
       <?= $head('process', $p) ?>
-      <ol class="page-process__steps"<?= $ed(['type' => 'process-steps', 'label' => 'Etapas']) ?>>
-        <?php foreach ($p['steps'] as $i => $st): ?>
-          <li class="page-process__step">
-            <span class="page-process__num" aria-hidden="true"><?= $i + 1 ?></span>
-            <h3 class="page-process__title"<?= $ed(['text' => "process.steps.{$i}.title"]) . TextColors::attrs($st, 'title') ?>><?= t($st['title']) ?></h3>
-            <?php if ($st['text'] !== ''): ?>
-              <p class="page-process__text"<?= $ed(['text' => "process.steps.{$i}.text"]) . TextColors::attrs($st, 'text') ?>><?= t($st['text']) ?></p>
+      <?php $caseart = !empty($p['caseartVisible']);
+      $animated = $caseart || !empty($p['locksVisible']); ?>
+      <?php if ($animated || ($p['stepsVisible'] ?? true)): ?>
+      <?php if ($animated): ?><process-locks<?= $caseart ? ' class="process-caseart" data-transition="' . e($p['caseartTransition'] ?? 'right') . '"' : '' ?><?= $ed(['type' => $caseart ? 'process-caseart' : 'process-locks', 'label' => $caseart ? 'Caseart' : 'Etapas Locks']) ?>><?php endif; ?>
+      <?php $stepType = $caseart ? 'process-caseart' : ($animated ? 'process-locks' : 'process-steps'); // Título / Subtítulo: janela própria por elemento ?>
+      <ol class="page-process__steps<?= $animated ? '' : ' page-process__steps--plain' ?>" style="--step-radius:<?= (int) ($p['radius'] ?? 0) ?>px"<?= $animated ? '' : $ed(['type' => 'process-steps', 'label' => 'Etapas']) ?>>
+        <?php foreach ($p['steps'] as $i => $st):
+          $look = $st['appearance'] ?? [];
+          $stepAlign = $look['align'] ?? 'left';
+          $stepBg = $look['bg'] ?? '';
+          $numberColor = $look['number'] ?? '';
+          $styleVars = ($stepBg !== '' ? "--step-bg:{$stepBg};" : '') . ($numberColor !== '' ? "--step-number:{$numberColor};" : '');
+        ?>
+          <li class="page-process__step page-process__step--<?= e($stepAlign) ?><?= $stepBg !== '' && color_is_dark($stepBg) ? ' page-process__step--dark' : '' ?>" style="<?= e($styleVars) ?>">
+            <?php if ($animated): ?>
+              <button type="button" class="page-process__num" aria-label="<?= e($st['title']) ?>" data-step><?= sprintf('%02d', $i + 1) ?></button>
+              <div class="process-locks__copy">
+            <?php else: ?>
+              <span class="page-process__num" aria-hidden="true"><?= $i + 1 ?></span>
             <?php endif; ?>
+            <h3 class="page-process__title"<?= $ed(['type' => "{$stepType}-title", 'label' => 'Título', 'text' => "process.steps.{$i}.title"]) . TextColors::attrs($st, 'title') ?>><?= t($st['title']) ?></h3>
+            <?php if ($st['text'] !== ''): ?>
+              <p class="page-process__text"<?= $ed(['type' => "{$stepType}-text", 'label' => 'Subtítulo', 'text' => "process.steps.{$i}.text"]) . TextColors::attrs($st, 'text') ?>><?= t($st['text']) ?></p>
+            <?php endif; ?>
+            <?php if ($animated): ?></div><?php endif; ?>
           </li>
         <?php endforeach; ?>
       </ol>
+      <?php if ($animated): ?>
+          <div class="process-locks__media">
+            <?php foreach ($p['steps'] as $i => $step): ?>
+              <div data-step-image<?= $i ? ' hidden' : '' ?>>
+                <?php if ($caseart): ?><span class="process-caseart__folio" aria-hidden="true"><?= sprintf('%02d / %02d', $i + 1, count($p['steps'])) ?></span><?php endif; ?>
+                <?php if (!empty($step['image'])): ?>
+                  <?= Img::tag($step['image'], [
+                      'alt' => $step['alt'] ?: $step['title'], 'sizes' => '(min-width: 768px) 50vw, 100vw',
+                      'width' => $step['image']['width'], 'height' => $step['image']['height'],
+                  ]) ?>
+                <?php endif; ?>
+              </div>
+            <?php endforeach; ?>
+          </div>
+      </process-locks>
+      <?php endif; ?>
+      <?php endif; ?>
     </div>
   </section>
   <?php $html['process'] = ob_get_clean(); ob_start(); ?>

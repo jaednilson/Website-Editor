@@ -100,19 +100,23 @@ final class BlockRegistry
                 'unique' => ['story-stats'],
             ],
             'values'  => self::PAGE_BLOCK + ['unique' => ['values-items']],
-            'process' => self::PAGE_BLOCK + ['unique' => ['process-steps']],
+            'process' => self::PAGE_BLOCK + ['unique' => ['process-steps', 'process-locks', 'process-caseart']],
             'team'    => self::PAGE_BLOCK + ['unique' => ['team-members']],
         ],
         'services' => [
             'hero'  => self::HERO,
             'list'  => ['container' => 'row', 'globals' => self::PAGE_TEXTS + ['button' => ['field' => 'cta'], 'image' => ['radius' => false]], 'unique' => ['list-items', 'list-button']],
-            'why'   => self::PAGE_BLOCK + ['unique' => ['why-items']],
-            'areas' => self::PAGE_BLOCK + ['unique' => ['areas-items']],
-            'faq'   => self::PAGE_BLOCK + ['unique' => ['faq-items']],
+            'why'   => self::PAGE_BLOCK + ['unique' => ['why-items', 'why-locks']],
+            'areas' => self::PAGE_BLOCK + ['unique' => ['areas-items', 'areas-states']],
+            'faq'   => self::PAGE_BLOCK + ['unique' => ['faq-items', 'faq-locks']], // Perguntas: Elementos desta página (2026-12-17)
         ],
         'contact' => [
             'hero' => self::HERO,
             'form' => ['container' => 'row', 'globals' => self::PAGE_TEXTS + ['button' => ['field' => 'cta'], 'image' => []], 'unique' => ['form-fields', 'form-button', 'form-info']],
+        ],
+        // Páginas novas do Gerenciamento de páginas (2026-12-18; CustomPageSchema): só o Topo da página
+        'page' => [
+            'hero' => self::HERO,
         ],
         'footer' => [
             // Footer exatamente como um .site-block (com a Imagem absoluta, 2026-12-15)

@@ -77,9 +77,12 @@ $router->get('/', [$pages, 'home']);
 // Endereço antigo (ou o padrão, depois de trocado) redireciona (301) para o atual.
 $pageRoutes = App\Content\PageRoutes::current($app->content());
 foreach ($pageRoutes as $page => $slug) {
-    $router->get('/' . $slug, [$pages, $page]);
+    // Página nova do Gerenciamento de páginas ("page-04"): PageController::custom; páginas excluídas não têm rota (404)
+    $router->get('/' . $slug, App\Content\SitePages::isCustomKey($page) ? static fn () => $pages->custom($page) : [$pages, $page]);
 }
-$router->post('/' . $pageRoutes['contact'], [$contact, 'send']); // formulário de contato (público)
+if (isset($pageRoutes['contact'])) {
+    $router->post('/' . $pageRoutes['contact'], [$contact, 'send']); // formulário de contato (público)
+}
 foreach (App\Content\PageRoutes::redirects($app->store(), $pageRoutes) as $oldSlug => $page) {
     $router->get('/' . $oldSlug, static function () use ($pageRoutes, $page): void {
         $query = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
@@ -120,6 +123,11 @@ $router->post('/api/users/mail', [$users, 'saveMail']);
 $router->post('/api/users/mail-test', [$users, 'testMail']);
 $router->post('/api/content/preview', [$editor, 'preview']);
 $router->post('/api/content/save', [$editor, 'save']);
+// Gerenciamento de páginas (Configurações do site › Paginas; App\Controllers\PagesController)
+$pagesApi = new App\Controllers\PagesController($app);
+foreach (['list', 'add', 'rename', 'delete'] as $action) {
+    $router->post('/api/pages/' . $action, [$pagesApi, $action]);
+}
 $router->post('/api/media', [$editor, 'uploadMedia']);
 // Subir projeto (só no computador de desenvolvimento)
 // E-mail (SMTP) da engrenagem: só usuário do editor

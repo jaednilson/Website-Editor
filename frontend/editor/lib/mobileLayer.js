@@ -10,7 +10,7 @@ import { getIn, setIn } from './path.js';
  * Header incluído em 2026-12-15 (os campos Mobile próprios continuam gravando direto). Fora: cookies.
  */
 export const MOBILE_KEY = '_mobile';
-export const MOBILE_LAYER = ['header', 'home', 'about', 'services', 'contact', 'footer', 'site'];
+export const MOBILE_LAYER = ['header', 'home', 'about', 'services', 'contact', 'page', 'footer', 'site'];
 export const hasMobileLayer = (component) => MOBILE_LAYER.includes(component);
 
 /** Campo com versão Mobile própria. */

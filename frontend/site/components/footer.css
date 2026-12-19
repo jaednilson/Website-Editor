@@ -160,7 +160,7 @@ a.site-footer__item:hover .site-footer__label > span { text-decoration: underlin
 .site-footer--m-phone .site-footer__info { font-size: var(--fs-sm); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .site-footer__item, .site-footer__call { transition: border-color 0.15s var(--ease); }
+  .site-footer__item, .site-footer__call { transition: border-color var(--hover-time, 0.15s) var(--ease); }
 }
 
 /* Blocos no celular: linhas compactas com o ícone ao lado (evita 4 quadros altos) */
