@@ -1,3 +1,4 @@
+import { ControlTitle } from '../../ui/ControlTitle.jsx';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, CssField, RangeField, Segmented, SegmentedField } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
@@ -197,9 +198,10 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   const borderBlock = (
     <>
       {/* Menu (coresHover): o título "Borda" fica na chave .edweb_toggle_switch do BorderEditor */}
-      {!(pair && coresHover) && <div className="edweb_rotulo">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</div>}
+      {path !== 'ctaStyle' && !(pair && coresHover) && <ControlTitle><div className="edweb_rotulo">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</div></ControlTitle>}
       <BorderEditor key={`${state}-${mobileBorders ? 'm' : 'd'}`} value={bordersOf} onChange={(b) => update(bordersPath, b)}
-        title={pair && coresHover ? 'Borda' : null}
+        lineColor={path === 'ctaStyle'}
+        title={path === 'ctaStyle' || (pair && coresHover) ? 'Borda' : null}
         hint="Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho." />
     </>
   );
@@ -216,14 +218,14 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
       {/* ## Botoes Segmentados: peso do texto (por enquanto só no Header › Menu) */}
       {weight && (
         <div className="edweb_botoes_segmentados edweb-control">
-          <span className="edweb_rotulo">Peso do texto</span>
+          <ControlTitle><span className="edweb_rotulo">Peso do texto</span></ControlTitle>
           <Segmented label="Peso do texto" value={style.weight ?? 400} onChange={(v) => update(`${path}.weight`, v)}
             options={WEIGHTS} classes={SIZE_SEGMENTED_CLASSES} />
           <p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). Vale para todos os botões do menu.</p>
         </div>
       )}
       <div className="edweb_botoes_segmentados edweb-control">
-        <span className="edweb_rotulo">Maiúsculas e minúsculas</span>
+        <ControlTitle><span className="edweb_rotulo">Maiúsculas e minúsculas</span></ControlTitle>
         <Segmented label="Maiúsculas e minúsculas" value={style.transform}
           onChange={(v) => update(`${path}.transform`, v)}
           options={TRANSFORMS}
@@ -240,7 +242,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
   const widthBlock = (
     <>
       <div className="edweb_toggle_switch edweb-control">
-        <div className="edweb_rotulo">Largura</div>
+        <ControlTitle><div className="edweb_rotulo">Largura</div></ControlTitle>
         <input id={fixedWidthId} className="edweb_input_switch" type="checkbox" role="switch" checked={fixedWidth}
           onChange={(e) => update(`${path}.width`, e.target.checked ? Math.max(limits.btnWidthMin, 120) : 0)} />
         <label className="edweb_label" htmlFor={fixedWidthId}>Largura fixa</label>

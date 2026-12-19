@@ -1,3 +1,4 @@
+import { ControlTitle } from '../ui/ControlTitle.jsx';
 import { useId } from 'react';
 import { RangeField } from '../ui/index.js';
 
@@ -16,7 +17,7 @@ function HeaderScrollPanel({ draft, update }) {
   const id = useId();
   return (
     <div className="edweb_toggle_switch edweb-control">
-      <div className="edweb_rotulo">Rolagem</div>
+      <ControlTitle><div className="edweb_rotulo">Rolagem</div></ControlTitle>
       <input id={id} className="edweb_input_switch" type="checkbox" role="switch"
         checked={!draft.overlayFixed} onChange={(e) => update('overlayFixed', !e.target.checked)} />
       <label className="edweb_label" htmlFor={id}>Header rola junto com a página</label>
@@ -33,7 +34,7 @@ function HeaderTransparencyPanel({ draft, update }) {
       {/* Com o próprio modelo Transparente escolhido em Modelos, a chave não aparece (o modelo já liga o efeito) */}
       {draft.model !== 'overlay' && (
         <div className="edweb_toggle_switch edweb-control">
-          <div className="edweb_rotulo">Transparente sobre o banner</div>
+          <ControlTitle><div className="edweb_rotulo">Transparente sobre o banner</div></ControlTitle>
           <input id={id} className="edweb_input_switch" type="checkbox" role="switch"
             checked={Boolean(draft.transparent)} onChange={(e) => update('transparent', e.target.checked)} />
           <label className="edweb_label" htmlFor={id}>Header transparente sobre o banner de abertura</label>

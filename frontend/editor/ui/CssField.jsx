@@ -1,3 +1,4 @@
+import { ControlTitle } from './ControlTitle.jsx';
 import { useId } from 'react';
 
 /** Campo de CSS personalizado (aplicado só ao componente; validado no servidor). */
@@ -22,10 +23,10 @@ export function CssField({ label = 'CSS', error, selector, value, onChange, plac
   const text = value ?? '';
   return (
     <div className="edweb_css edweb-control">
-      <div className="edweb_title">
+      <ControlTitle fallbackClass="edweb_wrap">
         <label className="edweb_rotulo" htmlFor={id}>{label}</label>
         <span className="edweb_counter">{text.length}/{maxLength}</span>
-      </div>
+      </ControlTitle>
       <textarea className="edweb_input" id={id} rows={8} spellCheck={false} maxLength={maxLength}
         placeholder={placeholder} value={text} onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined} aria-describedby={error ? `${errorId} ${hintId}` : hintId} />

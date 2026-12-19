@@ -1,3 +1,4 @@
+import { ControlTitle } from './ControlTitle.jsx';
 import { useId } from 'react';
 
 const STATES = ['normal', 'hover'];
@@ -16,7 +17,7 @@ export function EstadosSelect({ label, render, classes = {} }) {
   const stateLabel = classes.label ?? 'edweb_estado_label';
   return (
     <div className={root} role="group" aria-labelledby={`${id}-rotulo`}>
-      <span className="edweb_rotulo" id={`${id}-rotulo`}>{label}</span>
+      <ControlTitle><span className="edweb_rotulo" id={`${id}-rotulo`}>{label}</span></ControlTitle>
       <div className={wrap}>
         {STATES.map((st) => (
           <div key={st} className={group}>

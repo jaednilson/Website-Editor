@@ -1,3 +1,4 @@
+import { ControlTitle } from '../ui/ControlTitle.jsx';
 import { useEffect, useState } from 'react';
 import { ImageUploadDetails, useImageUpload } from '../ui/ImageUpload.jsx';
 import { PreviewUploadButton } from '../ui/PreviewPadrao.jsx';
@@ -43,7 +44,7 @@ export default function FaviconPanel({ draft, update, api, errors, images }) {
 
   return (
     <div className="edweb_favicon edweb-control">
-      <span className="edweb_rotulo" id="ed-favicon-preview-title">Preview da guia navegador</span>
+      <ControlTitle><span className="edweb_rotulo" id="ed-favicon-preview-title">Preview da guia navegador</span></ControlTitle>
       <div className="edweb_viewer" aria-labelledby="ed-favicon-preview-title">
         {favicon && <img className="edweb_favicon_app" src={closest(favicon, 180).src} width="56" height="56" alt="" title="Atalho na tela inicial do celular" />}
         <div className="edweb_favicon_browser">

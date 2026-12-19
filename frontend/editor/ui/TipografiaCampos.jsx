@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { ControlTitle, HeaderControls } from './ControlTitle.jsx';
+import { useContext, useId } from 'react';
 
 /**
  * Vários campos de texto de uma linha num só .edweb_texto_input (docs/doc_estilos.md), ex.: Texto e Link do botão.
@@ -15,6 +16,7 @@ import { useId } from 'react';
  * extraClass (opcional): classe a mais na raiz (ex.: edweb_texto_input--cor-invalid).
  */
 export function TipografiaCampos({ fields, after = null, extraClass = '' }) {
+  const inHeader = useContext(HeaderControls);
   const id = useId();
   return (
     <div className={`edweb_texto_input edweb-control${extraClass ? ` ${extraClass}` : ''}`}>
@@ -23,14 +25,18 @@ export function TipografiaCampos({ fields, after = null, extraClass = '' }) {
         const errorId = error ? `${inputId}-error` : undefined;
         const hintId = hint ? `${inputId}-hint` : undefined;
         const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
+        const count = counter && input.maxLength ? (
+            <span key={`${key}-counter`} className="edweb_counter">{(value ?? '').length}/{input.maxLength}</span>
+        ) : null;
         return [
-          <label key={`${key}-label`} className="edweb_rotulo" htmlFor={inputId}>{labelBefore}{label}</label>,
+          <ControlTitle key={`${key}-label`}>
+            <label className="edweb_rotulo" htmlFor={inputId}>{labelBefore}{label}</label>
+            {inHeader && count}
+          </ControlTitle>,
           <input key={`${key}-input`} id={inputId} className="edweb_input" type="text" value={value ?? ''}
             aria-invalid={error ? true : undefined} aria-describedby={describedBy}
             onChange={(e) => onChange(e.target.value)} {...input} />,
-          counter && input.maxLength && (
-            <span key={`${key}-counter`} className="edweb_counter">{(value ?? '').length}/{input.maxLength}</span>
-          ),
+          !inHeader && count,
           error && <p key={`${key}-error`} className="edweb_error" id={errorId}>{error}</p>,
           hint && <p key={`${key}-hint`} className="edweb_hint" id={hintId}>{hint}</p>,
         ];

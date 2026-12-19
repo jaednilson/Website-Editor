@@ -1,3 +1,4 @@
+import { ControlTitle } from '../ui/ControlTitle.jsx';
 import { useId } from 'react';
 
 export function headerPageModels(header, pagePath) {
@@ -25,7 +26,7 @@ export function CustomHeaderToggle({ page, update }) {
   if (page.path === '/') return null;
   return (
     <div className="edweb_toggle_switch edweb-control">
-      <div className="edweb_rotulo">Modelos desta página</div>
+      <ControlTitle><div className="edweb_rotulo">Modelos desta página</div></ControlTitle>
       <input className="edweb_input_switch" id={id} type="checkbox" role="switch" checked={page.custom}
         onChange={(e) => updatePageModels(page, update, { custom: e.target.checked })} />
       <label className="edweb_label" htmlFor={id}>Header personalizado</label>

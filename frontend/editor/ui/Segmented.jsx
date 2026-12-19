@@ -1,3 +1,4 @@
+import { ControlTitle } from './ControlTitle.jsx';
 /**
  * Alternador de opções (ex.: Normal | Hover).
  * classes (opcional): { bar, btn } — classes de componente edweb_ (docs/doc_estilos.md) que trocam
@@ -25,7 +26,7 @@ const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' }
 export function SegmentedField({ label, groupLabel, hint, error, value, options, onChange }) {
   return (
     <div className="edweb_botoes_segmentados edweb-control">
-      <span className="edweb_rotulo">{label}</span>
+      <ControlTitle><span className="edweb_rotulo">{label}</span></ControlTitle>
       <Segmented label={groupLabel ?? label} value={value} options={options} onChange={onChange} classes={SEGMENTED_CLASSES} />
       {error && <p className="edweb_error">{error}</p>}
       {hint && <p className="edweb_hint">{hint}</p>}

@@ -1,3 +1,4 @@
+import { ControlTitle } from '../ui/ControlTitle.jsx';
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
 import { ColorField, RangeField } from '../ui/index.js';
 import { useId } from 'react';
@@ -39,7 +40,7 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
   return (
     <>
       <div className="edweb_toggle_switch edweb-control">
-        <div className="edweb_rotulo">Borda da Pagina Atual</div>
+        <ControlTitle><div className="edweb_rotulo">Borda da Pagina Atual</div></ControlTitle>
         <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={on}
           onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
         <label className="edweb_label" htmlFor={id}>Página atual</label>

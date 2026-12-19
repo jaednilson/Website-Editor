@@ -1,3 +1,4 @@
+import { ControlTitle } from './ControlTitle.jsx';
 import { Icon } from './Icon.jsx';
 
 /**
@@ -8,7 +9,7 @@ import { Icon } from './Icon.jsx';
 export function PreviewPadrao({ title, children, button, policy, className = 'edweb_preview', after = null }) {
   return (
     <div className={className}>
-      <span className="edweb_rotulo">{title}</span>
+      <ControlTitle><span className="edweb_rotulo">{title}</span></ControlTitle>
       <div className="edweb_viewer">
         <div className="edweb_viewer_wrap">{children}</div>
       </div>

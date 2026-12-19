@@ -538,14 +538,14 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_toggle_switch > .edweb_rotulo > .edweb_input_switch:nth-of-type(2) { top: 60px; } /* + texto 20 + 10 */
 .edweb_toggle_switch > .edweb_rotulo > .edweb_label { display: block; margin-top: 10px; padding-left: 46px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 
-.edweb_toggle_switch:has(> .edweb_input_switch) {
+.edweb_toggle_switch:has(> .edweb_input_switch, > .edweb_wrap_toggle) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
   align-items: center;
 }
-.edweb_toggle_switch > :is(.edweb_rotulo, .edweb_hint) { grid-column: 1 / -1; }
-.edweb_toggle_switch > .edweb_label { cursor: pointer; font-weight: 600; }
+.edweb_toggle_switch > :is(.edweb_rotulo, .edweb_title, .edweb_hint) { grid-column: 1 / -1; }
+.edweb_toggle_switch > .edweb_label, .edweb_wrap_toggle > .edweb_label { cursor: pointer; font-weight: 600; }
 
 /* ---------- Conteúdo dos painéis ---------- */
 .ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -683,10 +683,23 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .ed-border-row .ed-select { min-width: 0; padding: 6px; font-size: 13px; }
 .ed-border-row__color { width: 36px; height: 32px; padding: 2px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
 .ed-border-row :disabled { opacity: 0.4; }
+.edweb_toggle_switch:has(> .edweb_select) { grid-template-columns: 76px minmax(0, 1fr) auto; }
+.edweb_toggle_switch > .edweb_wrap_toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.edweb_wrap_toggle {
+  margin: 0px 0 5px 0;
+}
+.edweb_toggle_switch:has(> .edweb_border_side) { grid-template-columns: max-content 76px minmax(0, 1fr) auto; column-gap: 6px; }
+.edweb_toggle_switch > .edweb_border_side { grid-column: 1; font-weight: 600; }
+.edweb_toggle_switch > .edweb_wrap { display: flex; align-items: center; gap: 4px; }
+.edweb_toggle_switch > .edweb_wrap > .edweb_input { min-width: 0; padding: 6px; text-align: right; }
+.edweb_toggle_switch > .edweb_select { min-width: 0; }
+.edweb_toggle_switch > .edweb_wrap > input.edweb_cores { width: 36px; height: 32px; padding: 2px; }
+.edweb_toggle_switch:has(> .edweb_select) :disabled { opacity: 0.4; }
 
 .ed-code, .edweb_css > .edweb_input { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; tab-size: 2; }
 .edweb_css { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
-.edweb_css > .edweb_title {
+.edweb_css > .edweb_wrap { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+.edweb_title {
   display: flex;
   justify-content: space-between;
   align-items: center;

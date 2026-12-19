@@ -1,3 +1,4 @@
+import { ControlTitle } from './ControlTitle.jsx';
 import { ColorField } from './ColorField.jsx';
 
 /**
@@ -17,7 +18,7 @@ import { ColorField } from './ColorField.jsx';
 export function CoresHover({ label, states, headerPalette = false, groups = [], specials = [], labelBefore = null, hints = [] }) {
   return (
     <div className="edweb_cores_hover edweb-control" role="group" aria-label={label}>
-      <span className="edweb_rotulo">{labelBefore}{label}</span>
+      <ControlTitle><span className="edweb_rotulo">{labelBefore}{label}</span></ControlTitle>
       <div className="edweb_cores_estados">
         {states.map((s) => (
           <div key={s.key} className={`edweb_cores_estado${s.error ? ' edweb_cores_estado--invalid' : ''}`}>

@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { ControlTitle } from './ControlTitle.jsx';
+import { Fragment, useId } from 'react';
 
 /**
  * Estrutura padrão de campo: rótulo, controle, dica e erro (acessível).
@@ -16,9 +17,10 @@ export function Field({ label, hint, error, children, classes = {}, extraClass =
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
   const root = classes.root ?? 'ed-field';
 
+  const Title = classes.label === 'edweb_rotulo' ? ControlTitle : Fragment;
   return (
     <div className={`${root} edweb-control${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
-      <label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label>
+      <Title><label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label></Title>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {error && <p className={classes.error ?? 'ed-field__error'} id={errorId}>{error}</p>}
       {hint && <p className={classes.hint ?? 'ed-field__hint'} id={hintId}>{hint}</p>}

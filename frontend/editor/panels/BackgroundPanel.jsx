@@ -1,3 +1,4 @@
+import { ControlTitle } from '../ui/ControlTitle.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { isTransparent } from './HeaderScrollPanels.jsx';
 import { ColorField, Icon, RangeField } from '../ui/index.js';
@@ -98,7 +99,7 @@ export function BackgroundImagePanel(props) {
     <>
       {/* Rolagem e Transparência foram para Header › ⚙ (HeaderScrollPanels.jsx, 2026-12-18) */}
       <div className="edweb_preview_header edweb-control">
-        <span className="edweb_rotulo">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</span>
+        <ControlTitle><span className="edweb_rotulo">Imagem de fundo {mobile ? 'Mobile' : 'Desktop'}</span></ControlTitle>
         <div className="edweb_viewer">
           <div className="edweb_viewer_wrap" style={{ '--ed-image-focus': `50% ${bg[posField] ?? 50}%` }}>
             <ImageUploadItem policy={policy} value={image} fallbackPreview={fallback}

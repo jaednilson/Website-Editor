@@ -1,3 +1,5 @@
+import { HeaderControls } from '../ui/ControlTitle.jsx';
+import { parseSel } from '../lib/headerDom.js';
 import { useEffect } from 'react';
 import { blockRename, childrenForDevice, elementName, errorDevicesFor, hasErrorIn, panelOf, parentTrail, renameProps, titleOf } from '../panels/index.js';
 import { WindowEdit } from '../ui/index.js';
@@ -80,7 +82,9 @@ export default function Inspector({
       onNavigate={(key) => { const [comp, ...rest] = key.split(':'); panelProps.selectIn(comp, rest.join(':')); }}
     >
       {/* Nome do bloco (Config ⚙): textos das propriedades com o nome digitado no lugar do fixo */}
-      <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} deviceMode={deviceMode} {...(renameProps(child.props, blockRename(selected, panelProps.site)) ?? {})} />
+      <HeaderControls.Provider value={parseSel(selected).component === 'header'}>
+        <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} deviceMode={deviceMode} {...(renameProps(child.props, blockRename(selected, panelProps.site)) ?? {})} />
+      </HeaderControls.Provider>
     </WindowEdit>
   );
 }

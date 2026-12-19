@@ -8,14 +8,16 @@
 
 ## Botoes Segmentados
 .edweb_botoes_segmentados
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_segmented
         .edweb_segmented_btn        
 
 
 ## Cores de fundo sem hover
 .edweb_cores_nohover.edweb-control
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_wrap
         .edweb_btn_automatico
     .edweb_cores_wrap
@@ -47,6 +49,26 @@
             .edweb_cores
                 .edweb_cores_selector
                 .edweb_input
+    .edweb_hint
+
+## Linha de borda
+.edweb_toggle_switch
+    .edweb_title
+        .edweb_rotulo
+    .edweb_wrap_toggle
+        .edweb_input_switch
+        .edweb_label
+    .edweb_wrap
+        .edweb_input
+        span
+    .edweb_select
+        option
+        option
+        option
+        option
+    .edweb_wrap
+        .edweb_cores
+        .edweb_btn_automatico
     .edweb_hint
 
 ## CSS
@@ -89,7 +111,8 @@
                 span
 
 .edweb_preview_header
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_viewer
         .edweb_viewer_wrap
             .edweb_placeholder
@@ -105,7 +128,8 @@
 
 ## Input Select
 .edweb_input_select
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_label
     .edweb_select
         option  
@@ -126,18 +150,22 @@
 
 ## Toggle Switch em linha
 .edweb_toggle_switch
-    .edweb_rotulo 
-    .edweb_input_switch
-    .edweb_label
+    .edweb_title
+        .edweb_rotulo
+    .edweb_wrap_toggle
+        .edweb_input_switch
+        .edweb_label 
 
 ## Input Range
 .edweb_input_range
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_range
 
 ## Input de texto
 .edweb_texto_input
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_input
 
 ## Ícones múltiplos
