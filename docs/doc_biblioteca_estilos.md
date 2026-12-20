@@ -16,41 +16,45 @@ doc_biblioteca_estilos.md
         .edweb_segmented_btn        
 
 
-## Cores de fundo sem hover
-.edweb_cores_nohover.edweb-control
+## Paleta de Cores | Sem hover
+.edweb_cores_nohover
     .edweb_title
         .edweb_rotulo
-    .edweb_wrap
-        .edweb_btn_automatico
-    .edweb_cores_wrap
-        .edweb_cores_amostras
-        .edweb_cores_group
-            .edweb_cores_group_label
-            .edweb_cores_amostras
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-        .edweb_cores_group
-            .edweb_cores_group_label
-            .edweb_cores_amostras
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-        .edweb_cores_group
-            .edweb_cores_group_label
-            .edweb_cores_amostras
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-                .edweb_cores_swatch
-        .edweb_cores_group
-            .edweb_cores_group_label
-            .edweb_cores
-                .edweb_cores_selector
-                .edweb_input
+    .edweb_buttons_colors
+        .edweb_btn
+            .edweb_texto
+        .edweb_btn
+            .edweb_texto
+    .edweb_wrap_colors
+        .edweb_wrap_groups
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores_amostras
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores_amostras
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+        .edweb_wrap_groups
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores_amostras
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores
+                    .edweb_cores_selector
+                    .edweb_input
     .edweb_hint
 
 ## Linha de borda

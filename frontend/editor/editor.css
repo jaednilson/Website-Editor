@@ -477,7 +477,11 @@
 /* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
 .window_edit--std .ed-field, .window_edit--std .edweb_icones_multiplos, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_texto_input, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
 .window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label, .window_edit--std .edweb_estado_label, .window_edit--std .edweb_input_select_with_hover .edweb_label { font-weight: 700; }
-.ed-field__hint, .edweb_hint { margin: 0; color: var(--ed-muted); font-size: 12px; }
+.ed-field__hint, .edweb_hint {
+  margin: 5px 0 0 0;
+  color: var(--ed-muted);
+  font-size: 12px;
+}
 .edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
 .edweb_hint--ok { color: #15803d; font-weight: 600; }           /* contraste atende 4,5:1 */
 /* Marcador de status ao lado do .edweb_rotulo (ex.: contraste do Título): verde = ok, vermelho = problema */
@@ -743,6 +747,39 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_cores_nohover .edweb_cores_amostras, .edweb_texto_input .edweb_cores_amostras { gap: 5px; }
 .edweb_cores_nohover .edweb_cores_swatch, .edweb_texto_input .edweb_cores_swatch { width: 20px; height: 20px; }
 .edweb_cores_nohover .edweb_cores_swatch--low::after, .edweb_texto_input .edweb_cores_swatch--low::after { right: -2px; top: -2px; width: 8px; height: 8px; }
+/* Paleta de cores nova (2026-12-20; por enquanto só em Home › Services › Advantage › Estilo › Aparência; ui/CoresPaleta.jsx):
+   .edweb_title | .edweb_buttons_colors (Automático, Transparente) | .edweb_wrap_colors = 2 .edweb_wrap_groups (logotipo à esquerda;
+   Cores da marca + Cor personalizada à direita, encostada na borda) | .edweb_hint. Bolinhas de 28 px. */
+.edweb_cores_nohover[data-edweb-paleta] > .edweb_buttons_colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 8px 0;
+}
+.edweb_cores_nohover[data-edweb-paleta] > .edweb_buttons_colors > .edweb_btn { flex: none; min-height: 28px; justify-content: center; }
+.edweb_cores_nohover[data-edweb-paleta] > .edweb_buttons_colors > .edweb_btn.is-active { border-color: var(--cs-orange-ink, #c2410c); background: #fff1e8; color: var(--cs-orange-ink, #c2410c); }
+/* Clique com o mouse (2026-12-20): sem o contorno azul de foco em volta do botão; pelo teclado (Tab) ele continua */
+.edweb_cores_nohover[data-edweb-paleta] > .edweb_buttons_colors > .edweb_btn:focus-within:not(:focus-visible) { outline: none; }
+.edweb_cores_nohover[data-edweb-paleta] > .edweb_wrap_colors {
+  justify-self: stretch;
+  margin: 0;
+  display: flex;
+  justify-content: ;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.edweb_cores_nohover[data-edweb-paleta] .edweb_wrap_groups { display: grid; gap: 14px; align-content: start; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_group { grid-column: auto; display: grid; gap: 6px; min-width: 0; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_group_label { color: var(--ed-muted); font-size: 12px; font-weight: 400; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_amostras { display: flex; gap: 8px; align-items: center; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_swatch { width: 28px; height: 28px; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_swatch--original { margin-right: 17px; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -13px; top: -4px; bottom: -4px; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_swatch--low::after { right: -2px; top: -2px; width: 9px; height: 9px; }
+/* Cor personalizada: do início da 1ª à última bolinha das Cores da marca (não alarga a coluna) */
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores { display: flex; gap: 8px; width: 0; min-width: 100%; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores_selector { flex: none; width: 28px; height: 28px; padding: 1px; border-radius: 4px; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_cores .edweb_input { flex: 1 1 0; width: 0; min-width: 0; height: 28px; text-align: center; }
 .edweb_cores_nohover .edweb_cores_swatch--original, .edweb_texto_input .edweb_cores_swatch--original { margin-right: 8px; }
 .edweb_cores_nohover .edweb_cores_swatch--original + .edweb_cores_swatch::before, .edweb_texto_input .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -7px; }
 .edweb_cores_nohover .edweb_cores, .edweb_texto_input .edweb_cores { gap: 6px; }

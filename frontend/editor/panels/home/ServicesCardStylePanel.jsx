@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { ColorField, RangeField, Toggle } from '../../ui/index.js';
+import { RangeField, Toggle } from '../../ui/index.js';
 import { colorGroups } from '../../lib/colorGroups.js';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
 
 /** Serviços › Cards › Estilo › Aparência: fundo, cantos e sombra dos cards. */
 export default function ServicesCardStylePanel({ draft, site, update, errors, limits }) {
@@ -9,7 +10,8 @@ export default function ServicesCardStylePanel({ draft, site, update, errors, li
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <ColorField label="Fundo dos cards" value={card.bg} groups={groups} error={errors['services.card.bg']}
+      {/* Paleta de cores nova (2026-12-20; por enquanto só aqui): estrutura do usuário em ui/CoresPaleta.jsx */}
+      <CoresPaleta label="Fundo dos cards" value={card.bg} groups={groups} error={errors['services.card.bg']}
         specials={[{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }]}
         hint="Automático: branco em fundo claro, levemente translúcido em fundo escuro. O texto se ajusta sozinho."
         onChange={(v) => update('services.card.bg', v)} />
