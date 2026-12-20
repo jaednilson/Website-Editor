@@ -15,8 +15,13 @@ const HEX = /^#[0-9a-f]{6}$/i;
  *     .edweb_warning
  * groups: os de colorGroups(site) — o último é "Cores da marca"; os anteriores, as cores do logotipo.
  * specials: [{ value: '' | 'transparent', name }]
+ * labelBefore: dentro do .edweb_rotulo, antes do texto (ex.: a bolinha .edweb_status do ui/Status.jsx)
  */
-export function CoresPaleta({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, warning }) {
+export function CoresPaleta({ label, value, onChange, groups = [], specials: specialsIn = [], automaticColor, error, hint, warning, hover = false, labelBefore = null }) {
+  // Regra dos botões (2026-12-20): sem hover, sempre "Automático"; com hover, "Auto" se houver mais de 1 botão, senão "Automático"
+  const autoName = hover && specialsIn.length > 1 ? 'Auto' : 'Automático';
+  const specials = specialsIn.map((s) => (/^Auto(mático)?$/.test(s.name) ? { ...s, name: autoName } : s));
+  const root = hover ? 'edweb_cores_hover' : 'edweb_cores_nohover';
   const id = useId();
   const v = value ?? '';
   const [text, setText] = useState(v);
@@ -48,9 +53,9 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials = []
   );
 
   return (
-    <div className={`edweb_cores_nohover edweb-control${error ? ' edweb_cores_nohover--invalid' : ''}`} data-edweb-paleta="">
+    <div className={`${root} edweb-control${error ? ` ${root}--invalid` : ''}`} data-edweb-paleta="">
       <div className="edweb_title">
-        <label className="edweb_rotulo" htmlFor={id}>{label}</label>
+        <label className="edweb_rotulo" htmlFor={id}>{labelBefore}{label}</label>
       </div>
       {specials.length > 0 && (
         <div className="edweb_buttons_colors" role="group" aria-label="Opções">
@@ -63,8 +68,9 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials = []
         </div>
       )}
       <div className="edweb_wrap_colors">
-        <div className="edweb_wrap_groups">{logo.map(group)}</div>
+        {!hover && <div className="edweb_wrap_groups">{logo.map(group)}</div>}
         <div className="edweb_wrap_groups">
+          {hover && logo.map(group)}
           {brand && group(brand)}
           <div className="edweb_cores_group">
             <span className="edweb_cores_group_label">Cor personalizada</span>
@@ -72,7 +78,7 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials = []
               <input type="color" className="edweb_cores_selector" value={pickerColor} aria-label={`${label} (seletor livre)`}
                 onChange={(e) => onChange(e.target.value.toLowerCase())} />
               <input id={id} className="edweb_input" type="text" value={text} maxLength={11} spellCheck={false}
-                placeholder={v === 'transparent' ? 'Transparente' : 'Automático'}
+                placeholder={specials.find((s) => s.value === (v === 'transparent' ? 'transparent' : ''))?.name ?? (v === 'transparent' ? 'Transparente' : 'Automático')}
                 aria-invalid={error ? true : undefined} aria-describedby={[errorId, hintId].filter(Boolean).join(' ') || undefined}
                 onChange={(e) => commitText(e.target.value.trim())} />
             </div>

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ColorField, Field, ImageUpload, RangeField, TextField } from '../../ui/index.js';
 import { CoresHover } from '../../ui/CoresHover.jsx';
+import { Status } from '../../ui/Status.jsx';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
-import { isDark } from '../../lib/color.js';
+import { contrast, isDark } from '../../lib/color.js';
 import { getIn } from '../../lib/path.js';
 import { ItemList } from '../about/AboutPagePanels.jsx';
 
@@ -177,6 +179,27 @@ function SocialIconsPanel(props) {
   const desktopBackground = getIn(draft, backgroundPath);
   const background = (device === 'mobile' && getIn(draft, `${backgroundPath}Mobile`)) || desktopBackground;
   const groups = colorGroups(site, { showContrast: false });
+  // Aviso de contraste (2026-12-20): ícone x fundo dele (o botão; sem cor de botão, o fundo do header), por estado.
+  // Só com as duas cores conhecidas (hex); Automático depende do modelo e não é conferido. Mínimo 3:1 (ícones, WCAG).
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const iconRatio = (hover) => {
+    const icon = hover ? style.hoverColor : style.color;
+    const btn = hover ? style.buttonHoverBackground : style.buttonBackground;
+    const under = HEX.test(btn || '') ? btn : background;
+    if (!HEX.test(icon || '') || !HEX.test(under || '')) return null;
+    return contrast(icon, under);
+  };
+  const ratioText = (ratio) => `${ratio.toFixed(1).replace('.', ',')}:1`;
+  const ratios = ['Normal', 'Hover'].map((state) => ({ state, ratio: iconRatio(state === 'Hover') })).filter((r) => r.ratio !== null);
+  // .edweb_wrap_warning > .edweb_warning (Normal, Hover): aviso só em Cor do Ícone, mesmo quando é a cor do botão ou do fundo que muda o contraste
+  const warnings = path === 'social' && ratios.filter((r) => r.ratio < 3).map(({ state, ratio }) => (
+    <p key={state} className="edweb_warning" role="status"><strong>{state}</strong> — Pouco contraste entre o ícone e o fundo ({ratioText(ratio)}). O mínimo recomendado é 3:1.</p>
+  ));
+  // Sistema de alerta (como Banner › Slider rotativo › Media): bolinha .edweb_status antes do rótulo "Cor do Ícone"
+  // (o ícone faz o papel do texto). Vermelha se o Normal ou o Hover reprovar; verde se os conferidos passarem; sem cor conferida, nada.
+  const iconTone = path !== 'social' || !ratios.length ? '' : warnings.length ? 'low' : 'ok';
+  const iconStatus = <Status tone={iconTone}
+    title={ratios.map(({ state, ratio }) => `${state}: contraste ${ratioText(ratio)} (${ratio < 3 ? 'abaixo do' : 'atende o'} mínimo de 3:1)`).join('\n')} />;
   // component (opcional): árvore de componente do ColorField (ex.: "edweb_cores_nohover", docs/doc_estilos.md)
   const colorField = (field, label, automatic, transparent = false, component) => {
     const key = `${path}.style.${field}`;
@@ -196,19 +219,25 @@ function SocialIconsPanel(props) {
       <SocialRange {...props} field="gap" label="Gap" />
       <SocialRange {...props} field="padding" label="Padding" />
       {/* Cor do Ícone: .edweb_cores_hover, só "Automático" (sem "Do modelo"/"Mesmo do Normal") */}
-      <CoresHover headerPalette={path === 'social'} label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
+      <CoresHover warnings={warnings} labelBefore={iconStatus} groupedPalette={path === 'social'} headerPalette={path === 'social'} label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
         states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],
           onChange: (value) => update(`${path}.style.${field}`, value),
         }))} />
-      {/* Cor dos botões (antes "Fundo Botões"): .edweb_cores_hover, só "Automático" + "Transparente" */}
-      <CoresHover headerPalette={path === 'social'} label="Cor dos botões" groups={groups}
+      {/* Cor dos botões (antes "Fundo Botões"): .edweb_cores_hover, "Auto" + "Transparente" (o CoresPaleta com hover e 2 botões troca "Automático" por "Auto") */}
+      <CoresHover groupedPalette={path === 'social'} headerPalette={path === 'social'} label="Cor dos botões" groups={groups}
         specials={[{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }]}
         states={[['buttonBackground', 'Normal'], ['buttonHoverBackground', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],
           onChange: (value) => update(`${path}.style.${field}`, value),
         }))} />
-      {colorField('background', 'Cor de Fundo', 'Automático', true, 'edweb_cores_nohover')}
+      {/* Cor de Fundo no Header: "Paleta de Cores | Sem hover | Sem Warning" (doc_biblioteca_estilos.md) = ui/CoresPaleta.jsx
+          (.edweb_cores_nohover[data-edweb-paleta]); "Automático" + "Transparente" (sem hover é sempre "Automático") */}
+      {path === 'social' ? (
+        <CoresPaleta label="Cor de Fundo" value={style.background} groups={groups} error={errors[`${path}.style.background`]}
+          specials={[{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }]}
+          onChange={(value) => update(`${path}.style.background`, value)} />
+      ) : colorField('background', 'Cor de Fundo', 'Automático', true, 'edweb_cores_nohover')}
     </>
   );
 }

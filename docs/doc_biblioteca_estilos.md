@@ -16,13 +16,12 @@ doc_biblioteca_estilos.md
         .edweb_segmented_btn        
 
 
-## Paleta de Cores | Sem hover
+## Paleta de Cores | Sem hover | Sem Warning
+> independente da quantidade de buttons, ao invés de "Auto" use "Automático";
 .edweb_cores_nohover
     .edweb_title
         .edweb_rotulo
     .edweb_buttons_colors
-        .edweb_btn
-            .edweb_texto
         .edweb_btn
             .edweb_texto
     .edweb_wrap_colors
@@ -55,8 +54,170 @@ doc_biblioteca_estilos.md
                 .edweb_cores
                     .edweb_cores_selector
                     .edweb_input
-    .edweb_hint
-    .edweb_warning
+
+## Paleta de Cores | Com hover | Com Warning
+> se mais de um button: "Auto", menos de 2 buttons "Automático";
+.edweb_cores_hover_warning
+    .edweb_title
+        .edweb_rotulo
+            .edweb_status
+    .edweb_cores_estados
+        .edweb_cores_hover
+            .edweb_title
+                .edweb_rotulo
+            .edweb_buttons_colors
+                .edweb_btn
+                    .edweb_texto
+            .edweb_wrap_colors
+                .edweb_wrap_groups
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores
+                            .edweb_cores_selector
+                            .edweb_input
+        .edweb_cores_hover
+            .edweb_title
+                .edweb_rotulo
+            .edweb_buttons_colors
+                .edweb_btn
+                    .edweb_texto
+            .edweb_wrap_colors
+                .edweb_wrap_groups
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores
+                            .edweb_cores_selector
+                            .edweb_input
+    .edweb_wrap_warning
+        .edweb_warning
+            strong
+        .edweb_warning
+            strong
+
+## Paleta de Cores | Com hover | Sem Warning   
+> se mais de um button: "Auto", menos de 2 buttons "Automático";      
+.edweb_cores_hover
+    .edweb_title
+        .edweb_rotulo
+    .edweb_cores_estados
+        .edweb_cores_hover
+            .edweb_title
+                .edweb_rotulo
+            .edweb_buttons_colors
+                .edweb_btn
+                    .edweb_texto
+                .edweb_btn
+                    .edweb_texto
+            .edweb_wrap_colors
+                .edweb_wrap_groups
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores
+                            .edweb_cores_selector
+                            .edweb_input
+        .edweb_cores_hover
+            .edweb_title
+                .edweb_rotulo
+            .edweb_buttons_colors
+                .edweb_btn
+                    .edweb_texto
+                .edweb_btn
+                    .edweb_texto
+            .edweb_wrap_colors
+                .edweb_wrap_groups
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores_amostras
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                            .edweb_cores_swatch
+                    .edweb_cores_group
+                        .edweb_cores_group_label
+                        .edweb_cores
+                            .edweb_cores_selector
+                            .edweb_input   
 
 ## Linha de borda
 .edweb_toggle_switch
@@ -99,10 +260,12 @@ doc_biblioteca_estilos.md
 "Publicada em 4 tamanhos (WebP): de 2 KB no celular a 10 KB na tela grande."    
 
 ## Texto ajuda
-.edweb_hint
+.edweb_wrap_hint
+    .edweb_hint
 
 ## Texto warning
-.edweb_warning
+.edweb_wrap_warning
+    .edweb_warning
 
 
 ## Preview 

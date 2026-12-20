@@ -3,6 +3,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { isTransparent } from './HeaderScrollPanels.jsx';
 import { Icon, RangeField } from '../ui/index.js';
 import { CoresPaleta } from '../ui/CoresPaleta.jsx';
+import { Status } from '../ui/Status.jsx';
+
+const HEX = /^#[0-9a-f]{6}$/i;
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
 import ImagePosition from './parts/ImagePosition.jsx';
 import { LOGO_MIN_CONTRAST, contrast, logoSuggestions, mainColor } from '../lib/color.js';
@@ -31,7 +34,13 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   const automaticColor = inheritsDesktop ? bg.color : automaticValue;
   const own = bg[field] ?? automaticValue;
   const shown = own || automaticColor;
-  const logoHidden = palette?.length > 0 && contrast(shown, mainColor(palette)) < LOGO_MIN_CONTRAST;
+  // Sistema de status (como Banner › Slider rotativo › Media): bolinha .edweb_status antes do rótulo "Cor de fundo",
+  // verde = o logotipo aparece bem sobre a cor, vermelha = pouco visível (o .edweb_warning só aparece aí). Sem cores do logotipo, nada.
+  const logoRatio = palette?.length > 0 && HEX.test(shown || '') ? contrast(shown, mainColor(palette)) : null;
+  const logoHidden = logoRatio !== null && logoRatio < LOGO_MIN_CONTRAST;
+  const ratioText = logoRatio === null ? '' : `${logoRatio.toFixed(1).replace('.', ',')}:1`;
+  const status = <Status tone={logoRatio === null ? '' : logoHidden ? 'low' : 'ok'}
+    title={logoRatio === null ? '' : `Contraste com o logotipo ${ratioText} (${logoHidden ? 'abaixo do' : 'atende o'} mínimo de ${LOGO_MIN_CONTRAST}:1)`} />;
   const hint = mobile
     ? 'No celular, Automático acompanha a cor de fundo do Desktop.'
     : scrollBackground
@@ -39,7 +48,7 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
       : 'No Desktop, Automático restaura o fundo branco. A cor do texto se ajusta ao fundo.';
 
   return (
-    <CoresPaleta label="Cor de fundo" value={own}
+    <CoresPaleta label="Cor de fundo" labelBefore={status} value={own}
       specials={[{ name: 'Automático', value: automaticValue }]} automaticColor={automaticColor}
       groups={groups} error={errors[`background.${field}`]} hint={hint}
       warning={logoHidden && 'O logotipo fica pouco visível sobre esta cor. Prefira uma opção sem a bolinha laranja.'}

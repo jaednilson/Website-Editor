@@ -1,3 +1,4 @@
+import { CoresPaleta } from './CoresPaleta.jsx';
 import { ControlTitle } from './ControlTitle.jsx';
 import { ColorField } from './ColorField.jsx';
 
@@ -12,15 +13,19 @@ import { ColorField } from './ColorField.jsx';
  *             .edweb_error
  *             .edweb_hint
  *     .edweb_hint                          (hints: na largura toda, depois dos estados; + --low / --ok)
- * states: [{ key, label, value, error?, hint?, hintTone?, specials?, onChange }] (specials do estado troca o geral)
+ * states: [{ key, label, value, error?, hint?, hintTone?, warning?, specials?, onChange }] (warning: .edweb_warning na paleta agrupada) (specials do estado troca o geral)
+ * warnings: <p.edweb_warning> do componente inteiro, em .edweb_wrap_warning depois dos estados
  * hints:  [{ key, text, tone? }] — mensagens do componente inteiro (ex.: contraste que reprovou no Normal/Hover)
  */
-export function CoresHover({ label, states, headerPalette = false, groups = [], specials = [], labelBefore = null, hints = [] }) {
+export function CoresHover({ label, states, groupedPalette = false, headerPalette = false, groups = [], specials = [], labelBefore = null, hints = [], warnings }) {
   return (
-    <div className="edweb_cores_hover edweb-control" role="group" aria-label={label}>
+    <div className={`${warnings ? 'edweb_cores_hover_warning' : 'edweb_cores_hover'} edweb-control`} role="group" aria-label={label}>
       <ControlTitle><span className="edweb_rotulo">{labelBefore}{label}</span></ControlTitle>
       <div className="edweb_cores_estados">
-        {states.map((s) => (
+        {states.map((s) => groupedPalette ? (
+          <CoresPaleta key={s.key} hover label={s.label} groups={groups} specials={s.specials ?? specials}
+            value={s.value} error={s.error} hint={s.hint} warning={s.warning} onChange={s.onChange} />
+        ) : (
           <div key={s.key} className={`edweb_cores_estado${s.error ? ' edweb_cores_estado--invalid' : ''}`}>
             {!headerPalette && <span className="edweb_cores_estado_label">{s.label}</span>}
             <ColorField headerPalette={headerPalette} embedded={!headerPalette} component="edweb_cores_hover" label={headerPalette ? s.label : `${label} · ${s.label}`} value={s.value}
@@ -31,6 +36,7 @@ export function CoresHover({ label, states, headerPalette = false, groups = [], 
       {hints.map((h) => (
         <p key={h.key} className={`edweb_hint${h.tone ? ` edweb_hint--${h.tone}` : ''}`}>{h.text}</p>
       ))}
+      {warnings?.length > 0 && <div className="edweb_wrap_warning">{warnings}</div>}
     </div>
   );
 }
