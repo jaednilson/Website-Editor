@@ -50,8 +50,8 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   return (
     <CoresPaleta label="Cor de fundo" labelBefore={status} value={own}
       specials={[{ name: 'Automático', value: automaticValue }]} automaticColor={automaticColor}
-      groups={groups} error={errors[`background.${field}`]} hint={hint}
-      warning={logoHidden && 'O logotipo fica pouco visível sobre esta cor. Prefira uma opção sem a bolinha laranja.'}
+      groups={groups} error={errors[`background.${field}`]} hint={hint} wrapInfo
+      warning={logoHidden && <><strong>O logotipo fica pouco visível sobre esta cor.</strong> Prefira uma opção sem a bolinha laranja.</>}
       onChange={(v) => update(`background.${field}`, v)} />
   );
 }

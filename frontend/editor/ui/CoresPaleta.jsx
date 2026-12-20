@@ -17,7 +17,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * specials: [{ value: '' | 'transparent', name }]
  * labelBefore: dentro do .edweb_rotulo, antes do texto (ex.: a bolinha .edweb_status do ui/Status.jsx)
  */
-export function CoresPaleta({ label, value, onChange, groups = [], specials: specialsIn = [], automaticColor, error, hint, warning, hover = false, labelBefore = null }) {
+export function CoresPaleta({ label, value, onChange, groups = [], specials: specialsIn = [], automaticColor, error, hint, warning, wrapInfo = false, hover = false, labelBefore = null }) {
   // Regra dos botões (2026-12-20): sem hover, sempre "Automático"; com hover, "Auto" se houver mais de 1 botão, senão "Automático"
   const autoName = hover && specialsIn.length > 1 ? 'Auto' : 'Automático';
   const specials = specialsIn.map((s) => (/^Auto(mático)?$/.test(s.name) ? { ...s, name: autoName } : s));
@@ -36,6 +36,9 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials: spe
   const pickerColor = HEX.test(v) ? v : HEX.test(automaticColor ?? '') ? automaticColor : '#ffffff';
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
+  const errorMessage = error && <p className="edweb_error" id={errorId}>{error}</p>;
+  const hintMessage = hint && <p className="edweb_hint" id={hintId}>{hint}</p>;
+  const warningMessage = warning && <p className="edweb_warning" role="status">{warning}</p>;
 
   const group = (g) => (
     <div key={g.label} className="edweb_cores_group">
@@ -85,9 +88,11 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials: spe
           </div>
         </div>
       </div>
-      {error && <p className="edweb_error" id={errorId}>{error}</p>}
-      {hint && <p className="edweb_hint" id={hintId}>{hint}</p>}
-      {warning && <p className="edweb_warning" role="status">{warning}</p>}
+      {/* "Paleta de Cores | Sem hover | Com Warning" (doc_biblioteca_estilos.md):
+          .edweb_wrap_info > .edweb_error (se houver) + .edweb_hint + .edweb_warning > strong */}
+      {wrapInfo
+        ? (errorMessage || hintMessage || warningMessage) && <div className="edweb_wrap_info">{errorMessage}{hintMessage}{warningMessage}</div>
+        : <>{errorMessage}{hintMessage}{warningMessage}</>}
     </div>
   );
 }

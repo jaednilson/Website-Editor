@@ -70,6 +70,25 @@ export default function EditorApp({ boot }) {
     }
     dispatch({ type: 'notice', notice: { type: 'error', text: 'O editor novo não ficou pronto em 40 s. Veja o terminal do npm run dev (pode haver erro no build).' } });
   }, [api]);
+  // OK do .cssview/.htmlview depois de gravar (2026-12-20): espera o npm run dev gerar a versão nova (o manifest
+  // muda; só quando foi CSS ou .jsx) e recarrega a página, reabrindo o editor e o .cssview/.htmlview como estavam.
+  // Com alterações do editor ainda não salvas, não recarrega (elas se perderiam): devolve a mensagem para o popup.
+  const reloadAfterCssOk = useCallback(async ({ before }) => {
+    if (dirtyRef.current) return { message: 'Há alterações do editor ainda não salvas: salve o editor antes (a página não foi recarregada).' };
+    if (before !== null) {
+      const until = Date.now() + 40000;
+      while (Date.now() < until) {
+        const now = await manifestSnapshot(); // eslint-disable-line no-await-in-loop
+        if (now && now !== before) break;
+        await new Promise((r) => setTimeout(r, 400)); // eslint-disable-line no-await-in-loop
+      }
+      await new Promise((r) => setTimeout(r, 400)); // o watch termina de gravar os arquivos
+      if (dirtyRef.current) return { message: 'Há alterações do editor ainda não salvas: salve o editor antes (a página não foi recarregada).' };
+    }
+    saveResume(viewRef.current, cssTargetRef.current);
+    window.location.reload();
+    return null;
+  }, []);
   const [cssTarget, setCssTarget] = useState(null); // { el, n, resume? }: n remonta o popup a cada abertura
   cssTargetRef.current = cssTarget;
 
@@ -305,7 +324,7 @@ export default function EditorApp({ boot }) {
       {/* Inspector Classes: classe do elemento clicado com o botão direito; Ctrl+C copia ("Copiado!") */}
       {inspectedNode && <InspectorClasses node={inspectedNode} undo={boot.cssEdit ? { api, tick: cssSaves, dirty: state.dirty } : null} />}
       {cssTarget && <CssRulePopup key={cssTarget.n} target={cssTarget.el} api={api} resume={cssTarget.resume ?? null} onClose={() => setCssTarget(null)}
-        onSaved={() => setCssSaves((n) => n + 1)}
+        onSaved={() => setCssSaves((n) => n + 1)} onReload={reloadAfterCssOk}
         // Template PHP gravado no .htmlview: o PHP renderiza de novo os componentes da página (com o rascunho)
         onTemplatesSaved={(files, buildBefore) => {
           document.querySelectorAll('[data-ed-component]').forEach((root) => {
@@ -389,6 +408,7 @@ function saveResume(view, cssTarget, path = location.pathname) {
     scrollY: window.scrollY,
     view,
     css: cssTarget ? {
+      ...(cssLive.state?.() ?? {}), // .cssview: regra aberta, cursor, rolagem do campo, árvore
       loc: locate(cssLive.el ?? cssTarget.el),
       unlocked: lock?.getAttribute('aria-pressed') === 'false',
       file: field?.dataset.file ?? null,

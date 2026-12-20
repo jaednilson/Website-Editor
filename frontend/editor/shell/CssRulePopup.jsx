@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cssSuggestions, cssTokenAt } from '../lib/cssSuggest.js';
+import { manifestSnapshot } from '../lib/cssReload.js';
 import { classesOf, mainClass } from '../lib/mainClass.js';
 import { restorePopupPosition, startPopupDrag } from '../lib/startPopupDrag.js';
 import { Icon } from '../ui/Icon.jsx';
@@ -431,10 +432,13 @@ function overrideStyle() {
 }
 
 /** Tag atual do .cssview (o recarregamento automático depois de salvar um .jsx reabre nela). */
-export const cssLive = { el: null };
+// el: a tag mostrada; state(): onde o .cssview está (regra, cursor, rolagem, árvore), para voltar igual depois de recarregar
+export const cssLive = { el: null, state: null };
 
 // resume: volta do recarregamento automático { unlocked, file, cursor, scrollTop, query }
-export default function CssRulePopup({ target, api, onClose, onSaved = null, onTemplatesSaved = null, resume = null }) {
+// onReload({ before }): OK depois de gravar recarrega a página e reabre aqui (before = manifest antes do último
+// Salvar que precisa do build — CSS ou .jsx —, ou null). Promise: o popup mostra "Recarregando…" enquanto espera.
+export default function CssRulePopup({ target, api, onClose, onSaved = null, onTemplatesSaved = null, onReload = null, resume = null }) {
   const [request, setRequest] = useState({ el: target });
   const [shown, setShown] = useState(target);
   const [catalog, setCatalog] = useState(null);
@@ -446,7 +450,12 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
   const [busy, setBusy] = useState(false);
   const canEdit = !locked && !busy;
   const [message, setMessage] = useState(null);
-  const [treeOn, setTreeOn] = useState(false); // ícone Árvore: a árvore de classes no lugar do CSS (só visualização)
+  const [treeOn, setTreeOn] = useState(() => Boolean(resume?.tree)); // ícone Árvore: a árvore de classes no lugar do CSS (só visualização)
+  // Volta do recarregamento: a regra que estava aberta e o cursor/rolagem do campo de CSS (usados uma vez)
+  const resumeRuleRef = useRef(resume?.rule ?? null);
+  const resumeFieldRef = useRef(resume?.rule ? { cursor: resume.cssCursor, scrollTop: resume.cssScroll } : null);
+  // Gravou algo nesta abertura? { before }: o OK seguinte recarrega a página (undefined = nada gravado)
+  const pendingReload = useRef(undefined);
   const touched = useRef(new Map());          // CSSStyleRule → cssText original
   const overrides = useRef(new Map());        // índice → CSS por cima (quando a regra compilada não é achada)
   const saved = useRef(false);
@@ -521,8 +530,12 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
       const exact = indices.find(i => !rules[i].media && rules[i].selector === selector)
         ?? indices.find(i => !rules[i].media && splitSelector(rules[i].selector).includes(selector));
       const related = name && indices.find(i => !rules[i].media && [...rules[i].selector.matchAll(/\.([-\w]+)/g)].some(m => m[1] === name));
+      // Volta do recarregamento: a mesma regra de antes (arquivo + seletor + media), se ela ainda existir
+      const back = resumeRuleRef.current;
+      resumeRuleRef.current = null;
+      const again = back ? rules.findIndex((r) => r.file === back.file && r.selector === back.selector && (r.media ?? null) === (back.media ?? null)) : -1;
       setShown(el);
-      setSelection({ el, index: exact ?? related ?? indices[0] ?? -1 });
+      setSelection({ el, index: again >= 0 ? again : exact ?? related ?? indices[0] ?? -1 });
     }).catch(e => { if (alive) setLoadError(e.message); });
     return () => { alive = false; };
   }, [api, request, mergeRules]);
@@ -557,6 +570,23 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
   const rule = rules?.[index] ?? null;
   const body = rule ? (bodies[index] ?? rule.body) : '';
   const live = useMemo(() => (rule ? findLiveRule(rule) : null), [rule]);
+  // Onde o .cssview está agora (lido na hora de recarregar)
+  cssLive.state = () => ({
+    rule: rule && !rule.create && !rule.deleted ? { file: rule.file, selector: rule.selector, media: rule.media ?? null } : null,
+    cssCursor: fieldRef.current?.selectionStart ?? null,
+    cssScroll: fieldRef.current?.scrollTop ?? null,
+    tree: treeOn,
+  });
+  useEffect(() => () => { cssLive.state = null; }, []);
+  // Volta do recarregamento: cursor e rolagem do campo de CSS, quando a regra de antes aparece
+  useEffect(() => {
+    const back = resumeFieldRef.current;
+    const f = fieldRef.current;
+    if (!back || !rule || !f) return;
+    resumeFieldRef.current = null;
+    if (back.cursor != null) f.setSelectionRange(back.cursor, back.cursor);
+    if (back.scrollTop != null) f.scrollTop = back.scrollTop;
+  }, [rule]);
 
   const apply = (text) => {
     if (!canEdit) return;
@@ -724,15 +754,31 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
   const dirty = cssChanged.length > 0 || tplChanged.length > 0;
 
   const cancel = () => { revert(); onClose(); };
-  // Sem alteração: OK fecha. Com alteração: Salvar (verde) grava o CSS e os templates e o popup continua aberto.
+  // Sem alteração: OK fecha (ou recarrega, se já gravou nesta abertura). Com alteração: Salvar (verde) grava o CSS e os templates e o popup continua aberto.
+  // Depois de gravar, o OK recarrega a página e reabre o .cssview/.htmlview como estavam (2026-12-20)
   const ok = async () => {
     if (busy) return;
-    if (!dirty) { if (canEdit) onClose(); return; }
+    if (!dirty) {
+      if (pendingReload.current !== undefined && onReload) {
+        setBusy(true);
+        setMessage({ type: 'ok', text: pendingReload.current.before !== null
+          ? 'Esperando o npm run dev gerar a versão nova… a página recarrega e volta aqui.'
+          : 'Recarregando a página… ela volta aqui.' });
+        const result = await onReload({ before: pendingReload.current.before });
+        if (result?.message) { setMessage({ type: 'error', text: result.message }); setBusy(false); }
+        return;
+      }
+      if (canEdit) onClose();
+      return;
+    }
     const changed = cssChanged;
     setBusy(true);
     setMessage(null);
     // .jsx: o build do editor de antes de gravar (para saber quando o npm run dev terminar o novo)
     const buildBefore = tplChanged.some(([file]) => file.endsWith('.jsx')) ? await api.templateBuild().catch(() => null) : null;
+    // CSS ou .jsx passam pelo build: o manifest de antes diz quando a versão nova ficou pronta (para o OK recarregar)
+    const needsBuild = changed.length > 0 || tplChanged.some(([file]) => file.endsWith('.jsx'));
+    const manifestBefore = needsBuild ? await manifestSnapshot() : null;
     const batch = `ok-${Date.now()}`; // um OK = um passo do Desfazer (mesmo gravando várias regras)
     try {
       for (const { r, i } of changed) {
@@ -771,6 +817,9 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
       // a prévia fica (é o que foi gravado; o npm run dev recompila o CSS): Cancelar depois não volta o que já foi gravado
       touched.current.clear();
       onSaved?.();
+      // O próximo OK recarrega; vale o manifest do Salvar mais recente que precisa do build
+      pendingReload.current = { before: needsBuild ? manifestBefore : (pendingReload.current?.before ?? null) };
+      const okReloads = onReload ? ' Clique em OK para recarregar a página (o .cssview e o .htmlview voltam como estão).' : '';
       if (savedFiles.length) {
         onTemplatesSaved?.(savedFiles, buildBefore);
         const jsx = savedFiles.filter((f) => f.endsWith('.jsx'));
@@ -778,10 +827,10 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
         setMessage({ type: 'ok', text: jsx.length
           ? 'Gravado. Gerando o editor de novo… a página recarrega sozinha quando ficar pronto.'
           : reload.length
-            ? `Gravado. Recarregue a página para ver ${reload.join(', ')} (fora dos componentes do editor).`
-            : 'Gravado. A página foi atualizada com o template novo.' });
+            ? `Gravado (${reload.join(', ')} fica fora dos componentes do editor).${okReloads || ' Recarregue a página para ver.'}`
+            : `Gravado. A página foi atualizada com o template novo.${okReloads}` });
       } else {
-        setMessage({ type: 'ok', text: 'Gravado.' });
+        setMessage({ type: 'ok', text: `Gravado.${okReloads}` });
       }
       setBusy(false);
     } catch (e) {
@@ -917,8 +966,8 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
       <div className="ed-css-popup__actions">
         <button type="button" className="ed-css-popup__btn" onClick={cancel} disabled={busy}>Cancelar</button>
         <button type="button" className={`ed-css-popup__btn ${dirty ? 'ed-css-popup__btn--save' : 'ed-css-popup__btn--ok'}`}
-          onClick={ok} disabled={busy || (!dirty && (!canEdit || !rule))}>
-          {busy ? 'Gravando…' : dirty ? 'Salvar' : 'OK'}
+          onClick={ok} disabled={busy || (!dirty && pendingReload.current === undefined && (!canEdit || !rule))}>
+          {busy ? (dirty ? 'Gravando…' : 'Recarregando…') : dirty ? 'Salvar' : 'OK'}
         </button>
       </div>
     </div>

@@ -2,6 +2,7 @@
 // Uso: npm run dev (ou npm run serve para só o PHP)
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer as createHttpServer, request as httpRequest } from 'node:http';
 import { createServer } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { createInterface } from 'node:readline/promises';
@@ -149,7 +150,84 @@ if (!serveOnly) {
 // Limites de upload compatíveis com fotos de celular (a otimização acontece no servidor).
 const phpIni = ['-d', 'upload_max_filesize=10M', '-d', 'post_max_size=12M', '-d', 'memory_limit=512M'];
 const env = host === local ? process.env : { ...process.env, APP_ENV: 'production' };
-procs.push(spawn(php, [...phpIni, '-S', `${host}:${port}`, '-t', 'public', 'public/router.php'], { env, stdio: 'inherit' }));
+// Vários atendentes PHP (2026-12-20): o php -S atende um pedido por vez, e no Windows não aceita
+// PHP_CLI_SERVER_WORKERS. Um pedido lento (Publicar, git push, otimização de fotos, chave do Caseart)
+// travava o sistema inteiro. Agora sobem WORKERS servidores PHP em portas internas e um porteiro em Node
+// na porta de sempre manda cada pedido para o atendente mais livre.
+// Só no modo normal (127.0.0.1): no modo de rede (--host) o PHP veria todo pedido vindo de 127.0.0.1 e
+// liberaria as ferramentas locais para outros aparelhos; lá segue o servidor único.
+// Voltar ao servidor único: EDWEB_PHP_WORKERS=1 no ambiente.
+const WORKERS = Math.max(1, Math.min(8, Number(process.env.EDWEB_PHP_WORKERS) || 4));
+const phpServer = (addr) => spawn(php, [...phpIni, '-S', addr, '-t', 'public', 'public/router.php'], { env, stdio: 'inherit' });
+if (host !== local || WORKERS === 1) {
+  procs.push(phpServer(`${host}:${port}`));
+} else {
+  const freePort = () => new Promise((done) => {
+    const srv = createServer().listen(0, local, () => { const p = srv.address().port; srv.close(() => done(p)); });
+  });
+  const workers = [];
+  for (let i = 0; i < WORKERS; i++) {
+    const p = await freePort();
+    procs.push(phpServer(`${local}:${p}`));
+    workers.push({ port: p, busy: 0 });
+  }
+  await startGatekeeper(workers);
+}
+
+/** Porteiro: repassa cada pedido (corpo e resposta em fluxo, sem limite de tempo) ao atendente com menos pedidos abertos. */
+async function startGatekeeper(workers) {
+  let turn = 0;
+  const pick = () => {
+    const min = Math.min(...workers.map((w) => w.busy));
+    for (let i = 0; i < workers.length; i++) {
+      const w = workers[(turn + i) % workers.length];
+      if (w.busy === min) { turn = (turn + i + 1) % workers.length; return w; }
+    }
+    return workers[0];
+  };
+  const fail = (res, e) => {
+    if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end(`O servidor PHP local não respondeu (${e.code ?? e.message}). Veja o terminal do npm run dev.`);
+  };
+  // tries: pedidos sem corpo (GET/HEAD) tentam de novo por ~5 s se o PHP ainda está subindo (ECONNREFUSED)
+  const forward = (req, res, w, tries, release) => {
+    const out = httpRequest({
+      host: local, port: w.port, method: req.method, path: req.url, agent: false,
+      headers: { ...req.headers, connection: 'close' },
+    }, (up) => {
+      const h = { ...up.headers };
+      delete h.connection; delete h['keep-alive']; delete h['transfer-encoding'];
+      res.writeHead(up.statusCode ?? 502, up.statusMessage, h);
+      up.pipe(res);
+      up.on('end', release);
+      up.on('error', release);
+    });
+    out.on('error', (e) => {
+      if (e.code === 'ECONNREFUSED' && tries > 0 && !res.headersSent && !res.destroyed) {
+        setTimeout(() => forward(req, res, w, tries - 1, release), 250);
+        return;
+      }
+      release();
+      fail(res, e);
+    });
+    res.once('close', () => { release(); out.destroy(); }); // navegador desistiu: libera o atendente
+    if (tries === null) req.pipe(out); else out.end();
+  };
+  const server = createHttpServer((req, res) => {
+    const w = pick();
+    w.busy++;
+    let released = false;
+    const release = () => { if (!released) { released = true; w.busy--; } };
+    const bodyless = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+    forward(req, res, w, bodyless ? 20 : null, release);
+  });
+  server.requestTimeout = 0; // Publicar pode levar até 15 min
+  server.headersTimeout = 60000;
+  server.keepAliveTimeout = 5000;
+  await new Promise((done, fail) => server.once('error', fail).listen(port, host, done));
+  console.log(`\n  ${workers.length} atendentes PHP (um pedido lento não trava mais os outros).`);
+  process.on('exit', () => server.close());
+}
 console.log(`\n  Site: http://${host}:${port}\n  Login: http://${host}:${port}/login\n`);
 // Atalho do Edweb (Edweb.cmd): abre o navegador quando o servidor sobe. Projeto novo cai na Configuração (/setup).
 if (process.argv.includes('--open')) {

@@ -55,6 +55,50 @@ doc_biblioteca_estilos.md
                     .edweb_cores_selector
                     .edweb_input
 
+## Paleta de Cores | Sem hover | Com Warning
+> independente da quantidade de buttons, ao invés de "Auto" use "Automático";
+.edweb_cores_nohover
+    .edweb_title
+        .edweb_rotulo
+            .edweb_status
+    .edweb_buttons_colors
+        .edweb_btn
+            .edweb_texto
+    .edweb_wrap_colors
+        .edweb_wrap_groups
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores_amostras
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores_amostras
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+        .edweb_wrap_groups
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores_amostras
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+                    .edweb_cores_swatch
+            .edweb_cores_group
+                .edweb_cores_group_label
+                .edweb_cores
+                    .edweb_cores_selector
+                    .edweb_input
+    .edweb_wrap_info
+        .edweb_hint
+        .edweb_warning
+            strong                                       
+
 ## Paleta de Cores | Com hover | Com Warning
 > se mais de um button: "Auto", menos de 2 buttons "Automático";
 .edweb_cores_hover_warning
@@ -132,11 +176,10 @@ doc_biblioteca_estilos.md
                         .edweb_cores
                             .edweb_cores_selector
                             .edweb_input
-    .edweb_wrap_warning
+    .edweb_wrap_info
+        .edweb_hint
         .edweb_warning
-            strong
-        .edweb_warning
-            strong
+            strong 
 
 ## Paleta de Cores | Com hover | Sem Warning   
 > se mais de um button: "Auto", menos de 2 buttons "Automático";      
@@ -254,18 +297,20 @@ doc_biblioteca_estilos.md
 .edweb_recommend
     .edweb_recommend_strong
 
-## Texto informativo
-.edweb_meta
+## Texto informativo,
+.edweb_wrap_info
+    .edweb_meta
 
 "Publicada em 4 tamanhos (WebP): de 2 KB no celular a 10 KB na tela grande."    
 
 ## Texto ajuda
-.edweb_wrap_hint
+.edweb_wrap_info
     .edweb_hint
 
 ## Texto warning
-.edweb_wrap_warning
+.edweb_wrap_info
     .edweb_warning
+        strong
 
 
 ## Preview 

@@ -478,7 +478,6 @@
 .window_edit--std .ed-field, .window_edit--std .edweb_icones_multiplos, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_texto_input, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_hover_warning, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
 .window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label, .window_edit--std .edweb_estado_label, .window_edit--std .edweb_input_select_with_hover .edweb_label { font-weight: 700; }
 .ed-field__hint, .edweb_hint {
-  margin: 5px 0 0 0;
   color: var(--ed-muted);
   font-size: 12px;
 }
@@ -797,8 +796,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_cores_nohover .edweb_cores_selector, .edweb_texto_input .edweb_cores_selector { width: 32px; height: 30px; flex-shrink: 0; }
 .edweb_cores_nohover .edweb_cores .edweb_input, .edweb_texto_input .edweb_cores .edweb_input { min-width: 0; min-height: 30px; height: 30px; padding: 4px 8px; font-size: 12px; }
 .ed-warning, .edweb_warning {
-  margin: 5px 0;
-  padding: 8px 10px;
+  padding: 10px;
   border-radius: 8px;
   background: #fffbeb;
   color: #92400e;
@@ -1928,3 +1926,11 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .ed-celmodel__sub--short { width: 60%; }
 .ed-celmodel__img { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 56px; border-radius: 3px; background: #ff6600; }
 .ed-celmodel--image-top .ed-celmodel__img, .ed-celmodel--text-top .ed-celmodel__img { width: 50%; aspect-ratio: 16 / 9; max-height: 32px; }
+
+.edweb_wrap_warning {
+  background: red;
+}
+
+.edweb_wrap_hint {
+  background: blue;
+}
