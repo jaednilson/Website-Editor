@@ -288,7 +288,8 @@ doc_biblioteca_estilos.md
         .edweb_rotulo
         .edweb_counter
     .edweb_input
-    .edweb_hint
+    .edweb_wrap_info
+        .edweb_hint
 
 ## Erro em vermelho
 .edweb_error            
@@ -321,7 +322,8 @@ doc_biblioteca_estilos.md
 .edweb_preview_image    - para qualquer imagem, para criação de conteudo;
 
 .edweb_preview_16x9
-    .edweb_rotulo
+    .edweb_title
+        .edweb_rotulo
     .edweb_viewer
         .edweb_viewer_wrap
             .edweb_placeholder
@@ -341,7 +343,18 @@ doc_biblioteca_estilos.md
         .edweb_btn
             .edweb_texto  
     .edweb_recommend
-        .edweb_recommend_strong
+        .edweb_recommend_strong+
+
+.edweb_preview_position
+    .edweb_title
+        .edweb_rotulo
+    .edweb_viewer
+        .edweb_viewer_wrap
+            .edweb_posicao_ponto
+                .sr-only
+                .edweb_posicao_bolinha
+    .edweb_wrap_info
+        .edweb_hint                
 
 ## Input Select
 .edweb_input_select
@@ -383,6 +396,7 @@ doc_biblioteca_estilos.md
 .edweb_texto_input
     .edweb_title
         .edweb_rotulo
+        .edweb_counter
     .edweb_input
 
 ## Ícones múltiplos

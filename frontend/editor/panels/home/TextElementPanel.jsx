@@ -8,7 +8,9 @@ const WEIGHTS = [
   { value: 700, label: 'Negrito' },
   { value: 800, label: 'Extra' },
 ];
-const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+// Árvores do doc_biblioteca_estilos.md (2026-12-20): ## Input Range e ## Botoes Segmentados com .edweb_title > .edweb_rotulo;
+// as dicas em .edweb_wrap_info > .edweb_hint (## Texto ajuda)
+const RANGE_CLASSES = { root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' };
 const SEGMENTED_CLASSES = { root: 'edweb_botoes_segmentados', label: 'edweb_rotulo', bar: 'edweb_segmented', btn: 'edweb_segmented_btn', hint: 'edweb_hint' };
 
 const get = (draft, path) => path.split('.').reduce((o, k) => o?.[k], draft);
@@ -39,7 +41,7 @@ export default function TextElementPanel(props) {
     <>
       <TextPanel {...props} path={base} maxKey={cfg.maxKey} label={cfg.label} rows={cfg.rows} hint={cfg.hint}
         singleLine={!cfg.paragraphs} paragraphs={!!cfg.paragraphs}
-        component={edweb ? 'edweb_texto_input' : undefined} />
+        component={edweb ? 'edweb_texto_input' : undefined} doc />
 
       {!cfg.noWidth && <RangeField classes={RANGE_CLASSES} label={`Largura da área do ${cfg.noun}`} unit="%" min={10} max={100} value={width}
         onChange={(v) => update(widthPath, v)}
@@ -52,11 +54,11 @@ export default function TextElementPanel(props) {
           </span>
         </>} />}
 
-      <div className="edweb_botoes_segmentados">
-        <span className="edweb_rotulo">Espessura da letra</span>
+      <div className="edweb_botoes_segmentados edweb-control">
+        <div className="edweb_title"><span className="edweb_rotulo">Espessura da letra</span></div>
         <Segmented label="Espessura da letra" value={weight} onChange={(v) => update(weightPath, v)} options={WEIGHTS}
           classes={SEGMENTED_CLASSES} />
-        <p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). São as espessuras que o site carrega de cada fonte.</p>
+        <div className="edweb_wrap_info"><p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). São as espessuras que o site carrega de cada fonte.</p></div>
       </div>
       {edweb ? (
         <RangeField classes={RANGE_CLASSES} label="Tamanho da fonte" unit="px" min={limits[cfg.sizeMin]} max={limits[cfg.sizeMax]}

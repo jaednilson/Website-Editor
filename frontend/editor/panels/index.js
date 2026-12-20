@@ -18,6 +18,7 @@ import { PAGE_BLOCKS, blockDisplayName } from '../lib/pageBlocks.js';
 import { applyGlobals, globalRegionOf } from './globals.js';
 import { GLOBAL_EXTRAS as ABOUT_EXTRAS } from './about/index.js';
 import { ContainerAlignPanel, ContainerCssPanel, ContainerMobileAlignPanel, ContainerMobilePositionPanel, ContainerModelsPanel, ContainerPositionPanel } from './ContainerPanels.jsx';
+import { BlockElementsPanel } from './home/parts.jsx';
 
 /**
  * Registro das janelas de edição (.window_edit), por componente da página:
@@ -128,7 +129,15 @@ for (const comp of ['home', 'about', 'services', 'contact', 'page', 'footer']) {
 {
   const banner = PANELS.home.banner;
   const elements = banner.tabs.find((t) => t.id === 'elements');
-  elements.children = elements.children.map((c) => ({ ...c, label: 'Elementos do banner' }));
+  // .abas_filhos como no Header (2026-12-20): "Elementos de Página" (todos os de antes) | "Elementos Opcionais" (Slider rotativo)
+  const OPTIONAL = ['banner-slider'];
+  elements.children = elements.children.flatMap((c) => {
+    const items = c.props?.items ?? [];
+    return [
+      { ...c, label: 'Elementos de Página', props: { ...c.props, items: items.filter((el) => !OPTIONAL.includes(el.id)) } },
+      { ...c, id: 'page', label: 'Elementos Opcionais', props: { ...c.props, items: items.filter((el) => OPTIONAL.includes(el.id)), cel: null }, errorPrefixes: ['banner.slider'] },
+    ];
+  });
   // Estilo: componente "Estilo" de bloco (o mesmo do Sobre)
   banner.tabs = banner.tabs.map((t) => (t.id !== 'style' ? t : blockStyleTab({
     block: 'banner', bg: BANNER_BG, css: { scope: 'banner', label: 'no bloco inteiro', FieldComponent: CssPadrao },
@@ -275,6 +284,25 @@ for (const comp of ['about', 'services', 'contact', 'page']) {
   const inHero = (member) => (draft) => ((draft?.blocks?.container?.hero?.members ?? []).includes(member) ? 'hero-container' : 'hero');
   for (const [type, member] of [['hero-nav', 'nav'], ['hero-title', 'title'], ['hero-subtitle', 'subtitle']]) {
     if (P[type]) P[type].parent = inHero(member);
+  }
+}
+
+// Elementos de Página | Elementos Opcionais em todo bloco (2026-12-20; modelo: Banner e Serviços): .site-block,
+// Topo da página (.site-banner-small) e Footer. Opcionais = os elementos únicos (só um ligado; antes "Elementos desta
+// página"), direto na lista, sem a caixa .elements; o resto (globais e próprios do bloco) fica em Elementos de Página.
+// Sem únicos, a aba Opcionais aparece vazia, com aviso. O Banner tem a regra dele (Slider rotativo), acima.
+for (const comp of ['home', 'about', 'services', 'contact', 'page', 'footer']) {
+  for (const [type, def] of Object.entries(PANELS[comp])) {
+    if (comp === 'home' && type === 'banner') continue;
+    const els = def?.tabs?.find((t) => t.id === 'elements');
+    const list = els?.children?.[0];
+    // só listas de bloco ainda não divididas (o Topo da página é o mesmo objeto em about/services/contact/page)
+    if (!list || els.children.length !== 1 || list.Component !== BlockElementsPanel) continue;
+    const items = list.props?.items ?? [];
+    els.children = [
+      { ...list, label: 'Elementos de Página', props: { ...list.props, items: items.filter((el) => !el.unique) } },
+      { ...list, id: 'page', label: 'Elementos Opcionais', props: { ...list.props, noElementsHead: true, items: items.filter((el) => el.unique), cel: null }, errorPrefixes: [] },
+    ];
   }
 }
 

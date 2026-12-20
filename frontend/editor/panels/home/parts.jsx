@@ -41,7 +41,7 @@ const CEL_ICON = 'M4 5h16v14H4zM8 9h8M8 13h5';
  *   - arrastar entre os filhos = muda a ordem (de cima para baixo = ordem no site)
  *  Teclado (na alça): Enter entra/sai do Container · ↑ ↓ mudam a ordem dentro dele.
  */
-export function BlockElementsPanel({ draft, device, update, select, selectIn, items, cel = null }) {
+export function BlockElementsPanel({ draft, device, update, select, selectIn, items, cel = null, libraryControls = false, noElementsHead = false }) {
   const [container, saveContainer] = useContainer(draft, update, cel?.block ?? '');
   const drag = useRef(null);             // membro sendo arrastado
   const inside = useRef(false);          // o arraste terminou dentro do Container (na linha dele ou entre os filhos)?
@@ -86,6 +86,16 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
     }
   };
 
+  const editButton = (name, onClick, disabled = false) => {
+    const button = <button type="button" className={libraryControls ? 'edweb_btn' : 'ed-chip ed-chip--sm'}
+      onClick={onClick} disabled={disabled} aria-label={`Editar ${name}`}>
+      {libraryControls ? <span className="edweb_texto">Editar</span> : 'Editar'}
+    </button>;
+    return libraryControls ? <div className="edweb_buttons">{button}</div> : button;
+  };
+  const description = (text) => libraryControls
+    ? <span className="edweb_wrap_info"><span className="edweb_meta">{text}</span></span>
+    : <span>{text}</span>;
   const row = (el0, child = false) => {
     const el = { ...el0, name: nameOf(el0) };
     const on = isOn(el);
@@ -137,10 +147,9 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
         </span>
         <span className="ed-elements__text">
           {renamable(el0) ? <ElementName name={el.name} fallback={el0.name} onSave={(v) => rename(el0, v)} /> : <strong>{el.name}</strong>}
-          {!child && <span>{desc}</span>}
+          {!child && description(desc)}
         </span>
-        <button type="button" className="ed-chip ed-chip--sm" onClick={() => (el.target ? selectIn(...el.target.split(':')) : select(el.id))}
-          disabled={!on && !el.editableWhenOff} aria-label={`Editar ${el.name}`}>Editar</button>
+        {editButton(el.name, () => (el.target ? selectIn(...el.target.split(':')) : select(el.id)), !on && !el.editableWhenOff)}
         {el.eye ? (
           <CookieEye name={el.name} />
         ) : el.target ? (
@@ -148,7 +157,8 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
         ) : el.fixed ? (
           <span className="ed-elements__fixed">Fixo</span>
         ) : (
-          <Toggle label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}
+          <Toggle classes={libraryControls ? { root: 'edweb_toggle_switch', wrap: 'edweb_wrap_toggle', input: 'edweb_input_switch', label: 'edweb_label' } : undefined}
+            label={<span className="sr-only">{on ? `Remover ${el.name}` : `Adicionar ${el.name}`}</span>}
             checked={on} onChange={(v) => {
               // Elementos desta página (.elements): sempre Desktop e Mobile, qualquer que seja o seletor (2026-12-16)
               const opts = el.unique ? { allDevices: true } : undefined;
@@ -176,16 +186,18 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
               </span>
               <span className="ed-elements__text">
                 <strong>Container</strong>
-                <span>{members.length ? 'De cima para baixo = ordem no site.' : `Solte aqui: ${cel.eligible.map((x) => byMember[x]?.name).filter(Boolean).join(', ')}.`}</span>
+                {description(members.length ? 'De cima para baixo = ordem no site.' : `Solte aqui: ${cel.eligible.map((x) => byMember[x]?.name).filter(Boolean).join(', ')}.`)}
               </span>
-              <button type="button" className="ed-chip ed-chip--sm" onClick={() => select(`${cel.block}-container`)} aria-label="Editar Container">Editar</button>
+              {editButton('Container', () => select(`${cel.block}-container`))}
             </div>
             {members.length > 0 && <ul className="ed-cel__kids">{members.map((m) => byMember[m] && row(byMember[m], true))}</ul>}
           </li>
         )}
-        {items.filter((el) => !el.unique && !members.includes(memberOf(el))).map((el) => row(el))}
+        {noElementsHead && !items.length && <li className="edweb_hint">Este bloco não tem elementos opcionais.</li>}
+        {/* noElementsHead (2026-12-20): Elementos Opcionais — os únicos entram na própria lista, sem a caixa .elements (como o Banner) */}
+        {items.filter((el) => (noElementsHead || !el.unique) && !members.includes(memberOf(el))).map((el) => row(el))}
       </ul>
-      {items.some((el) => el.unique) && (
+      {!noElementsHead && items.some((el) => el.unique) && (
         <section className="elements" aria-labelledby={`elements-${cel?.block ?? 'block'}`}>
           <header className="elements__head">
             <strong className="elements__title" id={`elements-${cel?.block ?? 'block'}`}>Elementos desta página</strong>

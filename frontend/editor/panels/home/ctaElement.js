@@ -15,9 +15,12 @@ import BannerCtaModelsPanel from './BannerCtaModelsPanel.jsx';
 // field: "button" (padrão) ou "cta" nos blocos em que "button" já é outro botão (App\Content\BlockAddons, 2026-12-15)
 export function ctaElementWindow({ block, bgPath, where, field = 'button' }) {
   const s = `${block}.${field}Style`;
-  const style = { path: s, bgPath, previewKey: `${block}-${field}`, noun: `O botão ${where}`, pair: true };
+  // paletaNova + headerPalette (2026-12-20): as mesmas Cores do Botão CTA do header (doc_biblioteca_estilos.md)
+  const style = { path: s, bgPath, previewKey: `${block}-${field}`, noun: `O botão ${where}`, pair: true, paletaNova: true, headerPalette: true };
   return {
     title: 'Botão CTA',
+    // Árvore do doc_biblioteca_estilos.md em todas as abas: .edweb_title (como no Header) e dicas em .edweb_wrap_info
+    docTree: true,
     defaultTab: 'content',
     tabs: [
       {

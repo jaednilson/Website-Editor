@@ -2,7 +2,10 @@ import { Field, Icon, RangeField, Segmented, TextField } from '../../ui/index.js
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../../ui/ImageUpload.jsx';
 import { PosicaoTexto } from '../../ui/PosicaoTexto.jsx';
 
-const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+// ## Input Range (doc_biblioteca_estilos.md, 2026-12-20): .edweb_title > .edweb_rotulo, .edweb_range, .edweb_wrap_info > .edweb_hint
+const RANGE_CLASSES = { root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' };
+// ## Input de texto: .edweb_title > .edweb_rotulo, .edweb_input, .edweb_wrap_info > .edweb_hint
+const TEXT_CLASSES = { root: 'edweb_texto_input', title: 'edweb_title', label: 'edweb_rotulo', info: 'edweb_wrap_info', hint: 'edweb_hint', error: 'edweb_error' };
 const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
 const FRAME_RATIO = 4 / 5; // moldura do .edweb_preview_image: 4:5, altura do .edweb_preview_16x9 (150 px); referência 400 × 500
 
@@ -63,7 +66,7 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
   return (
     <>
       <div className="edweb_preview_image">
-        <span className="edweb_rotulo">Imagem {mob ? 'Mobile' : 'Desktop'}</span>
+        <div className="edweb_title"><span className="edweb_rotulo">Imagem {mob ? 'Mobile' : 'Desktop'}</span></div>
         <div className="edweb_viewer">
           <div className="edweb_viewer_wrap" data-fit={fit} style={ratio ? { '--ed-aspect': ratio } : undefined}>
             <ImageUploadItem policy={policy} value={shown} classes={{ img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }} />
@@ -72,7 +75,7 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
       </div>
       <ImageUploadDetails value={shown} className="edweb_meta" />
       {ownMobile && (
-        <p className="edweb_hint">{hasOwn ? 'Imagem só do celular: o computador continua com a do Desktop.' : banner[field] ? 'O celular usa a imagem do Desktop. Envie outra para usar uma imagem só no celular.' : 'Envie uma imagem só para o celular (o computador usa a do Desktop).'}</p>
+        <div className="edweb_wrap_info"><p className="edweb_hint">{hasOwn ? 'Imagem só do celular: o computador continua com a do Desktop.' : banner[field] ? 'O celular usa a imagem do Desktop. Envie outra para usar uma imagem só no celular.' : 'Envie uma imagem só para o celular (o computador usa a do Desktop).'}</p></div>
       )}
       <div className="edweb_buttons">
         <label className={`edweb_btn${upload.busy ? ' is-busy' : ''}`}>
@@ -87,7 +90,7 @@ export default function BannerImagePanel({ draft, update, api, errors, limits, i
       {policy?.recommend && (
         <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
       )}
-      {(banner[field] || (mobileFile && banner[srcKey])) && <TextField label="Texto alternativo" hint="Descreva a imagem para leitores de tela."
+      {(banner[field] || (mobileFile && banner[srcKey])) && <TextField classes={TEXT_CLASSES} inputClass="edweb_input" label="Texto alternativo" hint="Descreva a imagem para leitores de tela."
         value={banner[`${field}Alt`]} maxLength={limits.imageAltMax ?? 160} error={errors[`${block}.${field}Alt`]}
         onChange={(value) => update(`${block}.${field}Alt`, value)} />}
       {/* Sempre visível: sem foto, o tamanho vale para o retângulo "falta imagem" (e depois para a foto) */}
@@ -126,13 +129,13 @@ function ScaleField({ b, update, block, field, mob, size, ratio, edgeHint }) {
 /** Aspecto da imagem (Desktop ou Mobile, independentes). */
 function AspectField({ value, mob, onChange }) {
   return (
-    <div className="edweb_botoes_segmentados">
-      <span className="edweb_rotulo">Aspecto ({mob ? 'Mobile' : 'Desktop'})</span>
+    <div className="edweb_botoes_segmentados edweb-control">
+      <div className="edweb_title"><span className="edweb_rotulo">Aspecto ({mob ? 'Mobile' : 'Desktop'})</span></div>
       <Segmented label="Aspecto da imagem" value={value} options={ASPECTS} classes={SEGMENTED_CLASSES} onChange={onChange} />
-      <p className="edweb_hint">
+      <div className="edweb_wrap_info"><p className="edweb_hint">
         Original = a proporção da própria foto. Nas outras, a foto é recortada no centro para caber na proporção escolhida.
         Desktop e Mobile são independentes: o que muda aqui vale só para o {mob ? 'celular' : 'computador'}.
-      </p>
+      </p></div>
     </div>
   );
 }
@@ -201,7 +204,7 @@ export function ImagePositionPanel({ draft, update, device, block = 'banner' }) 
   // Posição salva fora dos 15 pontos (grades antigas): nenhum marcado até escolher um
   const value = IMG_POINTS.find((p) => p.pos.x === cur?.x && p.pos.y === cur?.y && p.pos.ax === cur?.ax && p.pos.ay === cur?.ay)?.key ?? null;
   return (
-    <PosicaoTexto component="edweb_preview_position" points="grid" largePoints size={[1200, 675]}
+    <PosicaoTexto component="edweb_preview_position" points="grid" largePoints size={[1200, 675]} titled wrapInfo
       label={`Posição da imagem (${mobile ? 'Mobile' : 'Desktop'})`} positions={IMG_POSITIONS} value={value}
       onChange={(key) => update(`${block}.${posKey}`, IMG_POINTS.find((p) => p.key === key).pos)} />
   );
@@ -254,14 +257,14 @@ export function RelImageAlignPanel({ draft, update, device, block, images, limit
   const size = shown ? [shown.width, shown.height] : images?.[preset]?.placeholder;
   return (
     <>
-    <div className="edweb_botoes_segmentados">
-      <span className="edweb_rotulo">Alinhamento ({mob ? 'Mobile' : 'Desktop'})</span>
+    <div className="edweb_botoes_segmentados edweb-control">
+      <div className="edweb_title"><span className="edweb_rotulo">Alinhamento ({mob ? 'Mobile' : 'Desktop'})</span></div>
       <Segmented label="Alinhamento da imagem" value={value} options={options} classes={SEGMENTED_CLASSES}
         onChange={(v) => update(`${block}.${mob ? 'relImageAlignMobile' : 'relImageAlign'}`, mob ? (v || null) : v)} />
-      <p className="edweb_hint">
+      <div className="edweb_wrap_info"><p className="edweb_hint">
         Alinha a imagem dentro do img_container. No Container, a ordem segue o arrastar.{' '}
         {mob ? 'Igual ao Desktop = usa o alinhamento do computador.' : 'O Mobile pode ter um alinhamento próprio.'}
-      </p>
+      </p></div>
     </div>
     <ScaleField b={b} update={update} block={block} field="relImage" mob={mob} size={size}
       ratio={ASPECTS.find((a) => a.value === aspect)?.ratio ?? null}

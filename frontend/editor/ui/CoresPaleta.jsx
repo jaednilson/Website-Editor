@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useContext, useEffect, useId, useState } from 'react';
+import { HeaderControls } from './ControlTitle.jsx';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -37,6 +38,7 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials: spe
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const errorMessage = error && <p className="edweb_error" id={errorId}>{error}</p>;
+  const inInfoMode = Boolean(useContext(HeaderControls));
   const hintMessage = hint && <p className="edweb_hint" id={hintId}>{hint}</p>;
   const warningMessage = warning && <p className="edweb_warning" role="status">{warning}</p>;
 
@@ -90,7 +92,8 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials: spe
       </div>
       {/* "Paleta de Cores | Sem hover | Com Warning" (doc_biblioteca_estilos.md):
           .edweb_wrap_info > .edweb_error (se houver) + .edweb_hint + .edweb_warning > strong */}
-      {wrapInfo
+      {/* Header e janelas 'doc' (HeaderControls, 2026-12-20): sempre em .edweb_wrap_info */}
+      {wrapInfo || inInfoMode
         ? (errorMessage || hintMessage || warningMessage) && <div className="edweb_wrap_info">{errorMessage}{hintMessage}{warningMessage}</div>
         : <>{errorMessage}{hintMessage}{warningMessage}</>}
     </div>

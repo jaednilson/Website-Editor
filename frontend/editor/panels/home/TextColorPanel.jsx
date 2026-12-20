@@ -1,7 +1,9 @@
 import { useId, useMemo, useState } from 'react';
 import { ColorField } from '../../ui/index.js';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
+import { Status } from '../../ui/Status.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
-import { contrast } from '../../lib/color.js';
+import { contrast, isDark } from '../../lib/color.js';
 import { getIn } from '../../lib/path.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -9,19 +11,52 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /**
  * Cores de um texto. No Mobile, uma cor vazia herda a escolha do Desktop.
  */
-export default function TextColorPanel({ draft, site, update, errors, path, bgPath, label, device }) {
+/** paletaNova: "## Paleta de Cores | Sem hover | Com Warning" (doc_biblioteca_estilos.md) — componentes Título/Subtítulo/Texto/Epígrafe (textColorChild). */
+export default function TextColorPanel({ draft, site, update, errors, path, bgPath, label, device, paletaNova = false }) {
   const mobile = device === 'mobile';
   const devicePath = `${path}.${mobile ? 'mobile' : 'desktop'}`;
   const value = getIn(draft, devicePath) ?? '';
   const desktopColor = getIn(draft, `${path}.desktop`);
   const bg = bgPath ? getIn(draft, bgPath) : undefined;
+  // Mobile (2026-12-20): o fundo do celular é a Cor de Fundo Mobile (BlockBg colorMobile; vazio = a do Desktop).
+  // <x>.background.color → <x>.background.colorMobile (Banner/Topo) · <x>.background → <x>.bg.colorMobile (blocos)
+  const mobileBgPath = !bgPath ? null : /\.background\.color$/.test(bgPath) ? `${bgPath}Mobile`
+    : /\.background$/.test(bgPath) ? bgPath.replace(/\.background$/, '.bg.colorMobile') : null;
+  const bgMobile = mobile && mobileBgPath ? getIn(draft, mobileBgPath) : null;
+  const ownMobileBg = HEX.test(bgMobile ?? '');
+  const shownBg = ownMobileBg ? bgMobile : bg;
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => {
-    const low = (c) => HEX.test(bg ?? '') && contrast(c, bg) < 3;
+    const low = (c) => HEX.test(shownBg ?? '') && contrast(c, shownBg) < 3;
     return colorGroups(site).map((g) => ({ ...g, items: g.items.map((s) => ({ ...s, low: low(s.value) })) }));
-  }, [logoImage, bg]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [logoImage, shownBg]); // eslint-disable-line react-hooks/exhaustive-deps
   const effective = value || (mobile ? desktopColor : '');
-  const ratio = HEX.test(effective ?? '') && HEX.test(bg ?? '') ? contrast(effective, bg) : null;
+  const ratio = HEX.test(effective ?? '') && HEX.test(shownBg ?? '') ? contrast(effective, shownBg) : null;
+  if (paletaNova) {
+    // "Automático" (2026-12-20): a cor que o site usa — fundo escuro → colors.textDark, claro → colors.text
+    // (color_is_dark() do PHP = isDark() do editor; .is-dark no bloco; site = rascunho inteiro → site.site.colors).
+    // No celular o site continua escolhendo a tinta pelo fundo Desktop (.is-dark); o contraste é medido no fundo Mobile.
+    const auto = !effective && HEX.test(bg ?? '') && HEX.test(shownBg ?? '');
+    const autoInk = auto ? (isDark(bg) ? (site?.site?.colors?.textDark || '#ffffff') : (site?.site?.colors?.text || '#1b1f24')) : null;
+    const shownRatio = ratio ?? (HEX.test(autoInk ?? '') ? contrast(autoInk, shownBg) : null);
+    // .edweb_status no rótulo (o texto é o que precisa de contraste) e o aviso em .edweb_wrap_info > .edweb_warning > strong
+    const low = shownRatio !== null && shownRatio < 4.5;
+    const ratioText = shownRatio === null ? '' : `${shownRatio.toFixed(1).replace('.', ',')}:1`;
+    const fromDesktop = mobile && !value && Boolean(desktopColor);
+    const who = ratio === null && autoInk ? `Automático (${autoInk}): c` : fromDesktop ? `Cor do Desktop (${desktopColor}): c` : 'C';
+    const where = ownMobileBg ? 'o fundo Mobile' : 'o fundo';
+    const status = <Status tone={shownRatio === null ? '' : low ? 'low' : 'ok'}
+      title={shownRatio === null ? '' : `${who}ontraste com ${where} ${ratioText} (${low ? 'abaixo do' : 'atende o'} mínimo de 4,5:1)`} />;
+    return (
+      <CoresPaleta key={devicePath} label={label} labelBefore={status} value={value} groups={groups}
+        specials={[{ value: '', name: mobile ? 'Usar cor do Desktop' : 'Automático' }]} error={errors[devicePath]}
+        automaticColor={mobile ? desktopColor : undefined} wrapInfo
+        warning={low && (ratio === null
+          ? <><strong>O Automático tem pouco contraste com {ownMobileBg ? 'o fundo Mobile' : 'este fundo'} ({ratioText}).</strong> {ownMobileBg ? 'No celular o site usa a cor de texto escolhida pelo fundo Desktop' : 'Nem o texto claro nem o escuro do site chegam a 4,5:1'}; escolha uma cor sem a bolinha laranja.</>
+          : <><strong>{fromDesktop ? 'A cor do Desktop tem pouco' : 'Pouco'} contraste com {where} ({ratioText}).</strong> O ideal é 4,5:1 ou mais; prefira uma opção sem a bolinha laranja.</>)}
+        onChange={(v) => update(devicePath, v)} />
+    );
+  }
   return (
     <>
       <ColorField key={devicePath} component="edweb_cores_nohover" label={label} value={value} groups={groups}
@@ -42,7 +77,7 @@ export function textColorChild(textPath, label, bgPath) {
   const id = textPath.slice(dot + 1);
   const path = `${textPath.slice(0, dot)}.textColors.${id}`;
   return {
-    id, label, Component: TextColorPanel, props: { path, label: `Cor de ${label.toLowerCase()}`, bgPath },
+    id, label, Component: TextColorPanel, props: { path, label: `Cor de ${label.toLowerCase()}`, bgPath, paletaNova: true },
     errorPrefixesByDevice: { desktop: [`${path}.desktop`], mobile: [`${path}.mobile`] },
   };
 }

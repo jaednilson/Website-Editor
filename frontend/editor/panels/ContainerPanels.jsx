@@ -26,20 +26,24 @@ export function useContainer(draft, update, block) {
 }
 
 /** Alinhamento de Texto (dos elementos dentro do container): no Banner fica logo abaixo da Posição. */
-function TextAlign({ cel, save, mobile = false }) {
+// doc: Banner › Container › Posição (2026-12-20) segue o doc_biblioteca_estilos.md — "Botoes Segmentados"
+// (.edweb_title > .edweb_rotulo) e "Texto ajuda" (.edweb_wrap_info > .edweb_hint). Os outros blocos seguem como antes.
+function TextAlign({ cel, save, mobile = false, doc = false }) {
   // Mobile independente (alignMobile); sem valor próprio, mostra e segue o do Desktop
   const value = mobile ? (cel.alignMobile ?? cel.align) : cel.align;
+  const rotulo = <span className="edweb_rotulo">Alinhamento de Texto{mobile ? ' (Mobile)' : ''}</span>;
+  const hint = mobile && (
+    <p className="edweb_hint">
+      {cel.alignMobile ? 'Alinhamento próprio do celular.' : 'Segue o Desktop até você escolher um alinhamento para o celular.'}
+    </p>
+  );
   return (
-    <div className="edweb_botoes_segmentados">
-      <span className="edweb_rotulo">Alinhamento de Texto{mobile ? ' (Mobile)' : ''}</span>
+    <div className="edweb_botoes_segmentados edweb-control">
+      {doc ? <div className="edweb_title">{rotulo}</div> : rotulo}
       <Segmented label="Alinhamento de Texto" value={value} onChange={(align) => save(mobile ? { alignMobile: align } : { align })}
         classes={{ bar: 'edweb_segmented', btn: 'edweb_segmented_btn' }}
         options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }]} />
-      {mobile && (
-        <p className="edweb_hint">
-          {cel.alignMobile ? 'Alinhamento próprio do celular.' : 'Segue o Desktop até você escolher um alinhamento para o celular.'}
-        </p>
-      )}
+      {hint && (doc ? <div className="edweb_wrap_info">{hint}</div> : hint)}
     </div>
   );
 }
@@ -63,11 +67,11 @@ function effective(pos) {
   return [ax === 'start' ? 0 : ax === 'end' ? 100 : pos.x, ay === 'start' ? 0 : ay === 'end' ? 100 : 50];
 }
 
-function BannerContainerPoints({ position, onPick, hint }) {
+function BannerContainerPoints({ position, onPick, hint, wrapInfo = false }) {
   const [hx, vy] = effective(position);
   const value = CEL_POINTS.find((p) => p.pos.x === hx && p.pos.y === vy)?.key ?? null;
   return <PosicaoTexto component="edweb_preview_position" points="grid" largePoints size={[1200, 675]}
-    label="Posição do container" positions={CEL_POSITIONS} value={value} hint={hint}
+    label="Posição do container" positions={CEL_POSITIONS} value={value} hint={hint} wrapInfo={wrapInfo} titled={wrapInfo}
     onChange={(key) => onPick(CEL_POINTS.find((p) => p.key === key).pos)} />;
 }
 
@@ -75,11 +79,12 @@ function BannerContainerPoints({ position, onPick, hint }) {
 /** hint: dica própria da grade (Nossa história, 2026-12-15: área do bloco inteiro). */
 export function ContainerPositionPanel({ draft, update, block, grid, withAlign = false, hint = null }) {
   const [cel, save] = useContainer(draft, update, block);
+  const doc = block === 'banner';
   return (
     <>
-      {/* Banner: .edweb_preview_position com a dica (.edweb_hint) dentro */}
+      {/* Banner: .edweb_preview_position com a dica (.edweb_hint) dentro (no Banner, em .edweb_wrap_info) */}
       {BANNER_CEL.includes(block)
-        ? <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })}
+        ? <BannerContainerPoints position={cel.position} onPick={(position) => save({ position })} wrapInfo={doc}
             hint="Posição no Desktop. Use o ícone Mobile para definir outro encaixe no celular." />
         : !grid ? (
           // Demais .site-block (2026-12-14): o mesmo .edweb_preview_position do Sobre; no site, linha acima/abaixo do conteúdo
@@ -91,7 +96,7 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
             <p className="ed-field__hint">Linha de cima: o container fica acima do conteúdo do bloco; linha de baixo: abaixo. A coluna define onde ele fica na largura. No celular ele volta ao fluxo normal.</p>
           </>
         )}
-      {withAlign && <TextAlign cel={cel} save={save} />}
+      {withAlign && <TextAlign cel={cel} save={save} doc={doc} />}
       {/* Sobre: a margem (blocks.box.about) foi para Estilo › Layout (2026-12-12) */}
     </>
   );
@@ -99,11 +104,36 @@ export function ContainerPositionPanel({ draft, update, block, grid, withAlign =
 
 const MOBILE_COLUMNS = [['left', 'esquerda'], ['center', 'centro'], ['right', 'direita']];
 const MOBILE_ROWS = [['top', 'Topo'], ['middle', 'Meio'], ['bottom', 'Base']];
+/** Pontos do .edweb_preview_position do celular: chave "<y>-<x>" (ex.: "top-left"), nome e { --col, --row }. */
+const MOBILE_POSITIONS = MOBILE_ROWS.flatMap(([y, row], r) => MOBILE_COLUMNS.map(([x, column], c) => (
+  [`${y}-${x}`, `${row}, ${column}`, { '--col': c, '--row': r }]
+)));
 
 /** Container (Banner) › Posição, no modo Mobile. */
 export function ContainerMobilePositionPanel({ draft, update, block, withAlign = false, where = 'do Banner' }) {
   const [cel, save] = useContainer(draft, update, block);
   const position = cel.positionMobile ?? null;
+
+  // Banner (2026-12-20): doc_biblioteca_estilos.md — a grade do celular é o .edweb_preview_position (como no Desktop),
+  // 3 × 3 numa prévia de celular (data-points="grid-mobile"), com a dica em .edweb_wrap_info > .edweb_hint;
+  // "Automático" logo abaixo, em .edweb_buttons > .edweb_btn > .edweb_texto (como o "Igual ao Desktop" dos outros blocos).
+  if (block === 'banner') {
+    return (
+      <>
+        <PosicaoTexto component="edweb_preview_position" points="grid-mobile" size={[9, 16]} label="Posição do container no celular"
+          positions={MOBILE_POSITIONS} value={position ? `${position.y}-${position.x}` : null} wrapInfo titled
+          hint={`Escolha onde o container fica no espaço livre ${where} em telas de até 767 px.`}
+          onChange={(key) => { const [y, x] = key.split('-'); save({ positionMobile: { x, y } }); }} />
+        <div className="edweb_buttons">
+          <button type="button" className={`edweb_btn${position === null ? ' is-active' : ''}`} aria-pressed={position === null}
+            onClick={() => { if (position !== null) save({ positionMobile: null }); }}>
+            <span className="edweb_texto">Automático</span>
+          </button>
+        </div>
+        {withAlign && <TextAlign cel={cel} save={save} mobile doc />}
+      </>
+    );
+  }
 
   return (
     <>
@@ -172,11 +202,9 @@ export function ContainerCssPanel({ draft, update, errors, block, device }) {
   // Mobile (2026-12-15): CSS só do celular, somado ao do Desktop
   if (device === 'mobile') {
     return (
-      <>
-        <CssField selector="no container (só no celular)" value={cel.cssMobile ?? ''} error={errors[`blocks.container.${block}.cssMobile`]}
-          onChange={(cssMobile) => save({ cssMobile })} />
-        <p className="edweb_hint">Vale só no celular, somado ao CSS do Desktop (o que estiver aqui vence).</p>
-      </>
+      <CssField selector="no container (só no celular)" value={cel.cssMobile ?? ''} error={errors[`blocks.container.${block}.cssMobile`]}
+        note="Vale só no celular, somado ao CSS do Desktop (o que estiver aqui vence)."
+        onChange={(cssMobile) => save({ cssMobile })} />
     );
   }
   return <CssField selector="no container" value={cel.css} error={errors[`blocks.container.${block}.css`]} onChange={(css) => save({ css })} />;

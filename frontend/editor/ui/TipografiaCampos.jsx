@@ -1,4 +1,4 @@
-import { ControlTitle, HeaderControls } from './ControlTitle.jsx';
+import { ControlTitle, HeaderControls, InfoWrap } from './ControlTitle.jsx';
 import { useContext, useId } from 'react';
 
 /**
@@ -37,8 +37,11 @@ export function TipografiaCampos({ fields, after = null, extraClass = '' }) {
             aria-invalid={error ? true : undefined} aria-describedby={describedBy}
             onChange={(e) => onChange(e.target.value)} {...input} />,
           !inHeader && count,
-          error && <p key={`${key}-error`} className="edweb_error" id={errorId}>{error}</p>,
-          hint && <p key={`${key}-hint`} className="edweb_hint" id={hintId}>{hint}</p>,
+          // Header e janelas 'doc' (2026-12-20): erro e dica em .edweb_wrap_info (InfoWrap; fora deles, soltos como antes)
+          (error || hint) && <InfoWrap key={`${key}-info`}>
+            {error && <p className="edweb_error" id={errorId}>{error}</p>}
+            {hint && <p className="edweb_hint" id={hintId}>{hint}</p>}
+          </InfoWrap>,
         ];
       })}
       {after}

@@ -1,4 +1,4 @@
-import { ControlTitle } from './ControlTitle.jsx';
+import { ControlTitle, InfoWrap } from './ControlTitle.jsx';
 import { Fragment, useId } from 'react';
 
 /**
@@ -9,8 +9,10 @@ import { Fragment, useId } from 'react';
  * extraClass (opcional): classe a mais na raiz (ex.: estado de uma parte embutida).
  * after (opcional): conteúdo embutido depois do erro e da dica (ex.: a cor dentro do .edweb_texto_input).
  * labelBefore (opcional): conteúdo dentro do rótulo, antes do texto (ex.: o marcador .edweb_status).
+ * classes.title / classes.info (opcional, árvore do doc_biblioteca_estilos.md): sempre envolve o rótulo em <div class={title}>
+ *   (com titleAfter dentro, ex.: o .edweb_counter) e o erro + a dica em <div class={info}> (ex.: .edweb_wrap_info).
  */
-export function Field({ label, hint, error, children, classes = {}, extraClass = '', after = null, labelBefore = null }) {
+export function Field({ label, hint, error, children, classes = {}, extraClass = '', after = null, labelBefore = null, titleAfter = null }) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -18,12 +20,19 @@ export function Field({ label, hint, error, children, classes = {}, extraClass =
   const root = classes.root ?? 'ed-field';
 
   const Title = classes.label === 'edweb_rotulo' ? ControlTitle : Fragment;
-  return (
-    <div className={`${root} edweb-control${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
-      <Title><label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label></Title>
-      {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
+  const messages = (
+    <>
       {error && <p className={classes.error ?? 'ed-field__error'} id={errorId}>{error}</p>}
       {hint && <p className={classes.hint ?? 'ed-field__hint'} id={hintId}>{hint}</p>}
+    </>
+  );
+  return (
+    <div className={`${root} edweb-control${error ? ` ${root}--invalid` : ''}${extraClass ? ` ${extraClass}` : ''}`}>
+      {classes.title
+        ? <div className={classes.title}><label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label>{titleAfter}</div>
+        : <Title><label className={classes.label ?? 'ed-field__label'} htmlFor={id}>{labelBefore}{label}</label></Title>}
+      {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
+      {classes.info ? (error || hint) && <div className={classes.info}>{messages}</div> : (error || hint) ? <InfoWrap>{messages}</InfoWrap> : null}
       {after}
     </div>
   );
@@ -62,12 +71,13 @@ export function RangeField({ label, hint, value, onChange, min, max, step = 1, u
  */
 export function Toggle({ label, checked, onChange, classes = {} }) {
   if (classes.input) {
-    return (
-      <label>
+    const toggle = (
+      <label className={classes.wrap}>
         <input className={classes.input} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <span className={classes.label}>{label}</span>
       </label>
     );
+    return classes.root ? <div className={classes.root}>{toggle}</div> : toggle;
   }
   return (
     <label className="ed-toggle edweb-control">

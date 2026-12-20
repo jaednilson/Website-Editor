@@ -82,7 +82,8 @@ export default function Inspector({
       onNavigate={(key) => { const [comp, ...rest] = key.split(':'); panelProps.selectIn(comp, rest.join(':')); }}
     >
       {/* Nome do bloco (Config ⚙): textos das propriedades com o nome digitado no lugar do fixo */}
-      <HeaderControls.Provider value={parseSel(selected).component === 'header'}>
+      {/* 'doc' (def.docTree): mesma árvore do Header (.edweb_title) + dicas em .edweb_wrap_info */}
+      <HeaderControls.Provider value={parseSel(selected).component === 'header' ? true : def.docTree ? 'doc' : false}>
         <Component key={`${selected}-${tab.id}-${child.id}`} {...panelProps} device={device} deviceMode={deviceMode} {...(renameProps(child.props, blockRename(selected, panelProps.site)) ?? {})} />
       </HeaderControls.Provider>
     </WindowEdit>

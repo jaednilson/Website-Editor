@@ -115,13 +115,13 @@ export function ServicesLocksStylePanel({ draft, update, limits }) {
   const lk = draft.services.locks;
   return (
     <>
-      <div className="edweb_botoes_segmentados">
+      <div className="edweb_botoes_segmentados edweb-control">
         <span className="edweb_rotulo">Colunas (desktop)</span>
         <Segmented label="Colunas" value={String(lk.columns)} classes={LK_SEGMENTED} onChange={(v) => update('services.locks.columns', Number(v))}
           options={limits.columns.map((c) => ({ value: String(c), label: `${c} colunas` }))} />
         <p className="edweb_hint">No tablet são 2 colunas e no celular 1.</p>
       </div>
-      <div className="edweb_botoes_segmentados">
+      <div className="edweb_botoes_segmentados edweb-control">
         <span className="edweb_rotulo">Proporção da foto</span>
         <Segmented label="Proporção da foto" value={lk.ratio} classes={LK_SEGMENTED} onChange={(v) => update('services.locks.ratio', v)} options={LK_RATIOS} />
         <p className="edweb_hint">A foto é recortada no centro. 3:4 mostra a foto inteira (retrato).</p>

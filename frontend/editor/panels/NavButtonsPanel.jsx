@@ -1,4 +1,4 @@
-import { ControlTitle, HeaderToggleWrap } from '../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap, InfoWrap } from '../ui/ControlTitle.jsx';
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
 import { RangeField } from '../ui/index.js';
 import { CoresPaleta } from '../ui/CoresPaleta.jsx';
@@ -47,10 +47,12 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
             onChange={(e) => update(`${base}.width`, e.target.checked ? 2 : 0)} />
           <label className="edweb_label" htmlFor={id}>Página atual</label>
         </HeaderToggleWrap>
+        <InfoWrap>
         <p className="edweb_hint">
           O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui.
         </p>
         {!on && <p className="edweb_hint">Sem destaque visual. Leitores de tela continuam informando a página atual.</p>}
+        </InfoWrap>
       </div>
       {on && (
         <>

@@ -72,7 +72,8 @@ export default function BlockBoxPanel({ draft, update, which, block, footer = fa
   );
 }
 
-const RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+// ## Input Range (doc_biblioteca_estilos.md, 2026-12-20): .edweb_title > .edweb_rotulo, .edweb_range, .edweb_wrap_info > .edweb_hint
+const RANGE_CLASSES = { root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' };
 const SEGMENTED_CLASSES = { bar: 'edweb_segmented', btn: 'edweb_segmented_btn' };
 
 /**
@@ -155,8 +156,8 @@ export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = 
         hint={customH
           ? 'O bloco ocupa pelo menos essa parte da tela; o conteúdo fica centralizado. Se o conteúdo for maior, o bloco cresce junto.'
           : defaultHint} />
-      <div className="edweb_botoes_segmentados">
-        <span className="edweb_rotulo">Altura do bloco</span>
+      <div className="edweb_botoes_segmentados edweb-control">
+        <div className="edweb_title"><span className="edweb_rotulo">Altura do bloco</span></div>
         <Segmented label="Altura do bloco" value={customH ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
           onChange={(v) => set({ height: v === 'custom' ? hStart : null, ...mobileOnDesktopChange })}
           options={[{ value: 'default', label: hLabel }, { value: 'custom', label: 'Personalizada' }]} />
@@ -167,8 +168,8 @@ export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = 
             min={0} max={LIMITS.marginPxMax} value={box.margin ?? MARGIN_DEFAULT}
             onChange={(v) => set({ margin: v, ...marginMobileOnChange })}
             hint="Espaço interno do bloco, em cima e embaixo: o fundo continua de ponta a ponta." />
-          <div className="edweb_botoes_segmentados">
-            <span className="edweb_rotulo">Margem (em cima e embaixo)</span>
+          <div className="edweb_botoes_segmentados edweb-control">
+            <div className="edweb_title"><span className="edweb_rotulo">Margem (em cima e embaixo)</span></div>
             <Segmented label="Margem" value={customPx ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
               onChange={(v) => set({ margin: v === 'custom' ? MARGIN_DEFAULT : null, ...marginMobileOnChange })}
               options={[{ value: 'default', label: `Padrão (${MARGIN_DEFAULT} px)` }, { value: 'custom', label: 'Personalizada' }]} />
@@ -177,8 +178,8 @@ export function BlockLayoutPanel({ draft, update, block, margin = {}, boxPath = 
       )}
       {marginRanges && (
         <>
-          <div className="edweb_botoes_segmentados">
-            <span className="edweb_rotulo">Margem</span>
+          <div className="edweb_botoes_segmentados edweb-control">
+            <div className="edweb_title"><span className="edweb_rotulo">Margem</span></div>
             <Segmented label="Margem" value={customM ? 'custom' : 'default'} classes={SEGMENTED_CLASSES}
               onChange={(v) => set(v === 'custom' ? { top: startAt, bottom: startAt } : { top: null, bottom: null })}
               options={[{ value: 'default', label: defaultLabel }, { value: 'custom', label: 'Personalizada' }]} />
@@ -206,12 +207,12 @@ export function FooterLayoutPanel(props) {
     <BlockLayoutPanel {...props} block="contact" boxPath="contact.box"
       height={{ startAt: 100, defaultLabel: 'Padrão (tela cheia)', defaultHint: 'O footer ocupa a tela inteira abaixo do header.' }}
       margin={{ startAt: 5, defaultLabel: 'Padrão (48 px)' }}>
-      <div className="edweb_botoes_segmentados">
-        <span className="edweb_rotulo">Alinhamento do conteúdo</span>
+      <div className="edweb_botoes_segmentados edweb-control">
+        <div className="edweb_title"><span className="edweb_rotulo">Alinhamento do conteúdo</span></div>
         <Segmented label="Alinhamento do conteúdo" value={draft.contact.align} classes={SEGMENTED_CLASSES}
           onChange={(v) => update('contact.align', v)}
           options={[{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }]} />
-        {own && <p className="edweb_hint">O modelo atual (Dividido/Faixa) já tem arrumação própria, sempre à esquerda.</p>}
+        {own && <div className="edweb_wrap_info"><p className="edweb_hint">O modelo atual (Dividido/Faixa) já tem arrumação própria, sempre à esquerda.</p></div>}
       </div>
     </BlockLayoutPanel>
   );

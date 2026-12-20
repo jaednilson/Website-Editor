@@ -64,15 +64,17 @@ export function ItemList({ draft, update, errors, path, max, noun, newItem, head
 }
 
 /** Texto de várias linhas: Enter quebra a linha no site (oneLine: o Enter vira espaço, ex.: descrição do Google). */
-export const Textarea = ({ label, value, max, error, rows = 3, onChange, oneLine = false }) => (
-  <Field label={label} error={error}>
+// classes / inputClass / hint (opcionais, 2026-12-20): estrutura do doc (ex.: SEO como .edweb_texto_input); sem eles, nada muda
+export const Textarea = ({ label, value, max, error, rows = 3, onChange, oneLine = false, classes, inputClass = 'ed-input', hint }) => (
+  <Field label={label} error={error} classes={classes} hint={hint}>
     {(a11y) => (
-      <textarea className="ed-input" rows={rows} maxLength={max} value={value}
+      <textarea className={inputClass} rows={rows} maxLength={max} value={value}
         onChange={(e) => onChange(oneLine ? e.target.value.replace(/\s*\n\s*/g, ' ') : e.target.value.replace(/\n\s*\n+/g, '\n'))} {...a11y} />
     )}
   </Field>
 );
 
+const SEO_TEXT = { root: 'edweb_texto_input', title: 'edweb_title', label: 'edweb_rotulo', info: 'edweb_wrap_info', hint: 'edweb_hint', error: 'edweb_error' };
 /** Topo › SEO: título e descrição que aparecem no Google (com prévia do resultado). */
 export function SeoPanel({ draft, update, errors, limits, pagePath = '/' }) {
   const seo = draft.seo;
@@ -81,12 +83,13 @@ export function SeoPanel({ draft, update, errors, limits, pagePath = '/' }) {
   const url = pagePath === '/' ? domain : `${domain} › ${pagePath.replace(/^\/+|\/+$/g, '').split('/').join(' › ')}`;
   return (
     <>
-      <TextField label="Título da página (Google e aba do navegador)" value={seo.title} maxLength={limits.seoTitleMax}
+      {/* ## Input de texto (doc_biblioteca_estilos.md): .edweb_texto_input > .edweb_title > .edweb_rotulo, .edweb_input, .edweb_wrap_info > .edweb_hint */}
+      <TextField classes={SEO_TEXT} inputClass="edweb_input" label="Título da página (Google e aba do navegador)" value={seo.title} maxLength={limits.seoTitleMax}
         error={errors['seo.title']} hint={`${seo.title.length}/${limits.seoTitleMax} — ideal até 60 caracteres.`}
         onChange={(v) => update('seo.title', v)} />
-      <Textarea oneLine label="Descrição (aparece abaixo do título no Google)" value={seo.description} max={limits.seoDescriptionMax}
-        error={errors['seo.description']} onChange={(v) => update('seo.description', v)} />
-      <p className="ed-field__hint">{seo.description.length}/{limits.seoDescriptionMax} — ideal entre 120 e 160 caracteres.</p>
+      <Textarea classes={SEO_TEXT} inputClass="edweb_input" oneLine label="Descrição (aparece abaixo do título no Google)" value={seo.description} max={limits.seoDescriptionMax}
+        error={errors['seo.description']} onChange={(v) => update('seo.description', v)}
+        hint={`${seo.description.length}/${limits.seoDescriptionMax} — ideal entre 120 e 160 caracteres.`} />
       <div className="ed-serp" aria-label="Prévia no Google">
         <span className="ed-serp__url">{url}</span>
         <span className="ed-serp__title">{seo.title || 'Título da página'}</span>
@@ -219,7 +222,7 @@ export function ValuesLocksStylePanel({ draft, update, limits, advantage = false
   const lk = draft[block][field] ?? { transition: 'slide', interval: 3 };
   return (
     <>
-      <div className="edweb_botoes_segmentados">
+      <div className="edweb_botoes_segmentados edweb-control">
         <span className="edweb_rotulo">Troca dos ícones</span>
         <Segmented label="Troca dos ícones" value={lk.transition} options={LK_TRANSITIONS} classes={LK_SEGMENTED}
           onChange={(v) => update(`${block}.${field}.transition`, v)} />

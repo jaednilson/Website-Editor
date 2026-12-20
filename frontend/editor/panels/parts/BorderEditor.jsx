@@ -1,4 +1,4 @@
-import { ControlTitle, HeaderToggleWrap } from '../../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap, InfoWrap } from '../../ui/ControlTitle.jsx';
 import { Fragment, useId, useState } from 'react';
 import { Toggle } from '../../ui/index.js';
 
@@ -115,7 +115,7 @@ export function BorderEditor({ value, onChange, max = 10, title = null, hint, li
           ))}
         </>
       )}
-      {hint && <p className="edweb_hint">{hint}</p>}
+      {hint && <InfoWrap><p className="edweb_hint">{hint}</p></InfoWrap>}
     </div>
   );
 }

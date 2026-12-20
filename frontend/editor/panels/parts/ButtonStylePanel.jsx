@@ -1,4 +1,4 @@
-import { ControlTitle, HeaderToggleWrap } from '../../ui/ControlTitle.jsx';
+import { ControlTitle, HeaderToggleWrap, InfoWrap } from '../../ui/ControlTitle.jsx';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, CssField, RangeField, Segmented, SegmentedField } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
@@ -214,13 +214,15 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
     </>
   );
 
+  // Borda como no Botão CTA do header (chave + cor da linha): header e Botão CTA de bloco (paletaNova)
+  const ctaBorder = path === 'ctaStyle' || paletaNova;
   const borderBlock = (
     <>
       {/* Menu (coresHover): o título "Borda" fica na chave .edweb_toggle_switch do BorderEditor */}
-      {path !== 'ctaStyle' && !(pair && coresHover) && <ControlTitle><div className="edweb_rotulo">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</div></ControlTitle>}
+      {!ctaBorder && !(pair && coresHover) && <ControlTitle><div className="edweb_rotulo">{pair ? 'Borda' : `Bordas (${state === 'hover' ? 'hover' : 'normal'})`}</div></ControlTitle>}
       <BorderEditor key={`${state}-${mobileBorders ? 'm' : 'd'}`} value={bordersOf} onChange={(b) => update(bordersPath, b)}
-        lineColor={path === 'ctaStyle'}
-        title={path === 'ctaStyle' || (pair && coresHover) ? 'Borda' : null}
+        lineColor={ctaBorder}
+        title={ctaBorder || (pair && coresHover) ? 'Borda' : null}
         hint="Se a borda do hover for diferente, o espaçamento interno compensa e o botão não muda de tamanho." />
     </>
   );
@@ -240,7 +242,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
           <ControlTitle><span className="edweb_rotulo">Peso do texto</span></ControlTitle>
           <Segmented label="Peso do texto" value={style.weight ?? 400} onChange={(v) => update(`${path}.weight`, v)}
             options={WEIGHTS} classes={SIZE_SEGMENTED_CLASSES} />
-          <p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). Vale para todos os botões do menu.</p>
+          <InfoWrap><p className="edweb_hint">Do mais fino (Normal) ao mais grosso (Extra). Vale para todos os botões do menu.</p></InfoWrap>
         </div>
       )}
       <div className="edweb_botoes_segmentados edweb-control">
@@ -249,11 +251,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
           onChange={(v) => update(`${path}.transform`, v)}
           options={TRANSFORMS}
           classes={SIZE_SEGMENTED_CLASSES} />
-        <p className="edweb_hint">
+        <InfoWrap><p className="edweb_hint">
           {style.transform === 'capitalize'
             ? 'Deixa maiúscula a primeira letra de cada palavra (não diminui letras já digitadas em maiúscula).'
             : 'Muda só a aparência: o texto continua salvo como foi digitado.'}
-        </p>
+        </p></InfoWrap>
       </div>
     </>
   );
@@ -267,7 +269,7 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
             onChange={(e) => update(`${path}.width`, e.target.checked ? Math.max(limits.btnWidthMin, 120) : 0)} />
           <label className="edweb_label" htmlFor={fixedWidthId}>Largura fixa</label>
         </HeaderToggleWrap>
-        {!fixedWidth && <p className="edweb_hint">Automática: a largura acompanha o texto.</p>}
+        {!fixedWidth && <InfoWrap><p className="edweb_hint">Automática: a largura acompanha o texto.</p></InfoWrap>}
       </div>
       {fixedWidth && (
         <RangeField classes={SIZE_RANGE_CLASSES} label="Largura mínima" unit="px" min={limits.btnWidthMin} max={limits.btnWidthMax}

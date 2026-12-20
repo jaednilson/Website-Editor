@@ -518,7 +518,17 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
     api.cssRules(classesOf(el), [el.localName]).then(({ rules: more }) => {
       if (!alive) return;
       const { rules } = mergeRules(more);
-      const indices = ruleIndices(el, rules, request.matchingOnly);
+      // Tag com .edweb-control (2026-12-20): o CSS da classe-base fica no bloco de cima; aqui embaixo, só o da própria tag
+      const name0 = mainClass(el);
+      const withBase = classesOf(el).includes('edweb-control') && name0 !== 'edweb-control';
+      // fora: a própria .edweb-control e as listas :where(...) (base de peso zero de vários componentes)
+      const isBase = (i) => { const s = rules[i].selector.trim(); return /^(?::where\()?\.edweb-control\)?$/.test(s) || /^:where\([^()]*\)$/.test(s); };
+      const indices = ruleIndices(el, rules, request.matchingOnly).filter((i) => !withBase || !isBase(i));
+      // Sem regra própria: abre o "+ Nova regra" já preenchido com a classe da tag
+      if (withBase && !request.fromTree && !indices.length) {
+        setCreating(true);
+        setFormKey((k) => k + 1);
+      }
       // Clique na árvore HTML sem regra própria da tag: abre o "+ Nova regra" já preenchido
       // (as regras que citam a classe continuam aparecendo acima).
       if (request.fromTree) {
@@ -588,20 +598,39 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
     if (back.scrollTop != null) f.scrollTop = back.scrollTop;
   }, [rule]);
 
-  const apply = (text) => {
-    if (!canEdit) return;
-    setBodies((b) => ({ ...b, [index]: text }));
+  // Prévia ao vivo de uma regra do catálogo (a escolhida ou a da classe-base)
+  const applyAt = (at, target, liveRule, text) => {
+    if (!canEdit || !target) return;
+    setBodies((b) => ({ ...b, [at]: text }));
     setMessage(null);
-    if (live) {
-      if (!touched.current.has(live)) touched.current.set(live, live.style.cssText);
-      live.style.cssText = text;
+    if (liveRule) {
+      if (!touched.current.has(liveRule)) touched.current.set(liveRule, liveRule.style.cssText);
+      liveRule.style.cssText = text;
       return;
     }
     // Regra não achada no CSS compilado: aplica por cima (mesmo seletor, no fim da página)
-    const css = rule.media ? `${rule.media}{${rule.selector}{${text}}}` : `${rule.selector}{${text}}`;
-    overrides.current.set(index, css);
+    const css = target.media ? `${target.media}{${target.selector}{${text}}}` : `${target.selector}{${text}}`;
+    overrides.current.set(at, css);
     overrideStyle().textContent = [...overrides.current.values()].join('\n');
   };
+  const apply = (text) => applyAt(index, rule, live, text);
+
+  // Classe-base (2026-12-20): elemento com .edweb-control mostra também o CSS dela, acima da escolha da regra,
+  // editável como o campo de baixo (cadeado aberto); grava no mesmo Salvar
+  const BASE = 'edweb-control';
+  const focusEl = selection.el ?? shown;
+  const hasBase = classesOf(focusEl).includes(BASE);
+  const baseIndex = hasBase && rules ? rules.findIndex((r) => !r.media && !r.deleted && r.selector === `.${BASE}`) : -1;
+  const baseRule = baseIndex >= 0 && baseIndex !== index ? rules[baseIndex] : null;
+  const baseBody = baseRule ? (bodies[baseIndex] ?? baseRule.body) : '';
+  const baseLive = useMemo(() => (baseRule ? findLiveRule(baseRule) : null), [baseRule]);
+  // Achado pela busca (só as regras da classe procurada): carrega as da classe-base
+  const baseAsked = useRef(false);
+  useEffect(() => {
+    if (!hasBase || !rules || baseIndex >= 0 || baseAsked.current) return;
+    baseAsked.current = true;
+    api.cssRules([BASE], []).then(({ rules: more }) => mergeRules(more)).catch(() => {});
+  }, [hasBase, rules, baseIndex, api, mergeRules]);
 
   // Sugestões no jeito do VS Code: abrem ao digitar uma letra (ou Ctrl+Espaço), busca aproximada
   // (bgc → background-color), Tab/Enter aceitam, Esc fecha a lista. Propriedade aceita vira "prop: |;".
@@ -642,31 +671,56 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
     fieldRef.current.setSelectionRange(next.pos, next.end ?? next.pos);
     if (next.then === 'values') refreshSuggest(fieldRef.current, true);
   }, [body]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Número selecionado (ou cursor no fim do valor) + seta para cima/baixo: sozinha soma/tira 1, Shift 10, Ctrl 100.
+  // A mesma nos dois campos (o da tag e o do .edweb-control). true = a tecla foi usada.
+  const stepNumber = (e, field, write, caretRef) => {
+    if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.altKey) return false;
+    const n = numberAt(field.value, field.selectionStart, field.selectionEnd);
+    const written = n ? (/^(?:%|[a-z]+)/i.exec(field.value.slice(n.end))?.[0] ?? '') : '';
+    const selected = n && field.selectionStart === n.start && field.selectionEnd === n.end;
+    // cursor encostado no último caractere do valor (10|  ou  10px|)
+    const touching = n && field.selectionStart === field.selectionEnd && field.selectionStart === n.end + written.length;
+    if (!selected && !touching) return false;
+    e.preventDefault();
+    const raw = field.value.slice(n.start, n.end);
+    const decimals = (raw.split('.')[1] ?? '').length;
+    const step = e.ctrlKey || e.metaKey ? STEP_CTRL : e.shiftKey ? STEP_SHIFT : STEP;
+    const out = (parseFloat(raw) + (e.key === 'ArrowUp' ? step : -step)).toFixed(decimals).replace(/^-0(\.0*)?$/, '0$1');
+    const unit = defaultUnit(field.value, n.start, n.end); // sem unidade: px por padrão
+    const after = n.start + out.length + unit.length + written.length; // continua encostado no fim do valor
+    caretRef.current = selected ? { pos: n.start, end: n.start + out.length, then: null } : { pos: after, then: null };
+    write(field.value.slice(0, n.start) + out + unit + field.value.slice(n.end));
+    return true;
+  };
+  // Clique num valor: seleciona só o número (10 de 10px)
+  const selectNumber = (e) => {
+    const f = e.currentTarget;
+    if (f.selectionStart !== f.selectionEnd) return;
+    const n = numberAt(f.value, f.selectionStart);
+    if (n) f.setSelectionRange(n.start, n.end);
+  };
+  // Campo do .edweb-control: as mesmas setas
+  const baseFieldRef = useRef(null);
+  const baseCaret = useRef(null);
+  useEffect(() => {
+    const next = baseCaret.current;
+    if (!next || !baseFieldRef.current) return;
+    baseCaret.current = null;
+    baseFieldRef.current.setSelectionRange(next.pos, next.end ?? next.pos);
+  }, [baseBody]);
+  const onBaseKeyDown = (e) => {
+    if (!canEdit) return;
+    stepNumber(e, e.currentTarget, (text) => applyAt(baseIndex, baseRule, baseLive, text), baseCaret);
+  };
+
   const onFieldKeyDown = (e) => {
     if (!canEdit) return;
     const field = e.currentTarget;
-    // Número selecionado (ou cursor no fim do valor) + seta para cima/baixo: sozinha soma/tira 1,
-    // Shift 10, Ctrl 100 (com a lista de sugestões aberta, a seta sozinha anda na lista)
+    // Setas no número (stepNumber); com a lista de sugestões aberta, a seta sozinha anda na lista
     const modified = e.ctrlKey || e.metaKey || e.shiftKey;
-    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.altKey && (modified || !suggest)) {
-      const n = numberAt(field.value, field.selectionStart, field.selectionEnd);
-      const written = n ? (/^(?:%|[a-z]+)/i.exec(field.value.slice(n.end))?.[0] ?? '') : '';
-      const selected = n && field.selectionStart === n.start && field.selectionEnd === n.end;
-      // cursor encostado no último caractere do valor (10|  ou  10px|)
-      const touching = n && field.selectionStart === field.selectionEnd && field.selectionStart === n.end + written.length;
-      if (selected || touching) {
-        e.preventDefault();
-        const raw = field.value.slice(n.start, n.end);
-        const decimals = (raw.split('.')[1] ?? '').length;
-        const step = e.ctrlKey || e.metaKey ? STEP_CTRL : e.shiftKey ? STEP_SHIFT : STEP;
-        const out = (parseFloat(raw) + (e.key === 'ArrowUp' ? step : -step)).toFixed(decimals).replace(/^-0(\.0*)?$/, '0$1');
-        const unit = defaultUnit(field.value, n.start, n.end); // sem unidade: px por padrão
-        const after = n.start + out.length + unit.length + written.length; // continua encostado no fim do valor
-        placeCaret.current = selected ? { pos: n.start, end: n.start + out.length, then: null } : { pos: after, then: null };
-        apply(field.value.slice(0, n.start) + out + unit + field.value.slice(n.end));
-        setSuggest(null);
-        return;
-      }
+    if ((modified || !suggest) && stepNumber(e, field, apply, placeCaret)) {
+      setSuggest(null);
+      return;
     }
     if (e.key === ' ' && (e.ctrlKey || e.metaKey)) { // Ctrl+Espaço: abre a lista mesmo sem nada digitado
       e.preventDefault();
@@ -879,6 +933,19 @@ export default function CssRulePopup({ target, api, onClose, onSaved = null, onT
       {catalog && (
         <ClassSearch api={api} onOpen={openClass} onCreate={canEdit ? (name, file) => newRule({ selector: `.${name}`, file }) : null}
           onPick={(el, i) => setSelection({ el, index: i })} />
+      )}
+      {baseRule && !treeOn && (
+        <div className="ed-css-popup__base">
+          <code className="ed-css-popup__selector">{baseBody !== baseRule.body && '● '}.{BASE} {'{'}</code>
+          <textarea ref={baseFieldRef} className="ed-css-popup__field" spellCheck="false" value={baseBody} disabled={!canEdit}
+            onKeyDown={onBaseKeyDown} onClick={selectNumber}
+            rows={Math.min(8, Math.max(2, baseBody.split('\n').length + 1))}
+            onPointerDown={canEdit ? undefined : (e) => e.preventDefault()}
+            onChange={(e) => applyAt(baseIndex, baseRule, baseLive, e.target.value)}
+            aria-label={`Propriedades de .${BASE}`} />
+          <code className="ed-css-popup__selector">{'}'}</code>
+          <p className="ed-css-popup__file">{baseRule.file}:{baseRule.line}</p>
+        </div>
       )}
       {catalog && (
         <div className="ed-css-popup__pick">

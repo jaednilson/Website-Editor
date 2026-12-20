@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ColorField, Icon, ImageUpload, RangeField } from '../../ui/index.js';
+import { Icon, ImageUpload, RangeField } from '../../ui/index.js';
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../../ui/ImageUpload.jsx';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
 import { getIn } from '../../lib/path.js';
 import ImagePosition, { parsePosition } from '../parts/ImagePosition.jsx';
@@ -58,7 +59,7 @@ export function BannerBgImagePanel(props) {
       {!mobile && (
         <>
           <div className="edweb_preview_16x9">
-            <span className="edweb_rotulo">Imagem de fundo Desktop</span>
+            <div className="edweb_title"><span className="edweb_rotulo">Imagem de fundo Desktop</span></div>
             <div className="edweb_viewer">
               <div className="edweb_viewer_wrap" style={{ '--ed-image-focus': `${pos.x}% ${pos.y}%` }}>
                 <ImageUploadItem policy={policy} value={image} classes={{ img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }} />
@@ -80,7 +81,7 @@ export function BannerBgImagePanel(props) {
           )}
         </>
       )}
-      {mobile && fallback && !image && <p className="ed-field__hint">Usando a imagem Desktop no celular. Envie uma foto em retrato para ter um fundo próprio.</p>}
+      {mobile && fallback && !image && <div className="edweb_wrap_info"><p className="edweb_hint">Usando a imagem Desktop no celular. Envie uma foto em retrato para ter um fundo próprio.</p></div>}
       {mobile && <ImageUpload
         key={preset}
         api={api}
@@ -98,9 +99,12 @@ export function BannerBgImagePanel(props) {
         <>
           <ImagePosition key={device} media={image || fallback} x={pos.x} y={pos.y} viewAspect={aspect} where={cfg.where} showStatus={false}
             onChange={(p) => update(`${PATH}.${focusField}`, `${p.x}% ${p.y}%`)} />
-          {cfg.lcp
-            ? <p className="ed-ok">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
-            : <p className="ed-field__hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima do bloco.</p>}
+          {/* ## Texto ajuda: .edweb_wrap_info > .edweb_hint */}
+          <div className="edweb_wrap_info">
+            {cfg.lcp
+              ? <p className="edweb_hint">Esta imagem é carregada com prioridade máxima e pré-carregada: é o maior elemento da primeira tela (LCP do PageSpeed).</p>
+              : <p className="edweb_hint">Fica abaixo da primeira tela: só é baixada quando o visitante se aproxima do bloco.</p>}
+          </div>
         </>
       )}
       {/* Cor de fundo (com versão Mobile, 2026-12-15) + Película (vale para Desktop e Mobile) */}
@@ -134,7 +138,8 @@ export function BannerBgColorPanel({ draft, site, update, errors, limits, device
     <>
       {mobile ? (
         <>
-          <ColorField component="edweb_cores_nohover" label="Cor de Fundo Mobile" value={colorMobile ?? color} groups={groups} error={errors[mobilePath]}
+          {/* ## Paleta de Cores | Sem hover | Sem Warning (doc_biblioteca_estilos.md); dica e erro em .edweb_wrap_info */}
+          <CoresPaleta label="Cor de Fundo Mobile" value={colorMobile ?? color} groups={groups} error={errors[mobilePath]} wrapInfo
             hint={colorMobile !== null
               ? 'Só no celular; também é a cor da película sobre a imagem. A cor do texto continua a calculada pela cor do Desktop.'
               : 'Igual ao Desktop. Escolha uma cor para ter um fundo só do celular.'}
@@ -148,13 +153,13 @@ export function BannerBgColorPanel({ draft, site, update, errors, limits, device
           )}
         </>
       ) : (
-        <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={color} groups={groups} error={errors[cfg.colorPath]}
+        <CoresPaleta label="Cor de Fundo" value={color} groups={groups} error={errors[cfg.colorPath]} wrapInfo
           hint="Também é a cor da película sobre a imagem. A cor do texto (clara ou escura) se ajusta sozinha."
           onChange={setDesktop} />
       )}
       {/* Película de cor: só com imagem de fundo (Desktop ou Mobile); sem imagem ela não tem efeito */}
       {hasImage && (
-        <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }}
+        <RangeField classes={{ root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' }}
           label="Película de cor (Desktop e Mobile)" unit="%" min={limits.overlayMin} max={limits.overlayMax}
           value={overlay} onChange={(v) => update(cfg.overlayPath, v)}
           hint="0% = imagem pura · 100% = só a cor. Abaixo de 30%, confira se o texto continua fácil de ler sobre a imagem." />

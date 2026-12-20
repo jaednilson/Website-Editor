@@ -409,14 +409,15 @@
 
 .window_edit__body {
   display: grid;
-  gap: 0px;
-  padding: 10px 18px 100px 18px;
+  gap: 10px;
+  padding: 15px 18px 100px 18px;
   overflow-y: auto;
 }
 :where(.edweb-control) { min-width: 0; }
+/* .edweb-control (2026-12-20): a BASE de todo componente do editor (display + gap). A classe do componente, no mesmo elemento,
+   sobrescreve o que for dela (ex.: .edweb_texto_input { gap: … } vence por vir depois, com o mesmo peso). */
 .edweb-control {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 10px;
 }
 /* .window_tool: faixa fixa no rodapé da janela (Configurações, Deploy, Salvar); o corpo rola por cima dela */
@@ -472,14 +473,13 @@
 .ed-file.is-busy, .edweb_upload_button.is-busy, .edweb_btn.is-busy { opacity: 0.6; }
 
 /* ---------- Campos ---------- */
-.ed-field, .edweb_icones_multiplos, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_texto_input, .edweb_cores_hover, .edweb_cores_hover_warning, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group { display: grid; gap: 4px; }
+/* Rede de segurança (peso zero, :where): só para raízes que ainda não têm .edweb-control no HTML. Não compete com .edweb-control nem com a classe do componente. */
+:where(.ed-field, .edweb_icones_multiplos, .edweb_cores_nohover, .edweb_preview_points, .edweb_botoes_segmentados, .edweb_texto_input, .edweb_cores_hover, .edweb_cores_hover_warning, .edweb_cores_estado, .edweb_altura, .edweb_tamanho, .edweb_input_range, .edweb_input_select, .edweb_estados_campo, .edweb_estado, .edweb_input_select_with_hover, .edweb_input_select_with_hover .edweb_group) { display: grid; gap: 7px; }
 .ed-field__label, .edweb_cores_estado_label, .edweb_estado_label, .edweb_input_select_with_hover .edweb_label { font-weight: 600; font-size: 13px; }
-/* Padrão novo (janelas do Header e do Banner): nome da propriedade em negrito, a 7 px do controle */
-.window_edit--std .ed-field, .window_edit--std .edweb_icones_multiplos, .window_edit--std .edweb_cores_nohover, .window_edit--std .edweb_preview_points, .window_edit--std .edweb_botoes_segmentados, .window_edit--std .edweb_texto_input, .window_edit--std .edweb_cores_hover, .window_edit--std .edweb_cores_hover_warning, .window_edit--std .edweb_cores_estado, .window_edit--std .edweb_altura, .window_edit--std .edweb_tamanho, .window_edit--std .edweb_input_range, .window_edit--std .edweb_input_select, .window_edit--std .edweb_estados_campo, .window_edit--std .edweb_estado, .window_edit--std .edweb_input_select_with_hover, .window_edit--std .edweb_input_select_with_hover .edweb_group { gap: 7px; }
-.window_edit--std .ed-field__label, .window_edit--std .edweb_cores_estado_label, .window_edit--std .edweb_estado_label, .window_edit--std .edweb_input_select_with_hover .edweb_label { font-weight: 700; }
 .ed-field__hint, .edweb_hint {
   color: var(--ed-muted);
   font-size: 12px;
+  margin: 0;
 }
 .edweb_hint--low { color: var(--ed-danger); font-weight: 600; } /* contraste abaixo de 4,5:1 */
 .edweb_hint--ok { color: #15803d; font-weight: 600; }           /* contraste atende 4,5:1 */
@@ -713,7 +713,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 
 .ed-code, .edweb_css > .edweb_input { font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; resize: vertical; tab-size: 2; }
 .edweb_css { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
-.edweb_css > .edweb_wrap { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+.edweb_css > .edweb_title { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
 .edweb_title {
   display: flex;
   justify-content: space-between;
@@ -1069,6 +1069,10 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_preview_position .edweb_viewer_wrap { display: block; position: relative; width: min(100%, calc(150px * 16 / 9)); aspect-ratio: 1200 / 675; background: #b3b3b3; }
 .edweb_preview_position .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; left: calc(5% + var(--col, 0) * 20.9375%); top: calc(8.889% + var(--row, 0) * 35.5555%); }
 .edweb_preview_position .edweb_posicao_bolinha { width: 100%; height: 100%; background: #ff6900; }
+/* Celular (Banner › Container › Posição Mobile, 2026-12-20): prévia 9:16 com 150 px de altura (a mesma do Desktop),
+   grade 3 × 3 — bolinha de 16% da largura, colunas a 8% das bordas, linhas a 5% do topo e da base. */
+.edweb_preview_position[data-points="grid-mobile"] .edweb_viewer_wrap { width: calc(150px * 9 / 16); aspect-ratio: 9 / 16; }
+.edweb_preview_position[data-points="grid-mobile"] .edweb_posicao_ponto { width: 16%; left: calc(8% + var(--col, 0) * 34%); top: calc(5% + var(--row, 0) * 40.5%); }
 .edweb_posicao_ponto[data-position="top-center"] { grid-area: 1 / 2; }
 .edweb_posicao_ponto[data-position="middle-left"] { grid-area: 2 / 1; }
 .edweb_posicao_ponto[data-position="middle-right"] { grid-area: 2 / 3; }
@@ -1507,6 +1511,8 @@ a.ed-uploading__domain:hover { text-decoration: underline; }
 /* Enviar/Trocar favicon + Remover favicon: na mesma linha, metade cada (sozinho, ocupa a linha) */
 .edweb_favicon_botoes, .edweb_buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .edweb_favicon_botoes > .edweb_upload_button, .edweb_buttons > .edweb_btn { justify-self: stretch; justify-content: center; }
+/* Botão escolhido (ex.: Container › Posição Mobile › Automático, "Igual ao Desktop"): o mesmo destaque da paleta de cores */
+.edweb_buttons > .edweb_btn.is-active { border-color: var(--cs-orange-ink, #c2410c); background: #fff1e8; color: var(--cs-orange-ink, #c2410c); }
 /* Mini navegador: faixa das abas + barra de endereço, com o título e o endereço reais da página */
 .edweb_favicon_browser { flex: 1; min-width: 0; padding: 8px 8px 0; border: 1px solid #dfe3e8; border-radius: 10px; background: #e8ebef; overflow: hidden; }
 .edweb_favicon_tab {
@@ -1934,3 +1940,6 @@ body.ed-popup { margin: 0; background: #f4f4f4; color: #313131; font: 14px/1.4 s
 .edweb_wrap_hint {
   background: blue;
 }
+
+/* .cssview (2026-12-20): CSS da classe-base .edweb-control, acima da escolha da regra (elemento com .edweb-control) */
+.ed-css-popup__base { display: grid; gap: 4px; padding-bottom: 8px; border-bottom: 1px dashed #e2e2e2; }

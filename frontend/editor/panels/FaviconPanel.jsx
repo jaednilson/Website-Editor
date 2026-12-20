@@ -1,4 +1,4 @@
-import { ControlTitle } from '../ui/ControlTitle.jsx';
+import { ControlTitle, InfoWrap } from '../ui/ControlTitle.jsx';
 import { useEffect, useState } from 'react';
 import { ImageUploadDetails, useImageUpload } from '../ui/ImageUpload.jsx';
 import { PreviewUploadButton } from '../ui/PreviewPadrao.jsx';
@@ -74,9 +74,9 @@ export default function FaviconPanel({ draft, update, api, errors, images }) {
         <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{images.favicon.recommend}</p>
       )}
       <ImageUploadDetails value={favicon} className="edweb_meta" />
-      <p className="edweb_hint">
+      <InfoWrap><p className="edweb_hint">
         Aparece na aba do navegador, nos favoritos e no atalho da tela inicial do celular. Vale para todas as páginas.
-      </p>
+      </p></InfoWrap>
     </div>
   );
 }

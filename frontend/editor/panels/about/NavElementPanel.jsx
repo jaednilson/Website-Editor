@@ -26,7 +26,7 @@ export default function NavElementPanel({ draft, update, limits, device }) {
   const follows = mobile && h.navSizeMobile == null;
   return (
     <>
-      <div className="edweb_botoes_segmentados">
+      <div className="edweb_botoes_segmentados edweb-control">
         <span className="edweb_rotulo">Espessura da letra</span>
         <Segmented label="Espessura da letra" value={weight} onChange={(v) => update(`hero.navWeight${sfx}`, v)} options={WEIGHTS}
           classes={SEGMENTED_CLASSES} />

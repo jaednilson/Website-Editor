@@ -22,14 +22,17 @@ export const POSICOES_TEXTO = [
  * exactPoints: bolinhas em medidas exatas da escala 1600 × 900 (Ø 100, a 80 das bordas), em vez da grade 3 × 3.
  * component (opcional): classe da raiz — "edweb_preview_position" para posicionar elementos (ex.: Imagem do Banner),
  *   com points="grid" e cada posição [chave, nome, { '--col', '--row' }] (grade 5 × 3 em medidas exatas).
- * hint (opcional): .edweb_hint dentro da raiz, depois do .edweb_viewer.
+ * titled: .edweb_title > .edweb_rotulo (doc_biblioteca_estilos.md › .edweb_preview_position); sem ele, .edweb_rotulo direto.
+ * hint (opcional): .edweb_hint dentro da raiz, depois do .edweb_viewer (wrapInfo: dentro de .edweb_wrap_info, "Texto ajuda" do doc_biblioteca_estilos.md).
  */
-export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO, overlay = null, largePoints = false, exactPoints = false, component = 'edweb_preview_points', points, hint = null }) {
+export function PosicaoTexto({ label = 'Posição do texto', value, onChange, size = [16, 9], positions = POSICOES_TEXTO, overlay = null, largePoints = false, exactPoints = false, component = 'edweb_preview_points', points, hint = null, wrapInfo = false, titled = false }) {
   const id = useId();
   const [w, h] = size;
   return (
     <div className={component} data-large-points={largePoints || undefined} data-points={points ?? (exactPoints ? 'exact' : undefined)}>
-      <span className="edweb_rotulo" id={`${id}-label`}>{label}</span>
+      {titled
+        ? <div className="edweb_title"><span className="edweb_rotulo" id={`${id}-label`}>{label}</span></div>
+        : <span className="edweb_rotulo" id={`${id}-label`}>{label}</span>}
       <div className="edweb_viewer">
         <div className="edweb_viewer_wrap" style={{ aspectRatio: `${w} / ${h}`, '--ph-r': w / h }}
           role="radiogroup" aria-labelledby={`${id}-label`}>
@@ -45,7 +48,7 @@ export function PosicaoTexto({ label = 'Posição do texto', value, onChange, si
           {overlay && <div className="edweb_posicao_overlay" aria-hidden="true">{overlay}</div>}
         </div>
       </div>
-      {hint && <p className="edweb_hint">{hint}</p>}
+      {hint && (wrapInfo ? <div className="edweb_wrap_info"><p className="edweb_hint">{hint}</p></div> : <p className="edweb_hint">{hint}</p>)}
     </div>
   );
 }
