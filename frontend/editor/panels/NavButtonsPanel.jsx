@@ -1,6 +1,7 @@
 import { ControlTitle, HeaderToggleWrap } from '../ui/ControlTitle.jsx';
 import ButtonStylePanel from './parts/ButtonStylePanel.jsx';
-import { ColorField, RangeField } from '../ui/index.js';
+import { RangeField } from '../ui/index.js';
+import { CoresPaleta } from '../ui/CoresPaleta.jsx';
 import { useId } from 'react';
 import { contrast, mix } from '../lib/color.js';
 import { brandFromPalette } from '../lib/brandColors.js';
@@ -55,9 +56,8 @@ function CurrentPage({ draft, update, errors, limits, groups, device }) {
         <>
           <RangeField classes={{ root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' }} label="Espessura do sublinhado" unit="px" min={1} max={limits.currentMax}
             value={cur.width} onChange={(v) => update(`${base}.width`, v)} />
-          <ColorField label="Cor do sublinhado" value={cur.color} groups={groups} error={errors[`${base}.color`]}
-            specials={[{ value: '', name: 'Automático (cor da logo)' }]}
-            headerPalette
+          <CoresPaleta label="Cor do sublinhado" value={cur.color} groups={groups} error={errors[`${base}.color`]}
+            specials={[{ value: '', name: 'Automático' }]}
             onChange={(v) => update(`${base}.color`, v)} />
         </>
       )}

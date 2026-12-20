@@ -56,6 +56,7 @@ doc_biblioteca_estilos.md
                     .edweb_cores_selector
                     .edweb_input
     .edweb_hint
+    .edweb_warning
 
 ## Linha de borda
 .edweb_toggle_switch
@@ -97,10 +98,12 @@ doc_biblioteca_estilos.md
 
 "Publicada em 4 tamanhos (WebP): de 2 KB no celular a 10 KB na tela grande."    
 
-## Texto ajusda
+## Texto ajuda
 .edweb_hint
 
-"O botão da página aberta recebe um sublinhado (no editor, o “Home”). Não é borda: é ajustado aqui." 
+## Texto warning
+.edweb_warning
+
 
 ## Preview 
 .edweb_preview_header    - será para ajuste de fundo de header;

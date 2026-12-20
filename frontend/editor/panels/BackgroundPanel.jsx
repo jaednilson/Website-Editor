@@ -1,7 +1,8 @@
 import { ControlTitle } from '../ui/ControlTitle.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { isTransparent } from './HeaderScrollPanels.jsx';
-import { ColorField, Icon, RangeField } from '../ui/index.js';
+import { Icon, RangeField } from '../ui/index.js';
+import { CoresPaleta } from '../ui/CoresPaleta.jsx';
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
 import ImagePosition from './parts/ImagePosition.jsx';
 import { LOGO_MIN_CONTRAST, contrast, logoSuggestions, mainColor } from '../lib/color.js';
@@ -38,17 +39,11 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
       : 'No Desktop, Automático restaura o fundo branco. A cor do texto se ajusta ao fundo.';
 
   return (
-    <>
-      <ColorField component="edweb_cores_nohover" label="Cor de fundo" value={own}
-        automaticOption="Automático" automaticValue={automaticValue} automaticColor={automaticColor}
-        groups={groups} error={errors[`background.${field}`]} hint={hint}
-        onChange={(v) => update(`background.${field}`, v)} />
-      {logoHidden && (
-        <p className="ed-warning" role="status">
-          O logotipo fica pouco visível sobre esta cor. Prefira uma opção sem a bolinha laranja.
-        </p>
-      )}
-    </>
+    <CoresPaleta label="Cor de fundo" value={own}
+      specials={[{ name: 'Automático', value: automaticValue }]} automaticColor={automaticColor}
+      groups={groups} error={errors[`background.${field}`]} hint={hint}
+      warning={logoHidden && 'O logotipo fica pouco visível sobre esta cor. Prefira uma opção sem a bolinha laranja.'}
+      onChange={(v) => update(`background.${field}`, v)} />
   );
 }
 

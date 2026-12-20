@@ -12,10 +12,11 @@ const HEX = /^#[0-9a-f]{6}$/i;
  *         .edweb_wrap_groups   cores do logotipo: .edweb_cores_group > .edweb_cores_group_label + .edweb_cores_amostras > .edweb_cores_swatch
  *         .edweb_wrap_groups   Cores da marca (amostras) + Cor personalizada (.edweb_cores > .edweb_cores_selector + .edweb_input)
  *     .edweb_hint
+ *     .edweb_warning
  * groups: os de colorGroups(site) — o último é "Cores da marca"; os anteriores, as cores do logotipo.
  * specials: [{ value: '' | 'transparent', name }]
  */
-export function CoresPaleta({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint }) {
+export function CoresPaleta({ label, value, onChange, groups = [], specials = [], automaticColor, error, hint, warning }) {
   const id = useId();
   const v = value ?? '';
   const [text, setText] = useState(v);
@@ -80,6 +81,7 @@ export function CoresPaleta({ label, value, onChange, groups = [], specials = []
       </div>
       {error && <p className="edweb_error" id={errorId}>{error}</p>}
       {hint && <p className="edweb_hint" id={hintId}>{hint}</p>}
+      {warning && <p className="edweb_warning" role="status">{warning}</p>}
     </div>
   );
 }

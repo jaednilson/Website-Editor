@@ -410,7 +410,7 @@
 .window_edit__body {
   display: grid;
   gap: 23px;
-  padding: 10px 18px 0 18px;
+  padding: 10px 18px 100px 18px;
   overflow-y: auto;
 }
 :where(.edweb-control) { min-width: 0; }
@@ -754,7 +754,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 12px 0 8px 0;
+  margin: 5px 0 3px;
 }
 .edweb_cores_nohover[data-edweb-paleta] > .edweb_buttons_colors > .edweb_btn { flex: none; min-height: 28px; justify-content: center; }
 .edweb_cores_nohover[data-edweb-paleta] > .edweb_buttons_colors > .edweb_btn.is-active { border-color: var(--cs-orange-ink, #c2410c); background: #fff1e8; color: var(--cs-orange-ink, #c2410c); }
@@ -764,11 +764,17 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   justify-self: stretch;
   margin: 0;
   display: flex;
-  justify-content: ;
   gap: 40px;
   flex-wrap: wrap;
 }
-.edweb_cores_nohover[data-edweb-paleta] .edweb_wrap_groups { display: grid; gap: 14px; align-content: start; }
+.edweb_cores_nohover[data-edweb-paleta] .edweb_wrap_groups {
+  /* Cinco amostras de 28px e quatro intervalos de 8px. */
+  width: min(100%, 172px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+}
 .edweb_cores_nohover[data-edweb-paleta] .edweb_cores_group { grid-column: auto; display: grid; gap: 6px; min-width: 0; }
 .edweb_cores_nohover[data-edweb-paleta] .edweb_cores_group_label { color: var(--ed-muted); font-size: 12px; font-weight: 400; }
 .edweb_cores_nohover[data-edweb-paleta] .edweb_cores_amostras { display: flex; gap: 8px; align-items: center; }
@@ -785,7 +791,14 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_cores_nohover .edweb_cores, .edweb_texto_input .edweb_cores { gap: 6px; }
 .edweb_cores_nohover .edweb_cores_selector, .edweb_texto_input .edweb_cores_selector { width: 32px; height: 30px; flex-shrink: 0; }
 .edweb_cores_nohover .edweb_cores .edweb_input, .edweb_texto_input .edweb_cores .edweb_input { min-width: 0; min-height: 30px; height: 30px; padding: 4px 8px; font-size: 12px; }
-.ed-warning { margin: -6px 0 0; padding: 8px 10px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 12px; }
+.ed-warning, .edweb_warning {
+  margin: 5px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12px;
+}
 .ed-select, .edweb_select { min-height: 36px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: 14px var(--ed-font); }
 
 .ed-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }

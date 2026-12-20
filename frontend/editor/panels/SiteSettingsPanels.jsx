@@ -89,7 +89,7 @@ export function SiteButtonColorsPanel(props) {
       <p className="ed-field__hint">{SITE_WIDE}</p>
       {field('accent', 'Cor dos botões (destaque: botões "Automático", ícones, números)',
         auto ? `Automático: segue a cor do logo (${brand.main}).` : 'Usando a cor escolhida no seletor.',
-        [{ value: mobile ? 'auto' : '', name: brand.fromLogo ? 'Automático (cor da logo)' : 'Automático' }], brand.main)}
+        [{ value: mobile ? 'auto' : '', name: 'Automático' }], brand.main)}
       {field('primary', 'Cor principal da marca', 'Botões secundários, telefone do header e detalhes.')}
     </>
   );
