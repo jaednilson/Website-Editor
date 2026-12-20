@@ -191,7 +191,7 @@ function SocialIconsPanel(props) {
   };
   const ratioText = (ratio) => `${ratio.toFixed(1).replace('.', ',')}:1`;
   const ratios = ['Normal', 'Hover'].map((state) => ({ state, ratio: iconRatio(state === 'Hover') })).filter((r) => r.ratio !== null);
-  // .edweb_wrap_warning > .edweb_warning (Normal, Hover): aviso só em Cor do Ícone, mesmo quando é a cor do botão ou do fundo que muda o contraste
+  // .edweb_wrap_info > .edweb_warning (Normal, Hover): aviso só em Cor do Ícone, mesmo quando é a cor do botão ou do fundo que muda o contraste
   const warnings = path === 'social' && ratios.filter((r) => r.ratio < 3).map(({ state, ratio }) => (
     <p key={state} className="edweb_warning" role="status"><strong>{state}</strong> — Pouco contraste entre o ícone e o fundo ({ratioText(ratio)}). O mínimo recomendado é 3:1.</p>
   ));
@@ -219,7 +219,7 @@ function SocialIconsPanel(props) {
       <SocialRange {...props} field="gap" label="Gap" />
       <SocialRange {...props} field="padding" label="Padding" />
       {/* Cor do Ícone: .edweb_cores_hover, só "Automático" (sem "Do modelo"/"Mesmo do Normal") */}
-      <CoresHover warnings={warnings} labelBefore={iconStatus} groupedPalette={path === 'social'} headerPalette={path === 'social'} label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
+      <CoresHover warnings={warnings} wrapInfo={path === 'social'} labelBefore={iconStatus} groupedPalette={path === 'social'} headerPalette={path === 'social'} label="Cor do Ícone" groups={groups} specials={[{ value: '', name: 'Automático' }]}
         states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: style[field], error: errors[`${path}.style.${field}`],
           onChange: (value) => update(`${path}.style.${field}`, value),

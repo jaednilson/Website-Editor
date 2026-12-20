@@ -60,9 +60,11 @@ const SIZE_SEGMENTED_CLASSES = {
  *              no botão do site (o editor não força mais o hover). Cor de fundo e Cor da fonte com Normal | Hover;
  *              Borda só Normal, por enquanto. section: 'colors' | 'borders' | 'size' (uma por aba filha).
  *  coresHover  (com pair) Cor de fundo no componente .edweb_cores_hover (docs/doc_estilos.md); hoje só no Menu.
+ *  paletaNova  (com pair) só as Cores no formato do Menu (paleta nova: Cor da fonte "Com Warning" + Cor de fundo "Sem Warning"),
+ *              sem as regras de Bordas do Menu; hoje no Botão CTA (2026-12-20).
  *  deviceBorders  Borda (Normal) e Cantos com versão Mobile em <path>.mobile (só o que o Mobile mudou); hoje só no Menu.
  */
-export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, weight = false, fitCheck = false, pair = false, headerPalette = false, coresHover = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
+export default function ButtonStylePanel({ draft, site, update, errors, limits, path, previewKey, colorsFor, noun, css, extra, weight = false, fitCheck = false, pair = false, headerPalette = false, coresHover = false, paletaNova = false, backgroundCoresHover = false, colorFontFirst = false, section = 'colors', deviceBorders = false, device = 'desktop' }) {
   const [state, setState] = useState('normal');
   const fixedWidthId = useId();
   const style = getIn(draft, path);
@@ -162,10 +164,26 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   const colorsSection = pair ? (
     <>
-      {coresHover ? (
+      {(coresHover || paletaNova) ? (
         <>
-          {coresHoverField('Cor da fonte', 'color', [AUTOMATICO], { labelBefore: inkStatus, ink })}
-          {coresHoverField('Cor de fundo', 'bg', [AUTOMATICO, { value: 'transparent', name: 'Transparente' }])}
+          {/* Header › Menu › Estilo › Cores (2026-12-20): paleta nova (doc_biblioteca_estilos.md).
+              Cor da fonte = "Com hover | Com Warning": .edweb_cores_hover_warning, bolinha .edweb_status no rótulo
+              (a fonte é o texto), .edweb_wrap_info > .edweb_hint + .edweb_warning > strong (um por estado que reprova 4,5:1).
+              Cor de fundo = "Com hover | Sem Warning". Botões: 1 = "Automático"; 2 = "Auto" + "Transparente" (o CoresPaleta troca). */}
+          <CoresHover groupedPalette wrapInfo label="Cor da fonte" groups={groups} specials={[AUTOMATICO]} labelBefore={inkStatus}
+            hints={[{ key: 'hover', text: `Para ver o Hover, passe o mouse sobre ${noun.toLowerCase()} no site.` }]}
+            warnings={['normal', 'hover'].filter((st) => ink[st].tone === 'low').map((st) => (
+              <p key={st} className="edweb_warning" role="status"><strong>{st === 'normal' ? 'Normal' : 'Hover'}</strong> — {ink[st].hint}</p>
+            ))}
+            states={['normal', 'hover'].map((st) => ({
+              key: st, label: st === 'normal' ? 'Normal' : 'Hover', value: style[st].color, error: errors[`${path}.${st}.color`],
+              onChange: (v) => update(`${path}.${st}.color`, v),
+            }))} />
+          <CoresHover groupedPalette label="Cor de fundo" groups={groups} specials={[AUTOMATICO, { value: 'transparent', name: 'Transparente' }]}
+            states={['normal', 'hover'].map((st) => ({
+              key: st, label: st === 'normal' ? 'Normal' : 'Hover', value: style[st].bg, error: errors[`${path}.${st}.bg`],
+              onChange: (v) => update(`${path}.${st}.bg`, v),
+            }))} />
         </>
       ) : (
         pairColors.map(({ label, key, specials: getSpecials }) => (
@@ -174,10 +192,11 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
             : pairField(label, key, getSpecials)
         ))
       )}
-      <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>
+      {/* Com coresHover ou paletaNova, esta dica fica no .edweb_wrap_info da Cor da fonte */}
+      {!(coresHover || paletaNova) && <p className="ed-field__hint">Para ver o Hover, passe o mouse sobre {noun.toLowerCase()} no site.</p>}
       {brandHint}
       {/* Com .edweb_cores_hover, o contraste fica na bolinha .edweb_status da Cor da fonte */}
-      {!coresHover && contrastNote}
+      {!(coresHover || paletaNova) && contrastNote}
     </>
   ) : (
     <>

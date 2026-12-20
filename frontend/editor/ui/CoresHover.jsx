@@ -16,8 +16,13 @@ import { ColorField } from './ColorField.jsx';
  * states: [{ key, label, value, error?, hint?, hintTone?, warning?, specials?, onChange }] (warning: .edweb_warning na paleta agrupada) (specials do estado troca o geral)
  * warnings: <p.edweb_warning> do componente inteiro, em .edweb_wrap_warning depois dos estados
  * hints:  [{ key, text, tone? }] — mensagens do componente inteiro (ex.: contraste que reprovou no Normal/Hover)
+ * wrapInfo: "Paleta de Cores | Com hover | Com Warning" (doc_biblioteca_estilos.md): hints e warnings juntos em
+ *           .edweb_wrap_info > .edweb_hint + .edweb_warning > strong (sem ele: hints soltos + .edweb_wrap_warning)
  */
-export function CoresHover({ label, states, groupedPalette = false, headerPalette = false, groups = [], specials = [], labelBefore = null, hints = [], warnings }) {
+export function CoresHover({ label, states, groupedPalette = false, headerPalette = false, groups = [], specials = [], labelBefore = null, hints = [], warnings, wrapInfo = false }) {
+  const hintEls = hints.map((h) => (
+    <p key={h.key} className={`edweb_hint${h.tone ? ` edweb_hint--${h.tone}` : ''}`}>{h.text}</p>
+  ));
   return (
     <div className={`${warnings ? 'edweb_cores_hover_warning' : 'edweb_cores_hover'} edweb-control`} role="group" aria-label={label}>
       <ControlTitle><span className="edweb_rotulo">{labelBefore}{label}</span></ControlTitle>
@@ -33,10 +38,14 @@ export function CoresHover({ label, states, groupedPalette = false, headerPalett
           </div>
         ))}
       </div>
-      {hints.map((h) => (
-        <p key={h.key} className={`edweb_hint${h.tone ? ` edweb_hint--${h.tone}` : ''}`}>{h.text}</p>
-      ))}
-      {warnings?.length > 0 && <div className="edweb_wrap_warning">{warnings}</div>}
+      {wrapInfo ? (
+        (hintEls.length > 0 || warnings?.length > 0) && <div className="edweb_wrap_info">{hintEls}{warnings}</div>
+      ) : (
+        <>
+          {hintEls}
+          {warnings?.length > 0 && <div className="edweb_wrap_warning">{warnings}</div>}
+        </>
+      )}
     </div>
   );
 }

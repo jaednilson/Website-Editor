@@ -41,9 +41,12 @@ export default function ElementsPanel({ draft, update, select, group = 'theme' }
 
   return (
     <>
-      <p className="ed-field__hint">
-        Clique em Editar para configurar um elemento (o X volta para esta lista). Ligue os que devem aparecer no header; depois de ligar, arraste pela alça ↔ para posicionar.
-      </p>
+      {/* .edweb_wrap_info: pai da dica e dos avisos (teste do usuário, 2026-12-20: por enquanto só em Header › Elementos) */}
+      <div className="edweb_wrap_info">
+        <p className="edweb_hint">
+          Clique em Editar para configurar um elemento (o X volta para esta lista). Ligue os que devem aparecer no header; depois de ligar, arraste pela alça ↔ para posicionar.
+        </p>
+      </div>
       <ul className="ed-elements">
         {settings.map((el) => (
           <li key={el.id} className="ed-elements__item is-on">
@@ -71,12 +74,17 @@ export default function ElementsPanel({ draft, update, select, group = 'theme' }
           </li>
         ))}
       </ul>
-      {theme && !on.logo && (
-        <p className="ed-warning" role="status">
-          Sem logotipo, o nome da empresa some do topo do site. Visitantes reconhecem a marca primeiro pelo logo.
-        </p>
+      {theme && (!on.logo || count === 0) && (
+        <div className="edweb_wrap_info">
+          {!on.logo && (
+            <p className="edweb_warning" role="status">
+              {/* Como em Header › Estilo › Imagem de fundo: o problema em <strong>, a explicação depois */}
+              <strong>Sem logotipo, o nome da empresa some do topo do site.</strong> Visitantes reconhecem a marca primeiro pelo logo.
+            </p>
+          )}
+          {count === 0 && <p className="edweb_warning" role="status"><strong>Nenhum elemento ligado:</strong> o header ficará vazio.</p>}
+        </div>
       )}
-      {theme && count === 0 && <p className="ed-warning" role="status">Nenhum elemento ligado: o header ficará vazio.</p>}
     </>
   );
 }
