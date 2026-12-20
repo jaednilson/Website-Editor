@@ -17,30 +17,52 @@ const STYLES = [
 
 const same = (a, b) => a.width === b.width && a.style === b.style && a.color === b.color;
 
-/** Uma linha de borda: largura, estilo e cor. */
-function BorderRow({ label, value, onChange, max, lineColor, showSide }) {
+/**
+ * Uma linha de borda: largura, estilo e cor.
+ * lineColor (Header › Botão CTA › Estilo › Bordas, 2026-12-19): estrutura do usuário
+ *   .edweb_wrap_borda > .edweb_input + span(px) + .edweb_select(4 option) + .edweb_cores + .edweb_btn_automatico
+ *   (lados separados: a mesma linha, com o nome do lado em span.edweb_border_side antes)
+ */
+function BorderRow({ label, value, onChange, max, lineColor, side }) {
   const set = (k, v) => onChange({ ...value, [k]: v });
-  const Row = lineColor ? Fragment : 'div';
-  const ColorWrap = lineColor ? 'div' : Fragment;
-  return (
-    <Row {...(lineColor ? {} : { className: 'ed-border-row' })}>
-      {(!lineColor || showSide) && <span className={lineColor ? 'edweb_border_side' : 'ed-border-row__label'}>{label}</span>}
-      <label className={lineColor ? 'edweb_wrap' : 'ed-border-row__w'}>
-        <input className={lineColor ? 'edweb_input' : 'ed-input'} type="number" min="0" max={max} value={value.width}
-          aria-label={`${label}: largura`} onChange={(e) => set('width', Math.max(0, Math.min(max, Number(e.target.value) || 0)))} />
+  const width = (cls) => (
+    <input className={cls} type="number" min="0" max={max} value={value.width}
+      aria-label={`${label}: largura`} onChange={(e) => set('width', Math.max(0, Math.min(max, Number(e.target.value) || 0)))} />
+  );
+  const style = (cls) => (
+    <select className={cls} value={value.style} aria-label={`${label}: estilo`} disabled={!value.width}
+      onChange={(e) => set('style', e.target.value)}>
+      {STYLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    </select>
+  );
+  const color = (cls) => (
+    <input type="color" className={cls} value={value.color || '#000000'} disabled={!value.width}
+      aria-label={`${label}: cor`} title="Cor da borda" onChange={(e) => set('color', e.target.value)} />
+  );
+  const auto = (cls) => (
+    <button type="button" className={cls} aria-pressed={value.color === ''} disabled={!value.width}
+      title="Usa a cor do texto" onClick={() => set('color', '')}>Auto</button>
+  );
+  if (lineColor) {
+    return (
+      <div className="edweb_wrap_borda">
+        {side && <span className="edweb_border_side">{label}</span>}
+        {width('edweb_input')}
         <span>px</span>
-      </label>
-      <select className={lineColor ? 'edweb_select' : 'ed-select'} value={value.style} aria-label={`${label}: estilo`} disabled={!value.width}
-        onChange={(e) => set('style', e.target.value)}>
-        {STYLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-      <ColorWrap {...(lineColor ? { className: 'edweb_wrap' } : {})}>
-        <input type="color" className={lineColor ? 'edweb_cores' : 'ed-border-row__color'} value={value.color || '#000000'} disabled={!value.width}
-          aria-label={`${label}: cor`} title="Cor da borda" onChange={(e) => set('color', e.target.value)} />
-        <button type="button" className={lineColor ? 'edweb_btn_automatico' : 'ed-chip ed-chip--sm'} aria-pressed={value.color === ''} disabled={!value.width}
-          title="Usa a cor do texto" onClick={() => set('color', '')}>Auto</button>
-      </ColorWrap>
-    </Row>
+        {style('edweb_select')}
+        {color('edweb_cores')}
+        {auto('edweb_btn_automatico')}
+      </div>
+    );
+  }
+  return (
+    <div className="ed-border-row">
+      <span className="ed-border-row__label">{label}</span>
+      <label className="ed-border-row__w">{width('ed-input')}<span>px</span></label>
+      {style('ed-select')}
+      {color('ed-border-row__color')}
+      {auto('ed-chip ed-chip--sm')}
+    </div>
   );
 }
 
@@ -83,13 +105,15 @@ export function BorderEditor({ value, onChange, max = 10, title = null, hint, li
         <Toggle label="Mesma borda nos 4 lados" checked={linked} onChange={setLinkedAll} />
       )}
       {linked ? (
-        <BorderRow label="Todos" value={value.top} max={max} onChange={setAll} lineColor={lineColor} />
+        <BorderRow label="Todos" value={value.top} max={max} onChange={setAll} lineColor={lineColor} side={null} />
       ) : (
-        SIDES.map(([side, label]) => (
-          <BorderRow key={side} label={label} value={value[side]} max={max}
-            lineColor={lineColor} showSide
-            onChange={(b) => onChange({ ...value, [side]: b })} />
-        ))
+        <>
+          {SIDES.map(([side, label]) => (
+            <BorderRow key={side} label={label} value={value[side]} max={max}
+              lineColor={lineColor} side={side}
+              onChange={(b) => onChange({ ...value, [side]: b })} />
+          ))}
+        </>
       )}
       {hint && <p className="edweb_hint">{hint}</p>}
     </div>
