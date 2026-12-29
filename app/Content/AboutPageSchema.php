@@ -87,11 +87,11 @@ final class AboutPageSchema
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
+        'hero'    => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow', 'stats' => '.site-banner-small .block-stats'],
         'story'   => ['story' => '.page-story', 'title' => '.page-story .page-story__title', 'text' => '.page-story .page-story__text', 'stats' => '.page-story .page-story__stats', 'image' => '.page-story .block-image', 'relImage' => '.page-story .block-rel-image', 'eyebrow' => '.page-story .block-eyebrow', 'button' => '.page-story .block-cta__btn'],
-        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'itemsTitle' => '.page-values .page-values__card .page-values__title', 'itemsText' => '.page-values .page-values__card .page-values__text', 'locksTitle' => '.page-values .page-values__lk-card .page-values__title', 'locksText' => '.page-values .page-values__lk-card .page-values__text', 'locks' => '.page-values .page-values__lk-card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow'],
-        'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step', 'stepsTitle' => '.page-process .page-process__steps--plain .page-process__title', 'stepsText' => '.page-process .page-process__steps--plain .page-process__text', 'locksTitle' => '.page-process process-locks:not(.process-caseart) .page-process__title', 'locksText' => '.page-process process-locks:not(.process-caseart) .page-process__text', 'caseartTitle' => '.page-process .process-caseart .page-process__title', 'caseartText' => '.page-process .process-caseart .page-process__text', 'button' => '.page-process .block-cta__btn', 'image' => '.page-process .block-image', 'relImage' => '.page-process .block-rel-image', 'eyebrow' => '.page-process .block-eyebrow'],
-        'team'    => ['team' => '.page-team', 'title' => '.page-team .page-head__title', 'subtitle' => '.page-team .page-head__subtitle', 'item' => '.page-team .page-team__member', 'button' => '.page-team .block-cta__btn', 'image' => '.page-team .block-image', 'relImage' => '.page-team .block-rel-image', 'eyebrow' => '.page-team .block-eyebrow'],
+        'values'  => ['values' => '.page-values', 'title' => '.page-values .page-head__title', 'subtitle' => '.page-values .page-head__subtitle', 'item' => '.page-values .page-values__card', 'itemsTitle' => '.page-values .page-values__card .page-values__title', 'itemsText' => '.page-values .page-values__card .page-values__text', 'locksTitle' => '.page-values .page-values__lk-card .page-values__title', 'locksText' => '.page-values .page-values__lk-card .page-values__text', 'locks' => '.page-values .page-values__lk-card', 'button' => '.page-values .block-cta__btn', 'image' => '.page-values .block-image', 'relImage' => '.page-values .block-rel-image', 'eyebrow' => '.page-values .block-eyebrow', 'stats' => '.page-values .block-stats'],
+        'process' => ['process' => '.page-process', 'title' => '.page-process .page-head__title', 'subtitle' => '.page-process .page-head__subtitle', 'item' => '.page-process .page-process__step', 'stepsTitle' => '.page-process .page-process__steps--plain .page-process__title', 'stepsText' => '.page-process .page-process__steps--plain .page-process__text', 'locksTitle' => '.page-process process-locks:not(.process-caseart) .page-process__title', 'locksText' => '.page-process process-locks:not(.process-caseart) .page-process__text', 'caseartTitle' => '.page-process .process-caseart .page-process__title', 'caseartText' => '.page-process .process-caseart .page-process__text', 'button' => '.page-process .block-cta__btn', 'image' => '.page-process .block-image', 'relImage' => '.page-process .block-rel-image', 'eyebrow' => '.page-process .block-eyebrow', 'stats' => '.page-process .block-stats'],
+        'team'    => ['team' => '.page-team', 'title' => '.page-team .page-head__title', 'subtitle' => '.page-team .page-head__subtitle', 'item' => '.page-team .page-team__member', 'button' => '.page-team .block-cta__btn', 'image' => '.page-team .block-image', 'relImage' => '.page-team .block-rel-image', 'eyebrow' => '.page-team .block-eyebrow', 'stats' => '.page-team .block-stats'],
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -244,23 +244,11 @@ final class AboutPageSchema
         $d = $D['story'];
         $out['story'] = [
             'background'   => $this->color($a['background'] ?? '', 'story.background', $d['background'], $errors),
-            'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
-            'stats'        => [],
         ];
         // Globais (App\Content\BlockGlobals): Título, Subtítulo (o texto em parágrafos, salvo em text), Botão CTA e
         // Imagem absoluta (a antiga foto ao lado do texto, 2026-12-15)
         BlockGlobals::normalize(self::COMPONENT, 'story', $a, $out['story'], $d, $L, $this->media, $errors);
-        foreach ($this->items($a['stats'] ?? null, $d['stats'], $L['statsMax'], 'story.stats', 'números', $errors) as $i => $st) {
-            $value = clean_text($st['value'] ?? '', $L['statValueMax']);
-            $label = clean_text($st['label'] ?? '', $L['statLabelMax']);
-            if ($out['story']['statsVisible'] && ($value === '' || $label === '')) {
-                $errors["story.stats.{$i}"] = 'Preencha o número e a descrição.';
-            }
-            $out['story']['stats'][] = [
-                'value' => $value, 'label' => $label,
-                'textColors' => TextColors::normalize($st, ['value', 'label'], "story.stats.{$i}", $errors),
-            ];
-        }
+        // Números: global (BlockGlobals::statsData, 2026-12-20)
         $out['story']['css'] = $this->css($a, 'story', $errors);
 
         // Missão, visão e valores
@@ -271,9 +259,14 @@ final class AboutPageSchema
             'itemsVisible' => (bool) ($v['itemsVisible'] ?? $D['values']['itemsVisible']),
             'locksVisible' => (bool) ($v['locksVisible'] ?? $D['values']['locksVisible']),
         ] + $this->cardVariants($v, $D['values'], 'values', $errors);
+        // Values › Advantage / Locks › Estilo › Personalizar (2026-12-21, padrão dos Elementos Opcionais de Serviços):
+        // uma aparência para todos os cards de cada elemento; sem ela salva, vem do primeiro card (lk / advantage + cores)
+        $out['values']['advantage']['card'] = $this->cardLook($v['advantage']['card'] ?? null, (array) ($v['items'][0] ?? []), 'advantage', 'values.advantage.card', $errors);
+        // Locks saiu dos Elementos Opcionais de Values (2026-12-21): quem estava com ele ligado passa para o Advantage
         if ($out['values']['locksVisible']) {
-            $out['values']['itemsVisible'] = false; // só um de Cards | Locks (como Serviços | Serviços 2)
+            $out['values']['itemsVisible'] = true;
         }
+        $out['values']['locksVisible'] = false;
         $out['values']['css'] = $this->css($v, 'values', $errors);
 
         // Como trabalhamos

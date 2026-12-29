@@ -53,11 +53,9 @@ $hb = $h['background'];
       if (($lk['icon'] ?? '') !== '') {
           $style .= "--sv-icon:{$lk['icon']};";
       }
-      if ($key === 'look2') {
-          foreach (['border', 'marker'] as $color) {
-              if (!empty($lk[$color])) {
-                  $style .= "--sv-{$color}:{$lk[$color]};";
-              }
+      foreach (['border', 'marker'] as $color) { // borda: só o Serviços 2; marcadores: os dois (2026-12-21)
+          if (!empty($lk[$color])) {
+              $style .= "--sv-{$color}:{$lk[$color]};";
           }
       }
       return [$cls, $style];
@@ -70,7 +68,8 @@ $hb = $h['background'];
     <div class="container site-block__inner">
       <?= $head('list', $l) ?>
       <?php if ($l['itemsVisible'] ?? true): // Elementos › Serviços (liga/desliga) ?>
-      <div class="page-services__items"<?= $ed(['type' => 'list-items', 'label' => 'Serviços']) ?>>
+      <?php $g1 = $l['itemsGap'] ?? []; $g1Style = (isset($g1['x']) ? "--s1-gap-x:{$g1['x']}px;" : '') . (isset($g1['y']) ? "--s1-gap-y:{$g1['y']}px;" : ''); // Personalizar › espaço entre os blocos ?>
+      <div class="page-services__items"<?= $g1Style !== '' ? ' style="' . e($g1Style) . '"' : '' ?><?= $ed(['type' => 'list-items', 'label' => 'Serviços']) ?>>
         <?php foreach ($l['items'] as $i => $it): [$lkCls, $lkStyle] = $look('look', $it, 'page-services__item'); ?>
           <article class="page-services__item<?= e($lkCls) ?>" id="<?= e(ServicesPageSchema::anchor($it['title'])) ?>" aria-labelledby="service-<?= $i ?>"<?= $lkStyle !== '' ? ' style="' . e($lkStyle) . '"' : '' ?>>
             <div class="page-services__media">
@@ -152,20 +151,8 @@ $hb = $h['background'];
     <?= $style('why', $w) ?>
     <div class="container site-block__inner">
       <?= $head('why', $w) ?>
-      <?php if ($w['itemsVisible'] ?? true): ?>
-      <ul class="page-values__grid" role="list"<?= $ed(['type' => 'why-items', 'label' => 'Cards']) ?>>
-        <?php foreach ($w['items'] as $i => $it): ?>
-          <li class="page-values__card">
-            <span class="page-values__icon"><?= $icon($it['icon']) ?></span>
-            <h3 class="page-values__title"<?= $ed(['type' => 'why-items-title', 'label' => 'Título', 'text' => "why.items.{$i}.title"]) . TextColors::attrs($it, 'title') ?>><?= t($it['title']) ?></h3>
-            <?php if ($it['text'] !== ''): ?>
-              <p class="page-values__text"<?= $ed(['type' => 'why-items-text', 'label' => 'Subtítulo', 'text' => "why.items.{$i}.text"]) . TextColors::attrs($it, 'text') ?>><?= t($it['text']) ?></p>
-            <?php endif; ?>
-          </li>
-        <?php endforeach; ?>
-      </ul>
-      <?php endif; ?>
-      <?php $v = $w; $cardBlock = 'why'; $showAdvantage = false; // Why: sem Advantage (removido 2026-12-17)
+      <?php $v = $w; $cardBlock = 'why'; $advantageType = 'why-items'; $advantageLabel = 'Cards';
+      $showAdvantage = $w['itemsVisible'] ?? true; // Why (2026-12-21) = Values › Advantage (Cards e Locks removidos)
       include __DIR__ . '/value-cards.php'; ?>
     </div>
   </section>
@@ -179,7 +166,7 @@ $hb = $h['background'];
     <div class="container site-block__inner">
       <?= $head('areas', $a) ?>
       <?php if ($a['itemsVisible'] ?? true): // Elementos desta página › Cidades (pílulas) ?>
-      <ul class="page-areas__list page-areas__list--<?= e($a['headAlign']) ?>" role="list"<?= $ed(['type' => 'areas-items', 'label' => 'Cidades']) ?>>
+      <ul class="page-areas__list page-areas__list--<?= e($a['headAlign']) ?>" role="list" data-cel="items"<?= $ed(['type' => 'areas-items', 'label' => 'Cidades']) ?>>
         <?php foreach ($a['items'] as $ci => $name): ?>
           <li class="page-areas__item"><?= $pin ?><span<?= $ed(['type' => 'areas-items-title', 'label' => 'Título', 'text' => "areas.items.{$ci}"]) . TextColors::attrs($a, 'items') ?>><?= e($name) ?></span></li>
         <?php endforeach; ?>
@@ -228,7 +215,7 @@ $hb = $h['background'];
       // .page-faq__wrap guarda a altura da lista fechada; aberta, a lista cresce por cima da seção seguinte, sem empurrar nada
       // (a página não muda de altura). Dentro da lista, a resposta empurra as perguntas de baixo (acordeão normal).
       // Uma aberta por vez; começam fechadas; fecha com clique fora ou Esc. Sem JavaScript: lista normal, no fluxo. ?>
-      <div class="page-faq__wrap">
+      <div class="page-faq__wrap" data-cel="items">
       <div class="page-faq__list"<?= $ed(['type' => 'faq-items', 'label' => 'Perguntas']) ?>>
         <?php foreach ($q['items'] as $i => $qa): ?>
           <details class="page-faq__item" name="page-faq">
@@ -237,8 +224,9 @@ $hb = $h['background'];
           </details>
         <?php endforeach; ?>
       </div>
+      <?php // o script fica dentro do wrap (2026-12-21): a Posição pode levar o wrap para outra caixa ?>
+      <script>(function(){var w=document.currentScript.parentElement,l=w&&w.firstElementChild;if(!l||l.dataset.faqOne)return;l.dataset.faqOne='1';var shut=function(){l.querySelectorAll('.page-faq__item[open]').forEach(function(x){x.open=false})};var fit=function(){var o=l.querySelector('.page-faq__item[open] .page-faq__a');w.style.height=(l.offsetHeight-(o?o.offsetHeight+parseFloat(getComputedStyle(l).paddingBottom):0))+'px';w.classList.add('is-overlay')};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(l);l.addEventListener('click',function(e){var s=e.target.closest('.page-faq__q');if(!s||!l.contains(s))return;e.preventDefault();var d=s.parentElement,o=!d.open;shut();d.open=o;fit()});document.addEventListener('click',function(e){if(!l.contains(e.target))shut()});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()})})()</script>
       </div>
-      <script>(function(){var w=document.currentScript.previousElementSibling,l=w&&w.firstElementChild;if(!l||l.dataset.faqOne)return;l.dataset.faqOne='1';var shut=function(){l.querySelectorAll('.page-faq__item[open]').forEach(function(x){x.open=false})};var fit=function(){var o=l.querySelector('.page-faq__item[open] .page-faq__a');w.style.height=(l.offsetHeight-(o?o.offsetHeight+parseFloat(getComputedStyle(l).paddingBottom):0))+'px';w.classList.add('is-overlay')};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(l);l.addEventListener('click',function(e){var s=e.target.closest('.page-faq__q');if(!s||!l.contains(s))return;e.preventDefault();var d=s.parentElement,o=!d.open;shut();d.open=o;fit()});document.addEventListener('click',function(e){if(!l.contains(e.target))shut()});document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()})})()</script>
       <?php endif; ?>
     </div>
     <?php if (($q['itemsVisible'] ?? true) || !empty($q['locksVisible'])): // Dados estruturados: o Google pode mostrar as perguntas direto no resultado da busca (só com as perguntas visíveis: regra do Google) ?>

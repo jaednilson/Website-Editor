@@ -79,6 +79,9 @@
 
 .ed-editing [data-ed-text] { cursor: text; border-radius: 3px; }
 .ed-editing [data-ed-text]:focus { outline: 2px solid #f59e0b; outline-offset: 2px; }
+/* Placeholder na prévia (2026-12-20; Serviços › serviço novo): texto vazio mostra "Novo Serviço" / "Descrição" até a
+   primeira letra (no campo ou direto na tela); não vira conteúdo e não existe no site publicado */
+.ed-editing [data-ed-placeholder]:empty::before { content: attr(data-ed-placeholder); opacity: 0.55; pointer-events: none; }
 
 
 /* ---------- Limites da página ---------- */
@@ -130,6 +133,12 @@
 .ed-drag:hover { background: #1d4ed8; }
 .ed-drag:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 .ed-drag.is-dragging { cursor: grabbing; }
+/* Setas ▲▼ do elemento selecionado (shell/OrderHandle.jsx, 2026-12-21): aba colada à direita do contorno */
+.ed-order { position: fixed; z-index: 1001; display: grid; gap: 2px; padding: 2px; border-radius: 0 6px 6px 0; background: #2563eb; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4); }
+.ed-order__btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #fff; cursor: pointer; }
+.ed-order__btn:hover:not(:disabled) { background: #1d4ed8; }
+.ed-order__btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.ed-order__btn:disabled { opacity: 0.35; cursor: default; }
 .ed-banner-positions { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 54px; gap: 8px; }
 .ed-banner-positions--tall { grid-auto-rows: 116px; }
 .ed-banner-positions:has(> :nth-child(17)) { gap: 4px; } /* 8 x 8 e 10 x 10: células estreitas */ /* 1x1: uma linha só, mesma altura das grades de 2 linhas */
@@ -409,7 +418,7 @@
 
 .window_edit__body {
   display: grid;
-  gap: 10px;
+  gap: 15px;
   padding: 15px 18px 100px 18px;
   overflow-y: auto;
 }
@@ -754,24 +763,24 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 /* Paleta de cores nova (2026-12-20; por enquanto só em Home › Services › Advantage › Estilo › Aparência; ui/CoresPaleta.jsx):
    .edweb_title | .edweb_buttons_colors (Automático, Transparente) | .edweb_wrap_colors = 2 .edweb_wrap_groups (logotipo à esquerda;
    Cores da marca + Cor personalizada à direita, encostada na borda) | .edweb_hint. Bolinhas de 28 px. */
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors {
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin: 5px 0 3px;
 }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors > .edweb_btn { flex: none; min-height: 28px; justify-content: center; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors > .edweb_btn.is-active { border-color: var(--cs-orange-ink, #c2410c); background: #fff1e8; color: var(--cs-orange-ink, #c2410c); }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors > .edweb_btn { flex: none; min-height: 28px; justify-content: center; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors > .edweb_btn.is-active { border-color: var(--cs-orange-ink, #c2410c); background: #fff1e8; color: var(--cs-orange-ink, #c2410c); }
 /* Clique com o mouse (2026-12-20): sem o contorno azul de foco em volta do botão; pelo teclado (Tab) ele continua */
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors > .edweb_btn:focus-within:not(:focus-visible) { outline: none; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_wrap_colors {
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_buttons_colors > .edweb_btn:focus-within:not(:focus-visible) { outline: none; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) > .edweb_wrap_colors {
   justify-self: stretch;
   margin: 0;
   display: flex;
   gap: 40px;
   flex-wrap: wrap;
 }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_wrap_groups {
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_wrap_groups {
   /* Cinco amostras de 28px e quatro intervalos de 8px. */
   width: min(100%, 172px);
   display: grid;
@@ -779,17 +788,17 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   gap: 14px;
   align-content: start;
 }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_group { grid-column: auto; display: grid; gap: 6px; min-width: 0; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_group_label { color: var(--ed-muted); font-size: 12px; font-weight: 400; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_amostras { display: flex; gap: 8px; align-items: center; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch { width: 28px; height: 28px; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch--original { margin-right: 17px; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -13px; top: -4px; bottom: -4px; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch--low::after { right: -2px; top: -2px; width: 9px; height: 9px; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_group { grid-column: auto; display: grid; gap: 6px; min-width: 0; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_group_label { color: var(--ed-muted); font-size: 12px; font-weight: 400; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_amostras { display: flex; gap: 8px; align-items: center; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch { width: 28px; height: 28px; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch--original { margin-right: 17px; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -13px; top: -4px; bottom: -4px; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_swatch--low::after { right: -2px; top: -2px; width: 9px; height: 9px; }
 /* Cor personalizada: do início da 1ª à última bolinha das Cores da marca (não alarga a coluna) */
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores { display: flex; gap: 8px; width: 0; min-width: 100%; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_selector { flex: none; width: 28px; height: 28px; padding: 1px; border-radius: 4px; }
-:is(.edweb_cores_nohover[data-edweb-paleta], :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores .edweb_input { flex: 1 1 0; width: 0; min-width: 0; height: 28px; text-align: center; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores { display: flex; gap: 8px; width: 0; min-width: 100%; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores_selector { flex: none; width: 28px; height: 28px; padding: 1px; border-radius: 4px; }
+:is(.edweb_cores_nohover[data-edweb-paleta], .edweb_texto_input:has(> .edweb_wrap_colors), :where(.edweb_cores_hover, .edweb_cores_hover_warning) > .edweb_cores_estados > .edweb_cores_hover) .edweb_cores .edweb_input { flex: 1 1 0; width: 0; min-width: 0; height: 28px; text-align: center; }
 .edweb_cores_nohover .edweb_cores_swatch--original, .edweb_texto_input .edweb_cores_swatch--original { margin-right: 8px; }
 .edweb_cores_nohover .edweb_cores_swatch--original + .edweb_cores_swatch::before, .edweb_texto_input .edweb_cores_swatch--original + .edweb_cores_swatch::before { left: -7px; }
 .edweb_cores_nohover .edweb_cores, .edweb_texto_input .edweb_cores { gap: 6px; }
@@ -1002,7 +1011,8 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 
 .ed-slide-texts { display: grid; gap: 12px; }
 /* Posição do texto (ui/PosicaoTexto.jsx): 5 bolinhas sobre o .edweb_viewer_wrap (grade 3 × 3) */
-.edweb_preview_points .edweb_viewer_wrap {
+/* .edweb_preview_position[data-points="exact"] (2026-12-20): Slider › Media › Textos › Posição, com o nome do doc e o mesmo visual */
+:is(.edweb_preview_points, .edweb_preview_position[data-points="exact"]) .edweb_viewer_wrap {
   width: min(100%, calc(150px * var(--ph-r, 1)));
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   place-items: stretch;
@@ -1011,13 +1021,13 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   background: #cccccc;
   border-radius: 8px;
 }
-.edweb_preview_points .edweb_viewer_wrap:has(> .edweb_posicao_overlay) { position: relative; }
+:is(.edweb_preview_points, .edweb_preview_position[data-points="exact"]) .edweb_viewer_wrap:has(> .edweb_posicao_overlay) { position: relative; }
 /* Camada decorativa (ex.: setas do slider em Controles): só ilustra, não recebe clique */
 .edweb_posicao_overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; pointer-events: none; }
 .edweb_posicao_seta { width: 24px; height: 24px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%)); }
 .edweb_posicao_seta--prev { scale: -1 1; } /* o desenho é da seta "próximo" */
 .edweb_posicao_ponto { position: relative; display: grid; place-items: center; cursor: pointer; }
-.edweb_preview_points[data-large-points] .edweb_viewer_wrap {
+:is(.edweb_preview_points, .edweb_preview_position[data-points="exact"])[data-large-points] .edweb_viewer_wrap {
   padding: 0;
   grid-template: repeat(3, 26.1%) / repeat(3, 19.6%);
   align-content: space-between;
@@ -1025,7 +1035,7 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
   background: #b3b3b3;
   border-radius: 0;
 }
-.edweb_preview_points[data-large-points] .edweb_posicao_bolinha {
+:is(.edweb_preview_points, .edweb_preview_position[data-points="exact"])[data-large-points] .edweb_posicao_bolinha {
   width: 80%;
   height: auto;
   aspect-ratio: 1;
@@ -1055,20 +1065,20 @@ label:has(> .edweb_input_switch) { display: inline-flex; align-items: center; ga
 .edweb_preview_16x9 .edweb_viewer_wrap > .edweb_placeholder { width: 100%; height: 100%; aspect-ratio: auto !important; background: #b3b3b3; color: #f5f5f5; }
 /* exactPoints (Navegação › Controles): medidas da escala 1600 × 900 em %, sem grade —
    bolinha Ø 100 (6,25% da largura), a 80 das bordas (5% na horizontal, 8,889% na vertical) */
-.edweb_preview_points[data-points="exact"] .edweb_viewer_wrap { display: block; position: relative; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_bolinha { width: 100%; height: 100%; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position^="top-"] { top: 8.889%; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position^="bottom-"] { bottom: 8.889%; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position$="-left"] { left: 5%; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position$="-right"] { right: 5%; }
-.edweb_preview_points[data-points="exact"] .edweb_posicao_ponto[data-position="center"] { left: 46.875%; top: 44.444%; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_viewer_wrap { display: block; position: relative; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_bolinha { width: 100%; height: 100%; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_ponto[data-position^="top-"] { top: 8.889%; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_ponto[data-position^="bottom-"] { bottom: 8.889%; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_ponto[data-position$="-left"] { left: 5%; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_ponto[data-position$="-right"] { right: 5%; }
+:is(.edweb_preview_points, .edweb_preview_position)[data-points="exact"] .edweb_posicao_ponto[data-position="center"] { left: 46.875%; top: 44.444%; }
 /* .edweb_preview_position (posicionar elementos; ex.: Imagem do Banner › Posição): grade 5 × 3 em medidas exatas da
    prévia 1200 × 675 — bolinha Ø 75 (6,25% da largura), 1ª a 60 das bordas, passo de 251,25 (20,9375%) na horizontal;
    linhas a 60 do topo (8,889%), no meio (44,444%) e a 60 do rodapé (80%). --col / --row vêm de cada ponto. */
-.edweb_preview_position .edweb_viewer_wrap { display: block; position: relative; width: min(100%, calc(150px * 16 / 9)); aspect-ratio: 1200 / 675; background: #b3b3b3; }
-.edweb_preview_position .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; left: calc(5% + var(--col, 0) * 20.9375%); top: calc(8.889% + var(--row, 0) * 35.5555%); }
-.edweb_preview_position .edweb_posicao_bolinha { width: 100%; height: 100%; background: #ff6900; }
+.edweb_preview_position:not([data-points="exact"]) .edweb_viewer_wrap { display: block; position: relative; width: min(100%, calc(150px * 16 / 9)); aspect-ratio: 1200 / 675; background: #b3b3b3; }
+.edweb_preview_position:not([data-points="exact"]) .edweb_posicao_ponto { position: absolute; width: 6.25%; aspect-ratio: 1; left: calc(5% + var(--col, 0) * 20.9375%); top: calc(8.889% + var(--row, 0) * 35.5555%); }
+.edweb_preview_position:not([data-points="exact"]) .edweb_posicao_bolinha { width: 100%; height: 100%; background: #ff6900; }
 /* Celular (Banner › Container › Posição Mobile, 2026-12-20): prévia 9:16 com 150 px de altura (a mesma do Desktop),
    grade 3 × 3 — bolinha de 16% da largura, colunas a 8% das bordas, linhas a 5% do topo e da base. */
 .edweb_preview_position[data-points="grid-mobile"] .edweb_viewer_wrap { width: calc(150px * 9 / 16); aspect-ratio: 9 / 16; }

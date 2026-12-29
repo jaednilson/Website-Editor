@@ -8,7 +8,7 @@ import { Status } from '../ui/Status.jsx';
 const HEX = /^#[0-9a-f]{6}$/i;
 import { ImageUploadDetails, ImageUploadItem, useImageUpload } from '../ui/ImageUpload.jsx';
 import ImagePosition from './parts/ImagePosition.jsx';
-import { LOGO_MIN_CONTRAST, contrast, logoSuggestions, mainColor } from '../lib/color.js';
+import { LOGO_MIN_CONTRAST, contrast, logoSuggestions, mainColor, ratioText as fmtRatio } from '../lib/color.js';
 
 // Usada quando o logo é só texto (sem imagem para extrair cores).
 const BRAND_SWATCHES = [
@@ -38,7 +38,7 @@ export function BackgroundColorPanel({ draft, update, errors, device }) {
   // verde = o logotipo aparece bem sobre a cor, vermelha = pouco visível (o .edweb_warning só aparece aí). Sem cores do logotipo, nada.
   const logoRatio = palette?.length > 0 && HEX.test(shown || '') ? contrast(shown, mainColor(palette)) : null;
   const logoHidden = logoRatio !== null && logoRatio < LOGO_MIN_CONTRAST;
-  const ratioText = logoRatio === null ? '' : `${logoRatio.toFixed(1).replace('.', ',')}:1`;
+  const ratioText = logoRatio === null ? '' : fmtRatio(logoRatio);
   const status = <Status tone={logoRatio === null ? '' : logoHidden ? 'low' : 'ok'}
     title={logoRatio === null ? '' : `Contraste com o logotipo ${ratioText} (${logoHidden ? 'abaixo do' : 'atende o'} mínimo de ${LOGO_MIN_CONTRAST}:1)`} />;
   const hint = mobile

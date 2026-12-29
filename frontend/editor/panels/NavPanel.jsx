@@ -1,10 +1,13 @@
 import { Button, IconButton, TextField } from '../ui/index.js';
+import { useRequestedItem } from '../lib/openItem.js';
 
 const LINK_HINT = '/pagina, #secao ou https://...';
 
 export default function NavPanel({ draft, update, errors, limits }) {
   const items = draft.nav;
   const setItems = (next) => update('nav', next);
+  // Clique num item do menu na tela (2026-12-20): os itens já ficam abertos; o painel rola até o clicado
+  useRequestedItem('nav', () => {});
 
   const move = (i, dir) => {
     const next = items.slice();
@@ -17,7 +20,7 @@ export default function NavPanel({ draft, update, errors, limits }) {
       {errors.nav && <p className="ed-field__error">{errors.nav}</p>}
       <ol className="ed-list">
         {items.map((item, i) => (
-          <li className="ed-list__item" key={i}>
+          <li className="ed-list__item" key={i} data-ed-list-item={`nav:${i}`}>
             <div className="ed-list__fields">
               <TextField label={`Item ${i + 1}`} value={item.label} maxLength={limits.labelMax}
                 error={errors[`nav.${i}.label`]} onChange={(v) => update(`nav.${i}.label`, v)} />

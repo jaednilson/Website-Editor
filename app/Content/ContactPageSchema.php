@@ -54,6 +54,9 @@ final class ContactPageSchema
     /** Nome do componente no registro de blocos (App\Content\BlockRegistry). */
     private const COMPONENT = 'contact';
 
+    /** Form › Modelos (2026-12-29): só a aparência; classes .page-contact__set--<modelo> no page.css. */
+    public const FORM_MODELS = ['classic', 'lines', 'card', 'panel', 'center', 'bar'];
+
     /** Redes sociais aceitas (nome exibido a partir do endereço). */
     public const SOCIAL = [
         'facebook.com' => 'Facebook', 'instagram.com' => 'Instagram', 'linkedin.com' => 'LinkedIn',
@@ -62,11 +65,11 @@ final class ContactPageSchema
     ];
 
     public const SCOPES = [
-        'hero' => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
+        'hero' => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow', 'stats' => '.site-banner-small .block-stats'],
         'form' => [
             'form' => '.page-contact', 'title' => '.page-contact .page-head__title', 'subtitle' => '.page-contact .page-head__subtitle',
             'fields' => '.page-contact .page-contact__form', 'button' => '.page-contact .page-contact__btn', 'info' => '.page-contact .page-contact__info',
-            'cta' => '.page-contact .block-cta__btn', 'image' => '.page-contact .block-image', 'relImage' => '.page-contact .block-rel-image', 'eyebrow' => '.page-contact .block-eyebrow',
+            'cta' => '.page-contact .block-cta__btn', 'image' => '.page-contact .block-image', 'relImage' => '.page-contact .block-rel-image', 'eyebrow' => '.page-contact .block-eyebrow', 'stats' => '.page-contact .block-stats',
         ],
     ];
 
@@ -114,6 +117,7 @@ final class ContactPageSchema
                 'services'        => [],     // opções do campo "serviço" (vazio = campo some)
                 'successMessage'  => 'Thank you for reaching out! Your message is on its way, and our team will get back to you shortly. Need a faster answer? Give us a call.',
                 'errorMessage'    => 'Sorry, we could not send your message. Please try again or call us.',
+                'model'           => 'classic', // ver self::FORM_MODELS
                 'infoVisible'     => true,
                 'infoTitle'       => 'Contact information',
                 'info'            => [],     // mesmos tipos do footer: phone, email, area, hours
@@ -188,6 +192,7 @@ final class ContactPageSchema
             $out['form'][$k] = $v !== '' ? $v : $d[$k];
         }
 
+        $out['form']['model'] = in_array($f['model'] ?? '', self::FORM_MODELS, true) ? $f['model'] : $d['model'];
         $out['form']['infoVisible'] = (bool) ($f['infoVisible'] ?? $d['infoVisible']);
         $out['form']['infoTitle'] = clean_text($f['infoTitle'] ?? $d['infoTitle'], $L['titleMax']);
         $out['form']['info'] = [];

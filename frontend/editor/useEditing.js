@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { itemFromClick, requestItem } from './lib/openItem.js';
 import { handleCookieClick } from './lib/cookiePreview.js';
 import { automaticThemeColor } from './lib/themeColor.js';
 import { classesOf, mainClass } from './lib/mainClass.js';
 import {
+
   ROOT_SELECTOR, allRoots, componentOf, disableInline, enableInline, focusAtEnd, makeEditable, getRoot, markSelected,
   replaceComponent, selKey,
 } from './lib/headerDom.js';
@@ -115,7 +117,11 @@ export function useEditing({ state, renderDraft, dispatch, api, path, onInspectN
       if (e.target.closest('a') || target.closest('a')) e.preventDefault();
       const region = target.closest('[data-ed-type]');
       if (region && componentOf(region) === component) {
-        dispatch({ type: 'select', selected: selKey(component, region.dataset.edType) });
+        // Item de uma lista (2026-12-20, o editor todo): abre a janela na aba da lista, com o item clicado aberto.
+        // Texto com janela própria (ex.: Título do card de serviço) continua abrindo a dele.
+        const item = region.hasAttribute('data-ed-text') ? null : itemFromClick(target, region);
+        dispatch({ type: 'select', selected: selKey(component, region.dataset.edType), list: item?.list });
+        if (item) requestItem(item.list, item.index);
       }
     };
     const onInput = (e) => {

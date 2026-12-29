@@ -1,6 +1,7 @@
 /** Painéis do footer (global): chamada final + contatos, layout e modelos. */
 import { useState } from 'react';
 import { Button, Field, IconButton, Segmented, TextField, SegmentedField } from '../../ui/index.js';
+import { useRequestedItem } from '../../lib/openItem.js';
 
 /** Contato › Estilo › Layout: alinhamento do conteúdo. */
 export function ContactLayoutPanel({ draft, update }) {
@@ -22,7 +23,9 @@ const isExample = (it) => /example\.com|\(000\)/.test(`${it.label} ${it.value}`)
 export function ContactInfoPanel({ draft, update, errors, limits, path = 'contact.info', min = 1 }) {
   // path: lista de contatos (footer: contact.info · página Contact: form.info)
   const items = path.split('.').reduce((o, k) => o?.[k], draft) ?? [];
+  // clique no item na tela abre este item (2026-12-20)
   const [open, setOpen] = useState(0);
+  useRequestedItem(`${path}`, setOpen);
   const setItems = (next) => update(path, next);
   const types = limits.infoTypes;
   const examples = items.filter(isExample).length;
@@ -52,7 +55,7 @@ export function ContactInfoPanel({ draft, update, errors, limits, path = 'contac
           const hasError = Object.keys(errors).some((k) => k.startsWith(`${path}.${i}.`));
           const vf = VALUE_FIELD[item.type];
           return (
-            <li key={i} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
+            <li key={i} data-ed-list-item={`${path}:${i}`} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
               <div className="ed-card-item__head">
                 <button type="button" className="ed-card-item__toggle" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
                   <span className="ed-card-item__thumb" aria-hidden="true">
@@ -98,7 +101,7 @@ export function ContactInfoPanel({ draft, update, errors, limits, path = 'contac
 
 /* ---------- Modelos (mesmos valores de FooterSchema::CONTACT_MODELS no PHP) ---------- */
 
-const ACCENT = '#c2410c';
+export const ACCENT = '#c2410c';
 const isDarkHex = (hex) => {
   const n = parseInt(String(hex).slice(1), 16);
   if (Number.isNaN(n)) return true;
@@ -107,7 +110,7 @@ const isDarkHex = (hex) => {
 };
 
 /** Miniatura de um modelo (wireframe 240×100 com a cor de fundo atual). */
-function Wire({ bg, children }) {
+export function Wire({ bg, children }) {
   const fg = isDarkHex(bg) ? '#ffffff' : '#1b1f24';
   return (
     <svg className="ed-wire" viewBox="0 0 240 100" aria-hidden="true">
@@ -116,9 +119,9 @@ function Wire({ bg, children }) {
     </svg>
   );
 }
-const Bar = ({ x, y, w, h = 4, c, o = 1 }) => <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={c} opacity={o} />;
-const Btn = ({ x, y, w = 40, h = 10 }) => <rect x={x} y={y} width={w} height={h} rx="2" fill={ACCENT} />;
-const Info = ({ x, y, c, w = 30, r = 2.5 }) => (<><circle cx={x + r} cy={y + 2} r={r} fill={c} opacity=".8" /><Bar x={x + r * 2 + 4} y={y} w={w} c={c} o=".75" /></>);
+export const Bar = ({ x, y, w, h = 4, c, o = 1 }) => <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={c} opacity={o} />;
+export const Btn = ({ x, y, w = 40, h = 10 }) => <rect x={x} y={y} width={w} height={h} rx="2" fill={ACCENT} />;
+export const Info = ({ x, y, c, w = 30, r = 2.5 }) => (<><circle cx={x + r} cy={y + 2} r={r} fill={c} opacity=".8" /><Bar x={x + r * 2 + 4} y={y} w={w} c={c} o=".75" /></>);
 
 export const CONTACT_MODELS = [
   {

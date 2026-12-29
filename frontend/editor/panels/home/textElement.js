@@ -1,6 +1,7 @@
 import CssPanel from '../CssPanel.jsx';
 import TextElementPanel from './TextElementPanel.jsx';
 import { textColorChild } from './TextColorPanel.jsx';
+import { soloPositionTab } from '../ContainerPanels.jsx';
 
 /**
  * Componentes de texto de bloco: "Título", "Subtítulo" e "Texto" — cada um é o mesmo em todo bloco que o tiver
@@ -16,6 +17,8 @@ import { textColorChild } from './TextColorPanel.jsx';
  * Campos no conteúdo do bloco (<block>.<field>*): <field>, <field>Size, <field>Weight, <field>Width
  * — normalizados por App\Content\HomeSchema::textElement().
  */
+/** 'título' → 'do título'; 'epígrafe' → 'da epígrafe'. */
+const kindNoun = (noun) => (/a$/.test(noun ?? '') ? `da ${noun}` : `do ${noun ?? 'elemento'}`);
 export const textElementFields = (field) => [field, `${field}Size`, `${field}Weight`, `${field}Width`, ...TEXT_MOBILE.map((f) => `${field}${f}`)];
 /** Versão Mobile (2026-12-12): null = segue o Desktop. O texto é o mesmo nos dois (SEO). */
 const TEXT_MOBILE = ['SizeMobile', 'WeightMobile', 'WidthMobile'];
@@ -45,13 +48,13 @@ function kindWindow(kind, opts) {
  * paragraphs: o texto aceita parágrafos (Nossa história › Texto) em vez de só uma linha.
  * extraContent / extraColors: filhos a mais nas abas do conteúdo e Cores (ex.: a Chamada de Nossa história › Título).
  */
-export function textElementWindow({ block, field, title, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noun, others, bgPath, cssScope, cssLabel, paragraphs = false, noWidth = false, fixedSize = false, extraContent = [], extraColors = [] }) {
+export function textElementWindow({ block, field, title, hint, rows, maxKey, sizeMin, sizeMax, defWeight, noun, others, bgPath, cssScope, cssLabel, paragraphs = false, noWidth = false, fixedSize = false, extraContent = [], extraColors = [], solo = null }) {
   const cfg = { block, field, label: title, noun, others, hint, rows, maxKey, sizeMin, sizeMax, defWeight, paragraphs, noWidth, fixedSize };
   const path = `${block}.${field}`;
   return {
     title,
     defaultTab: 'content',
-    // Abas na ordem <Título> | Cores | Estilo (senão a janela ordena por nome) e aba filha única sem botão — como no Banner
+    // Abas na ordem <Título> | Posição | Estilo (senão a janela ordena por nome) e aba filha única sem botão — como no Banner
     keepOrder: true,
     plainSingle: true,
     tabs: [
@@ -67,14 +70,20 @@ export function textElementWindow({ block, field, title, hint, rows, maxKey, siz
           },
         }, ...extraContent],
       },
-      { id: 'colors', label: 'Cores', children: [textColorChild(path, title, bgPath), ...extraColors] },
+      // Posição (2026-12-20): a do Container, para o elemento fora dele (some quando ele está no Container)
+      ...(solo ? [soloPositionTab({ ...solo, noun: kindNoun(noun) })] : []),
+      // Estilo (2026-12-20): .abas_filhos Cores | CSS (a antiga aba Cores entrou aqui)
       {
         id: 'style',
         label: 'Estilo',
-        children: [{
-          id: 'css', label: 'CSS', Component: CssPanel,
-          props: { scope: cssScope, scopeLabel: cssLabel, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.${cssScope}`],
-        }],
+        children: [
+          { ...textColorChild(path, title, bgPath), id: 'colors', label: 'Cores' },
+          ...extraColors,
+          {
+            id: 'css', label: 'CSS', Component: CssPanel,
+            props: { scope: cssScope, scopeLabel: cssLabel, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.${cssScope}`],
+          },
+        ],
       },
     ],
   };

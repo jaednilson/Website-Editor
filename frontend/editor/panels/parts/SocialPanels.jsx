@@ -4,7 +4,7 @@ import { CoresHover } from '../../ui/CoresHover.jsx';
 import { Status } from '../../ui/Status.jsx';
 import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
-import { contrast, isDark } from '../../lib/color.js';
+import { contrast, isDark, ratioText as fmtRatio } from '../../lib/color.js';
 import { getIn } from '../../lib/path.js';
 import { ItemList } from '../about/AboutPagePanels.jsx';
 
@@ -189,7 +189,7 @@ function SocialIconsPanel(props) {
     if (!HEX.test(icon || '') || !HEX.test(under || '')) return null;
     return contrast(icon, under);
   };
-  const ratioText = (ratio) => `${ratio.toFixed(1).replace('.', ',')}:1`;
+  const ratioText = fmtRatio;
   const ratios = ['Normal', 'Hover'].map((state) => ({ state, ratio: iconRatio(state === 'Hover') })).filter((r) => r.ratio !== null);
   // .edweb_wrap_info > .edweb_warning (Normal, Hover): aviso só em Cor do Ícone, mesmo quando é a cor do botão ou do fundo que muda o contraste
   const warnings = path === 'social' && ratios.filter((r) => r.ratio < 3).map(({ state, ratio }) => (

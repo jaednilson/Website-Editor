@@ -87,7 +87,7 @@ export function CaptchaImagePanel({ draft, update, api, errors }) {
 }
 
 /** Captcha › Estilos prontos: a forma da peça (5 modelos). */
-export function CaptchaStylesPanel({ draft, update, api }) {
+export function CaptchaStylesPanel({ draft, update, api, noPreview = false }) {
   const cap = draft.form.captcha;
   return (
     <>
@@ -103,7 +103,18 @@ export function CaptchaStylesPanel({ draft, update, api }) {
           </button>
         ))}
       </div>
-      <CaptchaPreview api={api} style={cap.style} image={cap.image} />
+      {!noPreview && <CaptchaPreview api={api} style={cap.style} image={cap.image} />}
+    </>
+  );
+}
+
+/** Form › ⚙ › Captcha (2026-12-21): Imagem e Estilos prontos juntos (uma prévia só, a da Imagem). */
+export function CaptchaPanel(props) {
+  return (
+    <>
+      <CaptchaImagePanel {...props} />
+      <div className="edweb_title"><span className="edweb_rotulo">Estilos prontos</span></div>
+      <CaptchaStylesPanel {...props} noPreview />
     </>
   );
 }

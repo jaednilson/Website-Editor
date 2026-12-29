@@ -1,5 +1,6 @@
 import { handleCookieClick, isCookiePreviewOn, onCookiePreview } from '../lib/cookiePreview.js';
 import { startPopupDrag } from '../lib/startPopupDrag.js';
+import { itemFromClick, requestItem } from '../lib/openItem.js';
 
 /**
  * Prévia Mobile (2026-12-08): o ícone "Mobile" da janela de edição abre um POPUP dentro da própria página —
@@ -285,7 +286,10 @@ function selectFromPhone(target) {
   // O celular não pula para o topo do bloco: o toque já está nele
   const block = region.closest(BLOCKS);
   if (block) lastBlock = [...doc().querySelectorAll(BLOCKS)].indexOf(block);
-  selectHandler(`${root.dataset.edComponent}:${region.dataset.edType}`);
+  // Item de uma lista (2026-12-20): como no Desktop, abre a aba da lista com o item tocado aberto
+  const item = region.hasAttribute('data-ed-text') ? null : itemFromClick(target, region);
+  selectHandler(`${root.dataset.edComponent}:${region.dataset.edType}`, item?.list);
+  if (item) requestItem(item.list, item.index);
 }
 
 /**

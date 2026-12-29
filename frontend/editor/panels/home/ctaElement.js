@@ -1,6 +1,7 @@
 import CssPanel from '../CssPanel.jsx';
 import { BlockButtonPanel, BlockButtonStylePanel } from './parts.jsx';
 import BannerCtaModelsPanel from './BannerCtaModelsPanel.jsx';
+import { soloPositionTab } from '../ContainerPanels.jsx';
 
 /**
  * Componente "Botão CTA" de bloco — o mesmo para todo bloco que tiver um (hoje: Banner e Sobre),
@@ -13,7 +14,7 @@ import BannerCtaModelsPanel from './BannerCtaModelsPanel.jsx';
  * Campos no conteúdo do bloco: <block>.button { visible, label, href } e <block>.buttonStyle (App\Content\ButtonStyle).
  */
 // field: "button" (padrão) ou "cta" nos blocos em que "button" já é outro botão (App\Content\BlockAddons, 2026-12-15)
-export function ctaElementWindow({ block, bgPath, where, field = 'button' }) {
+export function ctaElementWindow({ block, bgPath, where, field = 'button', solo = null }) {
   const s = `${block}.${field}Style`;
   // paletaNova + headerPalette (2026-12-20): as mesmas Cores do Botão CTA do header (doc_biblioteca_estilos.md)
   const style = { path: s, bgPath, previewKey: `${block}-${field}`, noun: `O botão ${where}`, pair: true, paletaNova: true, headerPalette: true };
@@ -21,15 +22,18 @@ export function ctaElementWindow({ block, bgPath, where, field = 'button' }) {
     title: 'Botão CTA',
     // Árvore do doc_biblioteca_estilos.md em todas as abas: .edweb_title (como no Header) e dicas em .edweb_wrap_info
     docTree: true,
+    keepOrder: true, // Botão CTA | Posição | Estilo | Modelo (2026-12-20)
     defaultTab: 'content',
     tabs: [
       {
-        id: 'content', label: 'Botão de ação',
+        id: 'content', label: 'Botão CTA',
         children: [{
           id: 'link', label: 'Texto e link', Component: BlockButtonPanel,
           props: { path: `${block}.${field}`, where, hideToggle: true }, errorPrefixes: [`${block}.${field}`],
         }],
       },
+      // Posição (2026-12-20): a do Container, para o botão fora dele (some quando ele está no Container)
+      ...(solo ? [soloPositionTab({ ...solo, noun: 'do botão' })] : []),
       {
         id: 'style', label: 'Estilo',
         children: [
@@ -43,7 +47,7 @@ export function ctaElementWindow({ block, bgPath, where, field = 'button' }) {
             props: { scope: field, scopeLabel: `no botão ${where}`, cssPath: `${block}.css` }, errorPrefixes: [`${block}.css.${field}`] },
         ],
       },
-      { id: 'models', label: 'Modelos', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath, field }, errorPrefixes: [] }] },
+      { id: 'models', label: 'Modelo', children: [{ id: 'pick', label: 'Escolher modelo', Component: BannerCtaModelsPanel, props: { block, bgPath, field }, errorPrefixes: [] }] },
     ],
   };
 }

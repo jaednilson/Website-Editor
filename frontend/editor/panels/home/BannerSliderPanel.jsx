@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, ColorField, Icon, RangeField, Toggle } from '../../ui/index.js';
+import { ColorField, Icon, RangeField, Toggle } from '../../ui/index.js';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
+import { HeaderControls, InfoWrap } from '../../ui/ControlTitle.jsx';
 import { ImageUploadDetails, ImageUploadItem } from '../../ui/ImageUpload.jsx';
 import { PreviewPadrao } from '../../ui/PreviewPadrao.jsx';
 import { PosicaoTexto } from '../../ui/PosicaoTexto.jsx';
@@ -11,6 +13,7 @@ import { Abas } from '../../ui/WindowEdit.jsx';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.jsx';
 import { automaticInk, colorGroups, contrastStatus, defaultAccent, textColorGroups } from '../../lib/colorGroups.js';
 import TextPanel from './TextPanel.jsx';
+import { useRequestedItem } from '../../lib/openItem.js';
 
 const NEW_SLIDE = { image: null, video: null, title: '', subtitle: '', text: '', button: { label: '', href: '' }, href: '' };
 const TEXT_FIELDS = [
@@ -18,7 +21,7 @@ const TEXT_FIELDS = [
   { field: 'subtitle', label: 'Subtítulo', maxKey: 'subtitleMax', rows: 2, component: 'edweb_texto_input' },
   { field: 'text', label: 'Texto', maxKey: 'sliderTextMax', rows: 3, component: 'edweb_texto_input' },
 ];
-const SLIDE_RANGE_CLASSES = { root: 'edweb_input_range', label: 'edweb_rotulo', range: 'edweb_range', hint: 'edweb_hint' };
+const SLIDE_RANGE_CLASSES = { root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' };
 const PREVIEW_ITEM_CLASSES = { img: 'edweb_viewer_loaded', placeholder: 'edweb_placeholder' }; // docs/doc_estilos.md §2
 const COLORS = [
   ['#ffffff', 'Branco'],
@@ -52,6 +55,18 @@ function slideFor(slide, mobile) {
 }
 
 /** .edweb_btn > .edweb_texto (botões de remover/voltar ao Desktop da mídia do slide) */
+/** ## Botões (doc_biblioteca_estilos.md): .edweb_buttons > .edweb_btn > .edweb_icon + .edweb_texto (Adicionar / Remover slide) */
+function ListButton({ icon, onClick, disabled, children }) {
+  return (
+    <div className="edweb_buttons">
+      <button type="button" className="edweb_btn" disabled={disabled} onClick={onClick}>
+        <span className="edweb_icon"><Icon name={icon} /></span>
+        <span className="edweb_texto">{children}</span>
+      </button>
+    </div>
+  );
+}
+
 function SlideMediaButton({ busy, onClick, children }) {
   return <button type="button" className="edweb_btn" disabled={busy} onClick={onClick}><span className="edweb_texto">{children}</span></button>;
 }
@@ -113,10 +128,11 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
           <ImageUploadItem policy={policy} value={eff.image} classes={PREVIEW_ITEM_CLASSES} />
         </PreviewPadrao>
       )}
+      {/* ## Texto ajuda / ## Texto informativo: .edweb_wrap_info > .edweb_hint / .edweb_meta */}
       {mobile && !slide.mobile?.image && !slide.mobile?.video && (
-        <p className="edweb_hint">Sem imagem ou vídeo próprio, o celular usa o do Desktop. Envie um para usar só no celular (ex.: imagem vertical).</p>
+        <div className="edweb_wrap_info"><p className="edweb_hint">Sem imagem ou vídeo próprio, o celular usa o do Desktop. Envie um para usar só no celular (ex.: imagem vertical).</p></div>
       )}
-      {!eff.video && <ImageUploadDetails value={eff.image} className="edweb_meta" />}
+      {!eff.video && eff.image && <div className="edweb_wrap_info"><ImageUploadDetails value={eff.image} className="edweb_meta" /></div>}
       <div className="edweb_buttons">
         <label className={`edweb_btn${busy ? ' is-busy' : ''}`} title={`JPG, PNG, WebP, MP4 ou WebM, até ${maxMB} MB`}>
           <span className="edweb_icon"><Icon name="upload" /></span>
@@ -136,7 +152,8 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
       {policy?.recommend && (
         <p className="edweb_recommend"><strong className="edweb_recommend_strong">Resolução ideal</strong>{policy.recommend}</p>
       )}
-      <ColorField component="edweb_cores_nohover" label="Cor de Fundo" value={mobile ? (slide.mobile?.background ?? '') : slide.background}
+      {/* ## Paleta de Cores | Sem hover (CoresPaleta, como Banner › Estilo › Cor de Fundo) */}
+      <CoresPaleta wrapInfo label="Cor de Fundo" value={mobile ? (slide.mobile?.background ?? '') : slide.background}
         automaticColor={mobile ? (slide.background || draft.banner.background.color) : draft.banner.background.color}
         specials={mobile ? [...MOBILE_SAME, AUTOMATIC_TRANSPARENT.find((s) => s.value === 'transparent')].filter(Boolean) : AUTOMATIC_TRANSPARENT}
         groups={colorGroups(site)} error={errors[`${base}.background`]}
@@ -156,36 +173,44 @@ function SlideMediaFields({ row, slide, draft, site, update, api, limits, images
   );
 }
 
-function SlideButtonFields({ button, site, maxLength, change, error, mobile = false, ownTextColor = '' }) {
+function SlideButtonFields({ button, site, maxLength, change, error, mobile = false, ownTextColor = '', slideBg = '' }) {
   // Mobile: só a cor do texto do botão é própria (<slide>.mobile.button.textColor); o resto vale para os dois
   const textColorPath = mobile ? 'mobile.button.textColor' : 'button.textColor';
   const textColorError = error(textColorPath);
   // Contraste do texto com o fundo do botão (4,5:1, PageSpeed): só avisa
-  const buttonBg = button?.color || defaultAccent(site);
-  const buttonInk = contrastStatus(button?.textColor, buttonBg, automaticInk(buttonBg));
+  // Transparente (2026-12-20): o botão fica sobre o fundo do slide (a mesma base dos textos do slide) e o texto
+  // automático é o do botão padrão (--color-on-accent no site), então mede contra o fundo do slide
+  const transparent = button?.color === 'transparent';
+  const buttonBg = transparent ? slideBg : (button?.color || defaultAccent(site));
+  const buttonInk = contrastStatus(button?.textColor, buttonBg, automaticInk(transparent ? defaultAccent(site) : buttonBg));
+  // 2026-12-20: paletas e Link do Botão só com pelo menos 1 caractere no Texto do botão (ou com erro a mostrar)
+  const hasLabel = (button?.label ?? '').length > 0;
+  const bgErrors = ['color', 'hoverColor'].some((field) => error(`button.${field}`));
   return (
     <>
       {/* Texto do botão: a cor do texto entra dentro dele (mesma lógica do Texto), com o Automático */}
       <TipografiaCampos extraClass={textColorError ? 'edweb_texto_input--cor-invalid' : ''} fields={[
         { key: 'label', label: 'Texto do botão', value: button?.label, maxLength, counter: true,
-          labelBefore: <Status tone={buttonInk.tone} title={buttonInk.hint} />,
+          labelBefore: hasLabel && <Status tone={buttonInk.tone} title={buttonInk.hint} />,
           onChange: (label) => change('button.label', label) },
-      ]} after={
-        <ColorField embedded component="edweb_texto_input" label="Cor do texto do botão" value={mobile ? ownTextColor : button?.textColor}
+      ]} after={(hasLabel || textColorError) &&
+        <CoresPaleta embedded label="Cor do texto do botão" value={mobile ? ownTextColor : button?.textColor}
           groups={textColorGroups(site, buttonBg)} specials={mobile ? MOBILE_SAME : AUTOMATIC_COLOR} error={textColorError}
-          hint={statusHint(buttonInk)} hintTone={buttonInk.tone}
+          warning={statusHint(buttonInk) && <strong>{statusHint(buttonInk)}</strong>}
           onChange={(color) => change(textColorPath, color)} />
       } />
-      <TipografiaCampos fields={[
-        { key: 'href', label: 'Link do Botão', value: button?.href, inputMode: 'url', maxLength: 300, error: error('button.href'),
-          onChange: (href) => change('button.href', href) },
-      ]} />
-      <CoresHover label="Cor de fundo" groups={colorGroups(site)} specials={AUTOMATIC_TRANSPARENT}
+      {/* Ordem (2026-12-20): Texto do botão → Cor de fundo do botão → Link do Botão.
+          ## Paleta de Cores | Com hover | Sem Warning (groupedPalette, como Banner › Botão CTA) */}
+      {(hasLabel || bgErrors) && <CoresHover groupedPalette wrapInfo label="Cor de fundo do botão" groups={colorGroups(site)} specials={AUTOMATIC_TRANSPARENT}
         states={[['color', 'Normal'], ['hoverColor', 'Hover']].map(([field, state]) => ({
           key: field, label: state, value: button?.[field], error: error(`button.${field}`),
           onChange: (color) => change(`button.${field}`, color),
-        }))} />
-      <p className="ed-field__hint">O botão aparece no slider quando tem texto e link.</p>
+        }))} />}
+      {(hasLabel || error('button.href')) && <TipografiaCampos fields={[
+        { key: 'href', label: 'Link do Botão', value: button?.href, inputMode: 'url', maxLength: 300, error: error('button.href'),
+          onChange: (href) => change('button.href', href) },
+      ]} />}
+      <div className="edweb_wrap_info"><p className="edweb_hint">No editor, o botão aparece assim que tem texto; no site publicado, só com texto e link.</p></div>
     </>
   );
 }
@@ -205,7 +230,7 @@ function SlideTexts({ row, slide, ...props }) {
   return (
     <>
       <PosicaoTexto value={eff.position ?? 'bottom-left'} onChange={(position) => change(`${own}position`, position)}
-        largePoints exactPoints size={[1600, 900]} />
+        largePoints exactPoints size={[1600, 900]} titled component="edweb_preview_position" />
       <AlinhamentoTexto value={eff.align ?? 'left'} onChange={(align) => change(`${own}align`, align)} />
       {TEXT_FIELDS.map(({ field, ...config }) => {
         const colorLabel = `Cor de ${config.label.toLowerCase()}`;
@@ -215,16 +240,18 @@ function SlideTexts({ row, slide, ...props }) {
         const ink = contrastStatus(eff.colors?.[field], textBg, autoInk);
         // O contraste vira a bolinha .edweb_status ao lado do rótulo (verde/vermelha);
         // a mensagem só aparece quando há problema.
-        const status = <Status tone={ink.tone} title={ink.hint} />;
+        // 2026-12-20: a paleta (e a bolinha) só com pelo menos 1 caractere no campo (ou com erro a mostrar)
+        const hasText = (slide[field] ?? '').length > 0;
+        const status = hasText && <Status tone={ink.tone} title={ink.hint} />;
         // Componente .edweb_texto_input (Título): a cor entra dentro dele, com a paleta do Cor de fundo
         if (config.component) {
           // .ed-slide-texts > .edweb_texto_input direto (sem .ed-slide-field), como o Texto do botão
           return (
-            <TextPanel key={field} {...props} {...config} path={`${row}.${field}`} singleLine helpText=""
+            <TextPanel key={field} {...props} {...config} path={`${row}.${field}`} singleLine helpText="" doc
               extraClass={colorError ? `${config.component}--cor-invalid` : ''} labelBefore={status}
-              after={<ColorField embedded component={config.component} label={colorLabel} value={colorValue}
+              after={(hasText || colorError) && <CoresPaleta embedded label={colorLabel} value={colorValue}
                 groups={textColorGroups(site, textBg)} specials={mobile ? MOBILE_SAME : AUTOMATIC_COLOR} error={colorError}
-                hint={statusHint(ink)} hintTone={ink.tone} onChange={setColor} />} />
+                warning={statusHint(ink) && <strong>{statusHint(ink)}</strong>} onChange={setColor} />} />
           );
         }
         return (
@@ -235,10 +262,10 @@ function SlideTexts({ row, slide, ...props }) {
           </div>
         );
       })}
-      <SlideButtonFields button={eff.button} site={site} maxLength={limits.labelMax} change={change} error={error}
+      <SlideButtonFields button={eff.button} site={site} maxLength={limits.labelMax} change={change} error={error} slideBg={textBg}
         mobile={mobile} ownTextColor={slide.mobile?.button?.textColor ?? ''} />
       <TipografiaCampos fields={[
-        { key: 'href', label: 'Link (opcional)', value: slide.href, inputMode: 'url', maxLength: 300, error: error('href'),
+        { key: 'href', label: 'Link do slider (opcional)', value: slide.href, inputMode: 'url', maxLength: 300, error: error('href'),
           hint: 'O link abre ao clicar no fundo do slide. Use /pagina, #secao ou https://…', onChange: (href) => change('href', href) },
       ]} />
     </>
@@ -277,7 +304,9 @@ export default function BannerSliderPanel(props) {
   const mobile = device === 'mobile';
   const path = 'banner.slider.slides';
   const slides = draft.banner.slider.slides;
+  // clique no item na tela abre este item (2026-12-20)
   const [open, setOpen] = useState(-1);
+  useRequestedItem('banner.slider.slides', setOpen);
   const [removing, setRemoving] = useState(null); // slide a remover (popup de confirmação)
   const drag = useRef(null);
   const [over, setOver] = useState(null);
@@ -301,11 +330,13 @@ export default function BannerSliderPanel(props) {
     delete document.documentElement.dataset.edSlide;
     document.querySelectorAll('banner-slider').forEach((s) => s.edRefresh?.());
   }, []);
+  // Media (2026-12-20): árvore do doc_biblioteca_estilos.md só nesta aba — HeaderControls 'doc' (.edweb_title nos rótulos,
+  // dicas/erros em .edweb_wrap_info); Navegação e CSS do slider não mudam
   return (
-    <>
+    <HeaderControls.Provider value="doc">
       {/* Com um slide aberto, some o que não está em questão (dica e "Adicionar slide") */}
-      {open === -1 && <p className="ed-field__hint">Arraste os slides (pela linha ou pela alça ⠿) para definir a ordem de exibição. Clique num slide para abrir; use a chave para mostrar ou ocultar cada slide.</p>}
-      {errors[path] && <p className="ed-field__error">{errors[path]}</p>}
+      {open === -1 && <div className="edweb_wrap_info"><p className="edweb_hint">Arraste os slides (pela linha ou pela alça ⠿) para definir a ordem de exibição. Clique num slide para abrir; use a chave para mostrar ou ocultar cada slide.</p></div>}
+      {errors[path] && <p className="edweb_error">{errors[path]}</p>}
       <ol className="ed-elements">
         {slides.map((slide, i) => {
           const row = `${path}.${i}`;
@@ -361,23 +392,23 @@ export default function BannerSliderPanel(props) {
               <span className="ed-elements__text" role="button" tabIndex={0} aria-expanded={open === i}
                 aria-label={`${open === i ? 'Recolher' : 'Abrir'} ${title}`}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOpen(); } }}><strong>{title}</strong>
-                {Object.keys(errors).some((key) => key === row || key.startsWith(row + '.')) && <span className="ed-field__error">Há erros neste slide</span>}
+                {Object.keys(errors).some((key) => key === row || key.startsWith(row + '.')) && <span className="edweb_error">Há erros neste slide</span>}
               </span>
               <Toggle label={<span className="sr-only">Exibir {title}</span>} checked={visible} onChange={(v) => update(`${row}${mobile ? '.mobile' : ''}.visible`, v)} />
             </div>
           );
           // Com um slide aberto, os outros slides ficam escondidos; o item dele vai para dentro do .abas_filhos (fixo)
-          return <li key={i} hidden={open !== -1 && open !== i}>
+          return <li key={i} data-ed-list-item={`banner.slider.slides:${i}`} hidden={open !== -1 && open !== i}>
             {open !== i && item}
             {open === i && <div className="ed-card-item__body ed-card-item__body--fixa">
               <SlideFields {...props} row={row} slide={slide} lead={item} />
-              <Button icon="trash" onClick={() => setRemoving({ index: i, title })}>Remover slide</Button>
+              <ListButton icon="trash" onClick={() => setRemoving({ index: i, title })}>Remover slide</ListButton>
             </div>}
           </li>;
         })}
       </ol>
-      {open === -1 && <Button icon="plus" disabled={slides.length >= limits.sliderMax}
-        onClick={() => { update(path, [...slides, { ...NEW_SLIDE }]); setOpen(slides.length); }}>Adicionar slide</Button>}
+      {open === -1 && <ListButton icon="plus" disabled={slides.length >= limits.sliderMax}
+        onClick={() => { update(path, [...slides, { ...NEW_SLIDE }]); setOpen(slides.length); }}>Adicionar slide</ListButton>}
       {/* Confirmação de segurança antes de remover (popup no padrão do Deploy) */}
       {removing && (
         <ConfirmDialog title={`Remover "${removing.title}"?`} confirmLabel="Remover slide"
@@ -385,7 +416,7 @@ export default function BannerSliderPanel(props) {
           onCancel={() => setRemoving(null)}
           onConfirm={() => { update(path, slides.filter((_, index) => index !== removing.index)); setOpen(-1); setRemoving(null); }} />
       )}
-    </>
+    </HeaderControls.Provider>
   );
 }
 

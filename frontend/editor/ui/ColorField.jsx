@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Field } from './Field.jsx';
+import { InfoWrap } from './ControlTitle.jsx';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -110,8 +111,10 @@ export function ColorField({ label, value, onChange, groups = [], specials: opti
           'aria-label': label, 'aria-invalid': error ? true : undefined,
           'aria-describedby': [errorId, hintId].filter(Boolean).join(' ') || undefined,
         })}
-        {error && <p className={c.error} id={errorId}>{error}</p>}
-        {hint && <p className={`${c.hint}${hintTone ? ` ${c.hint}--${hintTone}` : ''}`} id={hintId}>{hint}</p>}
+        {(error || hint) && <InfoWrap>
+          {error && <p className={c.error} id={errorId}>{error}</p>}
+          {hint && <p className={`${c.hint}${hintTone ? ` ${c.hint}--${hintTone}` : ''}`} id={hintId}>{hint}</p>}
+        </InfoWrap>}
       </>
     );
   }

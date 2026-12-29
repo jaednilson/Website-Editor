@@ -109,7 +109,7 @@ final class HomeSchema
         'subtitle'     => '.home-testimonials .home-testimonials__subtitle',
         'item'         => '.home-testimonials .home-testimonials__card',
         'button'       => '.home-testimonials .block-cta__btn', // Botão CTA e Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
-        'image'        => '.home-testimonials .block-image', 'relImage' => '.home-testimonials .block-rel-image', 'eyebrow' => '.home-testimonials .block-eyebrow',
+        'image'        => '.home-testimonials .block-image', 'relImage' => '.home-testimonials .block-rel-image', 'eyebrow' => '.home-testimonials .block-eyebrow', 'stats' => '.home-testimonials .block-stats',
     ];
 
     /** CSS personalizado do bloco de projetos. */
@@ -119,7 +119,7 @@ final class HomeSchema
         'subtitle' => '.home-projects .home-projects__subtitle',
         'item'     => '.home-projects .home-projects__item',
         'button'   => '.home-projects .home-projects__btn',
-        'image'    => '.home-projects .block-image', 'relImage' => '.home-projects .block-rel-image', 'eyebrow' => '.home-projects .block-eyebrow', // Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
+        'image'    => '.home-projects .block-image', 'relImage' => '.home-projects .block-rel-image', 'eyebrow' => '.home-projects .block-eyebrow', 'stats' => '.home-projects .block-stats', // Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
     ];
 
     /** CSS personalizado do bloco "Sobre". */
@@ -179,7 +179,7 @@ final class HomeSchema
         'cardTitle'  => '.home-services .home-services__card-title',  // Advantage (Cards) › Título / Subtítulo
         'cardText'   => '.home-services .home-services__card-text',
         'button'   => '.home-services .block-cta__btn', // Botão CTA e Imagem do bloco (App\Content\BlockAddons, 2026-12-15)
-        'image'    => '.home-services .block-image', 'relImage' => '.home-services .block-rel-image', 'eyebrow' => '.home-services .block-eyebrow',
+        'image'    => '.home-services .block-image', 'relImage' => '.home-services .block-rel-image', 'eyebrow' => '.home-services .block-eyebrow', 'stats' => '.home-services .block-stats',
     ];
 
     public const ALIGN = ['left', 'center', 'right'];
@@ -322,7 +322,7 @@ final class HomeSchema
         'image'    => '.site-banner .site-banner__image-wrap', // Imagem do Banner › Estilo › CSS
         'down'     => '.site-banner .site-banner__down',       // Scrow Down › Estilo › CSS
         'relImage' => '.site-banner .block-rel-image',        // Imagem relativa (2026-12-15)
-        'eyebrow'  => '.site-banner .block-eyebrow', // Epígrafe (2026-12-15)
+        'eyebrow'  => '.site-banner .block-eyebrow', 'stats' => '.site-banner .block-stats', // Epígrafe (2026-12-15)
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -387,17 +387,17 @@ final class HomeSchema
                 'linkLabel'       => 'Learn more',
                 'cardsVisible'    => true,
                 'cardModel'       => 'classic',
-                // Cards Parallax: desligado; sem "items" salvos, nascem dos Cards de serviço (ver normalizeParallax)
+                // Elementos Opcionais (2026-12-20): Cards (Advantage), Cards Parallax (Caseart) e Locks usam UMA lista de
+                // serviços (parallax.items: imagem, ícone opcional, nome, descrição, botão e link); só a aparência muda
                 'parallaxVisible' => false,
-                'parallax'        => ['model' => 'rise', 'columns' => 4, 'height' => 350, 'radius' => 0],
+                'parallax'        => ['model' => 'rise', 'columns' => 4, 'height' => 350, 'radius' => 0, 'items' => [
+                    ['icon' => 'home', 'title' => 'Residential Construction', 'text' => 'Custom homes and additions built with quality materials and clear timelines.', 'button' => ['label' => 'Learn more', 'href' => '/services']],
+                    ['icon' => 'building', 'title' => 'Commercial Construction', 'text' => 'Offices, retail and light industrial projects delivered on schedule.', 'button' => ['label' => 'Learn more', 'href' => '/services']],
+                    ['icon' => 'tools', 'title' => 'Remodeling & Renovation', 'text' => 'Kitchens, bathrooms and full renovations that add value to your property.', 'button' => ['label' => 'Learn more', 'href' => '/services']],
+                ]],
                 // Locks (2026-12-17): card de projeto (foto em cima com zoom, título, texto e link com seta); usa os cards do Parallax
                 'locksVisible'    => false,
                 'locks'           => ['columns' => 3, 'radius' => 16, 'ratio' => '4/3'],
-                'items'           => [
-                    ['icon' => 'home', 'title' => 'Residential Construction', 'text' => 'Custom homes and additions built with quality materials and clear timelines.', 'href' => '/services'],
-                    ['icon' => 'building', 'title' => 'Commercial Construction', 'text' => 'Offices, retail and light industrial projects delivered on schedule.', 'href' => '/services'],
-                    ['icon' => 'tools', 'title' => 'Remodeling & Renovation', 'text' => 'Kitchens, bathrooms and full renovations that add value to your property.', 'href' => '/services'],
-                ],
                 'card' => [
                     'bg'     => '', // '' = automático (branco em fundo claro)
                     'radius' => 12,
@@ -826,30 +826,12 @@ final class HomeSchema
             'background'   => $bg ?? $d['background'],
             // Config do bloco (aba ⚙) › Nome do bloco: a âncora do bloco no site ("#sobre" → <section id="sobre">, /#sobre)
             'blockName'    => self::blockName($a['blockName'] ?? null, $d['blockName'], 'about', $errors),
-            'statsVisible' => (bool) ($a['statsVisible'] ?? $d['statsVisible']),
-            'stats'        => [],
         ];
         // Globais (App\Content\BlockGlobals): Título, Subtítulo (salvo em text) e Botão CTA.
         // A Imagem absoluta do Sobre ainda é validada abaixo (padrões próprios).
         BlockGlobals::normalize('home', 'about', $a, $out, $d, $L, $this->media, $errors, ['image' => false]);
 
-        $stats = is_array($a['stats'] ?? null) ? array_values($a['stats']) : $d['stats'];
-        if (count($stats) > $L['statsMax']) {
-            $errors['about.stats'] = "Máximo de {$L['statsMax']} números.";
-            $stats = array_slice($stats, 0, $L['statsMax']);
-        }
-        foreach ($stats as $i => $st) {
-            $st = is_array($st) ? $st : [];
-            $value = clean_text($st['value'] ?? '', $L['statValueMax']);
-            $label = clean_text($st['label'] ?? '', $L['statLabelMax']);
-            if ($out['statsVisible'] && ($value === '' || $label === '')) {
-                $errors["about.stats.{$i}"] = 'Preencha o número e a descrição.';
-            }
-            $out['stats'][] = [
-                'value' => $value, 'label' => $label,
-                'textColors' => TextColors::normalize($st, ['value', 'label'], "about.stats.{$i}", $errors),
-            ];
-        }
+        // Números: global (BlockGlobals::statsData, 2026-12-20)
 
         // Imagem
         $out['image'] = null;
@@ -930,46 +912,23 @@ final class HomeSchema
             'linkLabel'       => clean_text($s['linkLabel'] ?? $d['linkLabel'], $L['linkLabelMax']),
             'cardsVisible'    => (bool) ($s['cardsVisible'] ?? $d['cardsVisible']),
             'cardModel'       => in_array($s['cardModel'] ?? '', self::CARD_MODELS, true) ? $s['cardModel'] : $d['cardModel'],
-            'items'           => [],
         ];
         // Globais: Título, Subtítulo, Botão CTA e Imagem absoluta (App\Content\BlockGlobals)
         BlockGlobals::normalize('home', 'services', $s, $out, $d, $L, $this->media, $errors);
 
-        $items = is_array($s['items'] ?? null) ? array_values($s['items']) : $d['items'];
-        if (count($items) > $L['itemsMax']) {
-            $errors['services.items'] = "Máximo de {$L['itemsMax']} cards.";
-            $items = array_slice($items, 0, $L['itemsMax']);
-        }
-        $anyLink = false;
-        foreach ($items as $i => $item) {
-            $item = is_array($item) ? $item : [];
-            $title = clean_text($item['title'] ?? '', $L['itemTitleMax']);
-            $rawHref = trim((string) ($item['href'] ?? ''));
-            $href = $rawHref === '' ? '' : safe_href($rawHref);
-            if ($title === '') {
-                $errors["services.items.{$i}.title"] = 'Nome do serviço obrigatório.';
-            }
-            if ($href === null) {
-                $errors["services.items.{$i}.href"] = 'Link inválido. Use /pagina, #secao ou https://... (ou deixe vazio).';
-            }
-            $anyLink = $anyLink || ($href ?? '') !== '';
-            $out['items'][] = [
-                'icon'  => isset(self::ICONS[$item['icon'] ?? '']) ? $item['icon'] : 'home',
-                'title' => $title,
-                'text'  => clean_text($item['text'] ?? '', $L['itemTextMax']),
-                'textColors' => TextColors::normalize($item, ['title', 'text'], "services.items.{$i}", $errors),
-                'href'  => $href ?? '',
-            ];
-        }
-        if ($anyLink && $out['linkLabel'] === '') {
-            $errors['services.linkLabel'] = 'Escreva o texto do link dos cards (ex.: Learn more).';
-        }
+        // Lista única (2026-12-20): os Cards de serviço antigos ("items": ícone, título, texto, link) entram na lista do
+        // Parallax/Locks uma vez — mesmo título = o mesmo serviço (ganha o ícone); os outros entram no fim. Depois de salvo,
+        // "items" não existe mais e nada se repete.
+        $s['parallax'] = self::mergeLegacyCards($s, $out['linkLabel']);
 
         $card = is_array($s['card'] ?? null) ? $s['card'] : $d['card'];
         $out['card'] = [
             'bg'     => ButtonStyle::color($card['bg'] ?? '', 'services.card.bg', $errors),
             'radius' => $clamp($card['radius'] ?? null, 0, $L['cardRadiusMax'], $d['card']['radius']),
             'shadow' => (bool) ($card['shadow'] ?? $d['card']['shadow']),
+            // Advantage › Estilo › Personalizar (2026-12-20): Cor de nome do serviço / de descrição para todos os cards
+            // (sem cor por serviço no Advantage; a do serviço continua no Caseart e no Locks)
+            'textColors' => TextColors::normalize($card, ['title', 'text'], 'services.card', $errors),
         ];
 
         $out['parallaxVisible'] = (bool) ($s['parallaxVisible'] ?? $d['parallaxVisible']);
@@ -986,6 +945,9 @@ final class HomeSchema
             'columns' => in_array((int) ($lk['columns'] ?? 0), self::COLUMNS, true) ? (int) $lk['columns'] : $d['locks']['columns'],
             'radius'  => $clamp($lk['radius'] ?? null, 0, $L['cardRadiusMax'], $d['locks']['radius']),
             'ratio'   => in_array($lk['ratio'] ?? '', self::LOCKS_RATIOS, true) ? $lk['ratio'] : $d['locks']['ratio'],
+            // Locks › Estilo › Personalizar (2026-12-20): Fundo dos cards ('' = automático) e cores do nome/descrição de todos os cards
+            'bg'      => ButtonStyle::color($lk['bg'] ?? '', 'services.locks.bg', $errors),
+            'textColors' => TextColors::normalize($lk, ['title', 'text'], 'services.locks', $errors),
         ];
         $out['parallax'] = $this->normalizeParallax($s['parallax'] ?? null, $out, $errors);
 
@@ -1017,12 +979,12 @@ final class HomeSchema
             'columns' => in_array((int) ($p['columns'] ?? 0), self::COLUMNS, true) ? (int) $p['columns'] : $d['columns'],
             'height'  => $clamp($p['height'] ?? null, $L['parallaxHeightMin'], $L['parallaxHeightMax'], $d['height']),
             'radius'  => $clamp($p['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
+            // Caseart › Estilo › Personalizar (2026-12-20): Fundo dos cards (sem foto; '' = degradê automático) e cores de todos os cards
+            'bg'      => ButtonStyle::color($p['bg'] ?? '', 'services.parallax.bg', $errors),
+            'textColors' => TextColors::normalize($p, ['title', 'text'], 'services.parallax', $errors),
             'items'   => [],
         ];
-        $items = is_array($p['items'] ?? null) ? array_values($p['items']) : array_map(static fn ($it) => [
-            'title' => $it['title'], 'text' => $it['text'],
-            'button' => ['label' => $it['href'] !== '' ? $services['linkLabel'] : '', 'href' => $it['href']],
-        ], array_slice($services['items'], 0, 4));
+        $items = is_array($p['items'] ?? null) ? array_values($p['items']) : $d['items'];
         if (count($items) > $L['parallaxMax']) {
             $errors['services.parallax.items'] = "Máximo de {$L['parallaxMax']} cards.";
             $items = array_slice($items, 0, $L['parallaxMax']);
@@ -1044,19 +1006,20 @@ final class HomeSchema
             $rawHref = trim((string) ($btn['href'] ?? ''));
             $href = $rawHref === '' ? '' : safe_href($rawHref);
             if ($title === '') {
-                $errors["{$key}.title"] = 'Título do card obrigatório.';
+                $errors["{$key}.title"] = 'Nome do serviço obrigatório.';
             }
             if ($image !== null && $alt === '') {
                 $errors["{$key}.alt"] = 'Descreva a foto (acessibilidade e SEO).';
             }
+            // Botão (2026-12-20): sem texto, usa o texto padrão (linkLabel, ex.: Learn more) — a mesma regra nos 3 elementos
             if ($href === null) {
                 $errors["{$key}.button.href"] = 'Link inválido. Use /pagina, #secao ou https://... (ou deixe vazio).';
-            } elseif ($href !== '' && $label === '') {
-                $errors["{$key}.button.label"] = 'Escreva o texto do botão (ou apague o link).';
             }
             $out['items'][] = [
                 'image'  => $image,
                 'alt'    => $alt,
+                // Ícone (opcional): aparece quando o serviço não tem imagem
+                'icon'   => isset(self::ICONS[$item['icon'] ?? '']) ? $item['icon'] : '',
                 'title'  => $title,
                 'text'   => clean_text($item['text'] ?? '', $L['parallaxTextMax']),
                 'button' => ['label' => $label, 'href' => $href ?? ''],
@@ -1064,10 +1027,49 @@ final class HomeSchema
                 'textColors' => TextColors::normalize($item, ['title', 'text'], $key, $errors),
             ];
         }
-        if ($out['items'] === [] && ($services['parallaxVisible'] || ($services['locksVisible'] ?? false))) {
-            $errors['services.parallax.items'] = 'Adicione pelo menos um card (ou desligue os Cards Parallax e o Locks em Elementos).';
+        if ($out['items'] === [] && ($services['cardsVisible'] || $services['parallaxVisible'] || ($services['locksVisible'] ?? false))) {
+            $errors['services.parallax.items'] = 'Adicione pelo menos um serviço (ou desligue o elemento em Elementos Opcionais).';
         }
         return $out;
+    }
+
+    /**
+     * Lista única de serviços (2026-12-20): junta os Cards de serviço antigos ("items") na lista do Parallax/Locks.
+     * Mesmo título (sem diferença de maiúsculas/espaços) = o mesmo serviço: ganha o ícone (e o link, se não tiver).
+     * Os outros entram no fim, com o botão "linkLabel" quando têm link. Sem lista antiga, nada muda.
+     */
+    private static function mergeLegacyCards(array $s, string $linkLabel): array
+    {
+        $p = is_array($s['parallax'] ?? null) ? $s['parallax'] : [];
+        $legacy = is_array($s['items'] ?? null) ? array_values(array_filter($s['items'], 'is_array')) : [];
+        if ($legacy === []) {
+            return $p;
+        }
+        $items = is_array($p['items'] ?? null) ? array_values($p['items']) : [];
+        $key = static fn ($t): string => mb_strtolower(trim((string) $t));
+        foreach ($legacy as $old) {
+            $href = (string) ($old['href'] ?? '');
+            $found = false;
+            foreach ($items as &$item) {
+                if (is_array($item) && $key($item['title'] ?? '') === $key($old['title'] ?? '')) {
+                    $item['icon'] = ($item['icon'] ?? '') !== '' ? $item['icon'] : ($old['icon'] ?? '');
+                    if (trim((string) ($item['button']['href'] ?? '')) === '' && $href !== '') {
+                        $item['button'] = ['label' => $item['button']['label'] ?? $linkLabel, 'href' => $href];
+                    }
+                    $found = true;
+                    break;
+                }
+            }
+            unset($item);
+            if (!$found) {
+                $items[] = [
+                    'icon' => $old['icon'] ?? '', 'title' => $old['title'] ?? '', 'text' => $old['text'] ?? '',
+                    'button' => ['label' => $href !== '' ? $linkLabel : '', 'href' => $href],
+                ] + (isset($old['textColors']) ? ['textColors' => $old['textColors']] : []);
+            }
+        }
+        $p['items'] = $items;
+        return $p;
     }
 
     /** CSS personalizado do bloco de serviços, inline junto do bloco. */

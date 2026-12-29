@@ -1,4 +1,5 @@
 /** Janelas de edição do componente "about" (página /about), no mesmo padrão da home. */
+import { itemsPositionTab } from '../ContainerPanels.jsx';
 import { listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
 import { itemTextWindows } from '../parts/ItemTextPanel.jsx';
 import { ITEM_TEXTS } from '../itemTexts.js';
@@ -9,7 +10,7 @@ import { I, blockCss, blockWindow } from '../home/index.js';
 import NavElementPanel from './NavElementPanel.jsx';
 import {
   CaseartTransitionPanel,
-  HeroLayoutPanel, ProcessStepsPanel, RadiusPanel, SeoPanel, StatsPanel, TeamMembersPanel, ValuesItemsPanel, ValuesLocksLookPanel, ValuesLocksStylePanel,
+  HeroLayoutPanel, ProcessStepsPanel, ProcessStepsStylePanel, RadiusPanel, SeoPanel, TeamMembersPanel, ValuesCardStylePanel, ValuesItemsPanel, ValuesLocksLookPanel, ValuesLocksStylePanel,
 } from './AboutPagePanels.jsx';
 
 export const ICON = {
@@ -41,7 +42,35 @@ export const listWindow = ({ title, block, Component, errorPrefix, look, cssLabe
   ].filter(Boolean), // sem colors (ex.: Faq › Perguntas, cores na Aparência): só lista | Estilo
 });
 
-export const valuesWindow = (advantage, block = 'values') => ({
+/**
+ * Values › Advantage / Locks (2026-12-21): padrão dos Elementos Opcionais de Serviços — Cards (1 ícone por card) |
+ * Estilo (Personalizar para todos os cards | CSS); sem Comportamento. O Why de /services usa a janela antiga (abaixo).
+ */
+export const valuesStdWindow = (advantage, block = 'values') => { // block: values | why (Services, clone 2026-12-21)
+  const variant = advantage ? 'advantage' : 'locks';
+  const colors = (device) => new RegExp('^' + block + '\\.' + variant + '\\.card\\.textColors\\.\\w+\\.' + device + '$');
+  return {
+    title: advantage ? 'Cards' : 'Locks',
+    keepOrder: true,
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: advantage ? 'Serviços' : 'Cards', children: [{ id: 'list', label: 'Lista', Component: ValuesItemsPanel, props: { advantage, block }, errorPrefixes: [`${block}.items`] }] },
+      itemsPositionTab(block), // Posição (2026-12-21): entre Serviços e Estilo
+      {
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          { id: 'look', label: 'Personalizar', Component: ValuesCardStylePanel, props: { variant, block },
+            errorPrefixes: [`${block}.${variant}.card`, `${block}.radius`, `${block}.${variant}.gapX`, `${block}.${variant}.gapY`],
+            errorPrefixesByDevice: { desktop: [colors('desktop')], mobile: [colors('mobile')] } },
+          { ...blockCss(block, advantage ? 'item' : 'locks', 'em cada card'), label: 'CSS' },
+        ],
+      },
+    ],
+  };
+};
+
+export const valuesWindow = (advantage, block = 'values') => (block === 'values' ? valuesStdWindow(advantage) : {
     title: advantage ? (block === 'why' ? 'Advantage' : 'Cards') : 'Locks',
     defaultTab: 'items',
     tabs: [
@@ -65,9 +94,14 @@ const stepsWindow = (title, images = false, transitions = false) => ({
     keepOrder: true,
     defaultTab: 'items',
     tabs: [
-      { id: 'items', label: 'Etapas', children: [{ id: 'list', label: 'Lista', Component: ProcessStepsPanel, props: { locks: images }, errorPrefixes: ['process.steps'] }] },
+      { id: 'items', label: images ? 'Etapas' : 'Steps', children: [{ id: 'list', label: 'Lista', Component: ProcessStepsPanel, props: { locks: images }, errorPrefixes: ['process.steps'] }] },
+      // Etapas (Steps): Posição entre a lista e o Estilo (2026-12-21; membro solto "items" do ContainerElement)
+      ...(images ? [] : [itemsPositionTab('process', 'Posição de Steps')]),
       { id: 'style', label: 'Estilo', children: [
-        { id: 'look', label: 'Aparência', Component: ValuesLocksLookPanel, props: { steps: true }, errorPrefixes: ['process.radius', /^process\.steps\.\d+\.(appearance|textColors)\./] },
+        // Steps (2026-12-21): Personalização sem seletor de item, para todas as etapas; Locks/Caseart seguem com a Aparência
+        images
+          ? { id: 'look', label: 'Aparência', Component: ValuesLocksLookPanel, props: { steps: true }, errorPrefixes: ['process.radius', /^process\.steps\.\d+\.(appearance|textColors)\./] }
+          : { id: 'look', label: 'Personalização', Component: ProcessStepsStylePanel, errorPrefixes: ['process.radius', /^process\.steps\.\d+\.(appearance|textColors)\./] },
         ...(transitions ? [{ id: 'transition', label: 'Transição', Component: CaseartTransitionPanel, errorPrefixes: ['process.caseartTransition'] }] : []),
         { ...blockCss('process', 'item', 'em cada etapa'), label: 'CSS' },
       ] },
@@ -122,34 +156,23 @@ export const ABOUT_PANELS = {
     title: 'Nossa história',
     block: 'story',
     elements: [
-      { id: 'story-stats', name: 'Números', desc: (d) => `${d.story.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'story.statsVisible', icon: I.stats },
     ],
     // Título, Subtítulo (o texto em parágrafos), Botão CTA e Imagem absoluta: globais (panels/globals.js)
     blockChildren: [colorChild('story')],
   }),
-  'story-stats': {
-    title: 'Números',
-    defaultTab: 'content',
-    tabs: [
-      { id: 'content', label: 'Números', children: [{ id: 'list', label: 'Lista', Component: StatsPanel, errorPrefixes: ['story.stats'] }] },
-      listTextColorsTab('story.stats', { value: 'Número', label: 'Descrição' }, 'story.background'),
-      { id: 'style', label: 'Estilo', children: [blockCss('story', 'stats', 'nos números')] },
-    ],
-  },
+  // 'story-stats' (Números): elemento global (panels/home/statsElement.jsx, 2026-12-20)
   // ---------- Missão, visão e valores ----------
   values: blockWindow({
     title: 'Missão, visão e valores',
     block: 'values',
     elements: [
       // Elementos desta página (2026-12-17), como em /services: caixa .elements, liga/desliga (Desktop e Mobile) e nome editável
-      { id: 'values-items', name: 'Cards', desc: (d) => `${d.values.items.length} card(s) com ícone, título e texto.`, path: 'values.itemsVisible', unique: true, offWhenOn: ['values.locksVisible'], icon: ICON.values },
-      // Locks (2026-12-17; conceito "feature cards", feito do zero): os mesmos cards, com até 5 ícones que se alternam no topo
-      { id: 'values-locks', name: 'Locks', desc: (d) => `${d.values.items.length} card(s); no topo, ícones que se alternam.`, path: 'values.locksVisible', unique: true, offWhenOn: ['values.itemsVisible'], icon: 'M4 4h16v16H4zM9 9l3-3 3 3M9 15l3 3 3-3' },
+      { id: 'values-items', name: 'Cards', desc: (d) => `${d.values.items.length} card(s) com ícone, título e texto.`, path: 'values.itemsVisible', unique: true, icon: ICON.values },
+      // Locks saiu (2026-12-21, a pedido): Values fica só com o Advantage (os dados com Locks ligado passam para ele)
     ],
     blockChildren: [colorChild('values'), headLayout('values', 'cards')],
   }),
   'values-items': valuesWindow(true),
-  'values-locks': valuesWindow(false),
 
   // ---------- Como trabalhamos ----------
   process: blockWindow({
@@ -194,7 +217,6 @@ export function aboutRegionOf(key) {
   if (field === 'css') {
     if (sub === block) return block;
     const map = { title: `${block}-title`, subtitle: `${block}-subtitle`, text: `${block}-text`, stats: 'story-stats', image: `${block}-image` };
-    if (block === 'values' && sub === 'locks') return 'values-locks';
     if (sub === 'item') return { values: 'values-items', process: 'process-steps', team: 'team-members' }[block];
     return map[sub] ?? block;
   }
@@ -202,7 +224,6 @@ export function aboutRegionOf(key) {
   if (field === 'subtitle') return `${block}-subtitle`;
   if (field === 'text') return `${block}-text`;
   if (block === 'story' && field === 'stats') return 'story-stats';
-  if (block === 'values' && (field === 'locks' || field === 'locksVisible')) return 'values-locks';
   if (block === 'values' && (field === 'advantage' || field === 'items' || field === 'radius')) return 'values-items';
   if (block === 'process' && (field === 'caseartVisible' || field === 'caseartTransition')) return 'process-caseart';
   if (block === 'process' && field === 'locksVisible') return 'process-locks';

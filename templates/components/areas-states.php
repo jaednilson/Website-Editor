@@ -10,12 +10,12 @@ use App\Content\TextColors;
 
 $st = $a['states'];
 // Estilo › Aparência: fundo dos cards, cor dos títulos, cor do texto da sede ('' = automático), alinhamento
-$look = ($st['look'] ?? []) + ['bg' => '', 'title' => '', 'text' => '', 'badge' => true, 'align' => 'left', 'hqAlign' => 'left', 'lines' => true, 'gap' => 16, 'vgap' => 24, 'radius' => 14];
+$look = ($st['look'] ?? []) + ['bg' => '', 'title' => '', 'text' => '', 'pin' => '', 'badge' => true, 'align' => 'left', 'hqAlign' => 'left', 'lines' => true, 'gap' => 16, 'vgap' => 24, 'radius' => 14];
 $lookCls = ($look['align'] !== 'left' ? " page-areas__states--{$look['align']}" : '') . ($look['bg'] !== '' && $look['bg'] !== 'transparent' && color_is_dark($look['bg']) ? ' page-areas__states--dark' : '') . ($look['lines'] ? '' : ' page-areas__states--nolines') . ($look['hqAlign'] !== 'left' ? " page-areas__states--hq-{$look['hqAlign']}" : '');
-$lookVars = "--st-gap:{$look['gap']}px;--st-vgap:{$look['vgap']}px;--st-radius:{$look['radius']}px;" . ($look['bg'] !== '' ? "--st-bg:{$look['bg']};" : '') . ($look['title'] !== '' ? "--st-title:{$look['title']};" : '') . ($look['text'] !== '' ? "--st-text:{$look['text']};" : '');
+$lookVars = "--st-gap:{$look['gap']}px;--st-vgap:{$look['vgap']}px;--st-radius:{$look['radius']}px;" . ($look['bg'] !== '' ? "--st-bg:{$look['bg']};" : '') . ($look['title'] !== '' ? "--st-title:{$look['title']};" : '') . ($look['text'] !== '' ? "--st-text:{$look['text']};" : '') . ($look['pin'] !== '' ? "--st-pin:{$look['pin']};" : '');
 $phone = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 ?>
-<div class="page-areas__states<?= e($lookCls) ?>"<?= $lookVars !== '' ? ' style="' . e($lookVars) . '"' : '' ?><?= $ed(['type' => 'areas-states', 'label' => 'States']) ?>>
+<div class="page-areas__states<?= e($lookCls) ?>" data-cel="items"<?= $lookVars !== '' ? ' style="' . e($lookVars) . '"' : '' ?><?= $ed(['type' => 'areas-states', 'label' => 'States']) ?>>
   <?php if ($st['hq']['title'] !== ''): ?>
     <div class="page-areas__hq">
       <span class="page-areas__hq-pin"><?= $pin ?></span>

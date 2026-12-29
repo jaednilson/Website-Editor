@@ -63,6 +63,45 @@ trait PageSchemaTools
         return $cards;
     }
 
+    /**
+     * Estilo › Personalizar de um elemento de cards (Values › Advantage / Locks, 2026-12-21): fundo, cor dos ícones,
+     * alinhamento do texto, sombra e cores de título/texto (Desktop | Mobile) para TODOS os cards.
+     * Sem valor salvo: a aparência antiga do primeiro card ($first[$legacy] + textColors).
+     */
+    private function cardLook(mixed $in, array $first, string $legacy, string $path, array &$errors): array
+    {
+        // Limites do Personalizar dos cards (px): [mínimo, máximo]. Variável, não constante: trait com constante só
+        // existe no PHP 8.2+ e o servidor roda 8.1 (derrubou o site inteiro no deploy de 2026-12-21)
+        $lim = ['width' => [160, 640], 'padY' => [0, 80], 'iconSize' => [32, 120]];
+        if (!is_array($in)) {
+            $lk = is_array($first[$legacy] ?? null) ? $first[$legacy] : [];
+            $in = ['bg' => $lk['bg'] ?? '', 'icon' => $lk['icon'] ?? '', 'align' => $lk['align'] ?? 'left', 'shadow' => false, 'textColors' => $first['textColors'] ?? []];
+        }
+        $out = [
+            'bg' => '', 'icon' => '',
+            'align' => in_array($in['align'] ?? '', ['left', 'center', 'right'], true) ? $in['align'] : 'left',
+            'shadow' => (bool) ($in['shadow'] ?? false),
+            // Tamanho e espaços (2026-12-21; null = automático, o do CSS): largura máxima do card, espaço interno vertical
+            // (padding em cima e embaixo) e altura do ícone (px)
+            'width'    => is_numeric($in['width'] ?? null) ? max($lim['width'][0], min($lim['width'][1], (int) $in['width'])) : null,
+            'padY'     => is_numeric($in['padY'] ?? null) ? max($lim['padY'][0], min($lim['padY'][1], (int) $in['padY'])) : null,
+            'iconSize' => is_numeric($in['iconSize'] ?? null) ? max($lim['iconSize'][0], min($lim['iconSize'][1], (int) $in['iconSize'])) : null,
+        ];
+        foreach (['bg', 'icon'] as $k) {
+            if (($in[$k] ?? '') === '') {
+                continue;
+            }
+            $hex = hex_color((string) $in[$k]);
+            if ($hex === null) {
+                $errors["{$path}.{$k}"] = 'Cor inválida. Use o formato #RRGGBB.';
+            } else {
+                $out[$k] = $hex;
+            }
+        }
+        $out['textColors'] = TextColors::normalize($in, ['title', 'text'], $path, $errors);
+        return $out;
+    }
+
     /** CSS personalizado de um bloco, inline junto do bloco. */
     public static function blockCss(string $block, array $b): string
     {

@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, CssField, RangeField, Segmented, SegmentedField } from '../../ui/index.js';
 import { BorderEditor } from './BorderEditor.jsx';
 import { CoresHover } from '../../ui/CoresHover.jsx';
-import { contrast } from '../../lib/color.js';
+import { contrast, ratioText } from '../../lib/color.js';
 import { colorGroups, contrastStatus } from '../../lib/colorGroups.js';
 import { Status, statusHint } from '../../ui/Status.jsx';
 import { autoName, siteBrand } from '../../lib/brandColors.js';
@@ -101,12 +101,12 @@ export default function ButtonStylePanel({ draft, site, update, errors, limits, 
 
   const contrastNote = pair ? (
     <p className={Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
-      Contraste texto/fundo: Normal {ratio.toFixed(1)}:1 · Hover {ratioHover.toFixed(1)}:1{' '}
+      Contraste texto/fundo: Normal {ratioText(ratio)} · Hover {ratioText(ratioHover)}{' '}
       {Math.min(ratio, ratioHover) < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
     </p>
   ) : (
     <p className={ratio < MIN_TEXT_CONTRAST ? 'ed-warning' : 'ed-ok'} role="status">
-      Contraste texto/fundo: {ratio.toFixed(1)}:1{' '}
+      Contraste texto/fundo: {ratioText(ratio)}{' '}
       {ratio < MIN_TEXT_CONTRAST ? '— difícil de ler; o Google reduz a nota de Acessibilidade (mínimo 4.5:1).' : '— boa leitura.'}
     </p>
   );

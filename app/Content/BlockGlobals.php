@@ -15,6 +15,12 @@ use App\Media\MediaLibrary;
  *             Título e Subtítulo: cores (TextColors) e <campo>Size/Weight/Width + Mobile (HomeSchema::textElement)
  *  Botão CTA  <campo> (button | cta) { visible, label, href } + <campo>Style (ButtonStyle)
  *  Imagem absoluta  image, imageAlt, imageVisible, imageMobile, tamanho, aspecto, posição, imageRadius
+ *  Números   stats [{value, label}] + statsVisible (desligado e com 3 exemplos onde ainda não existe), statsBg (fundo da
+ *             faixa; '' = sem fundo); cores do número e da descrição em textColors.statsValue / statsLabel (2026-12-20);
+ *             statsPosition top|middle|bottom (padrão middle) + statsPositionMobile (null = a do Desktop) — posição antiga: ContainerElement a converte em ponto da grade (solo.stats);
+ *             statsWidth (% do conteúdo, 10–100, padrão 100; menor = faixa centralizada), statsAlign (null = segue o bloco
+ *             | left | center | right), statsWeight (espessura do número: 400|600|700|800, padrão 800) — cada um com
+ *             <campo>Mobile (null = o do Desktop)
  *  Imagem relativa  relImage, relImageSrcMobile (arquivo só do celular; null = o do Desktop), relImageAlt, relImageVisible, relImageMobile, relImageScale(+Mobile),
  *                   relImageAspect(+Mobile), relImageAlign(+Mobile), relImageMarginX/Y(+Mobile), relImageRadius
  *                   (relImageFocus(+Mobile) é guardado, mas fora por enquanto: recorte no centro)
@@ -40,6 +46,17 @@ final class BlockGlobals
     private const EYEBROW_REQUIRED = 'Escreva a epígrafe ou desligue-a em Elementos.';
     /** Epígrafe: o visual de sempre (.page-eyebrow: 0.875rem = 14 px, 700). Limites que faltarem no LIMITS. */
     public const EYEBROW = ['size' => 14, 'weight' => 700, 'max' => 60, 'sizeMin' => 10, 'sizeMax' => 32];
+    /** Números: até 4; limites do valor e da descrição (o editor recebe no registro). */
+    /** Posição antiga dos Números (convertida em ponto da grade por ContainerElement). */
+    public const STATS_POSITIONS = ['top', 'middle', 'bottom'];
+    public const STATS = ['max' => 4, 'valueMax' => 12, 'labelMax' => 40, 'widthMin' => 10, 'weights' => [400, 600, 700, 800]];
+    private const STATS_ALIGN = ['left', 'center', 'right'];
+    /** Exemplos de um bloco que ainda não tem Números (aparecem ao ligar, para ver o design). */
+    public const STATS_SAMPLE = [
+        ['value' => '15+', 'label' => 'Years of experience'],
+        ['value' => '300+', 'label' => 'Projects delivered'],
+        ['value' => '100%', 'label' => 'Licensed & insured'],
+    ];
 
     /**
      * Normaliza os globais do bloco $block de $comp em $out.
@@ -87,6 +104,10 @@ final class BlockGlobals
             }
             self::sizes($in, $out, $f, $L[$s['sizeMin']], $L[$s['sizeMax']], $d, $sizes);
             $colors[] = $f;
+        }
+        if (isset($g['stats'])) {
+            self::statsData($in, $out, $block, $g['stats'], $d, $errors);
+            array_push($colors, 'statsValue', 'statsLabel');
         }
         $colors = array_merge($colors, $opt['colors'] ?? []);
         if ($colors) {
@@ -219,6 +240,106 @@ final class BlockGlobals
             . $attrs . '>' . t($b['eyebrow']) . '</p>';
     }
 
+    /**
+     * Números (2026-12-20): sem o campo salvo, desligado e com os exemplos. Cores por número saíram (Estilo › Personalizar
+     * vale para todos: textColors.statsValue / statsLabel do bloco).
+     */
+    private static function statsData(array $in, array &$out, string $block, array $g, array $d, array &$errors): void
+    {
+        $out['statsVisible'] = (bool) ($in['statsVisible'] ?? $d['statsVisible'] ?? false);
+        $list = is_array($in['stats'] ?? null) ? array_values($in['stats']) : ($d['stats'] ?? self::STATS_SAMPLE);
+        if (count($list) > $g['max']) {
+            $errors["{$block}.stats"] = "Máximo de {$g['max']} números.";
+            $list = array_slice($list, 0, $g['max']);
+        }
+        $out['stats'] = [];
+        foreach ($list as $i => $st) {
+            $st = is_array($st) ? $st : [];
+            $value = clean_text($st['value'] ?? '', $g['valueMax']);
+            $label = clean_text($st['label'] ?? '', $g['labelMax']);
+            if ($out['statsVisible'] && ($value === '' || $label === '')) {
+                $errors["{$block}.stats.{$i}"] = 'Preencha o número e a descrição.';
+            }
+            $out['stats'][] = ['value' => $value, 'label' => $label];
+        }
+        if ($out['statsVisible'] && !$out['stats']) {
+            $errors["{$block}.stats"] = 'Adicione um número ou desligue Números em Elementos.';
+        }
+        $pos = $in['statsPosition'] ?? 'middle';
+        $out['statsPosition'] = in_array($pos, self::STATS_POSITIONS, true) ? $pos : 'middle';
+        $posM = $in['statsPositionMobile'] ?? null;
+        $out['statsPositionMobile'] = in_array($posM, self::STATS_POSITIONS, true) ? $posM : null;
+        // Largura, Alinhamento do texto e Espessura do número (2026-12-20), Desktop + Mobile
+        $width = static fn ($v): ?int => is_numeric($v) ? max($g['widthMin'], min(100, (int) $v)) : null;
+        $weight = static fn ($v): ?int => is_numeric($v) && in_array((int) $v, $g['weights'], true) ? (int) $v : null;
+        $align = static fn ($v): ?string => in_array($v, self::STATS_ALIGN, true) ? $v : null;
+        $out['statsWidth'] = $width($in['statsWidth'] ?? null) ?? 100;
+        $out['statsWidthMobile'] = $width($in['statsWidthMobile'] ?? null);
+        $out['statsAlign'] = $align($in['statsAlign'] ?? null);
+        $out['statsAlignMobile'] = $align($in['statsAlignMobile'] ?? null);
+        $out['statsWeight'] = $weight($in['statsWeight'] ?? null) ?? 800;
+        $out['statsWeightMobile'] = $weight($in['statsWeightMobile'] ?? null);
+        $bg = $in['statsBg'] ?? '';
+        $out['statsBg'] = is_string($bg) && $bg !== '' ? (hex_color($bg) ?? '') : '';
+        if (is_string($bg) && $bg !== '' && $out['statsBg'] === '') {
+            $errors["{$block}.statsBg"] = 'Cor inválida. Use o formato #RRGGBB.';
+        }
+    }
+
+    /**
+     * Números (se ligados e com itens): <ul class="block-stats"> com data-cel="stats" (pode entrar no Container).
+     * $o: classes antigas do bloco (list, item, value, label) — o visual de cada bloco continua.
+     * Fundo (statsBg): a faixa inteira, com respiro (.block-stats--bg).
+     */
+    public static function stats(string $comp, string $block, array $b, bool $editable, array $o = []): string
+    {
+        $g = BlockRegistry::get($comp, $block)['globals']['stats'] ?? null;
+        if ($g === null || !($b['statsVisible'] ?? false) || !($b['stats'] ?? [])) {
+            return '';
+        }
+        // Posição antiga (statsPosition / statsPositionMobile): só marcada aqui, para ContainerElement converter em
+        // ponto da grade enquanto blocks.container.<bloco>.solo.stats não existir (2026-12-20)
+        $pd = $b['statsPosition'] ?? 'middle';
+        $pm = $b['statsPositionMobile'] ?? null;
+        return self::statsList($block, $b, $editable, $o, $pd, $pm !== null && $pm !== $pd ? $pm : null);
+    }
+
+    /** O <ul> dos Números (data-cel="stats": Container ou posição solta). */
+    private static function statsList(string $block, array $b, bool $editable, array $o, string $pos, ?string $posM): string
+    {
+        $bg = $b['statsBg'] ?? '';
+        $cls = $bg !== '' ? ' block-stats--bg block-stats--on-' . (color_is_dark($bg) ? 'dark' : 'light') : '';
+        $vars = $bg !== '' ? "--stats-bg:{$bg};" : '';
+        // Largura / Espessura: só quando fogem do padrão (100% / 800); Mobile só quando escolhido
+        foreach ([['statsWidth', 'w', '%', 100], ['statsWeight', 'fw', '', 800]] as [$f, $k, $unit, $def]) {
+            if (isset($b[$f]) && (int) $b[$f] !== $def) {
+                $vars .= "--stats-{$k}:" . (int) $b[$f] . "{$unit};";
+                $cls .= " block-stats--{$k}";
+            }
+            if (($b["{$f}Mobile"] ?? null) !== null) {
+                $vars .= "--stats-{$k}-m:" . (int) $b["{$f}Mobile"] . "{$unit};";
+                $cls .= " block-stats--m-{$k}";
+            }
+        }
+        if (($b['statsAlign'] ?? null) !== null) {
+            $cls .= ' block-stats--a-' . $b['statsAlign'];
+        }
+        if (($b['statsAlignMobile'] ?? null) !== null) {
+            $cls .= ' block-stats--ma-' . $b['statsAlignMobile'];
+        }
+        $html = '<ul class="' . e(trim('block-stats ' . ($o['list'] ?? '') . $cls)) . '" role="list"'
+            . ' data-cel="stats" data-stats-pos="' . e($pos) . '"' . ($posM !== null ? ' data-stats-pos-m="' . e($posM) . '"' : '')
+            . ($vars !== '' ? ' style="' . e(rtrim($vars, ';')) . '"' : '')
+            . self::ed($editable, ['type' => "{$block}-stats", 'label' => 'Números']) . '>';
+        foreach ($b['stats'] as $i => $st) {
+            $html .= '<li class="' . e(trim('block-stats__item ' . ($o['item'] ?? ''))) . '">'
+                . '<strong class="' . e(trim('block-stats__value ' . ($o['value'] ?? ''))) . '"' . self::ed($editable, ['text' => "{$block}.stats.{$i}.value"]) . TextColors::attrs($b, 'statsValue') . '>' . e($st['value']) . '</strong>'
+                . '<span class="' . e(trim('block-stats__label ' . ($o['label'] ?? ''))) . '"' . self::ed($editable, ['text' => "{$block}.stats.{$i}.label"]) . TextColors::attrs($b, 'statsLabel') . '>' . e($st['label']) . '</span>'
+                . '</li>';
+        }
+        return $html . '</ul>';
+    }
+
     /** Título (h1 sempre; h2 só se ligado). $cls = classes antigas do bloco. */
     public static function title(string $comp, string $block, array $b, bool $editable, string $cls = ''): string
     {
@@ -342,12 +463,13 @@ final class BlockGlobals
             . '<div class="img_container"><div class="block-rel-image__frame">' . $inner . '</div></div></div>';
     }
 
-    /** Epígrafe + Título + Subtítulo + Botão CTA + Imagem relativa, nessa ordem. $o: title, subtitle, wrap, btn (classes antigas). */
+    /** Epígrafe + Título + Subtítulo + Números + Botão CTA + Imagem relativa, nessa ordem. $o: title, subtitle, wrap, btn (classes antigas). */
     public static function head(string $comp, string $block, array $b, bool $editable, array $o = []): string
     {
         return self::eyebrow($comp, $block, $b, $editable)
             . self::title($comp, $block, $b, $editable, $o['title'] ?? '')
             . self::subtitle($comp, $block, $b, $editable, $o['subtitle'] ?? '')
+            . self::stats($comp, $block, $b, $editable)
             . self::cta($comp, $block, $b, $editable, $o['wrap'] ?? '', $o['btn'] ?? '')
             . self::relImage($comp, $block, $b, $editable);
     }

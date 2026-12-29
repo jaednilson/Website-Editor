@@ -1,5 +1,5 @@
 import { dropErrors, getIn, setIn } from './lib/path.js';
-import { PANELS, deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
+import { PANELS, childMemoryKey, childrenForDevice, deviceChildId, initialView, panelOf, parentKeyOf, regionOfError } from './panels/index.js';
 import { desktopPrefixes, pairFor, registerItemPairs, resetMobile, syncMobile } from './lib/deviceSync.js';
 import { MOBILE_KEY, applyMobile, changedLeaves, desktopSync, hasMobileLayer, isDirect, resetLayer, unsetIn } from './lib/mobileLayer.js';
 import { selKey } from './lib/headerDom.js';
@@ -122,6 +122,20 @@ function closeSettings(state) {
   return { ...state, ...view, settingsReturn: null };
 }
 
+/**
+ * Clique num item de lista na tela (2026-12-20): a janela vai para a aba/filha cujo painel cuida da lista
+ * (errorPrefixes com o caminho dela). Sem essa aba, fica como abriu.
+ */
+function withList(state, list) {
+  if (!list) return state;
+  const def = panelOf(state.selected);
+  for (const tab of def?.tabs ?? []) {
+    const child = childrenForDevice(tab, state.device).find((c) => (c.errorPrefixes ?? []).some((p) => typeof p === 'string' && (p === list || list.startsWith(`${p}.`))));
+    if (child) return { ...state, tab: tab.id, child: child.id };
+  }
+  return state;
+}
+
 function showView(state, view) {
   if (view.selected === SETTINGS) {
     const { selected, tab, child, win, device } = state;
@@ -141,8 +155,13 @@ function showView(state, view) {
  * com a prévia/painéis no Mobile (ou o contrário).
  */
 export function reducer(state, action) {
-  const next = baseReducer(state, action);
+  let next = baseReducer(state, action);
   if (next === state || !next) return next;
+  // Lembra a aba filha de cada aba mãe (2026-12-20, o site todo): voltar à janela/aba reabre na última escolhida
+  if (next.selected && next.tab && next.child) {
+    const k = childMemoryKey(next.selected, next.tab);
+    if (next.lastChild?.[k] !== next.child) next = { ...next, lastChild: { ...next.lastChild, [k]: next.child } };
+  }
   if (next.device === 'mobile' && next.deviceMode !== 'mobile') return { ...next, deviceMode: 'mobile' };
   if (next.device !== 'mobile' && next.deviceMode === 'mobile') return { ...next, deviceMode: 'desktop' };
   return next;
@@ -175,13 +194,13 @@ function baseReducer(state, action) {
       return { ...closeSettings(dismissSocialModelPreview(state)), deployOpen: !state.deployOpen };
 
     case 'select': {
-      const { selected } = action;
+      const { selected, list } = action;
       if (!selected && (state.settingsReturn || state.deployOpen)) return state;
       state = closeSettings(dismissSocialModelPreview(state));
-      if (state.selected === selected) return state.deployOpen ? { ...state, deployOpen: false } : state;
+      if (state.selected === selected) return withList(state.deployOpen ? { ...state, deployOpen: false } : state, list);
       // A janela nova abre na mesma aba mãe/filha da anterior, quando existir (ex.: Estilo › Cor de fundo)
-      const view = selected ? initialView(selected, state.errors, state.device, state) : { selected: null, tab: null, child: null };
-      return showView(state, view);
+      const view = selected ? initialView(selected, state.errors, state.device, state, state.lastChild) : { selected: null, tab: null, child: null };
+      return withList(showView(state, view), list);
     }
 
     case 'close': {
@@ -191,7 +210,7 @@ function baseReducer(state, action) {
       state = dismissSocialModelPreview(state);
       // X / Esc: janela aberta dentro de outra (Header › Logotipo) volta para a mãe; senão, fecha.
       const parent = parentKeyOf(state.selected, state.draft);
-      if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device) };
+      if (parent) return { ...state, win: null, ...initialView(parent, state.errors, state.device, null, state.lastChild) };
       // X de uma janela principal (2026-12-16): sai do modo edição (o rascunho fica)
       return { ...state, ...CLOSED, undo: state.undo, mode: 'view', deployOpen: false };
     }
@@ -203,12 +222,12 @@ function baseReducer(state, action) {
       if (state.settingsReturn) return closeSettings(state);
       const parent = state.selected && parentKeyOf(state.selected, state.draft);
       if (!parent) return state;
-      return { ...dismissSocialModelPreview(state), win: null, ...initialView(parent, state.errors, state.device) };
+      return { ...dismissSocialModelPreview(state), win: null, ...initialView(parent, state.errors, state.device, null, state.lastChild) };
     }
 
     case 'tab': {
       const tab = panelOf(state.selected)?.tabs.find((t) => t.id === action.tab);
-      return tab ? { ...state, tab: tab.id, child: deviceChildId(tab, state.device) } : state;
+      return tab ? { ...state, tab: tab.id, child: deviceChildId(tab, state.device, state.lastChild?.[childMemoryKey(state.selected, tab.id)]) } : state;
     }
 
     case 'child':
@@ -337,7 +356,7 @@ function baseReducer(state, action) {
       };
       // Mostra o elemento que foi desfeito, se for outro (no modo visualização, só a página muda: .ed-status Desfazer)
       if (state.mode === 'view') return undone;
-      return key && key !== state.selected ? showView(undone, initialView(key, state.errors, state.device)) : undone;
+      return key && key !== state.selected ? showView(undone, initialView(key, state.errors, state.device, null, state.lastChild)) : undone;
     }
 
     case 'restore': {
@@ -393,7 +412,7 @@ function baseReducer(state, action) {
       const component = Object.keys(errors)[0];
       const field = component ? Object.keys(errors[component] ?? {})[0] : null;
       const type = field ? regionOfError(component, field) : null;
-      const view = type ? initialView(selKey(component, type), errors, state.device) : null;
+      const view = type ? initialView(selKey(component, type), errors, state.device, null, state.lastChild) : null;
       if (view && view.selected !== SOCIAL_SELECTION) state = dismissSocialModelPreview(state);
       // Abre a janela do elemento com erro, já na aba do erro.
       const next = {

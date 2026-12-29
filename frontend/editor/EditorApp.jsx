@@ -13,6 +13,7 @@ import Toolbar from './shell/Toolbar.jsx';
 import Inspector from './shell/Inspector.jsx';
 import CssRulePopup, { cssLive } from './shell/CssRulePopup.jsx';
 import DragHandle from './shell/DragHandle.jsx';
+import OrderHandle from './shell/OrderHandle.jsx';
 import { headerPageModels, updatePageModels } from './panels/headerPageModels.jsx';
 import { FIXED_LAYOUT_MODELS, LOGO_ON_TOP } from './panels/HeaderModelsPanel.jsx';
 import PageGuides from './shell/PageGuides.jsx';
@@ -132,7 +133,8 @@ export default function EditorApp({ boot }) {
   const modeRef = useRef(state.mode);
   modeRef.current = state.mode;
   useEffect(() => {
-    setPhoneSelectHandler((selected) => { if (modeRef.current === 'edit') dispatch({ type: 'select', selected }); });
+    // list (2026-12-20): item tocado no celular abre a aba da lista dele, como no Desktop
+    setPhoneSelectHandler((selected, list) => { if (modeRef.current === 'edit') dispatch({ type: 'select', selected, list }); });
     return () => setPhoneSelectHandler(null);
   }, []);
 
@@ -340,6 +342,9 @@ export default function EditorApp({ boot }) {
       <DragHandle selected={component === 'header' && pageHeader.custom && !FIXED_LAYOUT_MODELS.includes(pageHeader.model) ? type : null} layout={pageHeader.layout}
         fixed={pageHeader.model === LOGO_ON_TOP ? ['logo'] : []}
         onLayout={(layout) => pageHeader.path === '/' ? updates.header('layout', layout) : updatePageModels(pageHeader, updates.header, { layout })} />
+      {/* Setas ▲▼ do elemento selecionado (2026-12-21): ordem entre os elementos que dividem o mesmo lugar (só Desktop) */}
+      <OrderHandle selected={state.mode === 'edit' && state.device !== 'mobile' && !settingsOpen ? editorView.selected : null}
+        draft={component ? state.draft[component] : null} update={component ? updates[component] : null} />
       <WindowHost active={windowOpen} overlay={settingsOpen || deployOpen} underneath={Boolean(editorView.selected)} editing
         onExit={() => dispatch({ type: 'edit:pause' })}>
       <Activity mode={settingsOpen || deployOpen ? 'hidden' : 'visible'}>

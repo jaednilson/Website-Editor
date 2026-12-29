@@ -67,11 +67,11 @@ function effective(pos) {
   return [ax === 'start' ? 0 : ax === 'end' ? 100 : pos.x, ay === 'start' ? 0 : ay === 'end' ? 100 : 50];
 }
 
-function BannerContainerPoints({ position, onPick, hint, wrapInfo = false }) {
-  const [hx, vy] = effective(position);
+function BannerContainerPoints({ position, onPick, hint, wrapInfo = false, label = 'Posição do container' }) {
+  const [hx, vy] = position ? effective(position) : [null, null];
   const value = CEL_POINTS.find((p) => p.pos.x === hx && p.pos.y === vy)?.key ?? null;
   return <PosicaoTexto component="edweb_preview_position" points="grid" largePoints size={[1200, 675]}
-    label="Posição do container" positions={CEL_POSITIONS} value={value} hint={hint} wrapInfo={wrapInfo} titled={wrapInfo}
+    label={label} positions={CEL_POSITIONS} value={value} hint={hint} wrapInfo={wrapInfo} titled={wrapInfo}
     onChange={(key) => onPick(CEL_POINTS.find((p) => p.key === key).pos)} />;
 }
 
@@ -300,3 +300,143 @@ export function ContainerModelsPanel({ draft, update, block, comp, device }) {
 // Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
 ContainerCssPanel.deviceAware = true;
 ContainerModelsPanel.deviceAware = true;
+
+/* ── Posição e Alinhamento de Texto dos elementos FORA do Container (2026-12-20) ─────────────────────────────
+ * Epígrafe, Título, Subtítulo, Números e Botão CTA: a mesma escolha do "Posição do container" e o mesmo "Alinhamento
+ * de Texto", gravados em blocks.container.<bloco>.solo.<membro> = {position, positionMobile, align, alignMobile}
+ * (App\Content\ContainerElement::normalizeSolo). Sem posição = no fluxo do bloco (como sempre). Com posição, o
+ * elemento fica solto como um container próprio, no ponto exato; quem cai no mesmo ponto fica um em cima do outro e
+ * quem divide a linha divide a largura. Dentro do Container a aba Posição some (vale a do Container).
+ * legacy(draft): valor antes de existir a entrada salva (Números: a Posição antiga, convertida como no PHP). */
+export function useSolo(draft, update, block, member, legacy = null) {
+  const [cel, save] = useContainer(draft, update, block);
+  const all = cel.solo && !Array.isArray(cel.solo) ? cel.solo : {};
+  const cur = all[member] ?? legacy?.(draft) ?? {};
+  return [cur, (patch) => save({ solo: { ...all, [member]: { ...cur, ...patch } } })];
+}
+/** Elemento dentro do Container? (a aba Posição some) */
+export const soloInContainer = (draft, block, member) => (getIn(draft, `blocks.container.${block}.members`) ?? []).includes(member);
+
+const ALIGN_OPTIONS = [{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }];
+function SoloAlign({ cur, save, mobile = false }) {
+  const placed = Boolean(cur.position);
+  const own = mobile ? cur.alignMobile ?? null : cur.align ?? null;
+  const value = mobile ? own ?? cur.align ?? null : own;
+  const hint = mobile
+    ? (own ? 'Alinhamento próprio do celular.' : 'Segue o Desktop até você escolher um alinhamento para o celular.')
+    : (own ? null : placed ? 'Segue o lado da posição até você escolher um alinhamento.' : 'Segue o alinhamento do bloco até você escolher um.');
+  return (
+    <div className="edweb_botoes_segmentados edweb-control">
+      <div className="edweb_title"><span className="edweb_rotulo">Alinhamento de Texto{mobile ? ' (Mobile)' : ''}</span></div>
+      <Segmented label="Alinhamento de Texto" value={value} onChange={(align) => save(mobile ? { alignMobile: align } : { align })}
+        classes={{ bar: 'edweb_segmented', btn: 'edweb_segmented_btn' }} options={ALIGN_OPTIONS} />
+      {hint && <div className="edweb_wrap_info"><p className="edweb_hint">{hint}</p></div>}
+      {own && (
+        <div className="edweb_buttons">
+          <button type="button" className="edweb_btn" onClick={() => save(mobile ? { alignMobile: null } : { align: null })}>
+            <span className="edweb_texto">{mobile ? 'Igual ao Desktop' : placed ? 'Seguir a posição' : 'Seguir o bloco'}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Grade 5 × 3 do Desktop. Sem ponto escolhido = no fluxo do bloco (o botão "No fluxo do bloco" saiu em 2026-12-21). */
+export function SoloGrid({ cur, save, noun, label = null }) {
+  const position = cur.position ?? null;
+  return (
+    <>
+      <BannerContainerPoints position={position} onPick={(p) => save({ position: p })} wrapInfo
+        label={label ?? `Posição ${noun}`}
+        hint={position
+          ? 'Fora do Container, o elemento fica solto no ponto escolhido, como um container próprio. No mesmo ponto, um fica em cima do outro; na mesma linha, dividem a largura.'
+          : 'No fluxo do bloco (como sempre). Escolha um ponto para soltar o elemento, como um container próprio.'} />
+    </>
+  );
+}
+
+/** Grade do celular (Banner, Sobre, Topo e Footer: 3 × 3 numa prévia de celular; demais: a 5 × 3) + "Igual ao Desktop". */
+export function SoloGridMobile({ cur, save, block, noun, label = null }) {
+  const position = cur.position ?? null;
+  const own = cur.positionMobile ?? null;
+  if (!position) {
+    return <div className="edweb_wrap_info"><p className="edweb_hint">No fluxo do bloco. Para posicionar no celular, escolha primeiro um ponto no Desktop.</p></div>;
+  }
+  let grid;
+  if (BANNER_CEL.includes(block)) {
+    const [hx, vy] = effective(position);
+    const shown = own ?? { x: hx <= 30 ? 'left' : hx >= 70 ? 'right' : 'center', y: vy === 0 ? 'top' : vy === 100 ? 'bottom' : 'middle' };
+    grid = (
+      <PosicaoTexto component="edweb_preview_position" points="grid-mobile" size={[9, 16]} label={label ? `${label} no celular` : `Posição ${noun} no celular`}
+        positions={MOBILE_POSITIONS} value={`${shown.y}-${shown.x}`} wrapInfo titled
+        hint={own ? 'Posição própria do celular (telas de até 767 px).' : 'Segue a posição do Desktop até você escolher outra para o celular.'}
+        onChange={(key) => { const [y, x] = key.split('-'); save({ positionMobile: { x, y } }); }} />
+    );
+  } else {
+    grid = (
+      <BannerContainerPoints position={own ?? position} onPick={(p) => save({ positionMobile: p })} wrapInfo
+        label={label ? `${label} no celular` : `Posição ${noun} no celular`}
+        hint={own ? 'Posição própria do celular: linhas de cima e do meio = acima do conteúdo; de baixo = abaixo. A coluna define o lado.' : 'Segue a posição do Desktop até você escolher outra para o celular.'} />
+    );
+  }
+  return (
+    <>
+      {grid}
+      {own && (
+        <div className="edweb_buttons">
+          <button type="button" className="edweb_btn" onClick={() => save({ positionMobile: null })}>
+            <span className="edweb_texto">Igual ao Desktop</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** <Elemento> › Posição (Desktop): grade + Alinhamento de Texto. */
+export function SoloPositionPanel({ draft, update, block, member, noun }) {
+  const [cur, save] = useSolo(draft, update, block, member);
+  return <><SoloGrid cur={cur} save={save} noun={noun} /><SoloAlign cur={cur} save={save} /></>;
+}
+
+/** <Elemento> › Posição (Mobile): posição própria do celular (vazio = a do Desktop) + Alinhamento de Texto (Mobile). */
+export function SoloMobilePositionPanel({ draft, update, block, member, noun }) {
+  const [cur, save] = useSolo(draft, update, block, member);
+  return <><SoloGridMobile cur={cur} save={save} block={block} noun={noun} /><SoloAlign cur={cur} save={save} mobile /></>;
+}
+
+/** Aba "Posição" das janelas de Epígrafe, Título, Subtítulo e Botão CTA (textElement.js / ctaElement.js). */
+export function soloPositionTab({ block, member, noun }) {
+  return {
+    id: 'position', label: 'Posição',
+    visible: (draft) => !soloInContainer(draft, block, member),
+    children: [
+      { id: 'pos', label: 'Posição', Component: SoloPositionPanel, props: { block, member, noun }, device: 'desktop', errorPrefixes: [] },
+      { id: 'pos-m', label: 'Posição', Component: SoloMobilePositionPanel, props: { block, member, noun }, device: 'mobile', errorPrefixes: [] },
+    ],
+  };
+}
+
+/**
+ * Aba "Posição" dos Elementos Opcionais (2026-12-21: Serviços › Advantage, Caseart e Locks; Values › Advantage): a mesma
+ * grade, com o rótulo "Posição de elemento" (membro "items" de App\Content\ContainerElement), Desktop e Mobile.
+ */
+function ItemsPositionPanel({ draft, update, block, label }) {
+  const [cur, save] = useSolo(draft, update, block, 'items');
+  return <SoloGrid cur={cur} save={save} label={label} />;
+}
+function ItemsMobilePositionPanel({ draft, update, block, label }) {
+  const [cur, save] = useSolo(draft, update, block, 'items');
+  return <SoloGridMobile cur={cur} save={save} block={block} label={label} />;
+}
+/** label: o rótulo da grade (ex.: "Posição de Steps" no Process); padrão "Posição de elemento". */
+export function itemsPositionTab(block, label = 'Posição de elemento') {
+  return {
+    id: 'position', label: 'Posição',
+    children: [
+      { id: 'pos', label: 'Posição', Component: ItemsPositionPanel, props: { block, label }, device: 'desktop', errorPrefixes: [] },
+      { id: 'pos-m', label: 'Posição', Component: ItemsMobilePositionPanel, props: { block, label }, device: 'mobile', errorPrefixes: [] },
+    ],
+  };
+}

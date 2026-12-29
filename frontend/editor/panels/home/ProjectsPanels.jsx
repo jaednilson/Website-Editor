@@ -1,11 +1,14 @@
 /** Painéis específicos do bloco 4 — Projetos (portfólio). */
 import { useState } from 'react';
 import { Button, IconButton, ImageUpload, RangeField, TextField } from '../../ui/index.js';
+import { useRequestedItem } from '../../lib/openItem.js';
 
 /** Projetos › Lista: adicionar, remover, reordenar e editar cada projeto (foto, nome, legenda, link). */
 export function ProjectsItemsPanel({ draft, update, api, errors, limits, images }) {
   const items = draft.projects.items;
+  // clique no item na tela abre este item (2026-12-20)
   const [open, setOpen] = useState(0);
+  useRequestedItem('projects.items', setOpen);
   const setItems = (next) => update('projects.items', next);
 
   const move = (i, dir) => {
@@ -27,7 +30,7 @@ export function ProjectsItemsPanel({ draft, update, api, errors, limits, images 
           const hasError = Object.keys(errors).some((k) => k.startsWith(`projects.items.${i}.`));
           const thumb = item.image?.variants?.[0]?.src;
           return (
-            <li key={i} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
+            <li key={i} data-ed-list-item={`projects.items:${i}`} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
               <div className="ed-card-item__head">
                 <button type="button" className="ed-card-item__toggle" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
                   <span className="ed-card-item__thumb">{thumb ? <img src={thumb} alt="" /> : null}</span>

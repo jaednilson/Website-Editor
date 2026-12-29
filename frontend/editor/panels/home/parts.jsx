@@ -101,7 +101,9 @@ export function BlockElementsPanel({ draft, device, update, select, selectIn, it
     const on = isOn(el);
     const desc = typeof el.desc === 'function' ? el.desc(draft) : el.desc;
     const m = memberOf(el);
-    const handle = m && on;
+    // Alça ⠿ (2026-12-20, o editor todo): aparece e arrasta também com o elemento desligado — a ordem no Container
+    // fica pronta; no site o elemento desligado continua sem aparecer
+    const handle = Boolean(m);
     const i = members.indexOf(m);
     const onKey = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {

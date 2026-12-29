@@ -54,7 +54,9 @@ $mobileCss = '';
     $video = $slide['video'];
     $path = "banner.slider.slides.{$i}";
     $button = $slide['button'];
-    $hasButton = $button['label'] !== '' && $button['href'] !== '';
+    // Editor (2026-12-20): com 1 letra no Texto do botão o botão já aparece (para ver a cor); apagou, some.
+    // Site publicado: só com texto e link (sem link seria um botão que não leva a lugar nenhum).
+    $hasButton = $button['label'] !== '' && ($button['href'] !== '' || $editable);
     $colors = $slideVars($slide);
     $style = implode(';', array_map(static fn ($name, $color) => "{$name}:{$color}", array_keys($colors), $colors));
     // Mobile: o que muda no celular (BannerSlider::slideForMobile)
@@ -103,7 +105,7 @@ $mobileCss = '';
               <p class="banner-slider__text"<?= $ed(['text' => "{$path}.text"]) ?>><?= t($slide['text']) ?></p>
             <?php endif; ?>
             <?php if ($hasButton): ?>
-              <a class="btn btn--accent banner-slider__btn" href="<?= e($button['href']) ?>"><?= e($button['label']) ?></a>
+              <a class="btn btn--accent banner-slider__btn"<?= $button['href'] !== '' ? ' href="' . e($button['href']) . '"' : ' aria-disabled="true"' ?>><?= e($button['label']) ?></a>
             <?php endif; ?>
           </div>
         </div>

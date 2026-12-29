@@ -2,8 +2,9 @@ import { useId, useMemo, useState } from 'react';
 import { ColorField } from '../../ui/index.js';
 import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
 import { Status } from '../../ui/Status.jsx';
+import { HeaderControls } from '../../ui/ControlTitle.jsx';
 import { colorGroups } from '../../lib/colorGroups.js';
-import { contrast, isDark } from '../../lib/color.js';
+import { contrast, isDark, ratioText as fmtRatio } from '../../lib/color.js';
 import { getIn } from '../../lib/path.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -12,12 +13,14 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * Cores de um texto. No Mobile, uma cor vazia herda a escolha do Desktop.
  */
 /** paletaNova: "## Paleta de Cores | Sem hover | Com Warning" (doc_biblioteca_estilos.md) — componentes Título/Subtítulo/Texto/Epígrafe (textColorChild). */
-export default function TextColorPanel({ draft, site, update, errors, path, bgPath, label, device, paletaNova = false }) {
+/** bgColor (opcional, 2026-12-20): o fundo real já calculado (ex.: fundo automático dos cards), no lugar de bgPath. */
+/** autoInkOf (opcional, 2026-12-20): a cor do Automático quando não é a do texto, ex.: o número dos Números (destaque no fundo claro). */
+export default function TextColorPanel({ draft, site, update, errors, path, bgPath, bgColor, label, device, paletaNova = false, autoInkOf = null }) {
   const mobile = device === 'mobile';
   const devicePath = `${path}.${mobile ? 'mobile' : 'desktop'}`;
   const value = getIn(draft, devicePath) ?? '';
   const desktopColor = getIn(draft, `${path}.desktop`);
-  const bg = bgPath ? getIn(draft, bgPath) : undefined;
+  const bg = bgColor ?? (bgPath ? getIn(draft, bgPath) : undefined);
   // Mobile (2026-12-20): o fundo do celular é a Cor de Fundo Mobile (BlockBg colorMobile; vazio = a do Desktop).
   // <x>.background.color → <x>.background.colorMobile (Banner/Topo) · <x>.background → <x>.bg.colorMobile (blocos)
   const mobileBgPath = !bgPath ? null : /\.background\.color$/.test(bgPath) ? `${bgPath}Mobile`
@@ -37,11 +40,11 @@ export default function TextColorPanel({ draft, site, update, errors, path, bgPa
     // (color_is_dark() do PHP = isDark() do editor; .is-dark no bloco; site = rascunho inteiro → site.site.colors).
     // No celular o site continua escolhendo a tinta pelo fundo Desktop (.is-dark); o contraste é medido no fundo Mobile.
     const auto = !effective && HEX.test(bg ?? '') && HEX.test(shownBg ?? '');
-    const autoInk = auto ? (isDark(bg) ? (site?.site?.colors?.textDark || '#ffffff') : (site?.site?.colors?.text || '#1b1f24')) : null;
+    const autoInk = !auto ? null : autoInkOf ? autoInkOf(bg, site) : (isDark(bg) ? (site?.site?.colors?.textDark || '#ffffff') : (site?.site?.colors?.text || '#1b1f24'));
     const shownRatio = ratio ?? (HEX.test(autoInk ?? '') ? contrast(autoInk, shownBg) : null);
     // .edweb_status no rótulo (o texto é o que precisa de contraste) e o aviso em .edweb_wrap_info > .edweb_warning > strong
     const low = shownRatio !== null && shownRatio < 4.5;
-    const ratioText = shownRatio === null ? '' : `${shownRatio.toFixed(1).replace('.', ',')}:1`;
+    const ratioText = shownRatio === null ? '' : fmtRatio(shownRatio);
     const fromDesktop = mobile && !value && Boolean(desktopColor);
     const who = ratio === null && autoInk ? `Automático (${autoInk}): c` : fromDesktop ? `Cor do Desktop (${desktopColor}): c` : 'C';
     const where = ownMobileBg ? 'o fundo Mobile' : 'o fundo';
@@ -52,7 +55,7 @@ export default function TextColorPanel({ draft, site, update, errors, path, bgPa
         specials={[{ value: '', name: mobile ? 'Usar cor do Desktop' : 'Automático' }]} error={errors[devicePath]}
         automaticColor={mobile ? desktopColor : undefined} wrapInfo
         warning={low && (ratio === null
-          ? <><strong>O Automático tem pouco contraste com {ownMobileBg ? 'o fundo Mobile' : 'este fundo'} ({ratioText}).</strong> {ownMobileBg ? 'No celular o site usa a cor de texto escolhida pelo fundo Desktop' : 'Nem o texto claro nem o escuro do site chegam a 4,5:1'}; escolha uma cor sem a bolinha laranja.</>
+          ? <><strong>O Automático tem pouco contraste com {ownMobileBg ? 'o fundo Mobile' : 'este fundo'} ({ratioText}).</strong> {ownMobileBg ? 'No celular o site usa a cor de texto escolhida pelo fundo Desktop' : autoInkOf ? `O Automático usa ${autoInk}, abaixo de 4,5:1` : 'Nem o texto claro nem o escuro do site chegam a 4,5:1'}; escolha uma cor sem a bolinha laranja.</>
           : <><strong>{fromDesktop ? 'A cor do Desktop tem pouco' : 'Pouco'} contraste com {where} ({ratioText}).</strong> O ideal é 4,5:1 ou mais; prefira uma opção sem a bolinha laranja.</>)}
         onChange={(v) => update(devicePath, v)} />
     );
@@ -65,7 +68,7 @@ export default function TextColorPanel({ draft, site, update, errors, path, bgPa
         onChange={(v) => update(devicePath, v)} />
       {ratio !== null && ratio < 4.5 && (
         <p className="ed-warning" role="status">
-          Pouco contraste com o fundo ({ratio.toFixed(1)}:1). O ideal é 4.5:1 ou mais.
+          Pouco contraste com o fundo ({fmtRatio(ratio)}). O ideal é 4,5:1 ou mais.
         </p>
       )}
     </>
@@ -86,13 +89,14 @@ export function textColorChild(textPath, label, bgPath) {
  * Cores de um texto em todos os itens de uma lista (cards, contatos...).
  * Padrão: "Todos os itens" (a cor vale para a lista inteira, numa alteração só); dá para escolher um item.
  */
-/** itemLabel: rótulo do seletor de item (padrão "Item"; ex.: "Item pergunta" no Faq › Aparência). */
-export function ListTextColorPanel({ listPath, field, bgPath, label, itemLabel = 'Item', ...props }) {
+/** itemLabel: rótulo do seletor de item (padrão "Item"; ex.: "Item pergunta" no Faq › Aparência).
+ *  allOnly (2026-12-21): sem o seletor de item — a cor vale sempre para todos, com a paleta nova e o status (4,5:1). */
+export function ListTextColorPanel({ listPath, field, bgPath, label, itemLabel = 'Item', allOnly = false, ...props }) {
   const items = getIn(props.draft, listPath) ?? [];
   const [selected, setSelected] = useState('all');
   const selectId = useId();
   if (!items.length) return <p className="edweb_hint">Adicione um item à lista.</p>;
-  const index = selected === 'all' ? 'all' : Math.min(selected, items.length - 1);
+  const index = allOnly || selected === 'all' ? 'all' : Math.min(selected, items.length - 1);
 
   let panel;
   if (index === 'all') {
@@ -119,9 +123,10 @@ export function ListTextColorPanel({ listPath, field, bgPath, label, itemLabel =
     panel = (
       <>
         {mixed && <p className="ed-warning" role="status">Os itens estão com cores diferentes. Escolher uma cor aqui aplica a mesma em todos.</p>}
-        <TextColorPanel {...props} draft={draft} update={update} path={`__all.textColors.${field}`} label={label} bgPath={bgPath} />
+        <TextColorPanel {...props} draft={draft} update={update} path={`__all.textColors.${field}`} label={label} bgPath={bgPath} paletaNova={allOnly || props.paletaNova} />
       </>
     );
+    if (allOnly) return panel;
   } else {
     panel = <TextColorPanel {...props} path={`${listPath}.${index}.textColors.${field}`} label={label} bgPath={bgPath} />;
   }
@@ -174,6 +179,20 @@ export function FaqLookPanel(props) {
   );
 }
 FaqLookPanel.deviceAware = true;
+
+/**
+ * Faq › Advantage › Estilo › Personalização (2026-12-21): Cor de pergunta e Cor de resposta para todas as perguntas
+ * (sem seletor de item), na ## Paleta de Cores | Sem hover | Com Warning, com status verde/vermelho (4,5:1) no fundo do bloco.
+ */
+export function FaqStylePanel(props) {
+  return (
+    <HeaderControls.Provider value="doc">
+      <ListTextColorPanel {...props} allOnly listPath="faq.items" field="q" label="Cor de pergunta" bgPath="faq.background" />
+      <ListTextColorPanel {...props} allOnly listPath="faq.items" field="a" label="Cor de resposta" bgPath="faq.background" />
+    </HeaderControls.Provider>
+  );
+}
+FaqStylePanel.deviceAware = true;
 
 // Painéis com campos por dispositivo (prop device): o seletor All | Desktop | Mobile fica liberado (deviceSync.childHasDevices)
 TextColorPanel.deviceAware = true;

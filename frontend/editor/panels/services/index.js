@@ -2,10 +2,11 @@
 import { I, blockCss, blockWindow, buttonWindow } from '../home/index.js';
 import { itemTextWindows } from '../parts/ItemTextPanel.jsx';
 import { ITEM_TEXTS } from '../itemTexts.js';
-import { ABOUT_PANELS, ICON, colorChild, headLayout, listWindow, valuesWindow } from '../about/index.js';
-import { RadiusPanel, ValuesLocksLookPanel } from '../about/AboutPagePanels.jsx';
-import { FaqLookPanel, listTextColorsTab, textColorChild } from '../home/TextColorPanel.jsx';
-import { AreasHqPanel, AreasPanel, AreasStatesLookPanel, AreasStatesPanel, FaqPanel, ServicesList2Panel, ServicesListPanel, WhyItemsPanel } from './ServicesPagePanels.jsx';
+import { ABOUT_PANELS, ICON, colorChild, headLayout, valuesStdWindow } from '../about/index.js';
+import { itemsPositionTab } from '../ContainerPanels.jsx';
+import { ServicesStylePanel } from '../about/AboutPagePanels.jsx';
+import { FaqLookPanel, FaqStylePanel, textColorChild } from '../home/TextColorPanel.jsx';
+import { AreasHqPanel, AreasPanel, AreasStatesLookPanel, AreasStatesPanel, FaqPanel, ServicesList2Panel, ServicesListPanel } from './ServicesPagePanels.jsx';
 
 const PIN = 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z';
 const FAQ = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01';
@@ -21,8 +22,9 @@ const servicesWindow = (title, Component, look, cssScope) => ({
       id: 'style',
       label: 'Estilo',
       children: [
-        { id: 'look', label: 'Aparência', Component: ValuesLocksLookPanel, props: { services: { look, radius: look === 'look' } },
-          errorPrefixes: [...(look === 'look' ? ['list.imageRadius'] : []), new RegExp(`^list\\.items\\.\\d+\\.(${look}|textColors)\\.`)] },
+        // Personalizar (2026-12-21): o mesmo painel no Advantage (look) e no Locks (look2), para todos os serviços
+        { id: 'look', label: 'Personalizar', Component: ServicesStylePanel, props: { look },
+          errorPrefixes: [look === 'look' ? 'list.itemsGap' : 'list.items2Gap', new RegExp(`^list\\.items\\.\\d+\\.(${look}|textColors)\\.`)] },
         { ...blockCss('list', cssScope, 'em cada serviço'), label: 'CSS' },
       ],
     },
@@ -62,17 +64,12 @@ export const SERVICES_PANELS = {
     title: 'Por que nos escolher',
     block: 'why',
     elements: [
-      { id: 'why-items', name: 'Cards', desc: (d) => `${d.why.items.length} diferencial(is) com ícone.`, path: 'why.itemsVisible', unique: true, offWhenOn: ['why.locksVisible'], icon: ICON.values },
-      { id: 'why-locks', name: 'Locks', desc: 'Cards com ícones grandes que se alternam.', path: 'why.locksVisible', unique: true, offWhenOn: ['why.itemsVisible'], icon: ICON.values },
+      // Why (2026-12-21): Cards e Locks removidos; um só elemento = clone do Values › Advantage
+      { id: 'why-items', name: 'Cards', desc: (d) => `${d.why.items.length} card(s) com ícone, título e texto.`, path: 'why.itemsVisible', unique: true, icon: ICON.values },
     ],
     blockChildren: [colorChild('why'), headLayout('why', 'cards')],
   }),
-  'why-locks': valuesWindow(false, 'why'),
-  'why-items': listWindow({
-    title: 'Cards', block: 'why', Component: WhyItemsPanel, errorPrefix: 'why.items', cssLabel: 'em cada card',
-    colors: listTextColorsTab('why.items', { title: 'Título', text: 'Texto' }),
-    look: { id: 'look', label: 'Aparência', Component: RadiusPanel, props: { path: 'why.radius', maxKey: 'cardRadiusMax', label: 'Arredondamento dos cards' }, errorPrefixes: ['why.radius'] },
-  }),
+  'why-items': valuesStdWindow(true, 'why'), // Why (2026-12-21) = Values › Advantage
 
   // ---------- Áreas atendidas ----------
   areas: blockWindow({
@@ -86,25 +83,39 @@ export const SERVICES_PANELS = {
     ],
     blockChildren: [colorChild('areas'), headLayout('areas', 'cidades', false)],
   }),
-  // States (2026-12-17): conteúdo (Sede, Estados) | Estilo (CSS)
+  // Areas › Advantage / Locks (2026-12-21): menus padronizados Local | Posição | Estilo (Personalizar, CSS).
+  // Local mantém o conteúdo de cada um (Locks: Estados + Sede; Advantage: lista de cidades).
   'areas-states': {
     title: 'States',
+    keepOrder: true,
     defaultTab: 'items',
     tabs: [
-      { id: 'items', label: 'Áreas', children: [ // não segue o nome do elemento: aba de conteúdo fixa "Áreas"
+      { id: 'items', label: 'Local', children: [ // aba de conteúdo fixa: não segue o nome do elemento
         { id: 'list', label: 'Estados', Component: AreasStatesPanel, errorPrefixes: ['areas.states.items'] },
         { id: 'hq', label: 'Sede', Component: AreasHqPanel, errorPrefixes: ['areas.states.hq'] },
       ] },
+      itemsPositionTab('areas'),
       { id: 'style', label: 'Estilo', children: [
-        { id: 'look', label: 'Aparência', Component: AreasStatesLookPanel, errorPrefixes: ['areas.states.look'] },
+        { id: 'look', label: 'Personalizar', Component: AreasStatesLookPanel, errorPrefixes: ['areas.states.look'],
+          errorPrefixesByDevice: { desktop: [/^areas\.states\.(hq|items\.\d+)\.textColors\.\w+\.desktop$/], mobile: [/^areas\.states\.(hq|items\.\d+)\.textColors\.\w+\.mobile$/] } },
         { ...blockCss('areas', 'states', 'no States'), label: 'CSS' },
       ] },
     ],
   },
-  'areas-items': listWindow({
-    title: 'Cidades', block: 'areas', Component: AreasPanel, errorPrefix: 'areas.items', cssLabel: 'em cada cidade',
-    colors: { id: 'colors', label: 'Cores', children: [textColorChild('areas.items', 'Cidades')] },
-  }),
+  'areas-items': {
+    title: 'Cidades',
+    keepOrder: true,
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: 'Local', children: [{ id: 'list', label: 'Lista', Component: AreasPanel, errorPrefixes: ['areas.items'] }] },
+      itemsPositionTab('areas'),
+      { id: 'style', label: 'Estilo', children: [
+        // Personalizar = a antiga aba Cores (cor das cidades) até ganhar os controles padrão
+        { ...textColorChild('areas.items', 'Cidades', 'areas.background'), id: 'look', label: 'Personalizar' },
+        { ...blockCss('areas', 'item', 'em cada cidade'), label: 'CSS' },
+      ] },
+    ],
+  },
 
   // ---------- Perguntas frequentes ----------
   faq: blockWindow({
@@ -118,21 +129,21 @@ export const SERVICES_PANELS = {
     ],
     blockChildren: [colorChild('faq'), headLayout('faq', 'perguntas', false)],
   }),
-  // Perguntas (2026-12-17): Perguntas | Estilo (Aparência: item + cor de pergunta e de resposta; CSS)
-  'faq-items': (() => {
-    const w = listWindow({
-      title: 'Perguntas', block: 'faq', Component: FaqPanel, errorPrefix: 'faq.items', cssLabel: 'em cada pergunta',
-      look: {
-        id: 'look', label: 'Aparência', Component: FaqLookPanel,
-        errorPrefixesByDevice: {
-          desktop: [/^faq\.items\.\d+\.textColors\.(q|a)\.desktop$/],
-          mobile: [/^faq\.items\.\d+\.textColors\.(q|a)\.mobile$/],
-        },
-      },
-    });
-    // Ordem fixa Perguntas | Estilo; no Estilo: Aparência | CSS
-    return { ...w, keepOrder: true, tabs: w.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'look' ? c : { ...c, label: 'CSS' })) } : t)) };
-  })(),
+  // Faq › Advantage (2026-12-21): Questions | Posição | Estilo (Personalização para todas as perguntas, CSS)
+  'faq-items': {
+    title: 'Perguntas',
+    keepOrder: true,
+    defaultTab: 'items',
+    tabs: [
+      { id: 'items', label: 'Questions', children: [{ id: 'list', label: 'Lista', Component: FaqPanel, errorPrefixes: ['faq.items'] }] },
+      itemsPositionTab('faq'),
+      { id: 'style', label: 'Estilo', children: [
+        { id: 'look', label: 'Personalização', Component: FaqStylePanel,
+          errorPrefixesByDevice: { desktop: [/^faq\.items\.\d+\.textColors\.(q|a)\.desktop$/], mobile: [/^faq\.items\.\d+\.textColors\.(q|a)\.mobile$/] } },
+        { ...blockCss('faq', 'item', 'em cada pergunta'), label: 'CSS' },
+      ] },
+    ],
+  },
   // Locks (2026-12-17): mesmos menus de Perguntas (Perguntas | Estilo › Aparência + CSS); CSS no quadro Locks
   'faq-locks': {
     title: 'Locks',
@@ -174,8 +185,7 @@ export function servicesRegionOf(key) {
     if (field === 'itemsVisible') return 'areas-items';
   }
   if (block === 'why') {
-    if (['locks', 'locksVisible'].includes(field) || (field === 'css' && sub === 'locks') || (field === 'items' && ['lk', 'icons'].includes(key.split('.')[3]))) return 'why-locks';
-    if (field === 'itemsVisible') return 'why-items';
+    if (['items', 'itemsVisible', 'advantage', 'radius'].includes(field)) return 'why-items'; // Why (2026-12-21): só o Advantage
   }
   if (field === 'css') {
     if (sub === block) return block;

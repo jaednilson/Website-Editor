@@ -2,9 +2,11 @@
 import { useId, useMemo, useState } from 'react';
 import { Button, ColorField, Field, IconButton, ImageUpload, RangeField, SegmentedField, TextField } from '../../ui/index.js';
 import { colorGroups } from '../../lib/colorGroups.js';
-import { contrast } from '../../lib/color.js';
 import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
 import { ItemList, Textarea, ValuesItemsPanel } from '../about/AboutPagePanels.jsx';
+import TextColorPanel from '../home/TextColorPanel.jsx';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
+import { HeaderControls } from '../../ui/ControlTitle.jsx';
 
 /** Por que nos escolher › Cards (mesmo painel dos valores da About). */
 export const WhyItemsPanel = (props) => <ValuesItemsPanel {...props} block="why" />;
@@ -164,65 +166,82 @@ export function AreasStatesPanel(props) {
 }
 
 /**
- * States › Estilo › Aparência (2026-12-17). Biblioteca: ## Cores de fundo sem hover (.edweb_cores_nohover),
- * ## Toggle Switch em linha (.edweb_toggle_switch), ## Botoes Segmentados (SegmentedField).
+ * States › Estilo › Personalizar (2026-12-17; ordem e status 2026-12-21). Biblioteca: ## Paleta de Cores (CoresPaleta / TextColorPanel
+ * paletaNova, status verde/vermelho 4,5:1), ## Toggle Switch em linha (.edweb_toggle_switch), ## Botoes Segmentados (SegmentedField).
+ * Cores de texto = textColors (Desktop | Mobile) de cada texto: títulos e subtítulos valem para todos os estados; os da sede, só para ela.
  */
-export function AreasStatesLookPanel({ draft, update, errors, site, limits }) {
-  const look = { bg: '', title: '', text: '', badge: true, align: 'left', hqAlign: 'left', lines: true, gap: 16, vgap: 24, radius: 14, ...(draft.areas.states.look ?? {}) };
+const ST_RANGE = { root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' };
+export function AreasStatesLookPanel(props) {
+  const { draft, update, errors, site, limits } = props;
+  const st = draft.areas.states;
+  const look = { bg: '', badge: true, align: 'left', hqAlign: 'left', lines: true, gap: 16, vgap: 24, radius: 14, pin: '', ...(st.look ?? {}) };
   const set = (k) => (v) => update(`areas.states.look.${k}`, v);
   const switchId = useId();
   const linesId = useId();
   const ALIGN = [{ value: 'left', label: 'Esquerda' }, { value: 'center', label: 'Centro' }, { value: 'right', label: 'Direita' }];
   const logoImage = site?.header?.logo?.image;
   const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Cor de fundo: também "Transparente" (2026-12-17) — os cards mostram o fundo do bloco
-  const color = (k, label, hint) => (
-    <ColorField component="edweb_cores_nohover" label={label} value={look[k] ?? ''} groups={groups}
-      specials={k === 'bg' ? [{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }] : [{ value: '', name: 'Automático' }]}
-      error={errors[`areas.states.look.${k}`]} hint={hint} onChange={set(k)} />
-  );
-  // Pouco contraste entre a cor escolhida e o fundo escolhido (só quando os dois são cores definidas)
-  const lowContrast = (k) => {
-    if (!/^#[0-9a-f]{6}$/i.test(look[k] ?? '') || !/^#[0-9a-f]{6}$/i.test(look.bg ?? '')) return null;
-    const r = contrast(look[k], look.bg);
-    return r < 4.5 ? <p className="ed-warning" role="status">Pouco contraste com o fundo dos cards ({r.toFixed(1)}:1). O ideal é 4.5:1 ou mais.</p> : null;
+  // Fundo onde o texto fica: a cor dos cards; Automático / Transparente = o fundo do bloco (com o fundo Mobile dele)
+  const ownBg = /^#[0-9a-f]{6}$/i.test(look.bg ?? '');
+  const bgProps = ownBg ? { bgColor: look.bg } : { bgPath: 'areas.background' };
+  // Títulos e subtítulos dos estados: caminho virtual "_all" aplicado em todos os estados
+  const items = st.items ?? [];
+  const vDraft = { ...draft, _all: { textColors: items[0]?.textColors ?? {} } };
+  const vUpdate = (path, v) => {
+    if (!path.startsWith('_all.')) return update(path, v);
+    const [, , field, dev] = path.split('.'); // _all.textColors.<field>.<device>
+    update('areas.states.items', items.map((it) => ({ ...it, textColors: { ...(it.textColors ?? {}), [field]: { ...(it.textColors?.[field] ?? {}), [dev]: v } } })));
   };
+  const mixed = ['title', 'text'].some((f) => items.some((it) => JSON.stringify(it.textColors?.[f] ?? {}) !== JSON.stringify(items[0]?.textColors?.[f] ?? {})));
   return (
-    <>
-      {color('bg', 'Cor de fundo', 'Fundo do card da sede e dos cards dos estados. Automático = o tom dos cards do bloco; Transparente = sem fundo (aparece o fundo do bloco). Fundo escuro deixa o texto claro.')}
-      {color('title', 'Cor dos títulos', 'Nome da sede e nome de cada estado.')}
-      {lowContrast('title')}
-      {color('text', 'Cor do texto da Sede', 'Texto abaixo do nome da sede.')}
-      {lowContrast('text')}
-      <div className="edweb_toggle_switch">
-        <div className="edweb_rotulo">Botão Contato
+    <HeaderControls.Provider value="doc">
+      {mixed && <p className="ed-warning" role="status">Os estados estavam com cores diferentes entre si. O que mudar aqui vale para todos.</p>}
+      {items.length > 0 && <TextColorPanel {...props} {...bgProps} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.title" label="Cor dos títulos" />}
+      {items.length > 0 && <TextColorPanel {...props} {...bgProps} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.text" label="Cor dos subtítulos" />}
+      <TextColorPanel {...props} {...bgProps} paletaNova path="areas.states.hq.textColors.title" label="Cor do título da sede" />
+      <TextColorPanel {...props} {...bgProps} paletaNova path="areas.states.hq.textColors.text" label="Cor do subtítulo da sede" />
+      <CoresPaleta wrapInfo label="Cor do ícone (maps)" value={look.pin ?? ''} groups={groups} error={errors['areas.states.look.pin']}
+        specials={[{ value: '', name: 'Automático' }]} hint="O alfinete do card da sede. Automático: a cor do texto do bloco."
+        onChange={set('pin')} />
+      {/* Cor de fundo logo após as cores (ordem pedida 2026-12-21) */}
+      <CoresPaleta wrapInfo label="Cor de fundo" value={look.bg ?? ''} groups={groups} error={errors['areas.states.look.bg']}
+        specials={[{ value: '', name: 'Automático' }, { value: 'transparent', name: 'Transparente' }]}
+        hint="Fundo do card da sede e dos cards dos estados. Automático = o tom dos cards do bloco; Transparente = sem fundo. Fundo escuro deixa o texto claro."
+        onChange={set('bg')} />
+      {/* ## Toggle Switch em linha: .edweb_title > .edweb_rotulo + .edweb_wrap_toggle > input + label */}
+      <div className="edweb_toggle_switch edweb-control">
+        <div className="edweb_title"><span className="edweb_rotulo">Botão Contato</span></div>
+        <div className="edweb_wrap_toggle">
           <input id={switchId} className="edweb_input_switch" type="checkbox" role="switch"
             checked={look.badge !== false} onChange={(e) => set('badge')(e.target.checked)} />
           <label className="edweb_label" htmlFor={switchId}>Exibir o botão no card da sede</label>
         </div>
-        <p className="edweb_hint">Texto e link do botão ficam em Áreas › Sede.</p>
+        <div className="edweb_wrap_info"><p className="edweb_hint">Texto e link do botão ficam em Local › Sede.</p></div>
       </div>
-      <SegmentedField label="Alinhamento do texto da Sede" value={look.hqAlign ?? 'left'} options={ALIGN} onChange={set('hqAlign')}
-        hint="Só o nome e o texto da sede (ex.: Marietta, GA (Headquarters))." />
-      <SegmentedField label="Alinhamento do texto dos estados" value={look.align ?? 'left'} options={ALIGN} onChange={set('align')}
+      <SegmentedField label="Alinhamento do subtítulo da Sede" value={look.hqAlign ?? 'left'} options={ALIGN} onChange={set('hqAlign')}
+        hint="O nome e o texto da sede (ex.: Marietta, GA (Headquarters))." />
+      <SegmentedField label="Alinhamento do subtítulo dos estados" value={look.align ?? 'left'} options={ALIGN} onChange={set('align')}
         hint="Silhueta, nome e texto de cada estado." />
-      <div className="edweb_toggle_switch">
-        <div className="edweb_rotulo">Linhas
+      {/* ## Input Range: .edweb_input_range > .edweb_title > .edweb_rotulo + .edweb_range (+ .edweb_wrap_info) */}
+      <RangeField classes={ST_RANGE} label="Espaço entre os cards (horizontal)" unit="px" min={0} max={limits.statesGapMax ?? 64} value={look.gap ?? 16}
+        onChange={set('gap')} hint="Distância lado a lado entre os cards dos estados." />
+      <RangeField classes={ST_RANGE} label="Espaço entre os cards (vertical)" unit="px" min={0} max={limits.statesGapMax ?? 64} value={look.vgap ?? 24}
+        onChange={set('vgap')} hint="Distância entre o card da sede e os cards dos estados (e entre linhas de cards, no celular)." />
+      <RangeField classes={ST_RANGE} label="Arredondamento de cantos" unit="px" min={0} max={limits.cardRadiusMax ?? 32} value={look.radius ?? 14}
+        onChange={set('radius')} hint="Cantos do card da sede e dos cards dos estados." />
+      <div className="edweb_toggle_switch edweb-control">
+        <div className="edweb_title"><span className="edweb_rotulo">Linhas</span></div>
+        <div className="edweb_wrap_toggle">
           <input id={linesId} className="edweb_input_switch" type="checkbox" role="switch"
             checked={look.lines !== false} onChange={(e) => set('lines')(e.target.checked)} />
           <label className="edweb_label" htmlFor={linesId}>Contorno fino nos cards</label>
         </div>
       </div>
-      {/* ## Input Range (RangeField usa .edweb_input_range por padrão) */}
-      <RangeField label="Espaço entre os cards (horizontal)" unit="px" min={0} max={limits.statesGapMax ?? 64} value={look.gap ?? 16}
-        onChange={set('gap')} hint="Distância lado a lado entre os cards dos estados." />
-      <RangeField label="Espaço entre os cards (vertical)" unit="px" min={0} max={limits.statesGapMax ?? 64} value={look.vgap ?? 24}
-        onChange={set('vgap')} hint="Distância entre o card da sede e os cards dos estados (e entre linhas de cards, no celular)." />
-      <RangeField label="Arredondamento de cantos" unit="px" min={0} max={limits.cardRadiusMax ?? 32} value={look.radius ?? 14}
-        onChange={set('radius')} hint="Cantos do card da sede e dos cards dos estados." />
-    </>
+    </HeaderControls.Provider>
   );
 }
+// Cores de texto com Desktop e Mobile: o seletor All | Desktop | Mobile fica liberado
+AreasStatesLookPanel.deviceAware = true;
 
 /** Perguntas frequentes › Lista: pergunta e resposta. */
 export function FaqPanel(props) {

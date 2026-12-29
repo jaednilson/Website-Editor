@@ -13,13 +13,21 @@ const pair = (el, block, list, scopes, max, labels = ['Título', 'Subtítulo'], 
 
 export const ITEM_TEXTS = {
   home: [
-    ...pair('services-cards', 'services', 'services.items', ['cardTitle', 'cardText'], ['itemTitleMax', 'itemTextMax']),
-    ...pair('services-parallax', 'services', 'services.parallax.items', ['parallaxTitle', 'parallaxText'], ['parallaxTitleMax', 'parallaxTextMax']),
-    ...pair('services-locks', 'services', 'services.parallax.items', ['locksTitle', 'locksText'], ['parallaxTitleMax', 'parallaxTextMax']),
+    // Serviços (2026-12-20): os três elementos opcionais editam a mesma lista (services.parallax.items)
+    // Advantage: a cor é a de todos os cards (Estilo › Personalizar), não a do serviço
+    ...pair('services-cards', 'services', 'services.parallax.items', ['cardTitle', 'cardText'], ['parallaxTitleMax', 'parallaxTextMax']).map((row, n) => ({
+      ...row, color: `services.card.textColors.${row.field}`, colorLabel: n ? 'Cor de descrição (todos os cards)' : 'Cor de nome do serviço (todos os cards)',
+    })),
+    // Caseart e Locks (2026-12-20): como o Advantage, a cor é a de todos os cards do elemento (Estilo › Personalizar)
+    ...pair('services-parallax', 'services', 'services.parallax.items', ['parallaxTitle', 'parallaxText'], ['parallaxTitleMax', 'parallaxTextMax']).map((row, n) => ({
+      ...row, color: `services.parallax.textColors.${row.field}`, colorLabel: n ? 'Cor de descrição (todos os cards)' : 'Cor de nome do serviço (todos os cards)',
+    })),
+    ...pair('services-locks', 'services', 'services.parallax.items', ['locksTitle', 'locksText'], ['parallaxTitleMax', 'parallaxTextMax']).map((row, n) => ({
+      ...row, color: `services.locks.textColors.${row.field}`, colorLabel: n ? 'Cor de descrição (todos os cards)' : 'Cor de nome do serviço (todos os cards)',
+    })),
   ],
   about: [
     ...pair('values-items', 'values', 'values.items', ['itemsTitle', 'itemsText'], ['itemTitleMax', 'itemTextMax']),
-    ...pair('values-locks', 'values', 'values.items', ['locksTitle', 'locksText'], ['itemTitleMax', 'itemTextMax']),
     ...pair('process-steps', 'process', 'process.steps', ['stepsTitle', 'stepsText'], ['itemTitleMax', 'itemTextMax']),
     ...pair('process-locks', 'process', 'process.steps', ['locksTitle', 'locksText'], ['itemTitleMax', 'itemTextMax']),
     ...pair('process-caseart', 'process', 'process.steps', ['caseartTitle', 'caseartText'], ['itemTitleMax', 'itemTextMax']),
@@ -28,7 +36,6 @@ export const ITEM_TEXTS = {
     ...pair('list-items', 'list', 'list.items', ['itemsTitle', 'itemsText'], ['serviceTitleMax', 'serviceTextMax']),
     ...pair('list-items2', 'list', 'list.items', ['items2Title', 'items2Text'], ['serviceTitleMax', 'serviceTextMax']),
     ...pair('why-items', 'why', 'why.items', ['itemsTitle', 'itemsText'], ['itemTitleMax', 'itemTextMax']),
-    ...pair('why-locks', 'why', 'why.items', ['locksTitle', 'locksText'], ['itemTitleMax', 'itemTextMax']),
     // Cidades: lista de textos; a cor é a de todas as cidades (Cidades › Cores)
     { type: 'areas-items-title', block: 'areas', label: 'Título', list: 'areas.items', color: 'areas.textColors.items', scope: 'itemsTitle', max: 'areaMax', colorLabel: 'Cor das cidades (todas)' },
     ...pair('areas-states', 'areas', 'areas.states.items', ['statesTitle', 'statesText'], ['stateTitleMax', 'stateTextMax']),

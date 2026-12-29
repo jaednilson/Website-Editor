@@ -17,6 +17,12 @@ export function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/**
+ * Contraste para mostrar (2026-12-20): CORTADO em 1 casa, nunca arredondado para cima — 4,46:1 aparecia "4,5:1" com
+ * status vermelho (abaixo do mínimo). Vírgula decimal (pt-BR). Use em todo texto de contraste do editor.
+ */
+export const ratioText = (ratio) => `${(Math.floor(ratio * 10 + 1e-9) / 10).toFixed(1).replace('.', ',')}:1`;
+
 export function contrast(a, b) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
@@ -80,7 +86,7 @@ export function logoSuggestions(palette, { showContrast = true } = {}) {
   const describe = (value, name) => {
     if (!showContrast) return { value, name };
     const ratio = contrast(value, main);
-    return { value, name: `${name} · contraste com o logo ${ratio.toFixed(1)}:1`, low: ratio < LOGO_MIN_CONTRAST };
+    return { value, name: `${name} · contraste com o logo ${ratioText(ratio)}`, low: ratio < LOGO_MIN_CONTRAST };
   };
 
   return palette.map((color, i) => ({

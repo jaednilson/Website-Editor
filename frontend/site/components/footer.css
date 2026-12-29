@@ -216,7 +216,7 @@ a.site-footer__item:hover .site-footer__label > span { text-decoration: underlin
   position: relative;
   top: auto;
   left: var(--cel-x);
-  transform: translateX(calc(-1 * var(--cel-x)));
+  transform: translateX(calc(-1 * var(--cel-t, var(--cel-x))));
   align-self: var(--cel-ay, start);
 }
 :is(.site-footer--title-w, .site-footer--text-w) .container-element { max-width: 100%; } /* o Container cresce junto */

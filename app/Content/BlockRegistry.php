@@ -9,6 +9,8 @@ namespace App\Content;
  * Globais (o mesmo componente em todo bloco, a mesma janela no editor):
  *   eyebrow   Epígrafe — frase curta acima do título (liga/desliga em <bloco>.eyebrowVisible; pode ir para o Container).
  *             Entra em todo bloco sozinha (all()), menos no Footer; 'eyebrow' => false tira de um bloco.
+ *   stats     Números (2026-12-20) — destaques curtos (valor + descrição; liga/desliga em <bloco>.statsVisible; pode ir
+ *             para o Container). Entra em todo bloco sozinho (Banners e .site-block), menos no Footer; 'stats' => false tira.
  *   title     Título — tag h1 (sempre visível) | h2 (liga/desliga em <bloco>.titleVisible)
  *   subtitle  Subtítulo — campo "subtitle" (padrão) ou "text" (Sobre, Footer); liga/desliga em <campo>Visible
  *   button    Botão CTA — campo "button" (padrão) ou "cta" (onde "button" já é outro botão); <campo>Style
@@ -80,7 +82,7 @@ final class BlockRegistry
                     'button'   => [],
                     'image'    => [],
                 ],
-                'unique' => ['about-stats'],
+                'unique' => [], // Números virou global (2026-12-20)
             ],
             'projects' => ['container' => 'row', 'globals' => self::HOME_TEXTS + ['button' => [], 'image' => []], 'unique' => ['projects-items']],
             'testimonials' => ['container' => 'row', 'globals' => self::HOME_TEXTS + ['button' => [], 'image' => []], 'unique' => ['testimonials-items']],
@@ -97,7 +99,7 @@ final class BlockRegistry
                     'button'   => [],
                     'image'    => ['fallback' => 'about-img'],
                 ],
-                'unique' => ['story-stats'],
+                'unique' => [], // Números virou global (2026-12-20)
             ],
             'values'  => self::PAGE_BLOCK + ['unique' => ['values-items']],
             'process' => self::PAGE_BLOCK + ['unique' => ['process-steps', 'process-locks', 'process-caseart']],
@@ -112,7 +114,7 @@ final class BlockRegistry
         ],
         'contact' => [
             'hero' => self::HERO,
-            'form' => ['container' => 'row', 'globals' => self::PAGE_TEXTS + ['button' => ['field' => 'cta'], 'image' => []], 'unique' => ['form-fields', 'form-button', 'form-info']],
+            'form' => ['container' => 'row', 'globals' => self::PAGE_TEXTS + ['button' => ['field' => 'cta'], 'image' => []], 'unique' => ['form-fields', 'form-button']],
         ],
         // Páginas novas do Gerenciamento de páginas (2026-12-18; CustomPageSchema): só o Topo da página
         'page' => [
@@ -142,13 +144,14 @@ final class BlockRegistry
             foreach ($blocks as $block => $def) {
                 $g = $def['globals'];
                 // Epígrafe (menos no Footer) e Imagem relativa: globais de todo bloco (2026-12-15)
-                $g = ($comp === 'footer' ? [] : ['eyebrow' => []]) + $g + ['relImage' => []];
-                foreach (['eyebrow', 'relImage'] as $opt) {
+                // Números (2026-12-20): global de todo bloco menos o Footer, entre o Subtítulo e o Botão CTA
+                $g = ($comp === 'footer' ? [] : ['eyebrow' => []]) + $g + ['relImage' => []] + ($comp === 'footer' ? [] : ['stats' => []]);
+                foreach (['eyebrow', 'relImage', 'stats'] as $opt) {
                     if (($g[$opt] ?? null) === false) {
                         unset($g[$opt]);
                     }
                 }
-                foreach (['eyebrow' => ['max' => 'eyebrowMax', 'sizeMin' => 'eyebrowSizeMin', 'sizeMax' => 'eyebrowSizeMax'], 'title' => ['tag' => 'h2'], 'subtitle' => ['field' => 'subtitle'], 'button' => ['field' => 'button'], 'image' => ['preset' => 'block-image'], 'relImage' => ['preset' => 'block-image']] as $name => $defaults) {
+                foreach (['eyebrow' => ['max' => 'eyebrowMax', 'sizeMin' => 'eyebrowSizeMin', 'sizeMax' => 'eyebrowSizeMax'], 'title' => ['tag' => 'h2'], 'subtitle' => ['field' => 'subtitle'], 'button' => ['field' => 'button'], 'image' => ['preset' => 'block-image'], 'relImage' => ['preset' => 'block-image'], 'stats' => BlockGlobals::STATS] as $name => $defaults) {
                     if (isset($g[$name])) {
                         $g[$name] += $defaults;
                     }

@@ -121,16 +121,20 @@ export function briefingUpdates(a, draft, only) {
     if (pt && faq.length) push('services', 'faq.items', faq.slice(0, 10).map((q) => ({ q: clip(q.pergunta, 160), a: clip(q.resposta, 700) })));
   }
 
-  // Home: cards de serviços (só em português), com link para o serviço na página Services
+  // Home: serviços (só em português), com link para o serviço na página Services. Lista única dos Elementos Opcionais
+  // (2026-12-20: Cards, Cards Parallax e Locks mostram a mesma; imagem/ícone/cores de cada posição ficam)
   if (draft.home && pt && servicos.length) {
-    const old = draft.home.services.items;
+    const old = draft.home.services.parallax.items;
     // Endereço atual da página Services (Topo da página › Nome do bloco; App\Content\PageRoutes)
     const servicesPath = `/${String(draft.services?.hero?.blockName ?? '').replace(/^[#/]+/, '') || 'services'}`;
-    push('home', 'services.items', servicos.slice(0, 8).map((s, i) => ({
+    push('home', 'services.parallax.items', servicos.slice(0, 8).map((s, i) => ({
+      ...(old[i] ?? {}),
+      image: old[i]?.image ?? null,
+      alt: old[i]?.alt ?? '',
       icon: old[i]?.icon ?? 'tools',
       title: clip(s.nome, 60),
       text: clip(s.descricao, 220),
-      href: `${servicesPath}#${anchor(s.nome)}`,
+      button: { label: old[i]?.button?.label ?? '', href: `${servicesPath}#${anchor(s.nome)}` },
     })));
   }
   return out;

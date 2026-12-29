@@ -2,22 +2,28 @@
 import { useId, useMemo, useState } from 'react';
 import { Button, ColorField, Field, Icon, IconButton, ImageUpload, RangeField, Segmented, TextField, SegmentedField } from '../../ui/index.js';
 import { colorGroups } from '../../lib/colorGroups.js';
-import { contrast } from '../../lib/color.js';
+import { contrast, ratioText } from '../../lib/color.js';
 import { getIn } from '../../lib/path.js';
 import { ICON_NAMES, ServiceIcon } from '../home/ServicesCardsPanel.jsx';
 import siteDomain from '../../lib/siteDomain.js';
+import { useRequestedItem } from '../../lib/openItem.js';
+import { CoresPaleta } from '../../ui/CoresPaleta.jsx';
+import { HeaderControls } from '../../ui/ControlTitle.jsx';
+import TextColorPanel from '../home/TextColorPanel.jsx';
+import { Status } from '../../ui/Status.jsx';
 
 /**
  * Lista editável genérica: abrir/fechar, reordenar, remover e adicionar.
  *  path      caminho da lista no rascunho
  *  noun      "card", "etapa"... (rótulos dos botões)
- *  newItem   item adicionado
+ *  newItem   item adicionado (ou (items) => item, calculado na hora — ex.: o ícone ainda não usado)
  *  head      (item, i) => { title, thumb? }
  *  children  (item, i, p) => campos do item aberto (p = caminho do item)
  */
 export function ItemList({ draft, update, errors, path, max, noun, newItem, head, children, min = 1, reorder = true, editLabel = false, initialOpen = 0 }) {
   const items = getIn(draft, path);
   const [open, setOpen] = useState(initialOpen);
+  useRequestedItem(path, setOpen); // clique no item na tela abre este item (2026-12-20)
   const setItems = (next) => update(path, next);
   const move = (i, dir) => {
     const next = items.slice();
@@ -33,7 +39,7 @@ export function ItemList({ draft, update, errors, path, max, noun, newItem, head
           const h = head(item, i);
           const hasError = Object.keys(errors).some((k) => k.startsWith(`${path}.${i}.`) || k === `${path}.${i}`);
           return (
-            <li key={i} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
+            <li key={i} data-ed-list-item={`${path}:${i}`} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
               <div className="ed-card-item__head">
                 <button type="button" className="ed-card-item__toggle" aria-expanded={open === i}
                   aria-label={editLabel ? `${open === i ? 'Fechar edição de' : 'Editar'} ${h.title}` : undefined}
@@ -56,7 +62,7 @@ export function ItemList({ draft, update, errors, path, max, noun, newItem, head
         })}
       </ol>
       <Button icon="plus" disabled={items.length >= max}
-        onClick={() => { setItems([...items, newItem]); setOpen(items.length); }}>
+        onClick={() => { setItems([...items, typeof newItem === 'function' ? newItem(items) : newItem]); setOpen(items.length); }}>
         Adicionar {noun} {items.length >= max && `(máx. ${max})`}
       </Button>
     </>
@@ -107,26 +113,6 @@ export function HeroLayoutPanel({ draft, update }) {
   );
 }
 
-/** Nossa história › Números. */
-export function StatsPanel(props) {
-  const { update, errors, limits } = props;
-  return (
-    <>
-      <p className="ed-field__hint">Números curtos chamam atenção: anos de experiência, obras entregues, garantias…</p>
-      <ItemList {...props} path="story.stats" max={limits.statsMax} noun="número" newItem={{ value: '10+', label: 'New highlight' }}
-        head={(st, i) => ({ title: `${st.value || '—'} · ${st.label || `Número ${i + 1}`}` })}>
-        {(st, i, p) => (
-          <>
-            <TextField label="Número" placeholder="15+" value={st.value} maxLength={limits.statValueMax}
-              error={errors[p]} onChange={(v) => update(`${p}.value`, v)} />
-            <TextField label="Descrição" placeholder="Years of experience" value={st.label} maxLength={limits.statLabelMax}
-              onChange={(v) => update(`${p}.label`, v)} />
-          </>
-        )}
-      </ItemList>
-    </>
-  );
-}
 
 /** Estilo › Aparência: arredondamento (path = caminho do valor em px). */
 // classes: as do Input Range de docs/doc_biblioteca_estilos.md (ex.: Imagem relativa › Estilo › Aparência)
@@ -142,16 +128,26 @@ export function RadiusPanel({ draft, update, limits, path, maxKey, label, classe
 /** Cards com ícone (Missão/visão/valores, Por que nos escolher...). block = chave do bloco. */
 export function ValuesItemsPanel(props) {
   const { update, errors, limits, block = 'values', advantage = false } = props;
+  // Values (2026-12-21, padrão dos Elementos Opcionais de Serviços): 1 ícone por card; no "Novo", textos vazios (a prévia
+  // mostra "Novo card" e um Lorem ipsum até a primeira letra) e o primeiro ícone ainda não usado
+  const std = block === 'values' || block === 'why'; // Why (Services) = clone do Values › Advantage (2026-12-21)
+  const newItem = std
+    ? (items) => {
+      const names = Object.keys(limits.icons ?? {});
+      const used = new Set(items.map((it) => it.icon));
+      return { icon: names.find((n) => !used.has(n)) ?? names[items.length % (names.length || 1)] ?? 'home', title: '', text: '' };
+    }
+    : { icon: 'home', title: 'New value', text: '' };
   return (
     <ItemList {...props} path={`${block}.items`} max={limits.itemsMax} noun="card"
-      newItem={{ icon: 'home', title: 'New value', text: '' }}
+      newItem={newItem}
       head={(it, i) => ({
-        title: it.title || `Card ${i + 1}`,
+        title: it.title || (std ? 'Novo card' : `Card ${i + 1}`),
         thumb: <span className="ed-card-item__thumb" aria-hidden="true"><ServiceIcon path={limits.icons[it.icon]} size={18} /></span>,
       })}>
       {(it, i, p) => (
         <>
-          {props.rotating ? <LocksIconsField it={it} p={p} field={advantage ? 'advantageIcons' : 'icons'} update={update} limits={limits} /> : (
+          {props.rotating && !std ? <LocksIconsField it={it} p={p} field={advantage ? 'advantageIcons' : 'icons'} update={update} limits={limits} /> : (
           <Field label="Ícone">
             {() => (
               <div className="ed-icon-grid" role="radiogroup" aria-label="Ícone do card">
@@ -209,6 +205,66 @@ function LocksIconsField({ it, p, update, limits, field = 'icons' }) {
     </Field>
   );
 }
+
+/**
+ * Values › Advantage / Locks › Estilo › Personalizar (2026-12-21; padrão de Serviços › Cards › Personalizar, classes do
+ * doc_biblioteca_estilos.md). Vale para TODOS os cards do elemento (values.<advantage|locks>.card); textos em cima (título,
+ * depois texto, com Desktop | Mobile e status de contraste), depois ícones e fundo; Alinhamento, Arredondamento e Sombra.
+ */
+const VC_RANGE = { root: 'edweb_input_range', title: 'edweb_title', label: 'edweb_rotulo', range: 'edweb_range', info: 'edweb_wrap_info', hint: 'edweb_hint' };
+export function ValuesCardStylePanel(props) {
+  const { draft, site, update, errors, limits, variant, block = 'values' } = props; // block: values | why (2026-12-21)
+  const base = `${block}.${variant}.card`;
+  const card = getIn(draft, base) ?? {};
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shadowId = useId();
+  const HEX = /^#[0-9a-f]{6}$/i;
+  // Fundo real dos cards para o status de contraste: o escolhido; no Automático, o do bloco (o card é um tom dele)
+  const bgColor = HEX.test(card.bg ?? '') ? card.bg : (HEX.test(draft[block]?.background ?? '') ? draft[block].background : '#ffffff');
+  return (
+    <HeaderControls.Provider value="doc">
+      <TextColorPanel {...props} paletaNova path={`${base}.textColors.title`} label="Cor de título" bgColor={bgColor} />
+      <TextColorPanel {...props} paletaNova path={`${base}.textColors.text`} label="Cor de texto" bgColor={bgColor} />
+      <CoresPaleta wrapInfo label="Cor dos ícones" value={card.icon ?? ''} groups={groups} error={errors[`${base}.icon`]}
+        specials={[{ value: '', name: 'Automático' }]} hint="Automático: a cor de destaque do site."
+        onChange={(v) => update(`${base}.icon`, v)} />
+      <CoresPaleta wrapInfo label="Fundo dos cards" value={card.bg ?? ''} groups={groups} error={errors[`${base}.bg`]}
+        specials={[{ value: '', name: 'Automático' }]} hint="Automático: um tom suave do fundo do bloco. Fundo escuro deixa o texto claro."
+        onChange={(v) => update(`${base}.bg`, v)} />
+      {/* Tamanho e espaços (2026-12-21): do conjunto para dentro do card — largura, entre os cards, respiro, entre os itens, ícone */}
+      <RangeField classes={VC_RANGE} label="Largura dos cards" unit="px" min={160} max={640} value={card.width ?? 640}
+        hint={card.width == null ? 'Automático: a largura da coluna. Mexa para limitar (os cards ficam centralizados na coluna).' : 'Largura máxima de cada card; ele fica centralizado na coluna.'}
+        onChange={(v) => update(`${base}.width`, v)} />
+      {card.width != null && (
+        <div className="edweb_buttons">
+          <button type="button" className="edweb_btn" onClick={() => update(`${base}.width`, null)}><span className="edweb_texto">Largura automática</span></button>
+        </div>
+      )}
+      <RangeField classes={VC_RANGE} label="Gap horizontal" unit="px" min={0} max={limits.cardGapMax ?? 64}
+        value={draft[block]?.[variant]?.gapX ?? 24} hint="Espaço entre os cards, lado a lado." onChange={(v) => update(`${block}.${variant}.gapX`, v)} />
+      <RangeField classes={VC_RANGE} label="Espaço interno vertical" unit="px" min={0} max={80} value={card.padY ?? 32}
+        hint="Respiro em cima e embaixo, dentro de cada card." onChange={(v) => update(`${base}.padY`, v)} />
+      <RangeField classes={VC_RANGE} label="Gap vertical" unit="px" min={0} max={limits.cardGapMax ?? 64}
+        value={draft[block]?.[variant]?.gapY ?? 12} hint="Espaço entre o ícone, o título e o texto de cada card." onChange={(v) => update(`${block}.${variant}.gapY`, v)} />
+      <RangeField classes={VC_RANGE} label="Altura dos ícones" unit="px" min={32} max={120} value={card.iconSize ?? 52}
+        hint="O quadro do ícone; o desenho acompanha (metade da altura)." onChange={(v) => update(`${base}.iconSize`, v)} />
+      <SegmentedField label="Alinhamento do texto" value={card.align ?? 'left'} options={LK_ALIGN} onChange={(v) => update(`${base}.align`, v)} />
+      <RangeField classes={VC_RANGE} label="Arredondamento (border-radius)" unit="px" min={0} max={limits.cardRadiusMax ?? 40}
+        value={draft[block]?.radius ?? 0} onChange={(v) => update(`${block}.radius`, v)} />
+      <div className="edweb_toggle_switch edweb-control">
+        <div className="edweb_title"><span className="edweb_rotulo">Sombra</span></div>
+        <div className="edweb_wrap_toggle">
+          <input id={shadowId} className="edweb_input_switch" type="checkbox" role="switch" checked={Boolean(card.shadow)}
+            onChange={(e) => update(`${base}.shadow`, e.target.checked)} />
+          <label className="edweb_label" htmlFor={shadowId}>Sombra nos cards</label>
+        </div>
+      </div>
+    </HeaderControls.Provider>
+  );
+}
+// Cor de título / de texto têm Desktop e Mobile: o seletor All | Desktop | Mobile fica liberado
+ValuesCardStylePanel.deviceAware = true;
 
 /** Values › Locks › Estilo › Aparência (2026-12-17): tipo de troca e tempo de cada ícone. */
 const LK_TRANSITIONS = [
@@ -295,7 +351,7 @@ export function ValuesLocksLookPanel({ draft, site, update, errors, limits, adva
     const bg = valueOf('bg');
     if (!/^#[0-9a-f]{6}$/i.test(fg ?? '') || !/^#[0-9a-f]{6}$/i.test(bg ?? '')) return null;
     const r = contrast(fg, bg);
-    return r < 4.5 ? <p className="ed-warning" role="status">Pouco contraste com o fundo do item ({r.toFixed(1)}:1). O ideal é 4.5:1 ou mais.</p> : null;
+    return r < 4.5 ? <p className="ed-warning" role="status">Pouco contraste com o fundo do item ({ratioText(r)}). O ideal é 4,5:1 ou mais.</p> : null;
   };
   const mixed = index === 'all' && Object.keys(fields).some((k) => { const vals = items.map((it) => getIn(it, fields[k]) ?? fallback(k)); return vals.some((v) => v !== vals[0]); });
   return (
@@ -347,6 +403,123 @@ export function ValuesLocksLookPanel({ draft, site, update, errors, limits, adva
   );
 }
 
+/**
+ * Process › Advantage (Etapas) › Estilo › Personalização (2026-12-21): sem seletor de item — vale para TODAS as etapas
+ * (grava em process.steps.N; etapa nova copia a aparência da primeira). Ordem: Cor de título, Cor de subtítulo, Cor do
+ * número, Cor de fundo, Alinhamento do texto, Border-radius. Paleta nova (CoresPaleta) com status de contraste
+ * (verde/vermelho, 4,5:1) no título, subtítulo e número.
+ */
+const HEX6 = /^#[0-9a-f]{6}$/i;
+const cssVar = (name) => (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+export function ProcessStepsStylePanel(props) {
+  const { draft, site, update, errors, limits } = props;
+  const steps = draft.process?.steps ?? [];
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!steps.length) return <p className="edweb_hint">Adicione uma etapa na aba Steps.</p>;
+  // Valor comum (o da 1ª etapa) e gravação em todas
+  const common = (path) => getIn(steps[0], path);
+  const setAll = (path, v) => update('process.steps', steps.map((st) => setDeep(st, path, v)));
+  const mixed = ['appearance.bg', 'appearance.number', 'appearance.align', 'textColors.title', 'textColors.text']
+    .some((p) => steps.some((st) => JSON.stringify(getIn(st, p) ?? null) !== JSON.stringify(common(p) ?? null)));
+  // Título e subtítulo: o TextColorPanel (paleta nova, Desktop | Mobile, status) lê/grava num caminho virtual "_all"
+  const vDraft = { ...draft, _all: { textColors: steps[0].textColors ?? {} } };
+  const vUpdate = (path, v) => (path.startsWith('_all.') ? setAll(path.slice(5), v) : update(path, v));
+  const bg = common('appearance.bg') ?? '';
+  const bgColor = HEX6.test(bg) ? bg : (HEX6.test(draft.process?.background ?? '') ? draft.process.background : '#ffffff');
+  // Número: texto sobre o círculo na cor de destaque do site
+  const accent = HEX6.test(site?.site?.colors?.accent ?? '') ? site.site.colors.accent : cssVar('--brand-accent');
+  const number = common('appearance.number') ?? '';
+  const numberInk = HEX6.test(number) ? number : cssVar('--brand-on-accent');
+  const numberRatio = HEX6.test(accent) && HEX6.test(numberInk) ? contrast(numberInk, accent) : null;
+  const numberLow = numberRatio !== null && numberRatio < 4.5;
+  const numberStatus = <Status tone={numberRatio === null ? '' : numberLow ? 'low' : 'ok'}
+    title={numberRatio === null ? '' : `${number ? 'C' : `Automático (${numberInk}): c`}ontraste com o círculo (cor de destaque ${accent}) ${ratioText(numberRatio)} (${numberLow ? 'abaixo do' : 'atende o'} mínimo de 4,5:1)`} />;
+  return (
+    <HeaderControls.Provider value="doc">
+      {mixed && <p className="ed-warning" role="status">As etapas estavam diferentes entre si. O que mudar aqui vale para todas.</p>}
+      <TextColorPanel {...props} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.title" label="Cor de título" bgColor={bgColor} />
+      <TextColorPanel {...props} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.text" label="Cor de subtítulo" bgColor={bgColor} />
+      <CoresPaleta wrapInfo label="Cor do número" labelBefore={numberStatus} value={number} groups={groups} error={errors['process.steps.0.appearance.number']}
+        specials={[{ value: '', name: 'Automático' }]} hint="O número fica num círculo na cor de destaque do site."
+        warning={numberLow && <><strong>Pouco contraste com o círculo ({ratioText(numberRatio)}).</strong> O ideal é 4,5:1 ou mais.</>}
+        onChange={(v) => setAll('appearance.number', v)} />
+      <CoresPaleta wrapInfo label="Cor de fundo" value={bg} groups={groups} error={errors['process.steps.0.appearance.bg']}
+        specials={[{ value: '', name: 'Automático' }]} hint="Fundo de cada etapa. Automático = sem fundo (o do bloco)."
+        onChange={(v) => setAll('appearance.bg', v)} />
+      <SegmentedField label="Alinhamento do texto" value={common('appearance.align') ?? 'left'} options={LK_ALIGN} onChange={(v) => setAll('appearance.align', v)} />
+      <RangeField classes={VC_RANGE} label="Arredondamento (border-radius)" unit="px" min={0} max={limits.cardRadiusMax ?? 40}
+        value={draft.process?.radius ?? 0} onChange={(v) => update('process.radius', v)} />
+    </HeaderControls.Provider>
+  );
+}
+// Cor de título / de subtítulo têm Desktop e Mobile: o seletor All | Desktop | Mobile fica liberado
+ProcessStepsStylePanel.deviceAware = true;
+
+/**
+ * Services › List › Advantage (look) e Locks (look2) › Estilo › Personalizar (2026-12-21): o mesmo painel nos dois, sem
+ * seletor de item — vale para TODOS os serviços (grava em list.items.N). Ordem: Cor de título, Cor de subtítulo, Cor dos
+ * marcadores, Cor dos itens incluídos, Cor dos ícones, Cor de fundo, Alinhamento do texto, Espaço entre os blocos
+ * (horizontal / vertical). Status de contraste (verde/vermelho) em título, subtítulo e itens incluídos (texto, 4,5:1) e
+ * nos marcadores (gráfico, 3:1). Sem Cor da borda: no Locks a borda acompanha o fundo.
+ */
+export function ServicesStylePanel(props) {
+  const { draft, site, update, errors, limits, look } = props;
+  const items = draft.list?.items ?? [];
+  const logoImage = site?.header?.logo?.image;
+  const groups = useMemo(() => colorGroups(site), [logoImage]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!items.length) return <p className="edweb_hint">Adicione um serviço na lista.</p>;
+  const locks = look === 'look2';
+  const common = (path) => getIn(items[0], path);
+  const setAll = (path, v) => update('list.items', items.map((it) => setDeep(it, path, v)));
+  const mixed = [`${look}.bg`, `${look}.icon`, `${look}.marker`, `${look}.align`, 'textColors']
+    .some((p) => items.some((it) => JSON.stringify(getIn(it, p) ?? null) !== JSON.stringify(common(p) ?? null)));
+  // Título, subtítulo e itens incluídos: TextColorPanel (paleta nova, Desktop | Mobile, status) num caminho virtual "_all"
+  const vDraft = { ...draft, _all: { textColors: items[0].textColors ?? {} } };
+  const vUpdate = (path, v) => (path.startsWith('_all.') ? setAll(path.slice(5), v) : update(path, v));
+  const bg = common(`${look}.bg`) ?? '';
+  const bgColor = HEX6.test(bg) ? bg : (HEX6.test(draft.list?.background ?? '') ? draft.list.background : '#ffffff');
+  // Marcadores (✓): Automático = a cor de destaque do site
+  const marker = common(`${look}.marker`) ?? '';
+  const accent = HEX6.test(site?.site?.colors?.accent ?? '') ? site.site.colors.accent : cssVar('--brand-accent');
+  const markerInk = HEX6.test(marker) ? marker : accent;
+  const markerRatio = HEX6.test(markerInk) ? contrast(markerInk, bgColor) : null;
+  const markerLow = markerRatio !== null && markerRatio < 3;
+  const markerStatus = <Status tone={markerRatio === null ? '' : markerLow ? 'low' : 'ok'}
+    title={markerRatio === null ? '' : `${marker ? 'C' : `Automático (${markerInk}): c`}ontraste com o fundo ${ratioText(markerRatio)} (${markerLow ? 'abaixo do' : 'atende o'} mínimo de 3:1 para ícones)`} />;
+  const gapPath = locks ? 'list.items2Gap' : 'list.itemsGap';
+  const gapAuto = locks ? 24 : 48;
+  const gap = getIn(draft, gapPath) ?? {};
+  return (
+    <HeaderControls.Provider value="doc">
+      {mixed && <p className="ed-warning" role="status">Os serviços estavam diferentes entre si. O que mudar aqui vale para todos.</p>}
+      <TextColorPanel {...props} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.title" label="Cor de título" bgColor={bgColor} />
+      <TextColorPanel {...props} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.text" label="Cor de subtítulo" bgColor={bgColor} />
+      <CoresPaleta wrapInfo label="Cor dos marcadores" labelBefore={markerStatus} value={marker} groups={groups} error={errors[`list.items.0.${look}.marker`]}
+        specials={[{ value: '', name: 'Automático' }]} hint="O ✓ à frente dos itens incluídos. Automático: a cor de destaque do site."
+        warning={markerLow && <><strong>Pouco contraste com o fundo ({ratioText(markerRatio)}).</strong> Para ícones, o mínimo é 3:1.</>}
+        onChange={(v) => setAll(`${look}.marker`, v)} />
+      <TextColorPanel {...props} draft={vDraft} update={vUpdate} paletaNova path="_all.textColors.features" label="Cor dos itens incluídos" bgColor={bgColor} />
+      <CoresPaleta wrapInfo label="Cor dos ícones" value={common(`${look}.icon`) ?? ''} groups={groups} error={errors[`list.items.0.${look}.icon`]}
+        specials={[{ value: '', name: 'Automático' }]} hint="Automático: a cor de destaque do site."
+        onChange={(v) => setAll(`${look}.icon`, v)} />
+      <CoresPaleta wrapInfo label="Cor de fundo" value={bg} groups={groups} error={errors[`list.items.0.${look}.bg`]}
+        specials={[{ value: '', name: 'Automático' }]}
+        hint={locks ? 'Fundo do cartão de cada serviço (a borda acompanha). Fundo escuro deixa o texto claro.' : 'Fundo do texto de cada serviço. Automático = sem fundo. Fundo escuro deixa o texto claro.'}
+        onChange={(v) => update('list.items', items.map((it) => ({ ...it, [look]: { ...(it[look] ?? {}), bg: v, ...(locks ? { border: v } : {}) } })))} />
+      <SegmentedField label="Alinhamento do texto" value={common(`${look}.align`) ?? 'left'} options={LK_ALIGN} onChange={(v) => setAll(`${look}.align`, v)} />
+      <RangeField classes={VC_RANGE} label="Espaço entre os blocos (horizontal)" unit="px" min={0} max={limits.items2GapMax ?? 80}
+        value={gap.x ?? gapAuto} onChange={(v) => update(`${gapPath}.x`, v)}
+        hint={`Entre a foto e o ${locks ? 'cartão' : 'texto'} de cada serviço (no computador).${gap.x == null ? ' Até mexer: automático.' : ''}`} />
+      <RangeField classes={VC_RANGE} label="Espaço entre os blocos (vertical)" unit="px" min={0} max={limits.items2GapMax ?? 80}
+        value={gap.y ?? gapAuto} onChange={(v) => update(`${gapPath}.y`, v)}
+        hint={`Entre um serviço e o próximo.${gap.y == null ? ' Até mexer: automático.' : ''}`} />
+    </HeaderControls.Provider>
+  );
+}
+// Cores de texto com Desktop e Mobile: o seletor All | Desktop | Mobile fica liberado
+ServicesStylePanel.deviceAware = true;
+
 /** Como trabalhamos › Etapas (numeradas na ordem da lista). */
 export function CaseartTransitionPanel({ draft, update, limits }) {
   const id = useId();
@@ -364,7 +537,9 @@ export function ProcessStepsPanel(props) {
   return (
     <>
       <p className="ed-field__hint">A numeração acompanha a ordem: use as setas para reorganizar.</p>
-      <ItemList {...props} path="process.steps" max={limits.stepsMax} noun="etapa" newItem={{ title: 'New step', text: '' }}
+      <ItemList {...props} path="process.steps" max={limits.stepsMax} noun="etapa"
+        // Etapa nova com a mesma aparência das outras (Personalização vale para todas, 2026-12-21)
+        newItem={(list) => ({ title: 'New step', text: '', ...(list[0]?.appearance ? { appearance: list[0].appearance } : {}), ...(list[0]?.textColors ? { textColors: list[0].textColors } : {}) })}
         head={(st, i) => ({ title: `${i + 1}. ${st.title || 'Etapa'}`, thumb: null })}>
         {(st, i, p) => (
           <>

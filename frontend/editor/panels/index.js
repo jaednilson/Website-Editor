@@ -211,8 +211,6 @@ for (const comp of ['home', 'about', 'services', 'contact', 'page', 'footer']) {
   PANELS.home['about-button'].parent = inAbout('button');
   if (PANELS.home['about-rel-image']) PANELS.home['about-rel-image'].parent = inAbout('relImage');
   if (PANELS.home['about-eyebrow']) PANELS.home['about-eyebrow'].parent = inAbout('eyebrow');
-  const aStats = PANELS.home['about-stats'];
-  aStats.tabs = aStats.tabs.map((t) => (t.id === 'style' ? { ...t, children: t.children.map((c) => (c.id === 'css' ? { ...c, label: 'CSS' } : c)) } : t));
 }
 
 // ---------- Todos os .site-block no padrão do Sobre (2026-12-12) ----------
@@ -424,6 +422,9 @@ export function childrenForDevice(tab, device) {
   return tab.children.filter((child) => !child.device || child.device === device);
 }
 
+/** Chave da última aba filha lembrada (state.lastChild): janela + aba mãe. */
+export const childMemoryKey = (selected, tabId) => `${selected}|${tabId}`;
+
 export function deviceChildId(tab, device, currentId) {
   const children = childrenForDevice(tab, device);
   return (children.find((child) => child.device === device)
@@ -435,8 +436,10 @@ export function deviceChildId(tab, device, currentId) {
  * Onde a janela abre ao selecionar um elemento: na primeira aba com erro;
  * senão na aba padrão do elemento para o dispositivo atual.
  */
-/** prefer: { tab, child } da janela anterior — se a nova tiver a mesma aba mãe (e filha), abre nela (2026-12-08). */
-export function initialView(selected, allErrors, device, prefer = null) {
+/** prefer: { tab, child } da janela anterior — se a nova tiver a mesma aba mãe (e filha), abre nela (2026-12-08).
+ *  memory: a última aba filha escolhida em cada aba mãe de cada janela (state.lastChild, chave childMemoryKey) — ao
+ *  voltar para a janela, a aba mãe abre nela (2026-12-20; ex.: Services › Elementos continua em "Elementos Opcionais"). */
+export function initialView(selected, allErrors, device, prefer = null, memory = null) {
   const def = panelOf(selected);
   if (!def) return { selected, tab: null, child: null };
   const errors = allErrors[parseSel(selected).component] ?? {};
@@ -454,10 +457,10 @@ export function initialView(selected, allErrors, device, prefer = null) {
   if (same) {
     const kids = childrenForDevice(same, device);
     const child = kids.find((c) => c.id === prefer.child) ?? null;
-    return { selected, tab: same.id, child: child ? child.id : deviceChildId(same, device) };
+    return { selected, tab: same.id, child: child ? child.id : deviceChildId(same, device, memory?.[childMemoryKey(selected, same.id)]) };
   }
   const tab = def.tabs.find((t) => t.id === def.defaultTab) ?? def.tabs[0];
-  return { selected, tab: tab.id, child: deviceChildId(tab, device) };
+  return { selected, tab: tab.id, child: deviceChildId(tab, device, memory?.[childMemoryKey(selected, tab.id)]) };
 }
 
 /** Em qual elemento (data-ed-type) de um componente um campo/erro pertence. */

@@ -50,16 +50,7 @@ $hb = $h['background'];
     <div class="container page-story__inner">
       <div class="page-story__content">
         <?= BlockGlobals::eyebrow('about', 'story', $s, $editable) . BlockGlobals::title('about', 'story', $s, $editable, 'page-story__title') . BlockGlobals::subtitle('about', 'story', $s, $editable, 'page-story__text') ?>
-        <?php if ($s['statsVisible'] && $s['stats']): ?>
-          <ul class="page-story__stats" role="list"<?= $ed(['type' => 'story-stats', 'label' => 'Números']) ?>>
-            <?php foreach ($s['stats'] as $i => $st): ?>
-              <li>
-                <strong class="page-story__stat-value"<?= $ed(['text' => "story.stats.{$i}.value"]) . TextColors::attrs($st, 'value') ?>><?= e($st['value']) ?></strong>
-                <span class="page-story__stat-label"<?= $ed(['text' => "story.stats.{$i}.label"]) . TextColors::attrs($st, 'label') ?>><?= e($st['label']) ?></span>
-              </li>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
+        <?= BlockGlobals::stats('about', 'story', $s, $editable, ['list' => 'page-story__stats', 'value' => 'page-story__stat-value', 'label' => 'page-story__stat-label']) /* Números: global (2026-12-20) */ ?>
         <?= BlockGlobals::cta('about', 'story', $s, $editable) . BlockGlobals::relImage('about', 'story', $s, $editable) ?>
       </div>
     </div>
@@ -90,9 +81,9 @@ $hb = $h['background'];
       <?php $caseart = !empty($p['caseartVisible']);
       $animated = $caseart || !empty($p['locksVisible']); ?>
       <?php if ($animated || ($p['stepsVisible'] ?? true)): ?>
-      <?php if ($animated): ?><process-locks<?= $caseart ? ' class="process-caseart" data-transition="' . e($p['caseartTransition'] ?? 'right') . '"' : '' ?><?= $ed(['type' => $caseart ? 'process-caseart' : 'process-locks', 'label' => $caseart ? 'Caseart' : 'Etapas Locks']) ?>><?php endif; ?>
+      <?php if ($animated): ?><process-locks data-cel="items"<?= $caseart ? ' class="process-caseart" data-transition="' . e($p['caseartTransition'] ?? 'right') . '"' : '' ?><?= $ed(['type' => $caseart ? 'process-caseart' : 'process-locks', 'label' => $caseart ? 'Caseart' : 'Etapas Locks']) ?>><?php endif; ?>
       <?php $stepType = $caseart ? 'process-caseart' : ($animated ? 'process-locks' : 'process-steps'); // Título / Subtítulo: janela própria por elemento ?>
-      <ol class="page-process__steps<?= $animated ? '' : ' page-process__steps--plain' ?>" style="--step-radius:<?= (int) ($p['radius'] ?? 0) ?>px"<?= $animated ? '' : $ed(['type' => 'process-steps', 'label' => 'Etapas']) ?>>
+      <ol class="page-process__steps<?= $animated ? '' : ' page-process__steps--plain' ?>" style="--step-radius:<?= (int) ($p['radius'] ?? 0) ?>px"<?= $animated ? '' : ' data-cel="items"' . $ed(['type' => 'process-steps', 'label' => 'Etapas']) ?>>
         <?php foreach ($p['steps'] as $i => $st):
           $look = $st['appearance'] ?? [];
           $stepAlign = $look['align'] ?? 'left';

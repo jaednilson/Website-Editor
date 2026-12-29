@@ -61,7 +61,7 @@ $hb = $h['background'];
           . (isset($errors[$name]) ? ' aria-invalid="true" aria-describedby="cf-' . $name . '-error"' : '');
   };
   ?>
-  <section id="<?= e(BlockName::anchor($data, 'form')) ?>" class="site-block page-contact<?= $infoOn ? ' page-contact--has-info' : '' ?><?= $dark($f['background']) . BlockBg::cls($f['bg'] ?? null) . BlockText::cls($f, ['title', 'subtitle']) . BlockAddons::cls($f, $editable) ?>"
+  <section id="<?= e(BlockName::anchor($data, 'form')) ?>" class="site-block page-contact<?= $dark($f['background']) . BlockBg::cls($f['bg'] ?? null) . BlockText::cls($f, ['title', 'subtitle']) . BlockAddons::cls($f, $editable) ?>"
     id="contact-form" style="<?= e("--block-bg:{$f['background']};--block-title:{$f['titleSize']}px" . BlockBg::style($f['bg'] ?? null, $f['background']) . BlockText::style($f, ['title', 'subtitle'])) ?>"
     <?= BlockAddons::labelledBy($f, 'form-title') ?><?= $ed(['type' => 'form', 'label' => BlockName::displayName($data, 'form', 'Formulário de contato')]) ?>>
     <?= $style('form', $f) ?>
@@ -80,38 +80,77 @@ $hb = $h['background'];
           <p class="page-contact__notice page-contact__notice--error" role="alert" tabindex="-1" id="contact-notice">Please check the highlighted fields.</p>
         <?php endif; ?>
 
-        <form class="page-contact__form" method="post" action="<?= e(\App\Content\PageRoutes::path($h, 'contact')) ?>#contact-form" novalidate<?= $ed(['type' => 'form-fields', 'label' => 'Campos do formulário']) ?>>
-          <input type="hidden" name="_token" value="<?= e($state['token']) ?>">
-          <?php // Campo-isca: invisível para pessoas; robôs costumam preencher ?>
-          <div class="page-contact__hp" aria-hidden="true">
-            <label for="cf-website">Website</label>
-            <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off">
-          </div>
-          <div class="page-contact__grid">
-            <?= $field('name', $L['name'], '<input class="page-contact__input" type="text" autocomplete="name" maxlength="80" value="' . $val('name') . '"' . $attrs('name', true) . '>', true) ?>
-            <?= $field('email', $L['email'], '<input class="page-contact__input" type="email" autocomplete="email" inputmode="email" maxlength="120" value="' . $val('email') . '"' . $attrs('email', true) . '>', true) ?>
-            <?= $field('phone', $L['phone'], '<input class="page-contact__input" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" value="' . $val('phone') . '"' . $attrs('phone', false) . '>', false) ?>
-            <?php if ($f['services']): ?>
-              <?php
-              $opts = '<option value="">Select a service</option>';
-              foreach ($f['services'] as $svc) {
-                  $opts .= '<option' . (($state['values']['service'] ?? '') === $svc ? ' selected' : '') . '>' . e($svc) . '</option>';
-              }
-              ?>
-              <?= $field('service', $L['service'], '<select class="page-contact__input page-contact__select"' . $attrs('service', false) . '>' . $opts . '</select>', false) ?>
+        <?php // Form (2026-12-29): campos + contatos = um elemento só (a Posição move o conjunto) ?>
+        <div class="page-contact__set page-contact__set--<?= e($f['model'] ?? 'classic') ?>" data-cel="items"<?= $ed(['type' => 'form-fields', 'label' => 'Form']) ?>>
+          <form class="page-contact__form" method="post" action="<?= e(\App\Content\PageRoutes::path($h, 'contact')) ?>#contact-form" novalidate>
+            <input type="hidden" name="_token" value="<?= e($state['token']) ?>">
+            <?php // Campo-isca: invisível para pessoas; robôs costumam preencher ?>
+            <div class="page-contact__hp" aria-hidden="true">
+              <label for="cf-website">Website</label>
+              <input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="page-contact__grid">
+              <?= $field('name', $L['name'], '<input class="page-contact__input" type="text" autocomplete="name" maxlength="80" value="' . $val('name') . '"' . $attrs('name', true) . '>', true) ?>
+              <?= $field('email', $L['email'], '<input class="page-contact__input" type="email" autocomplete="email" inputmode="email" maxlength="120" value="' . $val('email') . '"' . $attrs('email', true) . '>', true) ?>
+              <?= $field('phone', $L['phone'], '<input class="page-contact__input" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" value="' . $val('phone') . '"' . $attrs('phone', false) . '>', false) ?>
+              <?php if ($f['services']): ?>
+                <?php
+                $opts = '<option value="">Select a service</option>';
+                foreach ($f['services'] as $svc) {
+                    $opts .= '<option' . (($state['values']['service'] ?? '') === $svc ? ' selected' : '') . '>' . e($svc) . '</option>';
+                }
+                ?>
+                <?= $field('service', $L['service'], '<select class="page-contact__input page-contact__select"' . $attrs('service', false) . '>' . $opts . '</select>', false) ?>
+              <?php endif; ?>
+            </div>
+            <?= $field('message', $L['message'], '<textarea class="page-contact__input page-contact__textarea" rows="6" maxlength="3000"' . $attrs('message', true) . '>' . $val('message') . '</textarea>', true) ?>
+            <?php $phoneInfo = array_values(array_filter($f['info'], static fn ($i) => $i['type'] === 'phone'))[0] ?? null; ?>
+            <?php // Captcha: aparece num popup depois de "Send message" (script em templates/pages/contact.php) ?>
+            <input type="hidden" name="captcha" value="">
+            <?php if (isset($errors['captcha'])): ?>
+              <p class="page-contact__error"><?= e($errors['captcha']) ?></p>
             <?php endif; ?>
-          </div>
-          <?= $field('message', $L['message'], '<textarea class="page-contact__input page-contact__textarea" rows="6" maxlength="3000"' . $attrs('message', true) . '>' . $val('message') . '</textarea>', true) ?>
-          <?php $phoneInfo = array_values(array_filter($f['info'], static fn ($i) => $i['type'] === 'phone'))[0] ?? null; ?>
-          <?php // Captcha: aparece num popup depois de "Send message" (script em templates/pages/contact.php) ?>
-          <input type="hidden" name="captcha" value="">
-          <?php if (isset($errors['captcha'])): ?>
-            <p class="page-contact__error"><?= e($errors['captcha']) ?></p>
+            <noscript><p class="page-contact__error">To send this form, please enable JavaScript<?= $phoneInfo ? ' or call us at ' . e($phoneInfo['label']) : '' ?>.</p></noscript>
+            <p class="page-contact__note">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+            <button type="submit" class="btn btn--accent page-contact__btn"<?= $ed(['type' => 'form-button', 'label' => 'Botão']) ?>><?= e($L['submit']) ?></button>
+          </form>
+
+          <?php if ($infoOn): ?>
+            <aside class="page-contact__info" aria-labelledby="info-title">
+              <?php if ($f['infoTitle'] !== ''): ?>
+                <h3 class="page-contact__info-title" id="info-title"<?= $ed(['text' => 'form.infoTitle']) . TextColors::attrs($f, 'infoTitle') ?>><?= e($f['infoTitle']) ?></h3>
+              <?php endif; ?>
+              <?php if ($f['info']): ?>
+                <ul class="page-contact__list" role="list">
+                  <?php foreach ($f['info'] as $i => $item): ?>
+                    <li class="page-contact__item">
+                      <span class="page-contact__icon"><?= $svg(FooterSchema::INFO_TYPES[$item['type']]['icon']) ?></span>
+                      <?php if ($item['type'] === 'phone'): ?>
+                        <a href="tel:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></a>
+                      <?php elseif ($item['type'] === 'email'): ?>
+                        <a href="mailto:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></a>
+                      <?php else: ?>
+                        <span<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></span>
+                      <?php endif; ?>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+              <?php if ($f['social']): ?>
+                <ul class="page-contact__social" role="list" aria-label="Social media">
+                  <?php foreach ($f['social'] as $url): ?>
+                    <?php $name = ContactPageSchema::socialName($url); ?>
+                    <li>
+                      <a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($name) ?> (opens in a new tab)">
+                        <?= $svg($socialIcon[$name] ?? $linkIcon, 20) ?><span><?= e($name) ?></span>
+                      </a>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+              <?php endif; ?>
+            </aside>
           <?php endif; ?>
-          <noscript><p class="page-contact__error">To send this form, please enable JavaScript<?= $phoneInfo ? ' or call us at ' . e($phoneInfo['label']) : '' ?>.</p></noscript>
-          <p class="page-contact__note">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
-          <button type="submit" class="btn btn--accent page-contact__btn"<?= $ed(['type' => 'form-button', 'label' => 'Botão']) ?>><?= e($L['submit']) ?></button>
-        </form>
+        </div>
 
         <?php
         // Popup (dialog nativo: foco preso, Esc fecha): 1) captcha  2) enviando  3) enviado  4) erro.
@@ -165,42 +204,6 @@ $hb = $h['background'];
           </div>
         </dialog>
       </div>
-
-      <?php if ($infoOn): ?>
-        <aside class="page-contact__info" aria-labelledby="info-title"<?= $ed(['type' => 'form-info', 'label' => 'Informações de contato']) ?>>
-          <?php if ($f['infoTitle'] !== ''): ?>
-            <h3 class="page-contact__info-title" id="info-title"<?= $ed(['text' => 'form.infoTitle']) . TextColors::attrs($f, 'infoTitle') ?>><?= e($f['infoTitle']) ?></h3>
-          <?php endif; ?>
-          <?php if ($f['info']): ?>
-            <ul class="page-contact__list" role="list">
-              <?php foreach ($f['info'] as $i => $item): ?>
-                <li class="page-contact__item">
-                  <span class="page-contact__icon"><?= $svg(FooterSchema::INFO_TYPES[$item['type']]['icon']) ?></span>
-                  <?php if ($item['type'] === 'phone'): ?>
-                    <a href="tel:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></a>
-                  <?php elseif ($item['type'] === 'email'): ?>
-                    <a href="mailto:<?= e($item['value']) ?>"<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></a>
-                  <?php else: ?>
-                    <span<?= $ed(['text' => "form.info.{$i}.label"]) . TextColors::attrs($item, 'label') ?>><?= e($item['label']) ?></span>
-                  <?php endif; ?>
-                </li>
-              <?php endforeach; ?>
-            </ul>
-          <?php endif; ?>
-          <?php if ($f['social']): ?>
-            <ul class="page-contact__social" role="list" aria-label="Social media">
-              <?php foreach ($f['social'] as $url): ?>
-                <?php $name = ContactPageSchema::socialName($url); ?>
-                <li>
-                  <a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e($name) ?> (opens in a new tab)">
-                    <?= $svg($socialIcon[$name] ?? $linkIcon, 20) ?><span><?= e($name) ?></span>
-                  </a>
-                </li>
-              <?php endforeach; ?>
-            </ul>
-          <?php endif; ?>
-        </aside>
-      <?php endif; ?>
     </div>
     <?php if ($state['status'] !== ''): ?>
       <script>document.getElementById("contact-notice")?.focus()</script>

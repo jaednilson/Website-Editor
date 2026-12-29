@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ColorField, RangeField } from '../ui/index.js';
 import { colorGroups } from '../lib/colorGroups.js';
-import { contrast, isDark } from '../lib/color.js';
+import { contrast, isDark, ratioText } from '../lib/color.js';
 import { siteBrand } from '../lib/brandColors.js';
 import { FONT_SAMPLE_CSS, GOOGLE_FONT_PRESETS } from '../lib/googleFontPresets.js';
 
@@ -48,7 +48,7 @@ function ContrastNote({ text, bg, label }) {
   return (
     <p className={ratio < MIN_TEXT ? 'ed-warning' : 'ed-ok'} role="status">
       <span className="ed-text-sample" style={{ color: text, background: bg }}>Aa</span>
-      {label}: {ratio.toFixed(1)}:1{' '}
+      {label}: {ratioText(ratio)}{' '}
       {ratio < MIN_TEXT ? '— difícil de ler (mínimo 4.5:1).' : '— boa leitura.'}
     </p>
   );

@@ -55,9 +55,9 @@ const HOME_LABELS = [
   ['blocks.container', 'Container do bloco'],
   ['blocks.order', 'Ordem dos blocos'],
   ['banner', 'Banner'],
-  ['services.items', 'Cards de serviço'],
+  ['services.parallax.items', 'Lista de serviços'],
   ['services.card', 'Aparência dos cards'],
-  ['services.linkLabel', 'Texto do link dos cards'],
+  ['services.linkLabel', 'Texto padrão do botão dos serviços'],
   ['services.titleSize', 'Tamanho do título de serviços'],
   ['services.title', 'Título de serviços'],
   ['services.subtitleVisible', 'Subtítulo de serviços'],
@@ -202,7 +202,7 @@ const ABOUT_FIELDS = [
   ['background.overlay', 'Película'], ['background.focusMobile', 'Foco da imagem (Mobile)'], ['background.focus', 'Foco da imagem'], ['background', 'Fundo'],
   ['titleSize', 'Tamanho do título'], ['title', 'Título'], ['subtitleVisible', 'Subtítulo (liga/desliga)'], ['subtitle', 'Subtítulo'],
   ['description', 'Descrição'], ['breadcrumbVisible', 'Navegação (liga/desliga)'], ['navSizeMobile', 'Tamanho da navegação (Mobile)'], ['navSize', 'Tamanho da navegação'], ['navWeightMobile', 'Espessura da navegação (Mobile)'], ['navWeight', 'Espessura da navegação'], ['eyebrow', 'Epígrafe'], ['textVisible', 'Texto (liga/desliga)'], ['text', 'Texto'],
-  ['statsVisible', 'Números (liga/desliga)'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
+  ['statsVisible', 'Números (liga/desliga)'], ['statsBg', 'Cor de fundo dos números'], ['statsPositionMobile', 'Posição de Números (Mobile)'], ['statsWidthMobile', 'Largura dos números (Mobile)'], ['statsWidth', 'Largura dos números'], ['statsAlignMobile', 'Alinhamento dos números (Mobile)'], ['statsAlign', 'Alinhamento dos números'], ['statsWeightMobile', 'Espessura do número (Mobile)'], ['statsWeight', 'Espessura do número'], ['statsPosition', 'Posição de Números'], ['stats', 'Números'], ['imageVisible', 'Imagem (liga/desliga)'], ['imageAlt', 'Texto alternativo'],
   ['imageRadius', 'Cantos da imagem'], ['imageSide', 'Lado da imagem'], ['image', 'Imagem'], ['items2Visible', 'Serviços 2 (liga/desliga)'], ['itemsVisible', 'Serviços (liga/desliga)'], ['items2', 'Serviços 2'], ['items', 'Itens'], ['steps', 'Etapas'], ['members', 'Pessoas'],
   ['radius', 'Cantos'], ['blockName', 'Nome do bloco'], ['columns', 'Colunas'], ['headAlign', 'Alinhamento do título'], ['align', 'Alinhamento'],
   ['buttonStyle', 'Estilo do botão'], ['button.visible', 'Botão (liga/desliga)'], ['button', 'Botão'], ['css', 'CSS personalizado'],
@@ -217,7 +217,7 @@ const CONTACT_LABELS = [
   ['form.captcha.image', 'Imagem do captcha'], ['form.captcha.style', 'Forma da peça do captcha'],
   ['form.recipient', 'E-mail que recebe as mensagens'], ['form.labels.submit', 'Texto do botão de envio'], ['form.labels', 'Rótulos dos campos'],
   ['form.services', 'Serviços do formulário'], ['form.successMessage', 'Mensagem de sucesso'], ['form.errorMessage', 'Mensagem de erro'],
-  ['form.infoVisible', 'Informações de contato (liga/desliga)'], ['form.infoTitle', 'Título das informações de contato'],
+  ['form.model', 'Modelo do Form'], ['form.infoVisible', 'Informações de contato (liga/desliga)'], ['form.infoTitle', 'Título das informações de contato'],
   ['form.info', 'Informações de contato'], ['form.social', 'Redes sociais'],
 ].concat(pageLabels({ seo: 'SEO', hero: 'Topo', form: 'Formulário' }));
 const SERVICES_LABELS = pageLabels({ seo: 'SEO', hero: 'Topo', list: 'Serviços', why: 'Por que nos escolher', areas: 'Áreas atendidas', faq: 'Perguntas frequentes' });
@@ -292,7 +292,7 @@ function baseLabel(component, path) {
   if (!labels || !path) return 'Última alteração';
   const textColor = /\.textColors\.([^.]+)\.(desktop|mobile)$/.exec(path);
   if (textColor) {
-    const names = { title: 'do título', subtitle: 'do subtítulo', eyebrow: 'da epígrafe', caption: 'da legenda' };
+    const names = { title: 'do título', subtitle: 'do subtítulo', eyebrow: 'da epígrafe', caption: 'da legenda', statsValue: 'do número', statsLabel: 'da descrição dos números' };
     return `Cor ${names[textColor[1]] ?? 'do texto'} (${textColor[2] === 'mobile' ? 'Mobile' : 'Desktop'})`;
   }
   if (component === 'site' && path.startsWith('colors.mobile.')) {

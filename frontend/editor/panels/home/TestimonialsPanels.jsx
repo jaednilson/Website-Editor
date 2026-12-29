@@ -1,6 +1,7 @@
 /** Painéis específicos do bloco 5 — Depoimentos. */
 import { useState } from 'react';
 import { Button, Field, IconButton, RangeField, TextField } from '../../ui/index.js';
+import { useRequestedItem } from '../../lib/openItem.js';
 
 const STAR = 'M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z';
 
@@ -21,7 +22,9 @@ function RatingPicker({ value, onChange }) {
 /** Depoimentos › Lista: adicionar, remover, reordenar e editar (texto, nome, identificação, nota). */
 export function TestimonialsItemsPanel({ draft, update, errors, limits }) {
   const items = draft.testimonials.items;
+  // clique no item na tela abre este item (2026-12-20)
   const [open, setOpen] = useState(0);
+  useRequestedItem('testimonials.items', setOpen);
   const setItems = (next) => update('testimonials.items', next);
   const placeholders = items.filter((it) => it.quote.startsWith(limits.testimonialPlaceholder)).length;
 
@@ -45,7 +48,7 @@ export function TestimonialsItemsPanel({ draft, update, errors, limits }) {
           const hasError = Object.keys(errors).some((k) => k.startsWith(`testimonials.items.${i}.`));
           const isPlaceholder = item.quote.startsWith(limits.testimonialPlaceholder);
           return (
-            <li key={i} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
+            <li key={i} data-ed-list-item={`testimonials.items:${i}`} className={`ed-list__item ed-card-item${open === i ? ' is-open' : ''}`}>
               <div className="ed-card-item__head">
                 <button type="button" className="ed-card-item__toggle" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
                   <span className="ed-card-item__avatar">{item.name ? item.name.trim().slice(0, 1).toUpperCase() : '?'}</span>

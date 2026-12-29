@@ -1,3 +1,4 @@
+import { itemsPositionTab } from '../ContainerPanels.jsx';
 import CssPanel from '../CssPanel.jsx';
 import { itemTextWindows } from '../parts/ItemTextPanel.jsx';
 import { ITEM_TEXTS } from '../itemTexts.js';
@@ -13,11 +14,10 @@ import BannerSliderPanel from './BannerSliderPanel.jsx';
 import { ColumnsLayoutPanel } from './LayoutPanels.jsx';
 import { ProjectsItemsPanel, ProjectsStylePanel } from './ProjectsPanels.jsx';
 import { TestimonialsItemsPanel, TestimonialsStylePanel } from './TestimonialsPanels.jsx';
-import ServicesCardsPanel from './ServicesCardsPanel.jsx';
 import ServicesCardStylePanel from './ServicesCardStylePanel.jsx';
 import ServicesCardModelsPanel from './ServicesCardModelsPanel.jsx';
-import { ServicesLocksStylePanel, ServicesParallaxItemsPanel, ServicesParallaxModelsPanel, ServicesParallaxStylePanel } from './ServicesParallaxPanels.jsx';
-import { AboutLayoutPanel, AboutStatsPanel } from './AboutPanels.jsx';
+import { ServicesItemsPanel, ServicesLocksStylePanel, ServicesParallaxModelsPanel, ServicesParallaxStylePanel } from './ServicesParallaxPanels.jsx';
+import { AboutLayoutPanel } from './AboutPanels.jsx';
 import { SeoPanel } from '../about/AboutPagePanels.jsx';
 import { FLOAT_IMAGE_FIELDS } from './floatImage.js';
 import { textElementFields } from './textElement.js';
@@ -120,6 +120,13 @@ export function buttonWindow({ title, block, where }) {
 }
 
 /** Janelas de edição do componente "home" (padrão descrito em panels/index.js). */
+/** Serviços › Elementos Opcionais (2026-12-20): a aba da lista única, igual nas três janelas. */
+const servicesListTab = (props = {}) => ({
+  id: 'cards', label: 'Serviços',
+  children: [{ id: 'list', label: 'Lista de serviços', Component: ServicesItemsPanel, props, errorPrefixes: ['services.parallax.items', 'services.linkLabel'] }],
+});
+const SERVICES_LIST_TAB = servicesListTab();
+
 export const HOME_PANELS = {
   // ---------- Bloco 1 — banner principal ----------
   banner: blockWindow({
@@ -209,39 +216,41 @@ export const HOME_PANELS = {
     elements: [
       // Elementos desta página (2026-12-17), como Serviços | Serviços 2 em /services: caixa .elements, só um ligado,
       // sempre Desktop e Mobile, nome editável (clique no nome)
-      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.items.length} serviço(s) com ícone, nome, descrição e link.`, path: 'services.cardsVisible', unique: true, offWhenOn: ['services.parallaxVisible', 'services.locksVisible'], icon: I.cards },
-      { id: 'services-parallax', name: 'Cards Parallax', desc: (d) => `${d.services.parallax.items.length} card(s) com foto; o texto aparece ao passar o mouse.`, path: 'services.parallaxVisible', unique: true, offWhenOn: ['services.cardsVisible', 'services.locksVisible'], icon: I.image },
+      { id: 'services-cards', name: 'Cards', desc: (d) => `${d.services.parallax.items.length} serviço(s) em cards com ícone, nome, descrição e botão.`, path: 'services.cardsVisible', unique: true, offWhenOn: ['services.parallaxVisible', 'services.locksVisible'], icon: I.cards },
+      { id: 'services-parallax', name: 'Cards Parallax', desc: (d) => `${d.services.parallax.items.length} serviço(s) sobre a imagem; o texto aparece ao passar o mouse.`, path: 'services.parallaxVisible', unique: true, offWhenOn: ['services.cardsVisible', 'services.locksVisible'], icon: I.image },
       // Locks (2026-12-17): card de projeto — foto em cima com zoom, título, texto e link com seta; os mesmos cards do Parallax
-      { id: 'services-locks', name: 'Locks', desc: (d) => `${d.services.parallax.items.length} card(s) com foto em cima, texto e link com seta.`, path: 'services.locksVisible', unique: true, offWhenOn: ['services.cardsVisible', 'services.parallaxVisible'], icon: 'M4 4h16v9H4zM4 13v7h16v-7M8 17h5M15 8l2 2' },
+      { id: 'services-locks', name: 'Locks', desc: (d) => `${d.services.parallax.items.length} serviço(s) com imagem em cima, texto e link com seta.`, path: 'services.locksVisible', unique: true, offWhenOn: ['services.cardsVisible', 'services.parallaxVisible'], icon: 'M4 4h16v9H4zM4 13v7h16v-7M8 17h5M15 8l2 2' },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'services.background' }, errorPrefixes: ['services.background'] },
       { id: 'layout', label: 'Layout', Component: ColumnsLayoutPanel, props: { block: 'services', itemsName: 'cards' }, errorPrefixes: ['services.columns', 'services.headAlign'] },
     ],
   }),
+  // Elementos Opcionais de Serviços (2026-12-20): Serviços | Cores | Estilo | Modelos (quando disponível)
   'services-cards': {
     title: 'Cards de serviço',
+    keepOrder: true,
     defaultTab: 'cards',
     tabs: [
+      // Advantage (2026-12-20): o modelo não tem imagem — a lista mostra a escolha do ícone no lugar dela
+      servicesListTab({ iconOnly: true }),
+      itemsPositionTab('services'), // Posição (2026-12-21): entre Serviços e Estilo
+      // Cores saiu (2026-12-20): as cores do Advantage ficam em Estilo › Personalizar, para todos os cards
       {
-        id: 'cards',
-        label: 'Cards',
-        children: [{ id: 'list', label: 'Lista de serviços', Component: ServicesCardsPanel, errorPrefixes: ['services.items', 'services.linkLabel'] }],
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          // .abas_filhos (2026-12-20): Personalizar | CSS
+          { id: 'look', label: 'Personalizar', Component: ServicesCardStylePanel, errorPrefixes: ['services.card'],
+            errorPrefixesByDevice: { desktop: [/^services\.card\.textColors\.\w+\.desktop$/], mobile: [/^services\.card\.textColors\.\w+\.mobile$/] } },
+          { ...blockCss('services', 'card', 'em cada card'), label: 'CSS' },
+        ],
       },
-      listTextColorsTab('services.items', { title: 'Título', text: 'Texto' }, 'services.card.bg'),
       // Modelos (2026-12-08): 5 disposições do card (HomeSchema::CARD_MODELS)
       {
         id: 'models',
         label: 'Modelos',
         children: [{ id: 'pick', label: 'Escolher modelo', Component: ServicesCardModelsPanel, errorPrefixes: ['services.cardModel'] }],
-      },
-      {
-        id: 'style',
-        label: 'Estilo',
-        children: [
-          { id: 'look', label: 'Aparência', Component: ServicesCardStylePanel, errorPrefixes: ['services.card'] },
-          blockCss('services', 'card', 'em cada card'),
-        ],
       },
     ],
   },
@@ -249,12 +258,21 @@ export const HOME_PANELS = {
   // Cards Parallax (2026-12-08): foto de fundo que sobe ao passar o mouse e revela texto e botão
   'services-parallax': {
     title: 'Cards Parallax',
+    keepOrder: true,
     defaultTab: 'cards',
     tabs: [
+      SERVICES_LIST_TAB,
+      itemsPositionTab('services'), // Posição (2026-12-21): entre Serviços e Estilo
       {
-        id: 'cards',
-        label: 'Cards',
-        children: [{ id: 'list', label: 'Lista de cards', Component: ServicesParallaxItemsPanel, errorPrefixes: ['services.parallax.items'] }],
+        id: 'style',
+        label: 'Estilo',
+        children: [
+          // .abas_filhos (2026-12-20): Personalizar | CSS, como o Advantage
+          { id: 'look', label: 'Personalizar', Component: ServicesParallaxStylePanel,
+            errorPrefixes: ['services.parallax.columns', 'services.parallax.height', 'services.parallax.radius', 'services.parallax.bg', 'services.parallax.textColors'],
+            errorPrefixesByDevice: { desktop: [/^services\.parallax\.textColors\.\w+\.desktop$/], mobile: [/^services\.parallax\.textColors\.\w+\.mobile$/] } },
+          { ...blockCss('services', 'parallax', 'em cada card parallax'), label: 'CSS' },
+        ],
       },
       // Modelos (2026-12-09): 8 variações do efeito (HomeSchema::PARALLAX_MODELS)
       {
@@ -262,37 +280,30 @@ export const HOME_PANELS = {
         label: 'Modelos',
         children: [{ id: 'pick', label: 'Escolher modelo', Component: ServicesParallaxModelsPanel, errorPrefixes: ['services.parallax.model'] }],
       },
-      {
-        id: 'style',
-        label: 'Estilo',
-        children: [
-          { id: 'look', label: 'Aparência', Component: ServicesParallaxStylePanel, errorPrefixes: ['services.parallax.columns', 'services.parallax.height', 'services.parallax.radius'] },
-          blockCss('services', 'parallax', 'em cada card parallax'),
-        ],
-      },
     ],
   },
 
   // Locks (2026-12-17): card de projeto (conceito: foto com zoom + conteúdo + link de chamada), feito do zero
   'services-locks': {
     title: 'Locks',
+    keepOrder: true,
     defaultTab: 'cards',
     tabs: [
-      {
-        id: 'cards',
-        label: 'Cards',
-        children: [{ id: 'list', label: 'Lista de cards', Component: ServicesParallaxItemsPanel, props: { locks: true }, errorPrefixes: ['services.parallax.items'] }],
-      },
+      SERVICES_LIST_TAB,
+      itemsPositionTab('services'), // Posição (2026-12-21): entre Serviços e Estilo
       {
         id: 'style',
         label: 'Estilo',
         children: [
-          { id: 'look', label: 'Aparência', Component: ServicesLocksStylePanel, errorPrefixes: ['services.locks'] },
-          blockCss('services', 'locks', 'em cada card Locks'),
+          // .abas_filhos (2026-12-20): Personalizar | CSS, como o Advantage
+          { id: 'look', label: 'Personalizar', Component: ServicesLocksStylePanel, errorPrefixes: ['services.locks'],
+            errorPrefixesByDevice: { desktop: [/^services\.locks\.textColors\.\w+\.desktop$/], mobile: [/^services\.locks\.textColors\.\w+\.mobile$/] } },
+          { ...blockCss('services', 'locks', 'em cada card Locks'), label: 'CSS' },
         ],
       },
     ],
   },
+
 
   // Título / Subtítulo dos itens (2026-12-18): janelas próprias geradas de ../itemTexts.js
   ...itemTextWindows(ITEM_TEXTS.home),
@@ -304,22 +315,13 @@ export const HOME_PANELS = {
     // Container (2026-12-07): Título, Subtítulo, Números e Botão podem entrar
     container: ['title', 'text', 'stats', 'button'],
     elements: [
-      { id: 'about-stats', name: 'Números', desc: (d) => `${d.about.stats.length} destaque(s) (ex.: 15+ anos).`, path: 'about.statsVisible', icon: I.stats },
     ],
     blockChildren: [
       { id: 'background', label: 'Fundo', Component: BlockColorPanel, props: { path: 'about.background' }, errorPrefixes: ['about.background'] },
       { id: 'layout', label: 'Layout', Component: AboutLayoutPanel, errorPrefixes: ['about.imageSide'] },
     ],
   }),
-  'about-stats': {
-    title: 'Números',
-    defaultTab: 'content',
-    tabs: [
-      { id: 'content', label: 'Números', children: [{ id: 'list', label: 'Lista', Component: AboutStatsPanel, errorPrefixes: ['about.stats'] }] },
-      listTextColorsTab('about.stats', { value: 'Número', label: 'Descrição' }, 'about.background'),
-      { id: 'style', label: 'Estilo', children: [blockCss('about', 'stats', 'nos números')] },
-    ],
-  },
+  // 'about-stats' (Números): elemento global (panels/home/statsElement.jsx, 2026-12-20)
 
   // ---------- Bloco 4 — projetos (portfólio) ----------
   projects: blockWindow({

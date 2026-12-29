@@ -158,21 +158,28 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
       <div class="home-services__head">
         <?= BlockGlobals::head('home', 'services', $s, $editable, ['title' => 'home-services__title', 'subtitle' => 'home-services__subtitle']) ?>
       </div>
-      <?php if ($s['cardsVisible']): // Elementos › Cards: liga/desliga ?>
-      <ul class="home-services__grid" role="list"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
-        <?php foreach ($s['items'] as $i => $item): ?>
+      <?php
+      // Elementos Opcionais (2026-12-20): Cards, Cards Parallax e Locks mostram a MESMA lista (parallax.items) — muda só a aparência.
+      // Botão: o texto do serviço ou, vazio, o texto padrão (linkLabel); aparece quando o serviço tem link.
+      $svcLabel = static fn (array $item): string => $item['button']['label'] !== '' ? $item['button']['label'] : $s['linkLabel'];
+      // Sem link (só no editor, 2026-12-20): <a> sem href, para o botão aparecer na prévia enquanto o serviço é montado
+      $svcHref = static fn (array $item): string => $item['button']['href'] !== '' ? ' href="' . e($item['button']['href']) . '"' : ' aria-disabled="true"';
+      ?>
+      <?php if ($s['cardsVisible']): // Elementos › Cards (Advantage): liga/desliga — o modelo não tem imagem, só o ícone ?>
+      <ul class="home-services__grid" role="list" data-cel="items"<?= $ed(['type' => 'services-cards', 'label' => 'Cards']) ?>>
+        <?php foreach ($s['parallax']['items'] as $i => $item): ?>
           <li class="home-services__card">
-            <span class="home-services__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg>
-            </span>
+            <?php if ($item['icon'] !== ''): ?>
+              <span class="home-services__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg></span>
+            <?php endif; ?>
             <div class="home-services__body">
-              <h3 class="home-services__card-title"<?= $ed(['type' => 'services-cards-title', 'label' => 'Título', 'text' => "services.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
+              <h3 class="home-services__card-title"<?= $editable && $item['title'] === '' ? ' data-ed-placeholder="Novo Serviço"' : '' ?><?= $ed(['type' => 'services-cards-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($s['card'], 'title') /* cor de todos os cards (Estilo › Personalizar) */ ?>><?= t($item['title']) ?></h3>
               <?php if ($item['text'] !== '' || $editable): ?>
-                <p class="home-services__card-text"<?= $ed(['type' => 'services-cards-text', 'label' => 'Subtítulo', 'text' => "services.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
+                <p class="home-services__card-text"<?= $editable && $item['text'] === '' ? ' data-ed-placeholder="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."' : '' ?><?= $ed(['type' => 'services-cards-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($s['card'], 'text') ?>><?= t($item['text']) ?></p>
               <?php endif; ?>
-              <?php if ($item['href'] !== ''): ?>
+              <?php if (($item['button']['href'] !== '' || $editable) && $svcLabel($item) !== ''): // editor: aparece mesmo sem link ?>
                 <?php // o texto escondido dá contexto ao link (Acessibilidade: "Saiba mais sobre ...") ?>
-                <a class="home-services__link" href="<?= e($item['href']) ?>"><?= e($s['linkLabel']) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span> <span aria-hidden="true">→</span></a>
+                <a class="home-services__link"<?= $svcHref($item) ?>><?= e($svcLabel($item)) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span> <span aria-hidden="true">→</span></a>
               <?php endif; ?>
             </div>
           </li>
@@ -183,7 +190,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
         $px = $s['parallax'];
         $pxSizes = '(min-width: 960px) ' . (int) ceil(1200 / $px['columns']) . 'px, (min-width: 600px) 50vw, 100vw';
       ?>
-      <ul class="home-services__px home-services__px--<?= e($px['model']) ?>" role="list" style="<?= e("--px-cols:{$px['columns']};--px-h:{$px['height']}px;--px-radius:{$px['radius']}px") ?>"<?= $ed(['type' => 'services-parallax', 'label' => 'Cards Parallax']) ?>>
+      <ul class="home-services__px home-services__px--<?= e($px['model']) ?>" role="list" data-cel="items" style="<?= e("--px-cols:{$px['columns']};--px-h:{$px['height']}px;--px-radius:{$px['radius']}px" . (hex_color($px['bg']) !== null ? ";--px-bg:{$px['bg']}" : '')) ?>"<?= $ed(['type' => 'services-parallax', 'label' => 'Cards Parallax']) ?>>
         <?php foreach ($px['items'] as $i => $item): ?>
           <li class="home-services__px-card<?= $item['image'] ? '' : ' home-services__px-card--empty' ?>">
             <?php if ($item['image']): ?>
@@ -191,15 +198,17 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
                   'alt' => $item['alt'], 'class' => 'home-services__px-img', 'sizes' => $pxSizes,
                   'width' => $item['image']['width'], 'height' => $item['image']['height'],
               ]) ?>
+            <?php elseif ($item['icon'] !== ''): // sem foto: o ícone do serviço ?>
+              <span class="home-services__px-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg></span>
             <?php endif; ?>
             <span class="home-services__px-shade" aria-hidden="true"></span>
             <div class="home-services__px-content">
-              <h3 class="home-services__px-title"<?= $ed(['type' => 'services-parallax-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
+              <h3 class="home-services__px-title"<?= $editable && $item['title'] === '' ? ' data-ed-placeholder="Novo Serviço"' : '' ?><?= $ed(['type' => 'services-parallax-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($px, 'title') /* cor de todos os cards (Estilo › Personalizar) */ ?>><?= t($item['title']) ?></h3>
               <?php if ($item['text'] !== '' || $editable): ?>
-                <p class="home-services__px-text"<?= $ed(['type' => 'services-parallax-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
+                <p class="home-services__px-text"<?= $editable && $item['text'] === '' ? ' data-ed-placeholder="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."' : '' ?><?= $ed(['type' => 'services-parallax-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($px, 'text') ?>><?= t($item['text']) ?></p>
               <?php endif; ?>
-              <?php if ($item['button']['href'] !== '' && $item['button']['label'] !== ''): ?>
-                <a class="home-services__px-btn" href="<?= e($item['button']['href']) ?>"><?= e($item['button']['label']) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span></a>
+              <?php if (($item['button']['href'] !== '' || $editable) && $svcLabel($item) !== ''): ?>
+                <a class="home-services__px-btn"<?= $svcHref($item) ?>><?= e($svcLabel($item)) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span></a>
               <?php endif; ?>
             </div>
           </li>
@@ -209,10 +218,13 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
       <?php if ($s['locksVisible'] ?? false): // Elementos › Locks (2026-12-17): card de projeto — foto em cima (zoom ao passar o mouse), título, texto e link com seta; os cards são os do Parallax
         $lk = $s['locks'];
         $lkSizes = '(min-width: 960px) ' . (int) ceil(1200 / $lk['columns']) . 'px, (min-width: 640px) 50vw, 100vw';
+        // Fundo dos cards (2026-12-20): cor escolhida = o texto automático segue essa cor (claro/escuro); vazio = como antes
+        $lkBg = hex_color($lk['bg']) !== null ? $lk['bg'] : ($lk['bg'] === 'transparent' ? 'transparent' : '');
+        $lkInk = hex_color($lkBg) !== null ? (color_is_dark($lkBg) ? ' home-services__lk--on-dark' : ' home-services__lk--on-light') : '';
       ?>
-      <ul class="home-services__lk" role="list" style="<?= e("--lk-cols:{$lk['columns']};--lk-radius:{$lk['radius']}px;--lk-ratio:{$lk['ratio']}") ?>"<?= $ed(['type' => 'services-locks', 'label' => 'Locks']) ?>>
+      <ul class="home-services__lk<?= $lkInk ?>" role="list" data-cel="items" style="<?= e("--lk-cols:{$lk['columns']};--lk-radius:{$lk['radius']}px;--lk-ratio:{$lk['ratio']}" . ($lkBg !== '' ? ";--lk-bg:{$lkBg}" : '')) ?>"<?= $ed(['type' => 'services-locks', 'label' => 'Locks']) ?>>
         <?php foreach ($s['parallax']['items'] as $i => $item):
-          $lkLabel = $item['button']['label'] !== '' ? $item['button']['label'] : $s['linkLabel'];
+          $lkLabel = $svcLabel($item);
         ?>
           <li class="home-services__lk-card">
             <div class="home-services__lk-media<?= $item['image'] ? '' : ' home-services__lk-media--empty' ?>">
@@ -221,6 +233,8 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
                     'alt' => $item['alt'], 'class' => 'home-services__lk-img', 'sizes' => $lkSizes,
                     'width' => $item['image']['width'], 'height' => $item['image']['height'],
                 ]) ?>
+              <?php elseif ($item['icon'] !== ''): // sem foto: o ícone do serviço ?>
+                <span class="home-services__lk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="<?= e(HomeSchema::ICONS[$item['icon']]) ?>"/></svg></span>
               <?php endif; ?>
               <?php if ($item['button']['href'] !== ''): ?>
                 <span class="home-services__lk-badge" aria-hidden="true">
@@ -229,12 +243,12 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
               <?php endif; ?>
             </div>
             <div class="home-services__lk-body">
-              <h3 class="home-services__lk-title"<?= $ed(['type' => 'services-locks-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($item, 'title') ?>><?= t($item['title']) ?></h3>
+              <h3 class="home-services__lk-title"<?= $editable && $item['title'] === '' ? ' data-ed-placeholder="Novo Serviço"' : '' ?><?= $ed(['type' => 'services-locks-title', 'label' => 'Título', 'text' => "services.parallax.items.{$i}.title"]) . TextColors::attrs($lk, 'title') /* cor de todos os cards (Estilo › Personalizar) */ ?>><?= t($item['title']) ?></h3>
               <?php if ($item['text'] !== '' || $editable): ?>
-                <p class="home-services__lk-text"<?= $ed(['type' => 'services-locks-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($item, 'text') ?>><?= t($item['text']) ?></p>
+                <p class="home-services__lk-text"<?= $editable && $item['text'] === '' ? ' data-ed-placeholder="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."' : '' ?><?= $ed(['type' => 'services-locks-text', 'label' => 'Subtítulo', 'text' => "services.parallax.items.{$i}.text"]) . TextColors::attrs($lk, 'text') ?>><?= t($item['text']) ?></p>
               <?php endif; ?>
-              <?php if ($item['button']['href'] !== '' && $lkLabel !== ''): ?>
-                <a class="home-services__lk-link" href="<?= e($item['button']['href']) ?>"><?= e($lkLabel) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span>
+              <?php if (($item['button']['href'] !== '' || $editable) && $lkLabel !== ''): ?>
+                <a class="home-services__lk-link"<?= $svcHref($item) ?>><?= e($lkLabel) ?><span class="sr-only"> sobre <?= e($item['title']) ?></span>
                   <svg class="home-services__lk-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
               <?php endif; ?>
@@ -309,16 +323,7 @@ foreach (['title' => 'title', 'subtitle' => 'sub'] as $tf => $tk) {
     <div class="container home-about__inner">
       <div class="home-about__content">
         <?= BlockGlobals::eyebrow('home', 'about', $a, $editable) . BlockGlobals::title('home', 'about', $a, $editable, 'home-about__title') . BlockGlobals::subtitle('home', 'about', $a, $editable, 'home-about__text') ?>
-        <?php if ($a['statsVisible'] && $a['stats']): ?>
-          <ul class="home-about__stats" role="list" data-cel="stats"<?= $ed(['type' => 'about-stats', 'label' => 'Números']) ?>>
-            <?php foreach ($a['stats'] as $i => $st): ?>
-              <li class="home-about__stat">
-                <strong class="home-about__stat-value"<?= $ed(['text' => "about.stats.{$i}.value"]) . TextColors::attrs($st, 'value') ?>><?= e($st['value']) ?></strong>
-                <span class="home-about__stat-label"<?= $ed(['text' => "about.stats.{$i}.label"]) . TextColors::attrs($st, 'label') ?>><?= e($st['label']) ?></span>
-              </li>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
+        <?= BlockGlobals::stats('home', 'about', $a, $editable, ['list' => 'home-about__stats', 'item' => 'home-about__stat', 'value' => 'home-about__stat-value', 'label' => 'home-about__stat-label']) /* Números: global (2026-12-20) */ ?>
         <?= BlockGlobals::cta('home', 'about', $a, $editable, 'home-about__actions', 'home-about__btn') . BlockGlobals::relImage('home', 'about', $a, $editable) ?>
       </div>
     </div>

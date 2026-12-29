@@ -75,11 +75,11 @@ final class ServicesPageSchema
 
     /** CSS personalizado: seletor de cada escopo, por bloco. */
     public const SCOPES = [
-        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow'],
-        'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'item2' => '.page-services .page-services2__item', 'itemsTitle' => '.page-services .page-services__title', 'itemsText' => '.page-services .page-services__text', 'items2Title' => '.page-services .page-services2__title', 'items2Text' => '.page-services .page-services2__text', 'button' => '.page-services .page-services__btn', 'cta' => '.page-services .block-cta__btn', 'image' => '.page-services .block-image', 'relImage' => '.page-services .block-rel-image', 'eyebrow' => '.page-services .block-eyebrow'],
-        'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card', 'locks' => '.page-why .page-values__lk-card', 'itemsTitle' => '.page-why .page-values__card .page-values__title', 'itemsText' => '.page-why .page-values__card .page-values__text', 'locksTitle' => '.page-why .page-values__lk-card .page-values__title', 'locksText' => '.page-why .page-values__lk-card .page-values__text', 'button' => '.page-why .block-cta__btn', 'image' => '.page-why .block-image', 'relImage' => '.page-why .block-rel-image', 'eyebrow' => '.page-why .block-eyebrow'],
-        'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item', 'states' => '.page-areas .page-areas__states', 'itemsTitle' => '.page-areas .page-areas__item > span', 'statesTitle' => '.page-areas .page-areas__st-title', 'statesText' => '.page-areas .page-areas__st-text', 'hqTitle' => '.page-areas .page-areas__hq-title', 'hqText' => '.page-areas .page-areas__hq-text', 'button' => '.page-areas .block-cta__btn', 'image' => '.page-areas .block-image', 'relImage' => '.page-areas .block-rel-image', 'eyebrow' => '.page-areas .block-eyebrow'],
-        'faq'   => ['faq' => '.page-faq', 'title' => '.page-faq .page-head__title', 'subtitle' => '.page-faq .page-head__subtitle', 'item' => '.page-faq .page-faq__item', 'locks' => '.page-faq .page-faq-lk', 'itemsQ' => '.page-faq .page-faq__q', 'itemsA' => '.page-faq .page-faq__a', 'locksQ' => '.page-faq .page-faq-lk__q', 'locksA' => '.page-faq .page-faq-lk__a', 'button' => '.page-faq .block-cta__btn', 'image' => '.page-faq .block-image', 'relImage' => '.page-faq .block-rel-image', 'eyebrow' => '.page-faq .block-eyebrow'],
+        'hero'  => ['hero' => '.site-banner-small', 'title' => '.site-banner-small .site-banner-small__title', 'subtitle' => '.site-banner-small .site-banner-small__subtitle', 'nav' => '.site-banner-small .site-banner-small__crumbs', 'button' => '.site-banner-small .block-cta__btn', 'image' => '.site-banner-small .block-image', 'relImage' => '.site-banner-small .block-rel-image', 'eyebrow' => '.site-banner-small .block-eyebrow', 'stats' => '.site-banner-small .block-stats'],
+        'list'  => ['list' => '.page-services', 'title' => '.page-services .page-head__title', 'subtitle' => '.page-services .page-head__subtitle', 'item' => '.page-services .page-services__item', 'item2' => '.page-services .page-services2__item', 'itemsTitle' => '.page-services .page-services__title', 'itemsText' => '.page-services .page-services__text', 'items2Title' => '.page-services .page-services2__title', 'items2Text' => '.page-services .page-services2__text', 'button' => '.page-services .page-services__btn', 'cta' => '.page-services .block-cta__btn', 'image' => '.page-services .block-image', 'relImage' => '.page-services .block-rel-image', 'eyebrow' => '.page-services .block-eyebrow', 'stats' => '.page-services .block-stats'],
+        'why'   => ['why' => '.page-why', 'title' => '.page-why .page-head__title', 'subtitle' => '.page-why .page-head__subtitle', 'item' => '.page-why .page-values__card', 'locks' => '.page-why .page-values__lk-card', 'itemsTitle' => '.page-why .page-values__card .page-values__title', 'itemsText' => '.page-why .page-values__card .page-values__text', 'locksTitle' => '.page-why .page-values__lk-card .page-values__title', 'locksText' => '.page-why .page-values__lk-card .page-values__text', 'button' => '.page-why .block-cta__btn', 'image' => '.page-why .block-image', 'relImage' => '.page-why .block-rel-image', 'eyebrow' => '.page-why .block-eyebrow', 'stats' => '.page-why .block-stats'],
+        'areas' => ['areas' => '.page-areas', 'title' => '.page-areas .page-head__title', 'subtitle' => '.page-areas .page-head__subtitle', 'item' => '.page-areas .page-areas__item', 'states' => '.page-areas .page-areas__states', 'itemsTitle' => '.page-areas .page-areas__item > span', 'statesTitle' => '.page-areas .page-areas__st-title', 'statesText' => '.page-areas .page-areas__st-text', 'hqTitle' => '.page-areas .page-areas__hq-title', 'hqText' => '.page-areas .page-areas__hq-text', 'button' => '.page-areas .block-cta__btn', 'image' => '.page-areas .block-image', 'relImage' => '.page-areas .block-rel-image', 'eyebrow' => '.page-areas .block-eyebrow', 'stats' => '.page-areas .block-stats'],
+        'faq'   => ['faq' => '.page-faq', 'title' => '.page-faq .page-head__title', 'subtitle' => '.page-faq .page-head__subtitle', 'item' => '.page-faq .page-faq__item', 'locks' => '.page-faq .page-faq-lk', 'itemsQ' => '.page-faq .page-faq__q', 'itemsA' => '.page-faq .page-faq__a', 'locksQ' => '.page-faq .page-faq-lk__q', 'locksA' => '.page-faq .page-faq-lk__a', 'button' => '.page-faq .block-cta__btn', 'image' => '.page-faq .block-image', 'relImage' => '.page-faq .block-rel-image', 'eyebrow' => '.page-faq .block-eyebrow', 'stats' => '.page-faq .block-stats'],
     ];
 
     public function __construct(private readonly MediaLibrary $media)
@@ -114,7 +114,7 @@ final class ServicesPageSchema
         }
         $look = is_array($in['look'] ?? null) ? $in['look'] : $d['look'];
         $out['look'] = [
-            'bg' => '', 'title' => '', 'text' => '',
+            'bg' => '', 'title' => '', 'text' => '', 'pin' => '', // pin: Cor do ícone (maps), 2026-12-21
             'badge' => (bool) ($look['badge'] ?? true),
             'lines' => (bool) ($look['lines'] ?? true), // bordas dos cards
             'gap' => $this->clamp($look['gap'] ?? null, 0, $L['statesGapMax'], 16),
@@ -123,7 +123,7 @@ final class ServicesPageSchema
             'align' => in_array($look['align'] ?? '', ['left', 'center', 'right'], true) ? $look['align'] : 'left',
             'hqAlign' => in_array($look['hqAlign'] ?? '', ['left', 'center', 'right'], true) ? $look['hqAlign'] : 'left', // só o texto da sede
         ];
-        foreach (['bg', 'title', 'text'] as $k) {
+        foreach (['bg', 'title', 'text', 'pin'] as $k) {
             if (($look[$k] ?? '') === '') {
                 continue;
             }
@@ -246,7 +246,7 @@ final class ServicesPageSchema
                 'states'          => [
                     'hq'     => ['title' => 'Marietta, GA (Headquarters)', 'text' => 'Primary Hub & Metro Atlanta Area', 'badge' => 'Contact', 'href' => '/contact'],
                     // Estilo › Aparência: fundo dos cards, cor dos títulos, cor do texto da sede ('' = automático), botão Contato, alinhamento
-                    'look'   => ['bg' => '', 'title' => '', 'text' => '', 'badge' => true, 'align' => 'left', 'hqAlign' => 'left', 'lines' => true, 'gap' => 16, 'vgap' => 24, 'radius' => 14],
+                    'look'   => ['bg' => '', 'title' => '', 'text' => '', 'pin' => '', 'badge' => true, 'align' => 'left', 'hqAlign' => 'left', 'lines' => true, 'gap' => 16, 'vgap' => 24, 'radius' => 14],
                     'items'  => [
                         ['code' => 'GA', 'title' => 'Georgia', 'text' => 'Statewide Coverage, Atlanta Metro, Marietta Hub', 'color' => StatesMap::PALETTE[0]],
                         ['code' => 'TN', 'title' => 'Tennessee', 'text' => 'Chattanooga, Knoxville, Nashville & Surrounding Areas', 'color' => StatesMap::PALETTE[2]],
@@ -313,6 +313,9 @@ final class ServicesPageSchema
             // Serviços 2 › Aparência (2026-12-17): espaço entre os blocos — x = foto ↔ cartão, y = entre as linhas; null = automático
             'items2Gap' => array_map(fn ($v) => $v === null || $v === '' ? null : $this->clamp($v, 0, $L['items2GapMax'], 24),
                 ['x' => $l['items2Gap']['x'] ?? null, 'y' => $l['items2Gap']['y'] ?? null]),
+            // Serviços (Advantage) › Personalizar (2026-12-21): o mesmo espaço entre os blocos — x = foto ↔ texto, y = entre os serviços
+            'itemsGap' => array_map(fn ($v) => $v === null || $v === '' ? null : $this->clamp($v, 0, $L['items2GapMax'], 48),
+                ['x' => $l['itemsGap']['x'] ?? null, 'y' => $l['itemsGap']['y'] ?? null]),
         ];
         // Serviços (e Serviços 2, que mostra a mesma lista com outro visual)
         foreach (['items'] as $key) {
@@ -339,7 +342,7 @@ final class ServicesPageSchema
             foreach (['look', 'look2'] as $appearance) {
                 $lk = is_array($it[$appearance] ?? null) ? $it[$appearance] : [];
                 $item[$appearance] = ['bg' => '', 'icon' => '', 'align' => in_array($lk['align'] ?? '', ['left', 'center', 'right'], true) ? $lk['align'] : 'left'];
-                foreach ($appearance === 'look2' ? ['bg', 'icon', 'border', 'marker'] : ['bg', 'icon'] as $k) {
+                foreach ($appearance === 'look2' ? ['bg', 'icon', 'border', 'marker'] : ['bg', 'icon', 'marker'] as $k) { // marker no look: 2026-12-21
                     if (($lk[$k] ?? '') === '') {
                         continue;
                     }
@@ -366,9 +369,13 @@ final class ServicesPageSchema
         $out['why'] = $this->head($w, 'why', $d, $errors) + [
             'columns' => in_array((int) ($w['columns'] ?? 0), $L['columns'], true) ? (int) $w['columns'] : $d['columns'],
             'radius'  => $this->clamp($w['radius'] ?? null, 0, $L['cardRadiusMax'], $d['radius']),
-            'locksVisible' => !empty($w['locksVisible']),
-            'itemsVisible' => empty($w['locksVisible']) && (bool) ($w['itemsVisible'] ?? true),
-        ] + $this->cardVariants($w, $d, 'why', $errors, advantage: false); // Why: só Cards e Locks (Advantage removido 2026-12-17)
+            // Why (2026-12-21) = clone do Values › Advantage: um só elemento (itemsVisible), Cards e Locks removidos;
+            // quem tinha o Locks ligado passa a ver o Advantage
+            'itemsVisible' => (bool) ($w['itemsVisible'] ?? true) || !empty($w['locksVisible']),
+            'locksVisible' => false,
+        ] + $this->cardVariants($w, $d, 'why', $errors);
+        // Estilo › Personalizar (para todos os cards), como em Values
+        $out['why']['advantage']['card'] = $this->cardLook($w['advantage']['card'] ?? null, (array) ($w['items'][0] ?? []), 'advantage', 'why.advantage.card', $errors);
         // Why › Locks › Aparência: gapX/gapY vêm do cardVariants (PageSchemaTools), como em Values
         $out['why']['css'] = $this->css($w, 'why', $errors);
 

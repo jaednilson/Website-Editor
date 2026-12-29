@@ -1,5 +1,5 @@
 /** Painéis específicos da página Contact (componente "contact"). */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Field, TextField } from '../../ui/index.js';
 import { Textarea } from '../about/AboutPagePanels.jsx';
 import { ContactInfoPanel } from '../home/ContactPanels.jsx';
@@ -63,16 +63,32 @@ export function FormSubmitPanel({ draft, update, limits }) {
   );
 }
 
-/** Informações › Contatos: mesma lista do footer (telefone, e-mail, área, horário). */
+/** Liga/desliga o quadro de contatos ao lado dos campos (2026-12-29; antes, a chave do elemento Info). Vale para Desktop e Mobile. */
+function InfoSwitch({ draft, update }) {
+  const id = useId();
+  return (
+    <div className="edweb_toggle_switch edweb-control">
+      <div className="edweb_title"><span className="edweb_rotulo">Quadro de contatos</span></div>
+      <div className="edweb_wrap_toggle">
+        <input id={id} className="edweb_input_switch" type="checkbox" role="switch" checked={draft.form.infoVisible}
+          onChange={(e) => update('form.infoVisible', e.target.checked, { allDevices: true })} />
+        <label className="edweb_label" htmlFor={id}>Exibir contatos e redes sociais ao lado do formulário</label>
+      </div>
+    </div>
+  );
+}
+
+/** Form › Contatos: mesma lista do footer (telefone, e-mail, área, horário). */
 export const FormInfoPanel = (props) => (
   <>
+    <InfoSwitch {...props} />
     <TextField label="Título do quadro" value={props.draft.form.infoTitle} maxLength={props.limits.titleMax}
       onChange={(v) => props.update('form.infoTitle', v)} />
     <ContactInfoPanel {...props} path="form.info" min={0} />
   </>
 );
 
-/** Informações › Redes sociais: um link completo por linha. */
+/** Form › Contatos › Redes sociais: um link completo por linha. */
 export function FormSocialPanel({ draft, update, errors, limits }) {
   const [text, setText] = useState(() => draft.form.social.join('\n'));
   const onChange = (v) => {

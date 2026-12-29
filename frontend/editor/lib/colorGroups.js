@@ -1,4 +1,4 @@
-import { contrast, isDark, logoSuggestions, mainColor } from './color.js';
+import { contrast, isDark, logoSuggestions, mainColor, ratioText } from './color.js';
 
 export const BRAND_COLORS = ['#ffffff', '#f3f5f8', '#0f2a44', '#1b1f24', '#c2410c'];
 
@@ -6,7 +6,6 @@ export const BRAND_COLORS = ['#ffffff', '#f3f5f8', '#0f2a44', '#1b1f24', '#c2410
 export const TEXT_MIN_CONTRAST = 4.5;
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const ratioText = (ratio) => `${ratio.toFixed(1).replace('.', ',')}:1`;
 
 /**
  * Sugestões de cor para qualquer seletor de cor do editor:
